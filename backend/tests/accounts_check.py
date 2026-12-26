@@ -134,6 +134,18 @@ def main() -> int:
         check("a group's too", keep(b, "group", "album\nAny").json() == {"kept": True})
         a.patch(f"/auth/users/{ben_id}", json={"role": "listener"}).raise_for_status()
         check("a listener does not get or change a group's", whole(b, "group", "album\nAny").status_code == 404 and keep(b, "group", "album\nAny").status_code == 404)
+        # Another username: the same account with all it has.
+        had = b.get("/playlists").json()
+        r = a.patch(f"/auth/users/{ben_id}", json={"name": "benedict"})
+        check("a username changes", r.status_code == 200 and r.json()["name"] == "benedict", r.text[:100])
+        check("still signed in, with the same playlists", b.get("/playlists").json() == had)
+        login = lambda n: httpx.post(base + "/auth/login", json={"name": n, "password": "password-ben"}, timeout=10).status_code
+        check("the new name signs in, the old one does not", login("benedict") == 200 and login("ben") != 200)
+        first = next(u["name"] for u in a.get("/auth/users").json()["users"] if u["id"] != ben_id)
+        check("not a name that is taken", a.patch(f"/auth/users/{ben_id}", json={"name": first.upper()}).status_code >= 400)
+        check("not a name with spaces", a.patch(f"/auth/users/{ben_id}", json={"name": "a b c"}).status_code >= 400)
+        check("only its letters' size: allowed", a.patch(f"/auth/users/{ben_id}", json={"name": "Benedict"}).json().get("name") == "Benedict")
+        check("nobody else renames", b.patch(f"/auth/users/{ben_id}", json={"name": "king"}).status_code == 403)
         held = os.path.join(lib, ".ametone", "adjusted")
         n = len(os.listdir(held))
         b.put("/auth/picture", json={"cover_base64": None}).raise_for_status()

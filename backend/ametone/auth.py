@@ -268,7 +268,7 @@ def user(uid: str) -> Optional[dict]:
         return _public(u) if u else None
 
 
-def update_user(uid: str, *, role: Optional[str] = None, password: Optional[str] = None) -> dict:
+def update_user(uid: str, *, role: Optional[str] = None, password: Optional[str] = None, name: Optional[str] = None) -> dict:
     with _lock:
         doc = _load()
         u = next((u for u in doc["users"] if u["id"] == uid), None)
@@ -280,6 +280,11 @@ def update_user(uid: str, *, role: Optional[str] = None, password: Optional[str]
             if u["role"] == "admin" and role != "admin" and sum(x["role"] == "admin" for x in doc["users"]) == 1:
                 raise AuthError("The last admin stays an admin.")
             u["role"] = role
+        if name is not None and str(name).strip() != u["name"]:
+            name = _valid_name(name)
+            if any(x["id"] != uid and x["name"].lower() == name.lower() for x in doc["users"]):
+                raise AuthError("That username is taken.")
+            u["name"] = name  # everything a person has is kept under the id, so nothing else changes
         if password is not None:
             u["pw"] = _hash_pw(_valid_pw(password))
             doc["sessions"] = [s for s in doc["sessions"] if s["user"] != uid]  # sign out everywhere

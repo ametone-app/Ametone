@@ -78,6 +78,6 @@ export const listSessions = () => apiGet<{ current: string; sessions: SessionInf
 export const endSession = (id: string) => apiDelete<{ ok: boolean }>(`/auth/sessions/${encodeURIComponent(id)}`);
 export const listUsers = () => apiGet<{ users: AuthUser[] }>("/auth/users");
 export const addUser = (name: string, password: string, role: Role) => apiPost<AuthUser>("/auth/users", { name, password, role });
-export const editUser = (id: string, patch: { role?: Role; password?: string }) =>
+export const editUser = (id: string, patch: { role?: Role; password?: string; name?: string }) =>
   apiPatch<AuthUser>(`/auth/users/${encodeURIComponent(id)}`, patch);
 export const removeUser = (id: string) => apiDelete<{ ok: boolean }>(`/auth/users/${encodeURIComponent(id)}`);

@@ -236,7 +236,7 @@ def add_user(request: Request, body: dict = Body(...)):
 @router.patch("/auth/users/{uid}")
 def edit_user(uid: str, request: Request, body: dict = Body(...)):
     require_admin(request)
-    return _guard(auth.update_user, uid, role=body.get("role"), password=body.get("password"))
+    return _guard(auth.update_user, uid, role=body.get("role"), password=body.get("password"), name=body.get("name"))
 
 
 @router.delete("/auth/users/{uid}")

@@ -13,6 +13,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ### Added
 - Adjust: choose which part of a picture shows, by dragging and zooming. For covers, playlists, Browse groups, Shared lists and your photo; the whole picture is kept, so it can be adjusted again.
+- Change Username, in a person's ⋮ under Settings › Users. Everything they have stays theirs, and they stay signed in.
 
 ### Changed
 - Search Details is much faster, shows results as each source answers, and keeps them and your choices while the song is open in Import or the editor.

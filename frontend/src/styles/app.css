@@ -225,3 +225,6 @@ html[data-mini-window], html[data-mini-window] body { background: transparent; o
 .mini-back { --mini-shade: 0.62; }
 .mini-back > div { position: absolute; inset: -2.5rem; background: center / cover no-repeat; filter: blur(40px) saturate(1.5); }
 .mini-back::after { content: ""; position: absolute; inset: 0; background: color-mix(in oklab, var(--color-surface-opaque) calc(var(--mini-shade) * 100%), transparent); }
+
+/* Change Username (SET-54): the text begins where the name stood. */
+[data-username-field] input { padding-inline-start: calc(var(--spacing) * 1.5); }

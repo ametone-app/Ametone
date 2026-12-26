@@ -16,6 +16,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `sounds-check.mjs <app build>`: PLY-67, a call over Background Sound, Ambience and a song. Own backend, Chromium.
 - `idle-stop-check.mjs [folder for screenshots]`: PLY-65, Stop When Idle For with the page's clock moved on. Own backend, Chromium.
 - `header-account-check.mjs [folder for screenshots]`: SET-22, the account in Settings and not in the header. Own backends, Chromium.
+- `username-check.mjs [folder for screenshots]`: SET-54, Change Username in Settings › Users. Own backend, Chromium.
 - `study-check.mjs [folder for screenshots]`: docs/spec/study.md, the Study tab with made-up stations and the clock moved on. `ONLY=phone` or `ONLY=computer` for half. Own backend, Chromium.
 - `study-entry-check.mjs`: STY-37, the session in a computer's media entry. Own backend, a Chromium window under `dbus-run-session -- xvfb-run -a`, needs `playerctl`.
 - `study-devices-check.mjs`: STY-33 with two devices of one account, music moved to the one with a session. Own backend, Chromium.

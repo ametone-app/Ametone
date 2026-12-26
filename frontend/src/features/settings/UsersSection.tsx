@@ -1,15 +1,16 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { EllipsisVertical, KeyRound, Trash2 } from "lucide-react";
+import { EllipsisVertical, KeyRound, Pencil, Trash2 } from "lucide-react";
 import { Avatar, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input, SettingsSection } from "my-you-eye";
 import { addUser, editUser, listUsers, pictureUrl, removeUser, roleOf, type AuthUser, type Role } from "@/api";
 import { ROLE_NAME, roleDoes } from "@/app/roles";
 import { OptionSelect } from "@/features/download/effects/OptionSelect";
-import { useConfig } from "@/app/configStore";
+import { useConfig, useFeature } from "@/app/configStore";
 import { confirm } from "@/app/confirm";
 import { toastError, toastInfo } from "@/app/toast";
 import { serverSaid } from "@/app/toastFail";
 import { Desc } from "./Desc";
+import { UsernameField } from "./UsernameField";
 
 const ROLES = (["listener", "editor", "admin"] as const).map((r) => ({ value: r, label: ROLE_NAME[r], hint: roleDoes(r) }));
 const KEY = ["auth-users"] as const;
@@ -27,6 +28,9 @@ export function UsersSection({ meId }: { meId: string }) {
   // Without a library there is nothing to listen to and Import is all there is, which a Listener may not use (SET-50).
   const first: Role = useConfig((s) => !!s.config?.browser_download_mode || !!s.config?.processing) ? "editor" : "listener";
   const [role, setRole] = useState<Role>(first);
+  const canRename = useFeature("rename-user");
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const picked = useRef<string | null>(null); // whose name to change once the menu is closed: it holds the focus until then
   const refresh = () => qc.invalidateQueries({ queryKey: KEY });
   const run = async (fn: () => Promise<unknown>, done?: string) => {
     try {
@@ -55,7 +59,14 @@ export function UsersSection({ meId }: { meId: string }) {
         const who = (
           <span className="flex min-w-0 flex-1 items-center gap-2">
             <Avatar size="sm" src={u.picture ? pictureUrl(u.id, u.picture) : undefined} alt="" fallback={u.name.slice(0, 1).toUpperCase()} />
-            <span className="min-w-0 break-words">{you ? `${u.name} (You)` : u.name}</span>
+            {renaming === u.id ? (
+              <UsernameField name={u.name} onDone={() => setRenaming(null)} save={async (name) => {
+                const now = await editUser(u.id, { name });
+                qc.setQueryData<{ users: AuthUser[] }>(KEY, (d) => d && { ...d, users: d.users.map((x) => (x.id === u.id ? now : x)) });
+              }} />
+            ) : (
+              <span className="min-w-0 break-words">{you ? `${u.name} (You)` : u.name}</span>
+            )}
           </span>
         );
         // One line per person, the rest behind ⋮, like the plugins (on every width).
@@ -67,7 +78,8 @@ export function UsersSection({ meId }: { meId: string }) {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon-sm" className="shrink-0" aria-label={`${u.name}: actions`} disabled={you}><EllipsisVertical aria-hidden /></Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              <DropdownMenuContent align="end" onCloseAutoFocus={(e) => { if (picked.current) { e.preventDefault(); setRenaming(picked.current); picked.current = null; } }}>
+                {canRename && <DropdownMenuItem onSelect={() => { picked.current = u.id; }}><Pencil aria-hidden /> Change Username</DropdownMenuItem>}
                 <DropdownMenuItem onSelect={() => void resetPassword(u)}><KeyRound aria-hidden /> New Password</DropdownMenuItem>
                 <DropdownMenuItem destructive onSelect={remove}><Trash2 aria-hidden /> Remove</DropdownMenuItem>
               </DropdownMenuContent>
