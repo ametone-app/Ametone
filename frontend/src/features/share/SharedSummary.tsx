@@ -4,12 +4,13 @@ import { MediaRow } from "my-you-eye";
 import { trackPicture, getShareSummary, artistText, trackTitle, shareImageUrl, sharesKey, type LibraryItem, type StatsRange } from "@/api";
 import { navigate } from "@/app/router";
 import { paths } from "@/features/library/route";
-import { playList } from "@/features/player";
+import { playList, usePlayer } from "@/features/player";
 import { Box, fmtListen, MonthBars, SectionHead } from "@/features/stats/parts";
 import { shortCount } from "@/util/count";
 import { trackKey } from "@/util/trackKey";
 
 const DAY = 86_400_000;
+const ROW = "-mx-1.75"; // the row's own padding: its picture starts where the title above starts
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** Guests' listening over the Stats range: days for Week and Month, the last 12 months for Year and All. */
@@ -33,6 +34,7 @@ function bars(daily: Record<string, number>, range: StatsRange): { label: string
  *  tracks, and their listening over the range. */
 export function SharedSummary({ range, items }: { range: StatsRange; items: LibraryItem[] }) {
   const { data } = useQuery({ queryKey: [...sharesKey, "summary"], queryFn: getShareSummary });
+  const current = usePlayer((s) => s.track?.id), playing = usePlayer((s) => s.playing);
   if (!data || (!data.total && !data.opens)) return null;
   const byKey = new Map(items.map((it) => [trackKey(it), it]));
   const tracks = data.top_tracks.flatMap((t) => (byKey.get(t.key) ? [{ ...t, it: byKey.get(t.key)! }] : []));
@@ -57,8 +59,8 @@ export function SharedSummary({ range, items }: { range: StatsRange; items: Libr
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <div className="flex min-w-0 flex-col">
             <b className="mb-1 text-sm text-muted">Most Listened Lists</b>
-            {data.top_lists.length ? data.top_lists.map((s, i) => (
-              <MediaRow key={s.token} index={i + 1} title={s.title || "Shared"} cover={shareImageUrl(s, 96)}
+            {data.top_lists.length ? data.top_lists.map((s) => (
+              <MediaRow key={s.token} className={ROW} title={s.title || "Shared"} cover={shareImageUrl(s, 96)}
                 fallbackIcon={s.kind === "favorites" ? <Heart aria-hidden className="fill-current" /> : <Link2 aria-hidden />}
                 subtitle={`${s.state === "ended" ? "Ended · " : ""}${s.listeners} listener${s.listeners === 1 ? "" : "s"}${s.show_hearts ? ` · ${s.list_hearts ?? 0} ♥` : ""}`}
                 meta={fmtListen(s.seconds)} onSelect={() => navigate(paths.shared(s.token))} />
@@ -67,7 +69,7 @@ export function SharedSummary({ range, items }: { range: StatsRange; items: Libr
           <div className="flex min-w-0 flex-col">
             <b className="mb-1 text-sm text-muted">Guests' Top Tracks</b>
             {tracks.length ? tracks.map((t, i) => (
-              <MediaRow key={t.key} index={i + 1} title={trackTitle(t.it)} titleSuffix={t.it.subtitle || undefined} cover={trackPicture(t.it, 96)}
+              <MediaRow key={t.key} className={ROW} active={t.it.id === current} playing={t.it.id === current && (playing || "paused")} title={trackTitle(t.it)} titleSuffix={t.it.subtitle || undefined} cover={trackPicture(t.it, 96)}
                 subtitle={`${artistText(t.it)}${t.hearts ? ` · ${shortCount(t.hearts)} ♥` : ""}`}
                 meta={`${t.plays} play${t.plays === 1 ? "" : "s"}`} onSelect={() => playList(tracks.map((x) => x.it), i, "Guests' Top Tracks")} />
             )) : <span className="py-2 text-sm text-muted">No plays by guests yet.</span>}

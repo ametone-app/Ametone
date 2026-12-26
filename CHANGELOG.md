@@ -18,6 +18,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 ### Changed
 - Search Details is much faster, shows results as each source answers, and keeps them and your choices while the song is open in Import or the editor.
 - Import looks at what a file really is. WebM audio named .mp3, which could hold no cover, comes in as its own kind of file with the same sound.
+- Stats › Shared: the lists have no numbers any more, and the track that is playing is marked as in the library.
 - Phone: in a song's menu, a song kept with a list shows the list's name small under Kept with. A long name no longer stretches the row.
 
 ### Fixed
