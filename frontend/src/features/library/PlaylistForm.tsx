@@ -41,7 +41,7 @@ export function PlaylistForm({ open, onOpenChange, playlist, items, onSaved }: P
   const form = useRef<HTMLFormElement>(null), pressed = useRef<HTMLElement | null>(null);
   const openPage = (p: RulesPageId) => {
     pressed.current = document.activeElement as HTMLElement | null;
-    setPage({ ...p, height: form.current?.offsetHeight ?? 0 });
+    setPage({ ...p, height: form.current ? parseFloat(getComputedStyle(form.current).height) : 0 });
   };
   const closePage = () => {
     setPage(undefined);

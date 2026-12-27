@@ -13,7 +13,7 @@ export function BackTitle({ onBack, children }: { onBack?: () => void; children:
   if (!onBack) return <DialogTitle>{children}</DialogTitle>;
   return (
     <div className="flex min-w-0 items-center gap-1.5">
-      <Button variant="ghost" size="icon-sm" className="-ml-2 shrink-0" aria-label="Back" onClick={onBack}><ArrowLeft aria-hidden /></Button>
+      <Button variant="ghost" size="icon-sm" className="-my-1 -ml-2 shrink-0" aria-label="Back" onClick={onBack}><ArrowLeft aria-hidden /></Button>
       <DialogTitle className="min-w-0">{children}</DialogTitle>
     </div>
   );
@@ -65,26 +65,28 @@ export function AddTracksDialog({ title, heading = `Add Tracks to “${title}”
   };
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent size="lg">
+      <DialogContent size={onBack ? "md" : "lg"}>
         <DialogHeader>
           <BackTitle onBack={onBack}>{heading}</BackTitle>
           <DialogDescription className="sr-only">Pick tracks from your library.</DialogDescription>
         </DialogHeader>
-        <Input aria-label="Find a track" placeholder="Find a track" leading={<Search aria-hidden className="size-4" />} value={q} onChange={(e) => setQ(e.target.value)} />
-        <div className="flex max-h-[min(24rem,55vh)] min-h-0 flex-col gap-0.5 overflow-y-auto">
-          {shown.map((it) => {
-            const id = trackKey(it);
-            const there = inList.has(id);
-            const on = there || picked.includes(id);
-            return (
-              <MediaRow
-                key={it.id} size="sm" title={trackTitle(it)} titleSuffix={it.subtitle || undefined} subtitle={artistText(it)} cover={trackPicture(it, 96)}
-                active={on} onSelect={there ? undefined : () => toggle(id)}
-                hint={there ? already : undefined}
-                meta={on ? <Check aria-hidden className="size-4 text-primary" /> : undefined}
-              />
-            );
-          })}
+        <div className="flex min-w-0 flex-col gap-3">
+          <Input aria-label="Find a track" placeholder="Find a track" leading={<Search aria-hidden className="size-4" />} value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="flex h-[min(26rem,55vh)] min-h-0 min-w-0 flex-col gap-0.5 overflow-y-auto">
+            {shown.map((it) => {
+              const id = trackKey(it);
+              const there = inList.has(id);
+              const on = there || picked.includes(id);
+              return (
+                <MediaRow
+                  key={it.id} size="sm" title={trackTitle(it)} titleSuffix={it.subtitle || undefined} subtitle={artistText(it)} cover={trackPicture(it, 96)}
+                  active={on} onSelect={there ? undefined : () => toggle(id)}
+                  hint={there ? already : undefined}
+                  meta={on ? <Check aria-hidden className="size-4 text-primary" /> : undefined}
+                />
+              );
+            })}
+          </div>
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>

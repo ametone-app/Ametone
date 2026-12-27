@@ -12,6 +12,7 @@ import { Cover } from "../DetailRows";
 import { useTagNames } from "../names";
 import { applied, coverOf, mineOfTrack, patchOf, rowsOf, summary, type DetailRow } from "../plan";
 import { SearchTab } from "../SearchTab";
+import { TAB_BOX } from "../tall";
 import { closeDetails } from "../window";
 import { choosePending, discardPending, savePending, stopPending, usePending } from "./pending";
 
@@ -65,9 +66,9 @@ function List({ songs, onOpen }: { songs: Song[]; onOpen: (id: number) => void }
   const save = songs.filter((x) => x.s.on && x.rows.some((r) => r.on));
   const run = async (fn: () => Promise<boolean>) => { setBusy(true); const done = await fn(); setBusy(false); if (done) closeDetails(); };
   return (
-    <>
-      <div className="flex min-w-0 flex-col gap-3">
-        <div className="flex h-8 items-center gap-2.5 text-sm tabular-nums" aria-live="polite">
+    <div className={TAB_BOX}>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+        <div className="flex h-8 shrink-0 items-center gap-2.5 text-sm tabular-nums" aria-live="polite">
           {waiting ? <ProgressRing value={((total - waiting) / Math.max(1, total)) * 100} size="sm" label="Songs Searched" /> : <Check aria-hidden className="size-[1.125rem] text-success" />}
           <span>{waiting ? `${total - waiting} of ${total} songs searched` : `${total} song${total === 1 ? "" : "s"} searched`}</span>
           <Button type="button" variant="secondary" size="sm" className="ml-auto" disabled={!waiting} onClick={() => void stopPending()}>Stop</Button>
@@ -75,7 +76,7 @@ function List({ songs, onOpen }: { songs: Song[]; onOpen: (id: number) => void }
         <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
           <TabsList fullWidth aria-label="Results">{TABS.map(([k, n]) => <TabsTrigger key={k} value={k}>{n} {of(k).length}</TabsTrigger>)}</TabsList>
         </Tabs>
-        <div className="flex h-[min(24rem,46dvh)] min-w-0 flex-col gap-1">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-1">
           <div className="mb-1 flex h-10 shrink-0 items-center gap-3 rounded-ui bg-secondary pl-3 pr-2 text-sm">
             <Checkbox
               size="sm" checked={picked > 0 && picked === list.length ? true : picked ? "indeterminate" : false} disabled={tab === "none" || !list.length} aria-label="Select all"
@@ -89,11 +90,11 @@ function List({ songs, onOpen }: { songs: Song[]; onOpen: (id: number) => void }
             : <div className="grid min-h-0 flex-1 place-items-center"><EmptyState icon={<ListX aria-hidden />} title={waiting ? "Nothing Here Yet" : "Nothing Here"} /></div>}
         </div>
       </div>
-      <DialogFooter className="mt-4 flex-row items-center justify-end">
+      <DialogFooter className="mt-4 shrink-0 flex-row items-center justify-end">
         <Button type="button" variant="ghost" disabled={busy || !!saving} onClick={() => void run(discardPending)}>Discard</Button>
         <Button type="button" variant="primary" disabled={!save.length || !!waiting} loading={busy || !!saving} onClick={() => void run(() => savePending(save.map(toSave)))}>Save{save.length ? ` ${save.length}` : ""}</Button>
       </DialogFooter>
-    </>
+    </div>
   );
 }
 
@@ -109,7 +110,7 @@ export function ManyDialog() {
       <DialogContent size="lg" aria-describedby={undefined} onOpenAutoFocus={(e) => e.preventDefault()} onEscapeKeyDown={(e) => { if (open) { e.preventDefault(); back(); } }}>
         <DialogHeader>
           <DialogTitle className="flex min-w-0 items-center gap-2">
-            {open && <Button type="button" variant="ghost" size="icon-sm" aria-label="Back to the list" className="-ml-2 shrink-0" onClick={back}><ArrowLeft aria-hidden /></Button>}
+            {open && <Button type="button" variant="ghost" size="icon-sm" aria-label="Back to the list" className="-my-1 -ml-2 shrink-0" onClick={back}><ArrowLeft aria-hidden /></Button>}
             <span className="min-w-0 truncate">{open ? trackTitle(open.item) : "Search Details"}</span>
           </DialogTitle>
         </DialogHeader>

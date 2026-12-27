@@ -69,6 +69,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `menu-shift-check.mjs`: VIS-45, opening a menu or a dialog moves nothing and the page behind does not scroll. Own backend.
 - `roles-page-check.mjs`: SET-45, what a listener, an editor and an admin see, at computer and phone width. Own backends.
 - `nav-history-check.mjs`: NAV-1 to NAV-6, Back, Forward and reload around the editor, a review, old addresses and phone sheets, at computer and phone width. Own backend. Chromium, `BROWSER=firefox`.
+- `window-size-check.mjs`: VIS-47, windows keep their place and size between tabs, pages and searches. Own backend.
 - `desktop-tray-check.mjs [folder for screenshots]`: DSK-25, Keep Playing When Closed: hiding, the small player, the icon, Quit. `xvfb-run -a dbus-run-session node ...`; no real system bar is needed.
 - `desktop-unsaved-check.mjs`: NAV-6 in the desktop app, closing the window with unsaved changes asks. `xvfb-run -a node ...`, needs Electron in `desktop/node_modules`.
 - `lib-21-default-sort.mjs`: LIB-21, the default sort puts new and newly edited tracks first. Own backend.

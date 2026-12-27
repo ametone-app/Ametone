@@ -163,6 +163,8 @@ async function run(phone) {
   check(/The match is 30 seconds longer/.test(await win.innerText()) && size === await box(), `${tag}: Check says why, the window keeps its size`);
   await win.getByRole("tab", { name: /Good/ }).click();
   await win.getByRole("button", { name: `Open ${b}` }).click();
+  await sleep(300);
+  check(size === await box(), `${tag}: a song opened from the list: the window keeps its size (${size}, ${await box()})`);
   await row("Year").getByRole("button", { name: "Use Year" }).click();
   await button(/^Use \d+$/).click();
   await win.getByRole("tab").first().waitFor();

@@ -9,6 +9,11 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+## [2026.12.33] - 2026-12-27
+
+### Fixed
+- Windows no longer change their size while you use them: New Playlist and its rule pages, New Shared List and Pick Tracks, Add Tracks, Keep Offline, Copy Metadata, and Search Details for several songs.
+
 ## [2026.12.32] - 2026-12-27
 
 ### Fixed

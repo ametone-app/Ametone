@@ -21,7 +21,7 @@ interface Props {
   items: LibraryItem[];
   filters: PlaylistFilter[];
   sort: PlaylistSort;
-  /** The form's height: the page is as high, or higher when it needs the room, and keeps that while it is used. */
+  /** The form's height: the page has the same, so the window never changes its size. */
   height: number;
   onBack: () => void;
   onDone: (filters: PlaylistFilter[], sort: PlaylistSort) => void;
@@ -96,7 +96,7 @@ export function RulesPage({ page, items, filters, sort, height, onBack, onDone }
 
   return (
     <form
-      className="flex min-w-0 flex-col gap-3" style={{ height: `max(${height}px, min(32rem, 100dvh - 11rem))` }}
+      className="flex min-w-0 flex-col gap-3" style={{ height }}
       onSubmit={(e) => {
         e.preventDefault();
         if (next) onDone(next.filters, next.sort);

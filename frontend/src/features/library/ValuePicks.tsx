@@ -30,7 +30,7 @@ export function ValuePicks({ items, field, values, onChange }: { items: LibraryI
         key={round} size="sm" value={values} onChange={(v) => { onChange(v); setTyped(""); }} suggest={listen} suggestOnEmpty debounceMs={0} commitOnBlur={false} placeholder="Type or pick…"
         normalize={(v) => all.find((f) => low(f.value) === low(v))?.value ?? v.trim()}
       />
-      <ul aria-label="Values in the library" className="m-0 flex min-h-32 min-w-0 flex-1 list-none flex-col divide-y divide-border overflow-y-auto overscroll-contain rounded-ui border border-border px-3 py-0">
+      <ul aria-label="Values in the library" className="m-0 flex min-h-11 min-w-0 flex-1 list-none flex-col divide-y divide-border overflow-y-auto overscroll-contain rounded-ui border border-border px-3 py-0">
         {hits.slice(0, SHOWN).map((f) => (
           <li key={f.value}>
             <label className="flex min-h-11 min-w-0 cursor-pointer items-center gap-3 text-sm">
