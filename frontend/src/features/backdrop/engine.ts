@@ -50,6 +50,8 @@ export class BackdropEngine {
   /** Shown on screen. Hidden (screen off, app in the background), nothing is drawn at all: frames the screen does
    *  not take piled up in Android's WebView, several GB in seconds (the app was killed). */
   private visible = true;
+  /** A sheet moves over it (app/sheetMotion.ts): it stands still that long. */
+  private resting = false;
   private pauseLoop: (() => void) | null = null;
   private resumeLoop: (() => void) | null = null;
   private stopLoop: (() => void) | null = null;
@@ -69,7 +71,14 @@ export class BackdropEngine {
     if (v === this.visible) return;
     this.visible = v;
     if (v) this.still?.();
-    if (v) this.resumeLoop?.();
+    this.runOrRest();
+  }
+  setResting(r: boolean) {
+    this.resting = r;
+    this.runOrRest();
+  }
+  private runOrRest() {
+    if (this.visible && !this.resting) this.resumeLoop?.();
     else this.pauseLoop?.();
   }
   setPalette(target: Rgb[]) {
@@ -226,7 +235,7 @@ export class BackdropEngine {
       prev = last = performance.now(); // no catching up on the time away
       schedule();
     };
-    if (this.visible) this.resumeLoop();
+    this.runOrRest();
     this.stopLoop = () => {
       this.pauseLoop?.();
       offHit();

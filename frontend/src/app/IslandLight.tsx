@@ -4,9 +4,10 @@ import { useReaction } from "@/features/backdrop/prefs";
 import { usePlayer } from "@/stores/playerStore";
 import { useIslandLight } from "./islandLightPref";
 import { calm } from "./performance";
+import { sheetMoving } from "./sheetMotion";
 
 /** How bright the light is between beats, and what a beat adds at the usual Reaction. */
-const BEAT = { gentle: [0.5, 0.28], strong: [0.25, 0.75] } as const;
+const REST = 0.5, BEAT = 0.28;
 const USUAL = 0.7;
 const RISE_S = 0.03; // up to a beat's height; music.jolt fades by itself
 
@@ -17,7 +18,7 @@ export function IslandLight({ moves }: { moves: boolean }) {
   const playing = usePlayer((s) => s.playing);
   const el = useRef<HTMLSpanElement>(null);
   const reaction = useReaction();
-  const beat = moves && playing && reaction > 0 && (light === "gentle" || light === "strong") ? BEAT[light] : null;
+  const beat = moves && playing && reaction > 0 && light === "beat";
   useEffect(() => {
     if (!beat || calm()) return;
     let raf = 0, last = performance.now(), at = 0, drawn = -1;
@@ -26,8 +27,8 @@ export function IslandLight({ moves }: { moves: boolean }) {
       last = now;
       stepMusic();
       at = to > at ? at + (to - at) * (1 - Math.exp(-dt / RISE_S)) : to;
-      const o = Math.round(Math.min(1, beat[0] + (beat[1] * at * reaction) / USUAL) * 100) / 100;
-      if (o !== drawn && el.current) el.current.style.opacity = String((drawn = o));
+      const o = Math.round(Math.min(1, REST + (BEAT * at * reaction) / USUAL) * 100) / 100;
+      if (o !== drawn && el.current && !sheetMoving()) el.current.style.opacity = String((drawn = o));
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);

@@ -26,6 +26,7 @@ Committing and releasing
 - Release only on the owner's word: signed tag, simple summary. Publishing it moves the `latest` branch and the Docker `latest` tag.
 - A change of a backend route needs a restart of the owner's server: say so.
 - Android changes are tested on Waydroid and the APK installed there right away.
+- Everything that moves stays smooth (VIS-50): new or changed motion is measured for missed frames, on a real phone before a release.
 - Headless browser runs are short, small and few at a time (limited RAM).
 
 Writing
@@ -77,6 +78,7 @@ Routing is a small local hash router (`#/download`, `#/library`, `#/settings`).
 - Menus (LIB-73): on a phone every one is the sheet in `features/library/MenuSheet.tsx`; a new menu is a `MenuButton` with a `sheet` model (`trackSheet.tsx`, `playlistMenu.tsx`, `browse/FacetMenu.tsx`, `sharedSheet` in `features/share/actions.tsx`) and its computer list as children. Guard: `frontend/tests/menu-sheet-check.mjs`.
 - Search Details and History (LIB-75, LIB-76): `features/details/` (`plan.ts` what each row does, `SearchTab.tsx`, `FromLibrary.tsx` the same rows from a track of the library (IMP-94), `HistoryTab.tsx`, `take.ts` and `bringBack.ts` into the editor or a track, `many/` the list of several and its pill, `window.ts` opens it), `api/details.ts`; server `details/` (`sources.py`, `web.py` one queue per source, `find.py`, `pending.py`), `routes/details.py`, `history.py` (every edit goes through `store.apply_metadata_edit`, which notes it; `how` names a tool). Guards: `backend/tests/details_check.py`, `frontend/tests/details-check.mjs`.
 - Adjust (LIB-77): `features/picture/` (`AdjustPicture.tsx` `adjustPicture()` opens it, `whole.ts` `choosePicture` for a chosen file and `keepWhole` after its save, `cut.ts`), `api/pictures.ts`, server `adjusted.py`, `routes/pictures.py`; a new place where a picture can be changed uses these. Guard: `frontend/tests/adjust-check.mjs`.
+- While a sheet or dialog moves, what moves behind it rests (PLY-70): `app/sheetMotion.ts` (`onSheetMotion`, `sheetMoving()`, `html[data-sheet-moving]`); new motion behind sheets asks it. The first sheet is prepared by `app/warmSheets.ts` (PLY-69).
 - Sheets let go in a swipe (PLY-68): `app/sheetFling.ts`, for every library Drawer. Guard: `frontend/tests/sheet-swipe-check.mjs`.
 - Browse groups without tracks (LIB-74): `browse/keptGroups.ts`, `GroupDialog.tsx`, server `store.kept_facets` and `GET|PUT /facets/kept`. Guard: `backend/tests/kept_groups_check.py`.
 - Dynamic playlists (LIB-78 to LIB-80): `PlaylistForm.tsx` holds the rules and what is open, `DynamicRules.tsx` the lines, `RulesPage.tsx` one opened, `RuleFields.tsx` / `ValuePicks.tsx` a rule, `ruleDraft.ts` typed text to a rule, `rules.ts` / `filter.ts` the matching; the server's copy is `shares.dynamic` (keep the two in step). Any rule, minutes and Random live in the playlist's `sort`.

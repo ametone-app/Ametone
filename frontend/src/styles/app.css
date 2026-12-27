@@ -38,6 +38,7 @@ html[data-player-island] .island-cover { width: 2.75rem; height: 2.75rem; }
   box-shadow: 0 0 26px 3px color-mix(in oklab, var(--color-primary) 60%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) { .island-light[data-light="breathe"] { animation: island-breathe 5s ease-in-out infinite alternate; } }
+html[data-sheet-moving] .island-light { animation-play-state: paused; }
 @keyframes island-breathe { from { opacity: 0.4; } to { opacity: 0.8; } }
 /* The desktop now-playing panel is fixed on the right; keep the view's content clear of it (the attribute is only set
    while the panel shows, which follows Interface Size: PlayerChrome). */

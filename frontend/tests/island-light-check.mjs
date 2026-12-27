@@ -22,7 +22,8 @@ try {
       await ctx.addInitScript((light) => {
         localStorage.setItem("ametone.shared", "off");
         localStorage.setItem("ametone.stories.seen", new Date().toLocaleDateString("en-CA"));
-        if (light) localStorage.setItem("ametone.islandLight", light);
+        if (light === "full") localStorage.setItem("ametone.backdrop", JSON.stringify({ look: "fog", reaction: { fog: 1 } }));
+        else if (light) localStorage.setItem("ametone.islandLight", light);
       }, light);
       const p = await ctx.newPage();
       p.setDefaultTimeout(9000);
@@ -41,7 +42,7 @@ try {
     });
     const gentle = await open(null);
     const g = await watch(gentle), box = await gentle.evaluate(() => { const a = document.querySelector(".island").getBoundingClientRect(), b = document.querySelector(".island-light").getBoundingClientRect(); return [b.x - a.x, b.y - a.y, b.right - a.right, b.bottom - a.bottom]; });
-    check(span(g) > 0.1 && span(g) <= 0.3 && Math.min(...g) >= 0.49, `${name}: Gentle Beat is the default and goes with the song (${Math.min(...g)} to ${Math.max(...g)})`);
+    check(span(g) > 0.1 && span(g) <= 0.3 && Math.min(...g) >= 0.49, `${name}: Beat is the default and goes with the song (${Math.min(...g)} to ${Math.max(...g)})`);
     check(box.every((d) => Math.abs(d) < 0.6), `${name}: the light lies on the island's edge (${box})`);
     check(await gentle.evaluate(() => getComputedStyle(document.querySelector('[data-testid="mini-progress"]').parentElement).overflow) === "hidden", `${name}: the position behind the content is cut to the corners`);
     if (out) await gentle.screenshot({ path: `${out}/light-${name}.png` });
@@ -58,11 +59,11 @@ try {
     await sleep(500);
     await pick.click();
     await gentle.getByRole("option").first().waitFor();
-    check((await gentle.getByRole("option").allTextContents()).join() === "Off,Still,Breathing,Gentle Beat,Strong Beat", `${name}: five choices`);
+    check((await gentle.getByRole("option").allTextContents()).join() === "Off,Still,Breathing,Beat", `${name}: four choices`);
     await gentle.getByRole("option", { name: "Off", exact: true }).click();
     check(await gentle.locator(".island-light").count() === 0, `${name}: Off, no light`);
     await pick.click();
-    await gentle.getByRole("option", { name: "Strong Beat" }).click();
+    await gentle.getByRole("option", { name: "Beat", exact: true }).click();
     if (out) { await pick.scrollIntoViewIfNeeded(); await gentle.screenshot({ path: `${out}/light-settings-${name}.png` }); }
     const slide = gentle.getByRole("slider", { name: "Reaction" });
     check(await slide.count() === 1 && await slide.isEnabled(), `${name}: one Reaction for the background and the light`);
@@ -77,14 +78,24 @@ try {
     await gentle.getByRole("switch", { name: "Performance Mode" }).click();
     check(await gentle.locator(".island-light").count() === 0 && /Off/.test(await pick.textContent()) && await pick.evaluate((e) => !!e.closest("[inert]")), `${name}: Performance Mode locks it to Off`);
     await gentle.getByRole("switch", { name: "Performance Mode" }).click();
-    check(/Strong Beat/.test(await pick.textContent()) && await gentle.locator(".island-light").count() === 1, `${name}: and the choice comes back`);
+    check(/Beat/.test(await pick.textContent()) && await gentle.locator(".island-light").count() === 1, `${name}: and the choice comes back`);
     await gentle.context().close();
+    const under = await open("beat"), rests = await under.evaluate(async () => {
+      const own = (await ametoneBackdropReport()).drawn.at(-1); let from = 0, to = 0;
+      new MutationObserver(() => { const now = performance.timeOrigin + performance.now(); if (document.documentElement.hasAttribute("data-sheet-moving")) from ||= now; else to ||= now; }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-sheet-moving"] });
+      document.querySelector('.island [aria-label="Open Player"]').click();
+      await new Promise((r) => setTimeout(r, 1500));
+      const d = (await ametoneBackdropReport()).drawn;
+      return { own, ms: to - from, during: d.filter((t) => t > from + 30 && t < to).length, after: d.filter((t) => t > to).length };
+    });
+    check(rests.ms > 100 && rests.ms < 1100 && rests.during === 0 && rests.after > 5, `${name}: the background rests while the player rises, then goes on (${JSON.stringify(rests)})`);
+    await under.context().close();
     const rest = [];
-    for (const l of ["still", "breathe", "strong"]) { const p = await open(l); rest.push(await watch(p)); await p.context().close(); }
+    for (const l of ["still", "breathe", "full"]) { const p = await open(l); rest.push(await watch(p)); await p.context().close(); }
     check(span(rest[0]) === 0 && rest[0][0] === 0.6, `${name}: Still`);
     check(span(rest[1]) > 0.05, `${name}: Breathing moves (${span(rest[1]).toFixed(2)})`);
-    check(span(rest[2]) > 0.3, `${name}: Strong Beat moves more (${span(rest[2]).toFixed(2)})`);
-    const less = await open("strong", { reducedMotion: "reduce" }), v = await watch(less);
+    check(span(rest[2]) > span(g) + 0.03, `${name}: with Reaction at 100 % it moves more (${span(rest[2]).toFixed(2)})`);
+    const less = await open("beat", { reducedMotion: "reduce" }), v = await watch(less);
     check(span(v) === 0 && v[0] > 0, `${name}: with reduced motion it stands still (${v[0]})`);
     await less.context().close();
   }));

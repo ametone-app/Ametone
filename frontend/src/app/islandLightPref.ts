@@ -2,16 +2,16 @@
 import { create } from "zustand";
 import { usePerformance } from "./performance";
 
-export const LIGHTS = ["off", "still", "breathe", "gentle", "strong"] as const;
+export const LIGHTS = ["off", "still", "breathe", "beat"] as const;
 export type Light = (typeof LIGHTS)[number];
 
 const KEY = "ametone.islandLight";
 function read(): Light {
   try {
     const v = localStorage.getItem(KEY) as Light;
-    return LIGHTS.includes(v) ? v : "gentle";
+    return LIGHTS.includes(v) ? v : "beat";
   } catch {
-    return "gentle";
+    return "beat";
   }
 }
 

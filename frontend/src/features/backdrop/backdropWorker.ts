@@ -16,6 +16,8 @@ export type ToWorker =
   | { type: "focus"; focused: boolean }
   /** On screen or not (screen off, app in the background): hidden, nothing is drawn. */
   | { type: "visible"; visible: boolean }
+  /** A sheet moves over the page: the backdrop stands still meanwhile. */
+  | { type: "rest"; resting: boolean }
   /** The player at `t` seconds, playing or not, as of `at` (ms since the epoch, performance.timeOrigin based). */
   | { type: "clock"; t: number; playing: boolean; at: number }
   | { type: "analysis"; analysis: Analysis | null }
@@ -65,6 +67,9 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
       break;
     case "visible":
       engine.setVisible(m.visible);
+      break;
+    case "rest":
+      engine.setResting(m.resting);
       break;
     case "clock":
       clock = { t: m.t, playing: m.playing, at: m.at };
