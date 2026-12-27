@@ -80,16 +80,6 @@ try {
     await gentle.getByRole("switch", { name: "Performance Mode" }).click();
     check(/Beat/.test(await pick.textContent()) && await gentle.locator(".island-light").count() === 1, `${name}: and the choice comes back`);
     await gentle.context().close();
-    const under = await open("beat"), rests = await under.evaluate(async () => {
-      const own = (await ametoneBackdropReport()).drawn.at(-1); let from = 0, to = 0;
-      new MutationObserver(() => { const now = performance.timeOrigin + performance.now(); if (document.documentElement.hasAttribute("data-sheet-moving")) from ||= now; else to ||= now; }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-sheet-moving"] });
-      document.querySelector('.island [aria-label="Open Player"]').click();
-      await new Promise((r) => setTimeout(r, 1500));
-      const d = (await ametoneBackdropReport()).drawn;
-      return { own, ms: to - from, during: d.filter((t) => t > from + 30 && t < to).length, after: d.filter((t) => t > to).length };
-    });
-    check(rests.ms > 100 && rests.ms < 1100 && rests.during === 0 && rests.after > 5, `${name}: the background rests while the player rises, then goes on (${JSON.stringify(rests)})`);
-    await under.context().close();
     const rest = [];
     for (const l of ["still", "breathe", "full"]) { const p = await open(l); rest.push(await watch(p)); await p.context().close(); }
     check(span(rest[0]) === 0 && rest[0][0] === 0.6, `${name}: Still`);

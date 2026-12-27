@@ -1,7 +1,6 @@
 // A bottom sheet let go in a quick swipe keeps the finger's speed on its way out, and what the close changes on the page
 // waits until it is gone. Local fix until my-you-eye's Drawer does it (its close starts from a standstill).
 import { calm } from "./performance";
-import { sheetMovesFor } from "./sheetMotion";
 
 const CLOSE_PX = 96, FLICK_PX = 24, FLICK_SPEED = 0.6; // as the Drawer decides (px, px, px per ms)
 const RECENT_MS = 80;
@@ -26,7 +25,6 @@ function fling(e: PointerEvent, sheet: HTMLElement, d: NonNullable<typeof drag>)
   const both = back?.dataset.state ? [sheet, back] : [sheet];
   const run = sheet.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${sheet.offsetHeight}px)` }], how);
   const fade = both[1]?.animate([{ opacity: 1 }, { opacity: 0 }], how);
-  sheetMovesFor(how.duration + 60);
   // From now, not from the first painted frame, which a large picture (Study's) holds up.
   for (const a of [run, fade]) if (a) a.startTime = document.timeline.currentTime;
   e.stopPropagation(); // the Drawer hears it once the sheet is gone

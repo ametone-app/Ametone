@@ -9,6 +9,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+## [2026.12.35] - 2026-12-27
+
 ### Added
 - Island Light in Settings › Display: a light in the app's colour around the small player, so it stands out from the page. Off, Still, Breathing or Beat (the default); the beats are the song's own.
 - Music Only for the Internet Archive, the same tick as in This Phone: untick it to find audiobooks, radio and lectures too. Only openly licensed items are offered, as before.
@@ -18,8 +20,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - The button in Import's empty search field, which opens the source's website, is a globe and always there: grey when a source names no website.
 
 ### Fixed
-- The capsule under the top bar no longer flashes in its colour when it closes: the colour comes back at the end.
-- Menus, dialogs and the player come up and close more smoothly on phones: the moving background rests for that moment. The first one after a start is smoother too.
+- The capsule under the top bar no longer flashes in its colour when it closes, and its line no longer vanishes for a moment.
+- The first menu or player opened after a start comes up more smoothly.
 
 ## [2026.12.34] - 2026-12-27
 

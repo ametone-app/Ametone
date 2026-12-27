@@ -3,7 +3,6 @@
 import { LOW_MEMORY } from "@/app/lowMemory";
 import { useEffect, useRef, type RefObject } from "react";
 import { useIdle } from "@/util/idle";
-import { onSheetMotion } from "@/app/sheetMotion";
 import { isPhoneUi } from "@/app/uiScale";
 import { allAudio, getAudio } from "@/features/player/engine";
 import { usePlayer } from "@/stores/playerStore";
@@ -69,7 +68,6 @@ function post(m: ToWorker, transfer: Transferable[] = []) {
   else if (m.type === "size") e.resize(m.w, m.h, m.dpr, m.low);
   else if (m.type === "focus") e.setFocus(m.focused);
   else if (m.type === "visible") e.setVisible(m.visible);
-  else if (m.type === "rest") e.setResting(m.resting);
   else if (m.type === "stop") e.stop();
 }
 
@@ -172,7 +170,6 @@ export function useBackdropLoop(refs: Refs, prefs: BackdropPrefs, rain: { streak
       removeEventListener("pageshow", visible);
     };
   }, []);
-  useEffect(() => onSheetMotion((resting) => post({ type: "rest", resting })), []);
   useEffect(() => {
     if (!offThread) return;
     const p = () => live.current;
