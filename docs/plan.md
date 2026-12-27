@@ -355,7 +355,9 @@ Left out, not decided: a line "What are you working on?" with subjects, and roun
   - Custom Tags in the editor: the heading, and Add becomes a + in line with the × buttons; From Library keeps its words.
   - Rules and Order of a dynamic playlist: the headings; Start From… keeps its words.
   - Now, Waiting and Not Imported in the panel of a running import.
-  - Not decided: Kept Offline and Signed-In Devices in Settings.
+  - Settings › Plugins: "Installed" above the installed plugins, also when there are none; Add Plugin stays a setting.
+  - Settings › Kept Offline: the heading, Add becomes a + in line with the × buttons, and the line under the title goes. A row whose tracks wait says for what ("5 waiting for Wi-Fi").
+  - Not decided: Proxies (a + beside Check Now in place of Add Proxy), Signed-In Devices (without "Most recent first."), and a pill under the top bar while kept tracks download (last in the order of NTC-02; not for automatic copies, not while they only wait).
 
 ## Later
 
