@@ -48,12 +48,12 @@ async function run(phone) {
   await p.getByRole("button", { name: "More actions for Song 0" }).click();
   if (phone) {
     const s = await read();
-    check(s.red === "Delete" && s.redRight < 24 && same(s.big, ["Play Next", "Add to Queue", "Favorite", "Add To"]) && s.bigLowest && s.inside && !s.cut, `${tag}: a song: red button at the right, the four big ones lowest (${s.big})`);
+    check(s.red === "Delete" && s.redRight < 24 && same(s.big, ["Add To", "Play Next", "Add to Queue", "Favorite"]) && s.bigLowest && s.inside && !s.cut, `${tag}: a song: red button at the right, the four big ones lowest (${s.big})`);
     check(s.boxes[0] === "Move to Unresolved" && s.boxes.at(-1) === "Select", `${tag}: the rarest first, Select last (${s.boxes})`);
     await sheet.getByRole("button", { name: "Select" }).click();
     await p.getByRole("button", { name: "Actions", exact: true }).click();
     const a = await read();
-    check(a.red === "Move to Trash" && same(a.big, ["Play Next", "Add to Queue", "Favorite", "Add To"]) && a.boxes.at(-1) === "Select All", `${tag}: the selection has the same sheet (${a.boxes})`);
+    check(a.red === "Move to Trash" && same(a.big, ["Add To", "Play Next", "Add to Queue", "Favorite"]) && a.boxes.at(-1) === "Select All", `${tag}: the selection has the same sheet (${a.boxes})`);
     await sheet.getByRole("button", { name: "Select All" }).click();
     await p.getByText("3 Selected").waitFor();
     await p.getByRole("button", { name: "Actions", exact: true }).click();

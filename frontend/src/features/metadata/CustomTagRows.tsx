@@ -43,21 +43,21 @@ export function Row({ row, onUpdate, onRemove }: RowProps) {
 interface Props extends Pick<RowProps, "onUpdate" | "onRemove"> {
   rows: readonly TagRow[];
   onAdd: () => void;
-  /** Shows the "Copy from…" button when given. */
-  onCopyFrom?: () => void;
+  /** Shows the "From Library" button when given. */
+  onFromLibrary?: () => void;
 }
 
-/** Divider, "Custom tags" heading with Copy from… / + Add on the same line, then one box per tag: key (33%) | values | remove. */
-export function CustomTagRows({ rows, onAdd, onUpdate, onRemove, onCopyFrom }: Props) {
+/** Divider, "Custom tags" heading with From Library / + Add on the same line, then one box per tag: key (33%) | values | remove. */
+export function CustomTagRows({ rows, onAdd, onUpdate, onRemove, onFromLibrary }: Props) {
   return (
     <section aria-label="Custom tags" className="flex min-w-0 flex-col gap-3">
       <Separator />
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <h3 className="m-0 text-sm font-semibold">Custom Tags</h3>
         <div className="flex items-center gap-2">
-          {onCopyFrom && (
-            <Button type="button" variant="secondary" size="sm" onClick={onCopyFrom}>
-              <Copy aria-hidden /> Copy from…
+          {onFromLibrary && (
+            <Button type="button" variant="secondary" size="sm" onClick={onFromLibrary}>
+              <Copy aria-hidden /> From Library
             </Button>
           )}
           <Button type="button" variant="secondary" size="sm" onClick={onAdd}>

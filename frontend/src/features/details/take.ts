@@ -21,11 +21,14 @@ export function intoCard(now: Mine) {
   m.patch({ title: now.title, subtitle: now.subtitle, artists: now.artists, albums: now.albums, genres: now.genres, year: now.year, tags });
 }
 
-/** The editor's card filled; its own Save saves. */
-export async function takeIntoEditor(rows: DetailRow[]): Promise<boolean> {
+/** The editor's card filled; its own Save saves. `picture`: where a ticked picture comes from, when not from a source. */
+export async function takeIntoEditor(rows: DetailRow[], picture?: () => Promise<{ base64: string; dataUrl: string }>): Promise<boolean> {
   const cid = coverOf(rows);
   try {
-    if (cid) {
+    if (cid && picture) {
+      const p = await picture();
+      useMeta.getState().patch({ thumbSrc: p.dataUrl, thumbBase64: p.base64 });
+    } else if (cid) {
       const b64 = await foundCover(cid);
       useMeta.getState().patch({ thumbSrc: `data:image/jpeg;base64,${b64}`, thumbBase64: b64 });
     }

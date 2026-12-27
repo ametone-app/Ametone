@@ -9,6 +9,13 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Changed
+- Copy from… is now From Library. Choose one of your tracks, then pick which of its details to take, one by one or with Fill Empty, Fill and Add or Replace, as in Search Details. Before, it replaced artists, albums, genres, year and all custom tags at once.
+- On a phone, the big buttons in a track's menu are now Add, Next, Queue, Favorite, with Favorite at the right end. The menu for several selected tracks has the same order.
+
+### Fixed
+- Stats: the calendar no longer flashes as one large coloured block when the tab is opened again.
+
 ## [2026.12.33] - 2026-12-27
 
 ### Fixed

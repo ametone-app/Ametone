@@ -12,12 +12,12 @@ const valueText = (r: DetailRow, i = r.at) => {
 const yours = (r: DetailRow) => r.mine.join(", ");
 
 /** The second line: what the tick does, else what you have, and who says it. */
-function Under({ r }: { r: DetailRow }) {
-  const by = r.answers[r.at]?.s.join(", ");
-  if (!by) return <>Not in any source</>;
+function Under({ r, track }: { r: DetailRow; track?: boolean }) {
+  const a = r.answers[r.at], by = a?.s.join(", ");
+  if (!a) return <>{track ? "Not in that track" : "Not in any source"}</>;
   if (r.same) return <>Same as yours</>;
-  if (r.on) return <><span className="font-medium text-primary">{r.does === "Fills" ? "Fills" : `${r.does} ${yours(r)}`}</span> · {by}</>;
-  return <>{r.mine.length ? `Yours: ${yours(r)} · ` : ""}{by}</>;
+  if (r.on) return <><span className="font-medium text-primary">{r.does === "Fills" ? "Fills" : `${r.does} ${yours(r)}`}</span>{by && ` · ${by}`}</>;
+  return <>{[r.mine.length || !by ? `Yours: ${yours(r) || "Empty"}` : "", by].filter(Boolean).join(" · ")}</>;
 }
 
 /** A tag's name: one of yours, the source's, or a new one typed in place. */
@@ -55,28 +55,30 @@ interface Props {
   rows: DetailRow[];
   /** Sources are still being asked: a row without an answer waits, and other answers may still join. */
   busy?: boolean;
+  /** The details of one track of the library: one answer each, tags under their own names. */
+  track?: boolean;
   /** Your library's tag names. */
   keys: readonly string[];
   onChoose: (field: string, c: DetailChoice) => void;
   onName: (field: string, name: string) => void;
 }
 
-function Row({ r, busy, keys, onChoose, onName }: Omit<Props, "rows"> & { r: DetailRow }) {
+function Row({ r, busy, track, keys, onChoose, onName }: Omit<Props, "rows"> & { r: DetailRow }) {
   const none = r.answers.length === 0, pic = r.field === "Cover" ? r.answers[r.at]?.thumb : undefined;
   return (
     <li data-detail={r.field} className="flex min-h-12 min-w-0 items-center gap-2 border-b border-border-subtle pl-3 last:border-0">
-      {r.tag ? <TagName r={r} keys={keys} onName={(n) => onName(r.field, n)} /> : <span className="w-20 shrink-0 text-xs text-muted @md:w-28">{r.name}</span>}
+      {r.tag && !track ? <TagName r={r} keys={keys} onName={(n) => onName(r.field, n)} /> : <span className="w-20 shrink-0 truncate text-xs text-muted @md:w-28">{r.name}</span>}
       <span className="flex min-w-0 flex-1 items-center gap-3 py-1.5">
         {pic && <Image src={pic} alt="" aspect="square" radius="sm" className="size-8 shrink-0" />}
         {none && busy
           ? <Skeleton shape="rect" className="h-3 w-40 max-w-full rounded-ui-sm" />
-          : <Two a={<span className={r.same || none ? "text-muted" : ""}>{none ? yours(r) || "Empty" : valueText(r)}</span>} b={<Under r={r} />} />}
+          : <Two a={<span className={r.same || none ? "text-muted" : ""}>{none ? yours(r) || "Empty" : valueText(r)}</span>} b={<Under r={r} track={track} />} />}
       </span>
-      <OptionList
+      {!track && <OptionList
         label={`Answers for ${r.name}`}
         options={r.answers.map((a, i) => ({ key: String(i), a: valueText(r, i), b: a.s.join(", "), on: i === r.at, onSelect: () => onChoose(r.field, { at: i }) }))}
         trigger={<Button type="button" variant="ghost" size="icon-sm" disabled={busy || r.answers.length < 2} aria-label={`Other answers for ${r.name}`} className="shrink-0"><ChevronDown aria-hidden /></Button>}
-      />
+      />}
       <Button
         type="button" variant="ghost" size="icon-sm" disabled={none || r.same} aria-pressed={r.on} aria-label={`Use ${r.name}`} className="shrink-0"
         onClick={() => onChoose(r.field, { on: !r.on })}

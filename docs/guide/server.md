@@ -233,6 +233,8 @@ Cover Art Archive and Wikidata. No account or key is needed; the server needs in
 
 - **One song**: Search on the Metadata card while you import or edit, or Search Details in a song's menu. Pick what you
   want with +, or change Fill Empty to Fill and Add or Replace to take more at once. Nothing changes before Save.
+- **From your own library**: From Library, beside Custom Tags, copies details from another of your tracks. Choose the track,
+  then pick in the same way. Cover, Title and Subtitle are only taken when you press their +.
 - **Many songs**: pick them in the library, then Actions › Search Details. The search goes on with the app closed. Good
   matches are ticked, doubtful ones wait under Check, and all of it waits until you press Save or Discard.
 - **What is sent**: the title, subtitle and artist of the songs you search for, or the words you type, and the name,

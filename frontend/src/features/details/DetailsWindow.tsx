@@ -9,6 +9,7 @@ import { usePreview } from "@/stores/previewStore";
 import { useBackToClose } from "@/util/useBackToClose";
 import { bringBack, inEditor, valueIsNow } from "./bringBack";
 import { pictureData, useCoverSize } from "./coverSize";
+import { FromLibrary } from "./FromLibrary";
 import { HistoryTab } from "./HistoryTab";
 import type { HistoryChange } from "./historyText";
 import { ManyDialog } from "./many/ManyDialog";
@@ -22,6 +23,7 @@ export function DetailsWindow() {
   const open = useDetailsWindow((s) => s.open);
   if (!open) return null;
   if (open.kind === "many") return <ManyDialog />;
+  if (open.kind === "library") return <FromLibrary />;
   return open.kind === "editor" ? <Editor tab={open.tab} /> : <Track item={open.item} tab={open.tab} />;
 }
 

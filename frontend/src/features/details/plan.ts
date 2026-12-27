@@ -81,8 +81,8 @@ const holds = (mine: string[], v: string[], whole: boolean) => {
   return v.length > 0 && v.every((x) => have.has(plainly(x))) && (!whole || mine.length === v.length);
 };
 
-/** The window's rows: the card's seven always, then the tags a source knows. */
-export function rowsOf(found: DetailsFound | null, mine: Mine, listMode: FillMode, picks: SongChoices, names: Record<string, string>, keys: readonly string[]): DetailRow[] {
+/** The window's rows: the card's seven always, then the tags a source knows. `asked`: details no mode ticks by itself. */
+export function rowsOf(found: Pick<DetailsFound, "answers"> | null, mine: Mine, listMode: FillMode, picks: SongChoices, names: Record<string, string>, keys: readonly string[], asked?: ReadonlySet<string>): DetailRow[] {
   const mode = picks.mode ?? listMode, answers = found?.answers ?? {};
   const fields = [...CORE, ...Object.keys(answers).filter((f) => !(CORE as readonly string[]).includes(f))];
   return fields.map((field) => {
@@ -91,7 +91,7 @@ export function rowsOf(found: DetailsFound | null, mine: Mine, listMode: FillMod
     const all = answers[field] ?? [], at = Math.min(pick.at ?? 0, Math.max(0, all.length - 1)), a = all[at];
     const own = mineOf(mine, field, name), list = tag || LISTS.has(field);
     const same = !!a && (field === "Cover" ? !!a.same : holds(own, listOf(a.v), !list || mode === "replace"));
-    const wanted = pick.on ?? (own.length === 0 || mode === "replace" || (mode === "add" && list));
+    const wanted = pick.on ?? (!asked?.has(field) && (own.length === 0 || mode === "replace" || (mode === "add" && list)));
     const on = !!a && !same && wanted;
     return { field, name, tag, answers: all, at, mine: own, list, same, on, does: !on ? "" : own.length === 0 ? "Fills" : list && mode !== "replace" ? "Adds to" : "Replaces" };
   });

@@ -70,11 +70,15 @@ for (const [width, height, scale] of [[1600, 900, 1], [1280, 720, 1.25], [390, 8
   same(kept, await box(), "Keep Offline, nothing found");
 
   await go(`library/edit/${items[0].id}`);
-  await p.getByRole("button", { name: /Copy.*(from|metadata)/i }).first().click();
+  await p.getByRole("button", { name: "From Library" }).click();
   await win.getByText("Song 3", { exact: true }).waitFor();
   const copy = await box();
   await win.getByRole("textbox").fill("nothing");
-  same(copy, await box(), "Copy Metadata, nothing found");
+  same(copy, await box(), "Copy From Library, nothing found");
+  await win.getByRole("textbox").fill("Song 3");
+  await win.getByText("Song 3", { exact: true }).click();
+  await win.getByText("From this track").waitFor();
+  same(copy, await box(), "Copy From Library and its track");
   await ctx.close();
 }
 await browser.close();

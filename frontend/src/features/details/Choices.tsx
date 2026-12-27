@@ -40,11 +40,11 @@ const MODES: [FillMode, string, string][] = [
   ["fill", "Fill Empty", "What you have stays"], ["add", "Fill and Add", "Lists also get new values"], ["replace", "Replace", "The sources win"],
 ];
 
-/** What saving does with the ticked details. */
-export function ModeList({ mode, onChange, disabled }: { mode: FillMode; onChange: (m: FillMode) => void; disabled?: boolean }) {
+/** What saving does with the ticked details. `wins`: what Replace says when the details come from elsewhere. */
+export function ModeList({ mode, onChange, disabled, wins }: { mode: FillMode; onChange: (m: FillMode) => void; disabled?: boolean; wins?: string }) {
   return (
     <OptionList
-      label="What Saving Does" options={MODES.map(([k, a, b]) => ({ key: k, a, b, on: k === mode, onSelect: () => onChange(k) }))}
+      label="What Saving Does" options={MODES.map(([k, a, b]) => ({ key: k, a, b: k === "replace" && wins ? wins : b, on: k === mode, onSelect: () => onChange(k) }))}
       trigger={<Button type="button" variant="ghost" size="sm" disabled={disabled} className="-mr-1 ml-auto shrink-0">{MODES.find(([k]) => k === mode)![1]} <ChevronDown aria-hidden /></Button>}
     />
   );
