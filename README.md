@@ -19,7 +19,9 @@
 Ametone keeps your music as plain files in a folder you choose, and plays it on every browser, phone and computer you own, online or off.
 
 <p align="center">
-  <img src="docs/screenshots/loop.webp" alt="The Library, its background changing from moving lights to paintings while music plays" width="100%" />
+  <a href="https://www.youtube.com/watch?v=G78wf1KSApQ"><img src="docs/screenshots/loop.webp" alt="The Library, its background changing from moving lights to paintings while music plays" width="100%" /></a>
+  <br />
+  <a href="https://www.youtube.com/watch?v=G78wf1KSApQ">▶ Watch the full video</a> (2:50, with sound)
 </p>
 
 ## Quick Start

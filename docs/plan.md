@@ -4,10 +4,10 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 ## Open
 
-- [ ] **A README that shows what Ametone can do.**
+- [x] **A README that shows what Ametone can do.**
   - [x] The logo at the top moves: its three bars pulse like a playing track's. The app's icons stay still.
   - [x] At the top a silent loop of about 10 seconds, which plays by itself.
-  - [ ] The loop opens the full video, once the video has its address.
+  - [x] The loop opens the full video.
   - [x] The video: the real app, made with a showcase library of real, openly licensed songs and covers; never the owner's own library. 2 to 2½ minutes. The looks and pictures each play another of the listed songs; it ends on Take Our Time (Tollef), which plays through most of the video. The songs are downloaded by hand from ncs.io (3 a day, 20 signed in; its terms forbid automated downloads) and credited in the description. The loop in the README shows only openly licensed covers.
     - The showcase library: 56 openly licensed songs from 19 albums with their real covers (Nine Inch Nails, Broke For Free, Josh Woodward, Jahzzar, Chris Zabriskie, Revolution Void, Brad Sucks, Tours), with playlists, Shared lists, Shared with Me and pinned artists. All credited in the description.
     - The look of the app: Settings is shown once, for the first look (Fog). The next ones (Aurora, Bars) change in place by a cut, without the way back to Settings.
