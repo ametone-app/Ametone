@@ -26,6 +26,9 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - On a phone, the big buttons in a track's menu are now Add, Next, Queue, Favorite, with Favorite at the right end. The menu for several selected tracks has the same order.
 
 ### Fixed
+- Play On: after a computer left Standalone, it could take the music over in silence while the phone played on. The computer now plays and the phone stops.
+- Play on the headphones, the lock screen or the notification takes over the song another device plays. Before, the phone played its own last song at the same time.
+- After music moved to another device, the first one no longer shows Play for a few seconds while the music plays there.
 - On a TV and with the arrow keys, every button can be reached again, also the one inside the search field that opens a source's site.
 - Stats: the calendar no longer flashes as one large coloured block when the tab is opened again.
 

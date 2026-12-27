@@ -123,7 +123,9 @@ export async function onState(s: SharedState) {
   newest = s.now;
   offset = s.now - Date.now() / 1000;
   useShared.setState({ state: s, failed: false });
-  deviceListed(s.apart ?? []);
+  const drove = controlling();
+  deviceListed(s.apart ?? [], s.devices.map((d) => d.id));
+  if (drove && !controlling()) return; // its end has taken this state in
   if (controlling()) { // the player shows the controlled device; what happens here counts again afterwards
     first = false;
     joined = true;

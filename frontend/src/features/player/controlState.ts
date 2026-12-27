@@ -31,7 +31,11 @@ export function lastControlled(): string | null {
 /** The server has this track, so another device can play it: not one only on this phone, a link's or an opened file. */
 export const onOthersToo = (t: LibraryItem) => t.id > 0 && !t.file && !t.share;
 
-let listed: (apart: ApartDevice[]) => void = () => {};
+let listed: (apart: ApartDevice[]) => void = () => {}, joined: (devices: string[]) => void = () => {};
 /** The Standalone devices that are there now, with every state of the shared player. */
-export const onDevices = (fn: typeof listed) => void (listed = fn);
-export const deviceListed = (apart: ApartDevice[]) => listed(apart);
+export const onDevices = (fn: typeof listed, among: typeof joined) => { listed = fn; joined = among; };
+/** `devices`: those of the shared player. */
+export function deviceListed(apart: ApartDevice[], devices: string[]) {
+  joined(devices);
+  listed(apart);
+}

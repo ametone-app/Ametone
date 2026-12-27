@@ -92,6 +92,16 @@ function togglePlayHere() {
   }
 }
 
+/** Play on the headphones, the lock screen or the notification: the same way as a press here, and never a pause. */
+export function pressPlay() {
+  if (controlling() || !state().track) return togglePlay();
+  if ((needsTakeover() || borrowed()) && !handoverBusy()) return control(() => {}, true);
+  control(() => {
+    notePress();
+    softPlay(getAudio());
+  }, true);
+}
+
 /** Close the player: the sound stops, and the track, its list, the queue and the history are cleared. */
 export function closePlayer() {
   endControl(true); // the controlled device closes too

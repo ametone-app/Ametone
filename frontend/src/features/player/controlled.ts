@@ -71,6 +71,7 @@ function tellSoon(delay = 200) {
 }
 
 async function tell() {
+  if (!playsSeparately()) return void (watched = false);
   const p = usePlayer.getState(), el = getAudio(), list = p.list.flatMap((t) => keyOf(t) ?? []), sig = list.join(",");
   const withList = fullNext || sig !== lastList;
   lastList = sig;

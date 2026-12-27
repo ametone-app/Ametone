@@ -12,7 +12,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO = path.resolve(HERE, "../..");
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Test browsers stay out of the computer's media controls: its Play and Pause keys would reach them. */
 export async function loadPlaywright() {
+  process.env.DBUS_SESSION_BUS_ADDRESS = "disabled:";
   return import(process.env.PLAYWRIGHT ?? "/home/sakhund/Personal/Projects/Portfolio/node_modules/playwright/index.mjs");
 }
 

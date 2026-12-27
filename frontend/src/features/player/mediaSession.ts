@@ -1,14 +1,12 @@
 // The browser's media controls for library playback. `mediaOwner` decides between it and Import's preview: whoever plays
 // last sets its own details and handlers.
 import { trackCoverUrl, artistText, trackTitle, type LibraryItem } from "@/api";
-import { sessionHolds } from "@/app/sessionGate";
 import { getMediaOwner, setMediaOwner } from "@/util/mediaOwner";
 import { usePlayer } from "@/stores/playerStore";
 import { getAudio, seekAudio } from "./engine";
-import { previousOrRestart, seek, step, togglePlay } from "./playback";
+import { pressPlay, previousOrRestart, seek, step, togglePlay } from "./playback";
 import { controlling } from "./controlState";
-import { softPause, softPlay } from "./fade";
-import { notePress } from "./press";
+import { softPause } from "./fade";
 import { bindNative, nativeStop, nativeUpdate } from "./nativePlayback";
 import { noteUse } from "./idleStop";
 
@@ -52,11 +50,10 @@ export function updatePosition() {
 export function bindHandlers() {
   const el = () => getAudio(); // asked at each press: a crossfade swaps the element
   // The headset and the lock screen too press where the music is, also on a device controlled from here.
-  const play = () => { if (controlling()) return togglePlay(); if (sessionHolds(play)) return; notePress(); softPlay(el()); };
   const pause = () => (controlling() ? togglePlay() : softPause(el()));
   const goTo = (t: number) => (controlling() ? seek(t) : seekAudio(t));
   bindNative({
-    play,
+    play: pressPlay,
     pause,
     stop: pause,
     previous: previousOrRestart,
@@ -75,7 +72,7 @@ export function bindHandlers() {
       /* unsupported action */
     }
   };
-  set("play", play);
+  set("play", pressPlay);
   set("pause", pause);
   set("previoustrack", previousOrRestart);
   set("nexttrack", () => step(1));

@@ -5,7 +5,7 @@ import { toastError } from "@/app/toast";
 import { usePlayer, usePlayerTime } from "@/stores/playerStore";
 import { addSound, soundStarts, soundStops } from "@/app/sounds";
 import { getMediaOwner } from "@/util/mediaOwner";
-import { allAudio, disarmStat, getArmedStatId, getAudio, onAudio, soundsHere } from "./engine";
+import { allAudio, borrowed, disarmStat, getArmedStatId, getAudio, onAudio, soundsHere } from "./engine";
 import { fadeWindow, prepareCrossfade, requestFade, takeFadeRequest } from "./crossfade";
 import { claimSession, markPaused, updateMetadata, updatePosition } from "./mediaSession";
 import { hasNextAuto, setSleep, step, updateEverywhere } from "./playback";
@@ -47,6 +47,8 @@ export function initPlayer() {
   if (started) return;
   started = true;
   const patch = usePlayer.getState().patch;
+  /** What the sound here does to the player on screen: nothing while that shows another device's (PLY-45). */
+  const show: typeof patch = (p) => { if (!borrowed()) patch(p); };
   // The shared output (output.ts) opens on the first click or key anywhere, so its one-time cost never lands on Play.
   // With Crossfade on, both elements are routed then too (the fade needs them on the audio clock).
   const route = () => {
@@ -68,17 +70,18 @@ export function initPlayer() {
   onAudio("pause", () => {
     cutTail(); // a pause during a crossfade ends it
     restOutput();
-    patch({ playing: false });
+    show({ playing: false });
     soundStops("player");
     markPaused();
   });
-  onAudio("waiting", () => patch({ loading: true }));
+  onAudio("waiting", () => show({ loading: true }));
   onAudio("playing", () => {
-    patch({ loading: false });
+    show({ loading: false });
     listenPlaying();
   });
-  onAudio("canplay", () => patch({ loading: false }));
+  onAudio("canplay", () => show({ loading: false }));
   onAudio("loadedmetadata", (el) => {
+    if (borrowed()) return;
     if (el.paused) patch({ loading: false }); // a restored, paused track: Firefox fires no canplay until it plays
     usePlayerTime.setState({ duration: el.duration });
     updatePosition();
@@ -121,8 +124,8 @@ export function initPlayer() {
     else step(1, true);
   });
   onAudio("timeupdate", (el) => {
-    // Safety net: the shown play state follows the sound. Once the phone showed Paused while the track
-    // played on (cause still being looked for); a pause still fading out counts as paused, so it is never undone.
+    if (borrowed()) return;
+    // Safety net: the shown play state follows the sound; a pause still fading out counts as paused.
     const audible = audibleIntent(el);
     if (audible !== usePlayer.getState().playing && usePlayer.getState().track) patch({ playing: audible });
     if (!el.duration) return;

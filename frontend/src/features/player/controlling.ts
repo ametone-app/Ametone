@@ -5,7 +5,7 @@ import { GIVE_UP_AFTER, retrying } from "@/app/retry";
 import { toastInfo } from "@/app/toast";
 import { usePlayer, usePlayerTime, type PlayerState } from "@/stores/playerStore";
 import { controlling, lastControlled, onDevices, onOthersToo, setControlling } from "./controlState";
-import { borrowed, setBorrowed } from "./engine";
+import { borrowed, setBorrowed, soundsHere } from "./engine";
 import { sendTo } from "./send";
 import { findTrack, freeze, listOf, me, onState, settleHere, useShared } from "./shared";
 import { setSleep } from "./sleep";
@@ -31,6 +31,7 @@ export async function controlDevice(d: ApartDevice) {
   const moves = usePlayer.getState().playing;
   if (!(await sendTo(d.id, !moves)) || !d.controls) return;
   await settleHere();
+  if (soundsHere()) return; // Play was pressed here meanwhile
   begin(d);
   if (moves) usePlayer.getState().patch({ playing: true });
 }
@@ -165,6 +166,11 @@ function deviceSeen(apart: ApartDevice[]) {
   } else if (news && ready) back(id);
 }
 
+/** The controlled device left Standalone: it is one of the others again, and this player shows the shared one. */
+function deviceJoined(devices: string[]) {
+  if (devices.includes(controlling()?.id ?? "")) endControl();
+}
+
 /** The device controlled before is there again: this player shows it once more. */
 function back(id: string) {
   const d = useShared.getState().state?.apart?.find((x) => x.id === id && x.controls);
@@ -175,7 +181,7 @@ function back(id: string) {
 
 /** Once per page. */
 export function startControlling() {
-  onDevices(deviceSeen);
+  onDevices(deviceSeen, deviceJoined);
   if (waiting) setTimeout(() => { if (!controlling()) forgetControlled(); }, FORGET_MS);
   let wasConnected = true;
   useShared.subscribe(({ connected }) => {
