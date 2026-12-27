@@ -1,3 +1,4 @@
+import { usePageShown } from "@/app/pageShown";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, KeyRound, Plus, RefreshCw } from "lucide-react";
@@ -17,7 +18,8 @@ const keepSecrets = (list: ServerEntry[]): ServerInput[] => list.map((s) => ({ u
 export function ServerList() {
   const qc = useQueryClient();
   const load = useConfig((s) => s.load);
-  const { data } = useQuery({ queryKey: serversKey, queryFn: getServers, refetchInterval: 30_000 });
+  const shown = usePageShown();
+  const { data } = useQuery({ queryKey: serversKey, queryFn: getServers, enabled: shown, refetchInterval: 30_000 });
   const [editing, setEditing] = useState<string | null>(null); // a url, or "new"
   const [checking, setChecking] = useState(false);
   const list = data?.servers ?? [];

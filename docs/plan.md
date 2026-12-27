@@ -12,15 +12,16 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
   - Beat follows the playing song, by the measure the logo's bars use (`features/backdrop/music.ts`), and stands still while paused. Import's and Study's islands have the still light in every choice but Off.
   - Only the glow's opacity changes, never its size or blur. Measure frames and battery on the phone before it ships.
 - [x] **A sheet rises without a hitch the first time.** The first opening after a start of the app misses frames in its first 0.25 s, for the menu and the player each; later ones do not. Measured on a computer: the graphics chip draws the sheet's content for the first time while it already moves (`GPUTask` 15 to 145 ms); without blur or a moving background it is the same. To do: measure on the phone, then have the sheet drawn before it starts to move. Goes with `app/sheetFling.ts` (PLY-68).
-- [ ] **Everything that moves, measured on the phone.** Count the missed frames of each: sheets and dialogs opening and closing, sliders dragged, tabs and pages changing, lists scrolling, the capsule, messages, Up Next, the island swiped away, dragged rows. List only what misses frames, with its cause; fix those, and measure again.
-  - Smooth on the Samsung: menus and the player opening and closing, the capsule.
-  - To look at: pages changing with the tabs, a slider dragged, a list scrolled (some late frames). Still to measure: Up Next, the island swiped away, dragged rows, switches.
+- [x] **Everything that moves, measured on the phone** (VIS-50).
+  - Smooth: menus, the player opened and swiped down, the capsule, sliders, lists scrolling, the island swiped, a dragged row, tabs already visited. The background's own 30 frames a second are not missed frames.
+  - Up Next opens and closes without motion: nothing to miss.
+  - Settings at its first press held the screen 150-167 ms, now 84-117 ms: it is built before its first visit (`app/KeptPages.tsx`). Study's first press (50-84 ms) did not gain from the same and stays as it was.
 - [ ] **No Listener on a plugin-only server**, where there is nothing to listen to.
   - Settings › Users there offers Editor and Admin only, for a new account and for a changed role; the server refuses to make a Listener too.
   - A Listener account that exists stays as it is until an admin changes it, and is still told that it can only listen (ROL-08).
   - Once the server has a library, Listener is offered again.
   - With it: ROL-06, SET-50, the guide's Plugin-Only Server page, `plugin-only-check.mjs`, `roles_check.py`.
-- [ ] **An open list comes away from its button when the page is dragged** (every picker, on a phone), then closes. In a browser on a computer it closes in the first frame of the scroll (`app/closeListsOnScroll.ts`), so it is not the closing motion. To check on the phone by filming: whether the page already moves before the app hears of the scroll.
+- [x] **An open list comes away from its button when the page is dragged** (on a phone). Filmed: the phone moves the page about four frames before the app hears of the scroll. The list closes at the finger's touch instead (VIS-40).
 - [x] **Music Only for sources that filter** (PHN-29's tick, at the same place, ticked at first and remembered on the device): a source says that it can search without its music filter, Import shows the tick for it, and `search` gets the choice. ametone-archive is the first; its licence filter always stays. A source without such a filter, and an older plugin, shows no tick.
 - [x] **A README that shows what Ametone can do.**
   - [x] The logo at the top moves: its three bars pulse like a playing track's. The app's icons stay still.

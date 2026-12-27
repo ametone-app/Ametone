@@ -141,6 +141,7 @@ function Shell() {
         <FolderQuestion />
         <KeptPages
           view={view}
+          ahead={settings}
           pages={{ import: () => <ImportPage />, library: () => <LibraryView />, study: () => <StudyView />, stats: () => <StatsView />, settings: () => <SettingsView />, kit: () => <KitView /> }}
         />
       </main>

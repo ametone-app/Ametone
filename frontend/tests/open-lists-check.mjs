@@ -36,6 +36,32 @@ for (const [name, size, mobile] of [["phone", { width: 412, height: 860 }, true]
   await scrollBy(40);
   await sleep(400);
   check(!(await box(LIST)), `${name}: the page scrolls, the list closes`);
+  if (mobile) {
+    const cdp = await ctx.newCDPSession(p), finger = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchCancel" ? [] : [{ x, y }] });
+    await p.tap(SORT);
+    await sleep(500);
+    const open = await box(LIST);
+    check(!!open, `${name}: a tap opens the list`);
+    await finger("touchStart", 200, open.top - 120);
+    await sleep(150);
+    check(!(await box(LIST)), `${name}: a finger beside the list closes it before the page can move`);
+    await finger("touchCancel");
+    await sleep(300);
+    await p.tap(SORT);
+    await sleep(500);
+    await p.tap(SORT);
+    await sleep(400);
+    check(!(await box(LIST)), `${name}: a tap on its own button closes it and does not open it again`);
+    await p.tap(SORT);
+    await sleep(500);
+    const inside = await box(LIST);
+    await finger("touchStart", 200, inside.top + 80);
+    await sleep(150);
+    check(!!(await box(LIST)), `${name}: a finger on the list leaves it open`);
+    await finger("touchCancel");
+    await sleep(300);
+    if (await box(LIST)) { await p.keyboard.press("Escape"); await sleep(300); }
+  }
 
   await p.click(FILTER);
   await sleep(400);

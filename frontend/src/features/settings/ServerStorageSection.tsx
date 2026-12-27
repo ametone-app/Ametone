@@ -1,3 +1,4 @@
+import { usePageShown } from "@/app/pageShown";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Progress, SettingsRow, SettingsSection, Skeleton } from "my-you-eye";
 import { getHotCacheStatus } from "@/api";
@@ -12,7 +13,8 @@ const statusKey = ["cache", "status"] as const;
 /** Server Storage (only where the library lives): three meters together, then the two size settings. */
 export function ServerStorageSection() {
   const qc = useQueryClient();
-  const { data, isPending } = useQuery({ queryKey: statusKey, queryFn: getHotCacheStatus, refetchInterval: 30_000 });
+  const shown = usePageShown();
+  const { data, isPending } = useQuery({ queryKey: statusKey, queryFn: getHotCacheStatus, enabled: shown, refetchInterval: 30_000 });
   const refresh = () => setTimeout(() => void qc.invalidateQueries({ queryKey: statusKey }), 1500); // the server re-syncs in the background
   const meters = data
     ? [

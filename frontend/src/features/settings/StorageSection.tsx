@@ -1,3 +1,4 @@
+import { usePageShown } from "@/app/pageShown";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button, Input, SegmentedControl, SettingsRow, SettingsSection, Switch } from "my-you-eye";
@@ -37,10 +38,12 @@ export function StorageSection() {
   const usage = useOffline((s) => s.usage);
   const missing = useOffline((s) => s.missingBytes);
   const compact = !!useConfig((s) => s.config?.compact);
+  const shown = usePageShown();
   // An older app has no freeSpace: its call fails, and no number shows.
   const phoneFree = useQuery({
     queryKey: ["device", "free-space"],
     queryFn: async () => (await phonePlugin()?.freeSpace?.().catch(() => null))?.bytes ?? null,
+    enabled: shown,
     refetchInterval: 30_000,
   });
   if (here) {
