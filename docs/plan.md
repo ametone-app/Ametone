@@ -5,6 +5,10 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 ## Open
 
 - [ ] **Import: the button to a source's own site always has its place.** A source without an address (`home`, IMP-93) shows the button disabled, where today there is none (`SourceSearchCard.tsx`). With it: IMP-03 and IMP-93, the guide's Plugins page and the guard `frontend/tests/link-list-check.mjs`.
+  - Its icon: waits for the owner's pick.
+- [ ] **A light around the island** so it stands out from the page, for the player's, Import's and Study's (`app/Island.tsx`): waits for the owner's pick.
+- [ ] **A sheet rises without a hitch the first time.** The first opening after a start of the app misses frames in its first 0.25 s, for the menu and the player each; later ones do not. Measured on a computer: the graphics chip draws the sheet's content for the first time while it already moves (`GPUTask` 15 to 145 ms); without blur or a moving background it is the same. To do: measure on the phone, then have the sheet drawn before it starts to move. Goes with `app/sheetFling.ts` (PLY-68).
+- [ ] **Music Only for sources that filter** (PHN-29's tick, at the same place, ticked at first and remembered on the device): a source says that it can search without its music filter, Import shows the tick for it, and `search` gets the choice. ametone-archive is the first; its licence filter always stays. A source without such a filter, and an older plugin, shows no tick.
 - [x] **A README that shows what Ametone can do.**
   - [x] The logo at the top moves: its three bars pulse like a playing track's. The app's icons stay still.
   - [x] At the top a silent loop of about 10 seconds, which plays by itself.
