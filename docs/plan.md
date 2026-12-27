@@ -6,7 +6,11 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 - [ ] **Import: the button to a source's own site always has its place.** A source without an address (`home`, IMP-93) shows the button disabled, where today there is none (`SourceSearchCard.tsx`). With it: IMP-03 and IMP-93, the guide's Plugins page and the guard `frontend/tests/link-list-check.mjs`.
   - Its icon is a globe.
-- [ ] **A light around the island** so it stands out from the page, for the player's, Import's and Study's (`app/Island.tsx`): edge and glow in the app's Colour. Whether it moves (still, breathing, with the beat) waits for the owner's pick.
+- [ ] **A light around the island** so it stands out from the page (`app/Island.tsx`): edge and glow in the app's Colour.
+  - Island Light in Settings › Display, kept on the device: Off, Still, Breathing, Gentle Beat (the default), Strong Beat.
+  - Performance Mode locks it to Off: the row shows Off and is disabled; the choice comes back when Performance Mode ends. With the system's reduced motion the light stands still.
+  - Beat follows the playing song, by the measure the logo's bars use (`features/backdrop/music.ts`), and stands still while paused. Import's and Study's islands have the still light in every choice but Off.
+  - Only the glow's opacity changes, never its size or blur. Measure frames and battery on the phone before it ships.
 - [ ] **A sheet rises without a hitch the first time.** The first opening after a start of the app misses frames in its first 0.25 s, for the menu and the player each; later ones do not. Measured on a computer: the graphics chip draws the sheet's content for the first time while it already moves (`GPUTask` 15 to 145 ms); without blur or a moving background it is the same. To do: measure on the phone, then have the sheet drawn before it starts to move. Goes with `app/sheetFling.ts` (PLY-68).
 - [ ] **Music Only for sources that filter** (PHN-29's tick, at the same place, ticked at first and remembered on the device): a source says that it can search without its music filter, Import shows the tick for it, and `search` gets the choice. ametone-archive is the first; its licence filter always stays. A source without such a filter, and an older plugin, shows no tick.
 - [x] **A README that shows what Ametone can do.**
