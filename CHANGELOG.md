@@ -10,9 +10,11 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 ## [Unreleased]
 
 ### Changed
+- Reaction in Settings › Display now says that it sets both the background and Island Light.
 - A plugin-only server no longer offers the Listener role: there is nothing to listen to on it. A Listener that exists there stays one until an admin changes it.
 
 ### Fixed
+- In Performance Mode, the greyed Island Light setting keeps showing your choice instead of Off.
 - On a phone, the first press on Settings no longer holds the screen still as long.
 - On a phone, an open list no longer comes away from its button when the page is dragged: it closes as the finger touches the page.
 - The Android app on a plugin-only server: an account that may only listen is told so when it opens a link, searches or picks a file, instead of an unclear error.

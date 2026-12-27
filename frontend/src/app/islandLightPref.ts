@@ -17,6 +17,9 @@ function read(): Light {
 
 const useSaved = create<{ light: Light }>(() => ({ light: read() }));
 
+/** What was chosen, which the Settings row shows also while Performance Mode is on. */
+export const useIslandLightChoice = () => useSaved((s) => s.light);
+
 /** What is drawn: Off while Performance Mode is on, the choice stays saved. */
 export function useIslandLight(): Light {
   const plain = usePerformance((s) => s.on);

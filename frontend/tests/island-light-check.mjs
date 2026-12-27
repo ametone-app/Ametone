@@ -71,7 +71,7 @@ try {
     await sleep(700);
     check(span(await watch(gentle)) === 0, `${name}: at 0 the light stands still while the song plays`);
     await gentle.getByRole("switch", { name: "Performance Mode" }).click();
-    check(await gentle.locator(".island-light").count() === 0 && await pick.getByRole("radio", { name: "Off" }).isChecked() && await pick.evaluate((e) => !!e.closest("[inert]")), `${name}: Performance Mode locks it to Off`);
+    check(await gentle.locator(".island-light").count() === 0 && await pick.getByRole("radio", { name: "Beat" }).isChecked() && await pick.evaluate((e) => !!e.closest("[inert]")), `${name}: Performance Mode draws no light and greys the row with its choice`);
     await gentle.getByRole("switch", { name: "Performance Mode" }).click();
     check(await pick.getByRole("radio", { name: "Beat" }).isChecked() && await gentle.locator(".island-light").count() === 1, `${name}: and the choice comes back`);
     await gentle.context().close();
