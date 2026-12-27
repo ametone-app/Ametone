@@ -21,7 +21,7 @@ Ametone keeps your music as plain files in a folder you choose, and plays it on 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=G78wf1KSApQ"><img src="docs/screenshots/loop.webp" alt="The Library, its background changing from moving lights to paintings while music plays" width="100%" /></a>
   <br />
-  <a href="https://www.youtube.com/watch?v=G78wf1KSApQ">▶ Watch the full video</a> (2:50, with sound)
+  <a href="https://www.youtube.com/watch?v=G78wf1KSApQ">▶ Watch the full video</a>
 </p>
 
 ## Quick Start
