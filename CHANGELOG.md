@@ -9,6 +9,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+## [2026.12.38] - 2026-12-28
+
 ### Added
 - What you change on one device shows on your other open ones within a few seconds: tracks, playlists, pins and Browse pictures. A device that was asleep catches up when you open it. Needs the server updated too.
 
