@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { Button, Separator, AutocompleteInput, TagInput } from "my-you-eye";
+import { Button, Separator, AutocompleteInput, TagInput, Tooltip } from "my-you-eye";
+import { GroupHeading } from "@/app/GroupHeading";
 import { Copy, Plus, X } from "lucide-react";
 import { fieldSuggest, tagKeySuggest } from "./suggest";
 
@@ -47,24 +48,24 @@ interface Props extends Pick<RowProps, "onUpdate" | "onRemove"> {
   onFromLibrary?: () => void;
 }
 
-/** Divider, "Custom tags" heading with From Library / + Add on the same line, then one box per tag: key (33%) | values | remove. */
+/** Divider, "Custom tags" heading with From Library and + on the same line, then one box per tag: key (33%) | values | remove. */
 export function CustomTagRows({ rows, onAdd, onUpdate, onRemove, onFromLibrary }: Props) {
   return (
     <section aria-label="Custom tags" className="flex min-w-0 flex-col gap-3">
       <Separator />
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <h3 className="m-0 text-sm font-semibold">Custom Tags</h3>
-        <div className="flex items-center gap-2">
+      {/* The + ends over the rows' ×. */}
+      <GroupHeading title="Custom Tags" level={3} className="pe-[5px]" action={
+        <>
           {onFromLibrary && (
             <Button type="button" variant="secondary" size="sm" onClick={onFromLibrary}>
               <Copy aria-hidden /> From Library
             </Button>
           )}
-          <Button type="button" variant="secondary" size="sm" onClick={onAdd}>
-            <Plus aria-hidden /> Add
-          </Button>
-        </div>
-      </div>
+          <Tooltip content="Add Tag">
+            <Button type="button" variant="ghost" size="icon-sm" aria-label="Add Tag" onClick={onAdd}><Plus aria-hidden /></Button>
+          </Tooltip>
+        </>
+      } />
       {rows.length > 0 && (
         <ul className="m-0 flex min-w-0 list-none flex-col gap-2 p-0">
           {rows.map((r) => <Row key={r.id} row={r} onUpdate={onUpdate} onRemove={onRemove} />)}

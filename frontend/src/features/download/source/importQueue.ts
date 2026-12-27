@@ -5,6 +5,7 @@ import { apiGet, apiPost, type SourceSearchResult } from "@/api";
 import { hasFeature } from "@/api/compat";
 import { isProcessing } from "@/api/server";
 import { useConfig } from "@/app/configStore";
+import { useGoingOpen } from "@/app/going/going";
 import { queryClient } from "@/app/queryClient";
 import { toastInfo } from "@/app/toast";
 import { libraryKey } from "@/features/library/data";
@@ -49,7 +50,7 @@ export async function sendToQueue(rows: SourceSearchResult[], later: boolean, qu
   const items = rows.map((r) => ({ url: r.url, title: r.title, author: r.author, duration: r.duration, thumbnail: r.thumbnail }));
   const st = await apiPost<QueueStatus & { added: number }>("/import-queue", { items, later });
   useImportQueue.setState({ quiet: quiet && !useImportQueue.getState().active });
-  if (!quiet && !st.added) toastInfo("Nothing new to add, all are in the library"); // the pill says the rest
+  if (!quiet && !st.added) toastInfo("Nothing new to add, all are in the library"); // the capsule says the rest
   apply(st);
 }
 
@@ -112,10 +113,10 @@ async function takeReady(items: QueueItem[]) {
   }
 }
 
-/** The end of a run; what could not be imported stays in the pill. */
+/** The end of a run; what could not be imported stays in the capsule. */
 function tell(items: QueueItem[]) {
   const n = (s: QueueState) => items.filter((it) => it.state === s).length;
   const added = n("done") + n("ready"), later = items.some((it) => it.later);
-  if (document.querySelector("[data-import-pill][data-state=open]")) return; // the open list says it
+  if (useGoingOpen.getState().open) return; // the open list says it
   if (added) toastInfo(later ? `Sent ${added} track${added === 1 ? "" : "s"} to Unresolved` : `Added ${added} track${added === 1 ? "" : "s"} to your library`);
 }

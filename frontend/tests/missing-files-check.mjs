@@ -94,11 +94,11 @@ try {
       const side = path.join(s.dir, "unplugged");
       fs.renameSync(lib, side);
       fs.mkdirSync(lib);
-      const banner = p.locator("[data-top-pill=library]");
+      const banner = p.locator(".going[data-going~=library]");
       await p.reload();
-      check(await until(() => banner.count()), `${size}: the folder away is one pill`);
-      await banner.getByRole("button").first().click();
-      check(await until(() => p.getByText("Can't Reach the Music Folder").count()), `${size}: its details name the folder`);
+      check(await until(() => banner.count()), `${size}: the folder away shows in the capsule`);
+      await p.getByRole("button", { name: "Show What Is Going On" }).click();
+      check(await until(() => p.getByText("Can't reach the music folder").count()), `${size}: its line names the folder`);
       await p.keyboard.press("Escape");
       check(await p.getByRole("button", { name: /^File not found/ }).count() === 0, `${size}: nothing is marked missing`);
       await shot(p, `${size}-away`);

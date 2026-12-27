@@ -7,7 +7,7 @@ import { SharedWithMeGroup } from "@/features/guest/SharedWithMeEntry";
 import { findSaved } from "@/features/guest/sharedWithMe";
 import { Button, MediaRow, Collapsible, Separator, Tooltip } from "my-you-eye";
 import { ReorderList } from "@/app/ReorderList";
-import { EMPTY_LINE, GroupHeading } from "./GroupHeading";
+import { EMPTY_LINE, GroupHeading } from "@/app/GroupHeading";
 import { BuiltinEntry } from "./BuiltinEntry";
 import { PinnedEntry } from "./PinnedEntry";
 import { movePin, usePins } from "./pins";

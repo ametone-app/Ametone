@@ -1,42 +1,31 @@
 import { listCover } from "@/features/offline/pictureStore";
-import { ListStart, X } from "lucide-react";
+import { ListStart, ListX, X } from "lucide-react";
 import { Button, Tooltip, MediaRow } from "my-you-eye";
+import { EMPTY_LINE, GroupHeading, ROW_INSET } from "@/app/GroupHeading";
 import { trackTitle } from "@/api";
 import { usePlayer, type QueueEntry } from "@/stores/playerStore";
 import { RowContextMenu, RowMore } from "@/features/library/select/RowContextMenu";
 import { clearQueue, playFromQueue, removeFromQueue } from "./playback";
 import { reorderQueueTo } from "./queue";
 
-/** "Up next": click a row to play it; hidden when empty. `fill`: the full player's side panel, full height, with a ×
- *  (`onClose`) and a line of text when empty. */
-export function QueuePanel({ fill, onClose }: { fill?: boolean; onClose?: () => void }) {
+/** "Up next": click a row to play it; hidden when empty. `fill`: the full player's side panel, full height, with
+ *  a line of text when empty. */
+export function QueuePanel({ fill }: { fill?: boolean }) {
   const queue = usePlayer((s) => s.queue);
   if (!queue.length && !fill) return null;
   return (
     <section aria-label="Up next" className={`flex min-w-0 flex-col gap-2 text-left ${fill ? "min-h-0 flex-1" : "border-t border-border pt-3"}`}>
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="m-0 text-xs font-semibold uppercase text-muted">Up Next</h3>
-        <span className="flex items-center gap-1">
-          {queue.length > 0 && (
-            <Button type="button" variant="ghost" size="sm" onClick={clearQueue}>
-              Clear
-            </Button>
-          )}
-          {onClose && (
-            <Tooltip content="Close up next">
-              <Button type="button" variant="ghost" size="icon-sm" aria-label="Close up next" onClick={onClose}>
-                <X aria-hidden />
-              </Button>
-            </Tooltip>
-          )}
-        </span>
-      </div>
+      <GroupHeading title="Up Next" level={3} className={`min-h-8 ${ROW_INSET}`} action={queue.length > 0 && (
+        <Tooltip content="Clear Up Next">
+          <Button type="button" variant="ghost" size="icon-sm" aria-label="Clear Up Next" onClick={clearQueue}><ListX aria-hidden /></Button>
+        </Tooltip>
+      )} />
       <div className={`min-w-0 overflow-y-auto ${fill ? "min-h-0 flex-1" : "max-h-48"}`}>
         {queue.length ? (
           <ul aria-label="Up next queue" className="m-0 flex list-none flex-col gap-1 p-0">
             {queue.map((e, i) => <li key={e.qid}><QueueRowView e={e} index={i} /></li>)}
           </ul>
-        ) : <p className="m-0 text-sm text-muted">Nothing up next.</p>}
+        ) : <p className={EMPTY_LINE}>Nothing up next.</p>}
       </div>
     </section>
   );

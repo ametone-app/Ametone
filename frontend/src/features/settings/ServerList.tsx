@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, KeyRound, Plus, RefreshCw } from "lucide-react";
-import { Button, SettingsRow, SortableHandle, StatusDot, Tooltip } from "my-you-eye";
+import { Button, SortableHandle, StatusDot, Tooltip } from "my-you-eye";
+import { GroupHeading } from "@/app/GroupHeading";
 import { ReorderList } from "@/app/ReorderList";
 import { checkServers, getServers, putServers, serversKey, type ServerEntry, type ServerInput } from "@/api";
 import { useConfig } from "@/app/configStore";
 import { toastError } from "@/app/toast";
 import { toastFail } from "@/app/toastFail";
-import { InfoLabel } from "./InfoLabel";
 import { ServerEditor } from "./ServerEditor";
 
 const keepSecrets = (list: ServerEntry[]): ServerInput[] => list.map((s) => ({ url: s.url, headers: s.headers.map((h) => ({ name: h.name, value: h.value })) }));
@@ -74,15 +74,18 @@ export function ServerList() {
       </Button>
     </Tooltip>
   );
-  // One child of the section, so no rule falls between the Servers row and its list.
+  const add = (
+    <Tooltip content="Add Proxy">
+      <Button type="button" variant="ghost" size="icon-sm" aria-label="Add Proxy" disabled={editing === "new"} onClick={() => setEditing("new")}><Plus aria-hidden /></Button>
+    </Tooltip>
+  );
+  // One child of the section, so no rule falls between the heading and its list.
   return (
     <div className="flex min-w-0 flex-col">
-      <SettingsRow
-        label={<InfoLabel info={locked ? "Set by the REMOTE_URLS environment variable." : "Other ways to the same server. The first that answers is used."}>Proxies</InfoLabel>}
-        controlWidth="auto"
-      >
-        {check}
-      </SettingsRow>
+      <GroupHeading
+        title="Proxies" info={locked ? "Set by the REMOTE_URLS environment variable." : "Other ways to the same server. The first that answers is used."} level={3} className="py-2"
+        action={<>{check}{!locked && add}</>}
+      />
       <div className="flex min-w-0 flex-col gap-2 pb-3">
         <ReorderList
           label="Proxies"
@@ -97,11 +100,6 @@ export function ServerList() {
           }
         />
         {editing === "new" && editorFor(null)}
-        {!locked && editing !== "new" && (
-          <Button type="button" variant="dashed-row" size="row" onClick={() => setEditing("new")}>
-            <Plus aria-hidden /> Add Proxy
-          </Button>
-        )}
       </div>
     </div>
   );

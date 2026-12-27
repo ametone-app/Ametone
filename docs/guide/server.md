@@ -116,7 +116,7 @@ The admin adds people in Settings › Users:
 - **Editor**: imports, edits and deletes tracks.
 - **Listener**: plays, with their own playlists, Favorites, stats and share links.
 
-The ⋮ beside a person has Change Username, New Password and Remove. A new username keeps the password and everything
+The ⋮ beside a person has Change Username, Change Picture, New Password and Remove. A new username keeps the password and everything
 the person has, and they stay signed in; only the next sign-in uses the new name.
 
 Settings › Account lists your signed-in devices, one entry each: signing in again on a device replaces its entry. A
@@ -136,7 +136,7 @@ server imports them one after another, each with the details its source names, a
 as it is in. You can close the page or restart the server meanwhile, the import goes on. A track that is already in
 the library is left alone. One that fails is tried again by itself.
 
-While it works, **Importing 4 of 10** shows under the top bar. Press it for the list: the track coming in, those waiting,
+While it works, a small line under the top bar fills. Press it, then **Importing 4 of 10**, for the list: the track coming in, those waiting,
 and those that could not be imported with the reason and **Try Again**. **Stop** drops what still waits.
 
 ## Playing
@@ -178,7 +178,7 @@ blur and animations. Your choices are greyed and come back when you turn it off.
 Settings › Display holds how the app looks on this device: the background (or your own picture), the colour, the rain,
 and **Surfaces**, how the bars, menus, cards, player and buttons look. **Solid** is plain. **Frosted**, the default, blurs what is behind,
 **Clear** is thick glass that bends it (on computers, in Chrome or the desktop app), and **Tinted** is glass in the
-**Colour** chosen above it, its buttons, the search field and the row under the pointer too, and the page behind takes a little of it. Rain and Ripples are off until you turn them on. The glass is always dark enough to read; **Glass Darkness** makes it darker.
+**Colour** chosen above it, its buttons, the search field and the row under the pointer too, and the page behind takes a little of it. Rain and Ripples are off until you turn them on, and **Rain Angle** sets which way the rain falls. The glass is always dark enough to read; **Glass Darkness** makes it darker.
 
 ## Keyboard
 

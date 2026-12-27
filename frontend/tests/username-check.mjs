@@ -1,8 +1,8 @@
-// SET-54: Change Username in Settings › Users, on a computer and a phone: nothing moves, Enter and the tick save, Esc and
+// SET-54 to SET-56 (an admin sets another picture and password): Change Username in Settings › Users, on a computer and a phone: nothing moves, Enter and the tick save, Esc and
 // leaving the field do not, a taken name keeps it open.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/username-check.mjs [folder for screenshots]
 import path from "node:path";
-import { loadPlaywright, newContext, reporter, startBackend } from "./guard-lib.mjs";
+import { loadPlaywright, newContext, reporter, startBackend, until } from "./guard-lib.mjs";
 
 const { chromium } = await loadPlaywright();
 const { check, finish } = reporter();
@@ -13,7 +13,8 @@ const post = async (url, body, token) => (await fetch(srv.base + url, { method: 
 const made = await post("/auth/setup", { name: "Tester", password: "a-long-password", code: "TEST2345", app: true });
 for (const n of ["anna", "bert"]) await post("/auth/users", { name: n, password: "a-long-password", role: "listener" }, made.token);
 const browser = await chromium.launch();
-let name = "anna";
+let name = "anna", password = "a-long-password";
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 for (const width of [1280, 390]) {
   const ctx = await newContext(browser, { viewport: { width, height: 844 }, serviceWorkers: "block", hasTouch: width < 500 });
   await ctx.addCookies([{ name: "ametone_session", value: made.token, url: srv.base }]);
@@ -27,7 +28,7 @@ for (const width of [1280, 390]) {
   await p.waitForTimeout(500);
   // Where the row's parts are, and where the name's text begins, from the row's own corner.
   const places = () => p.evaluate((n) => {
-    const row = document.querySelector(`[aria-label="${n}: actions"]`).parentElement, r = row.getBoundingClientRect(), input = row.querySelector("input");
+    const row = document.querySelector(`[aria-label="${n}: actions"]`).parentElement, r = row.getBoundingClientRect(), input = row.querySelector("input:not([type=file])");
     const parts = [row.querySelector('[aria-label^="Role of"]'), row.querySelector(`[aria-label="${n}: actions"]`), row.nextElementSibling].flatMap((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y - r.y, b.width, b.height]; });
     let x;
     if (input) { const c = getComputedStyle(input); x = input.getBoundingClientRect().x + parseFloat(c.borderLeftWidth) + parseFloat(c.paddingLeft); }
@@ -60,8 +61,37 @@ for (const width of [1280, 390]) {
   else await p.getByRole("button", { name: "Save Username" }).tap();
   name = next;
   check(await more().waitFor({ timeout: 4000 }).then(() => true, () => false) && await field.count() === 0, width > 500 ? "Enter saves" : "the tick saves");
-  check(!!(await post("/auth/login", { name, password: "a-long-password", app: true })).token, "  and the new name signs in");
+  check(!!(await post("/auth/login", { name, password: password, app: true })).token, "  and the new name signs in");
+  // New Password: the app's own window
+  await more().click();
+  await p.getByRole("menuitem", { name: "New Password" }).click();
+  const box = p.getByRole("dialog", { name: "New Password" }), word = box.getByLabel("Password", { exact: true });
+  await box.waitFor();
+  await p.waitForTimeout(400);
+  check(await word.evaluate((e) => document.activeElement === e) && await box.getByRole("button", { name: "Save" }).isDisabled(), "New Password opens the app's window, ready for typing");
+  password = `changed-${width}`;
+  await word.fill(password);
+  if (out) await p.screenshot({ path: path.join(out, `password-${width}.png`) });
+  await word.press("Enter");
+  await box.waitFor({ state: "detached" });
+  check(!!(await post("/auth/login", { name, password, app: true })).token, "  Enter saves it, and it signs in");
+  // The picture
+  const file = p.getByLabel(`Picture file for ${name}`), pic = () => p.evaluate((n) => document.querySelector(`[aria-label="${n}: actions"]`).parentElement.querySelector("img")?.src ?? "", name);
+  await more().click();
+  check(await p.getByRole("menuitem", { name: "Change Picture" }).count() === 1 && await p.getByRole("menuitem", { name: "Remove Picture" }).count() === 0, "Change Picture is in the menu, Remove Picture only with one");
+  if (out) await p.screenshot({ path: path.join(out, `person-menu-${width}.png`) });
+  await p.keyboard.press("Escape");
+  await file.setInputFiles({ name: "a.png", mimeType: "image/png", buffer: PNG });
+  check(await until(async () => /\/users\/.+\/picture\?v=/.test(await pic()), 5000), "  a chosen picture shows in the row at once");
+  await more().click();
+  check(await p.getByRole("menuitem", { name: "Adjust Picture" }).count() === 1, "  it can be adjusted");
+  await p.getByRole("menuitem", { name: "Remove Picture" }).click();
+  await p.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
+  check(await until(async () => (await pic()) === "", 5000), "  and removed");
   await ctx.close();
 }
+const put = (id, token) => fetch(`${srv.base}/auth/users/${id}/picture`, { method: "PUT", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ cover_base64: PNG.toString("base64") }) }).then((r) => r.status);
+const bert = await post("/auth/login", { name: "bert", password: "a-long-password", app: true });
+check((await put(made.user.id, bert.token)) === 403 && (await put("nobody", made.token)) === 404, "only an admin may, and only for an account that exists");
 await browser.close();
 finish(() => srv.stop());

@@ -68,7 +68,11 @@ def _find(of: dict) -> str:
     if kind == "share" and shares.get_mine(ident):
         return "share:" + ident
     if kind == "me" and accounts.uid():
-        return "me:" + accounts.uid()
+        # Another account's is an admin's to change (SET-55).
+        if ident in ("", accounts.uid()):
+            return "me:" + accounts.uid()
+        if auth.at_least(auth.user_by_id(accounts.uid()), "admin") and auth.user_by_id(ident):
+            return "me:" + ident
     raise LookupError(kind)
 
 

@@ -17,7 +17,8 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `idle-stop-check.mjs [folder for screenshots]`: PLY-65, Stop When Idle For with the page's clock moved on. Own backend, Chromium.
 - `header-account-check.mjs [folder for screenshots]`: SET-22, the account in Settings and not in the header. Own backends, Chromium.
 - `playlist-rules-check.mjs [folder for pictures]`: LIB-23 and LIB-78 to LIB-80, a dynamic playlist's rules, order and limit, on a computer and a phone. Own backend, Chromium.
-- `username-check.mjs [folder for screenshots]`: SET-54, Change Username in Settings › Users. Own backend, Chromium.
+- `messages-check.mjs`: NTC-08, toasts in the capsule: alone, during an import, in the open list, one after another, above the full player. Own backend, Chromium.
+- `username-check.mjs [folder for screenshots]`: SET-54 to SET-56, Change Username, Change Picture and New Password in Settings › Users. Own backend, Chromium.
 - `study-check.mjs [folder for screenshots]`: docs/spec/study.md, the Study tab with made-up stations and the clock moved on. `ONLY=phone` or `ONLY=computer` for half. Own backend, Chromium.
 - `study-entry-check.mjs`: STY-37, the session in a computer's media entry. Own backend, a Chromium window under `dbus-run-session -- xvfb-run -a`, needs `playerctl`.
 - `study-devices-check.mjs`: STY-33 with two devices of one account, music moved to the one with a session. Own backend, Chromium.
@@ -51,7 +52,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `trim-keeps-cut-check.mjs`: IMP-74, the silence Trim moves only handles without a cut of their own, in Import and in the editor. Own backend, Chromium.
 - `slow-answer-check.mjs <client build> [folder for screenshots]`: PHN-34 and IMP-75, a slow preview or list does not make the server away, Play shows that it loads and can be stopped, a server that is gone still is. Own backend. Build as for `waiting-changes-check.mjs`.
 - `offline-start-check.mjs <client build>`: PHN-35, a start while the server is away: the tracks on this device are known at once, marked and playable.
-- `offline-truth-check.mjs <client build> [delete|here|marks|sizes|pictures|cover|bar]`: LIB-32, LIB-71, PHN-35, SET-16, copies go only when confirmed, no row with a file is grey, marks, the budget, pictures and the full bar.
+- `offline-truth-check.mjs <client build> [delete|here|marks|sizes|pictures|cover|bar|budget|room]`: LIB-32, LIB-71, PHN-35, SET-16, copies go only when confirmed, no row with a file is grey, marks, the budget, pictures and the full bar.
 - `hiccup-check.mjs <client build> [stream|press|control|late|left]`: PHN-34, PLY-52, PLY-57, PLY-59, PLY-62, a connection cut or silent for 1 to 25 s, a stored track pressed with a slow server, a request heard too late, a device that is left. Own backend; the parts can run side by side, `press` measures time and runs alone.
 - `player-menu-phone-check.mjs <app build>`: PLY-60, Go to Album for a file on this phone.
 - `player-menu-check.mjs [phone|computer] [folder]`: PLY-60, LIB-31, the player's ⋮, what Keep Offline says, the pictures of kept tracks counted and shown without the server.

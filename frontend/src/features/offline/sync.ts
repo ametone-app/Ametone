@@ -1,6 +1,7 @@
 // The offline engine: what belongs on this device comes, what is confirmed gone goes. What it knows is in `state.ts`.
 import { getCachePlan, getConfig, getLibrarySizes, listLibrary, audioUrl, type LibraryItem } from "@/api";
 import { answersLive, useAway } from "@/api/away";
+import { APP_BUILD } from "@/app/appBuild";
 import { queryClient } from "@/app/queryClient";
 import { retrying } from "@/app/retry";
 import { playDoneSound } from "@/features/ambient/done";
@@ -13,6 +14,7 @@ import { readKeptPlaylists } from "./gone";
 import { networkAllows, trackPart } from "./here";
 import { filesHere } from "./keep";
 import { otherQuality } from "./names";
+import { checkRoom } from "./room";
 import { loadPictures, reconcilePictures } from "./pictureStore";
 import { useOfflinePrefs } from "./prefs";
 import { facts, plan, replan, soon } from "./state";
@@ -187,9 +189,12 @@ function noteRefreshes(now: typeof plan) {
 }
 
 async function download(now: NonNullable<typeof plan>) {
+  await checkRoom();
   const have = new Map(facts.stored.map((f) => [f.base, f]));
-  const todo = now.entries
-    .filter((e) => !have.get(e.base)?.complete && !e.item.missing)
+  const open = now.entries.filter((e) => !have.get(e.base)?.complete && !e.item.missing);
+  watchRoom(open.some((e) => e.origin !== "ahead"));
+  // With almost no space left on the phone only the play-ahead copies come.
+  const todo = open.filter((e) => !facts.lowSpace || e.origin === "ahead")
     .map((e) => ({ size: e.size, started: (have.get(e.base)?.have ?? 0) > 0, job: { base: e.base, quality: e.quality, url: audioUrl(e.item) + (e.quality === "compact" ? "&q=compact" : "") } as Job }));
   const allowed = networkAllows();
   // A big batch of new downloads goes to the browser (Background Fetch); the worker does the rest.
@@ -199,11 +204,19 @@ async function download(now: NonNullable<typeof plan>) {
   if (viaBrowser.size) scheduleSync(30_000); // watch the browser's batch: a stalled one comes back to the worker
 }
 
+let watch: ReturnType<typeof setInterval> | undefined;
+/** While something is to come, the phone's free space is asked every 10 seconds. */
+function watchRoom(on: boolean) {
+  if (!on || !APP_BUILD) { clearInterval(watch); watch = undefined; return; }
+  watch ??= setInterval(() => void checkRoom().then((changed) => { if (changed) scheduleSync(0); }), 10_000);
+}
+
 function onWorker(m: FromWorker) {
   const entry = plan?.entries.find((e) => e.base === ("base" in m ? m.base : ""));
   if (!entry || m.type === "idle") return;
   if (m.type === "error") {
-    if (!facts.failed.has(m.base)) { facts.failed.add(m.base); soon(); }
+    const why = m.full ? "space" : "server";
+    if (facts.failed.get(m.base) !== why) { facts.failed.set(m.base, why); soon(); }
     return;
   }
   const had = facts.failed.delete(m.base);

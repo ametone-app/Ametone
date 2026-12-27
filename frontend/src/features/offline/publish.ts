@@ -13,8 +13,8 @@ const keptItems = (plan: Plan, items: LibraryItem[]) => {
 const same = (a: Set<number>, b: Set<number>) => a.size === b.size && [...a].every((x) => b.has(x));
 
 /** What this device has and what is still to come, for every mark, count and grey row. `why`: what keeps downloads from
- *  running now, if anything does; `failed`: files whose last try got no answer. */
-export function publish(p: { plan: Plan; items: LibraryItem[]; here: Here; stored: StoredFile[]; why: Why | null; failed: Set<string>; auto: boolean }) {
+ *  running now, if anything does; `failed`: files whose last try failed. */
+export function publish(p: { plan: Plan; items: LibraryItem[]; here: Here; stored: StoredFile[]; why: Why | null; failed: Map<string, Why>; auto: boolean }) {
   const { plan, items, here, stored, why, failed } = p;
   const keptList = keptItems(plan, items);
   const kept = new Set(keptList.map((it) => it.id));
@@ -22,7 +22,7 @@ export function publish(p: { plan: Plan; items: LibraryItem[]; here: Here; store
   const byTrack: Record<number, TrackStatus> = {};
   for (const e of plan.entries) {
     if (e.origin === "ahead" || here.has(e.item.id)) continue; // play-ahead copies are the player's, not shown as kept
-    const wait = why ?? (failed.has(e.base) ? "server" : null);
+    const wait = why ?? failed.get(e.base) ?? null;
     const progress = e.size ? Math.min(1, (have.get(e.base) ?? 0) / e.size) : 0;
     byTrack[e.item.id] = wait ? { state: "waiting", why: wait, origin: e.origin, progress } : { state: "downloading", origin: e.origin, progress };
   }

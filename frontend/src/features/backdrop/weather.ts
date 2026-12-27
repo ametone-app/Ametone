@@ -2,14 +2,14 @@
 // in 2.2 s.
 
 const LIFE = 2.2;
-const TILT = (8 * Math.PI) / 180; // the streaks' slant
+const EDGE = 90; // px past each side, where a streak goes round to the other one
 const RGB = "207,226,247"; // oklch(0.9 0.04 240)
 
 /** A fixed, repeatable spread (not Math.random: the same rain on every render and reload). */
 const rnd = (i: number, k: number) => ((((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1) + 1) % 1);
 
 interface Drop {
-  x: number; // 0-1.1 of the width, where it starts
+  x: number; // 0-1 of the width, where it starts
   len: number; // px
   period: number; // s for the whole fall
   phase: number; // 0-1
@@ -54,11 +54,14 @@ export class Weather {
     this.canvas.height = Math.round(this.h * this.dpr);
   }
 
+  /** Which way it falls, in degrees from straight down: below 0 to the left, above to the right. */
+  angle = -8;
+
   /** How many streaks fall (0 = none). */
   setRain(count: number) {
     if (count === this.drops.length) return;
     this.drops = Array.from({ length: count }, (_, i) => ({
-      x: rnd(i, 1) * 1.1,
+      x: rnd(i, 1),
       len: 40 + rnd(i, 2) * 50,
       period: 6 + rnd(i, 3) * 5,
       phase: rnd(i, 4),
@@ -73,13 +76,14 @@ export class Weather {
     this.clock += dt;
     x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     x.clearRect(0, 0, this.w, this.h);
-    const img = sprite(), fall = this.h * 1.1 + 90, drift = this.h * 0.12;
+    const img = sprite(), fall = this.h * 1.1 + 90, lean = (this.angle * Math.PI) / 180, drift = fall * Math.tan(lean), round = this.w + 2 * EDGE;
     const n = Math.round(this.drops.length * share);
-    const cos = Math.cos(TILT), sin = Math.sin(TILT);
+    const cos = Math.cos(lean), sin = -Math.sin(lean);
     for (let i = 0; i < n; i++) {
       const d = this.drops[i]!;
       const p = (this.clock / d.period + d.phase) % 1;
-      const px = d.x * this.w - drift * p, py = -90 + fall * p;
+      // Round the sides, so every angle covers the whole screen with the same number of streaks.
+      const px = ((((d.x * round + drift * p) % round) + round) % round) - EDGE, py = -90 + fall * p;
       x.globalAlpha = d.alpha;
       x.setTransform(this.dpr * cos, this.dpr * sin, -this.dpr * sin, this.dpr * cos, px * this.dpr, py * this.dpr);
       x.drawImage(img, 0, 0, 1.5, d.len);

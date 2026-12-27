@@ -6,7 +6,7 @@ it in the sidebar.
 1. Install the app ([Android App](android.md)) and open Settings › Library › Server › **Connect** (or the sign-in screen at the first start).
 2. Enter the server's address. With sign-in on, sign in with your password, or **Use a Code**: on a signed-in device
    open Settings › Account › **Connect a Device** and type the code it shows (it lasts 5 minutes).
-3. Add the server's other addresses in Settings › Library › **Server** with Add Proxy (home first, internet second); the app uses the first
+3. Add the server's other addresses in Settings › Library › **Proxies** with the + (home first, internet second); the app uses the first
    that answers. Behind Cloudflare Access, give an address its **Extra Headers**.
 
 To use another server, open the ⋮ beside Server in Settings › Library and press **Change Server**. The app stays on the one it has until the new one
@@ -17,7 +17,7 @@ on the phone: it joins the list of addresses.
 **Import** runs on the server, with effects and source plugins. Tracks in the phone's Music Folder can be uploaded to
 the server from their menu (**Upload and Add to…**, **Upload and Share**).
 
-**Offline:** Settings › Storage & Offline chooses what the phone keeps (Favorites, playlists, the most played). A blue arrow marks a track that is on the phone, an orange one a track that waits for space, Wi-Fi or the server. When the budget is full, the end of the bar turns orange and Waiting says how much is missing.
+**Offline:** Settings › Storage & Offline chooses what the phone keeps (Favorites, playlists, the most played). A blue arrow marks a track that is on the phone, an orange one a track that waits for space, Wi-Fi or the server. When the budget is full, the end of the bar turns orange and Waiting says how much is missing. Lowering the budget asks first when that removes 500 MB or more. Downloads pause while the phone has 1 GB free or less.
 A track kept with its playlist, album, artist or Favorites says so in
 its menu ("Kept with …"); to let it go, stop keeping that list or take the track out of it. While
 the server is away the app plays what it keeps and sends your changes (Favorites, plays, edited details, playlists, pins, Looks, Shared lists, the Trash) by itself later, also when you close the app in between. When the same detail of a track was changed in two places, the last edit wins. The app does not wait for the server when it opens: it shows

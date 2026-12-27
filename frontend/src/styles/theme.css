@@ -4,6 +4,9 @@
 .dark {
   /* Browse's row <-> grid glide. */
   --duration-glide: 220ms;
+  /* The capsule growing into its list. */
+  --duration-grow: 500ms;
+  --ease-grow: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.047, 1.055 24%, 1.04 29%, 1.004 38%, .998 45%, 1);
   /* The phone's floating player (D): its corners; the cover inside, inset 6 px, uses radius-ui-lg
      (10 px), so the two curves run parallel. */
   --radius-island: 16px;

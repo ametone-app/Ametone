@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Spinner, Switch } from "my-you-eye";
+import { GroupHeading } from "@/app/GroupHeading";
 import { ArrowUpCircle, FileText, Info, MoreVertical, Trash2, X } from "lucide-react";
 import type { PluginsStatus } from "@/api";
 
@@ -74,11 +75,13 @@ export function PluginRows({ data, onRemove, onUpdate, onDismiss, onDetails, onS
   const remembered = new Set(data.plugins.filter((p) => p.managed === "added").map((p) => norm(p.package)));
   const shown = data.plugins.filter((p) => p.sources.length > 0 || !failedNames.has(norm(p.package)));
   const problems = data.problems.filter((p) => !data.plugins.some((q) => norm(q.package) === norm(p.package)));
-  if (!shown.length && !problems.length && !installing && !failed.length) return null;
+  const none = !shown.length && !problems.length && !installing && !failed.length;
   // One block under Add Plugin: the section's line above it, none between the plugins.
   return (
-    <div className="flex flex-col">
-      {data.plugins.filter((p) => p.sources.length > 0 || !failedNames.has(norm(p.package))).map((p) => {
+    <div className="flex flex-col pt-2">
+      <GroupHeading title="Installed" level={3} className="" />
+      {none && <p className="m-0 pb-3 text-xs text-muted">None yet, so Import takes audio files only.</p>}
+      {shown.map((p) => {
         const problem = broken.get(norm(p.package));
         const remove: Action | null = p.managed === "added"
           ? { label: "Remove", icon: <Trash2 aria-hidden />, destructive: true, disabled: busy || !can, onSelect: () => onRemove(p.package) }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button, SettingsRow } from "my-you-eye";
-import { discoverLibrary, rebuildLibrary } from "@/api";
+import { lookForFiles, rebuildIndex } from "@/app/going/serverWork";
 import { confirm } from "@/app/confirm";
 import { toastError, toastInfo } from "@/app/toast";
 import { serverSaid } from "@/app/toastFail";
@@ -33,7 +33,7 @@ export function MaintenanceRows() {
   }
 
   const discover = () =>
-    run("scan", async () => `Found ${plural((await discoverLibrary(true)).discovered, "file")}`, "Looking for new files failed");
+    run("scan", async () => `Found ${plural((await lookForFiles()).discovered, "file")}`, "Looking for new files failed");
 
   async function rebuild() {
     const ok = await confirm({
@@ -42,7 +42,7 @@ export function MaintenanceRows() {
       confirmLabel: "Rebuild index",
     });
     if (!ok) return;
-    await run("rebuild", async () => `Re-indexed ${plural((await rebuildLibrary()).indexed, "track")}`, "Rebuild failed");
+    await run("rebuild", async () => `Re-indexed ${plural((await rebuildIndex()).indexed, "track")}`, "Rebuild failed");
   }
 
   return (

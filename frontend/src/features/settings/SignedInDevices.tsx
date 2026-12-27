@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Globe, LogOut, Monitor, Smartphone } from "lucide-react";
 import { Button } from "my-you-eye";
+import { GroupHeading } from "@/app/GroupHeading";
 import { endSession, listSessions, type SessionInfo } from "@/api";
 import { confirm } from "@/app/confirm";
 
@@ -46,8 +47,7 @@ export function SignedInDevices() {
   };
   return (
     <div className="mt-2 flex flex-col gap-1 pt-3">
-      <h3 className="text-sm font-medium">Signed-In Devices</h3>
-      <p className="mb-1 text-xs text-muted">Most recent first.</p>
+      <GroupHeading title="Signed-In Devices" level={3} className="px-2" />
       {list.map((s) => {
         const here = s.id === current;
         const Icon = iconOf(s);

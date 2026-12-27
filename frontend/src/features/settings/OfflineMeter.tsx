@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Meter } from "my-you-eye";
+import { GroupHeading } from "@/app/GroupHeading";
 import { fmtBytes } from "./format";
 
 interface Props {
@@ -11,6 +12,14 @@ interface Props {
   /** The phone's free space, from the Android app; null where it is not known. */
   phoneFree: number | null;
 }
+
+const USAGE = [
+  "Kept: music you chose to keep offline.",
+  "Automatic: copies Ametone makes by itself.",
+  "Budget Left: what is left of your Offline Budget, not of the device's space.",
+  "Waiting: kept music that does not fit in the budget.",
+];
+const PHONE = "Phone: the free space of the whole phone. Downloads pause at 1 GB.";
 
 /** Storage & Offline usage: one bar against the budget, filled to its end in the warning colour while tracks wait for
  *  space. The four numbers under it are always there. */
@@ -24,6 +33,7 @@ export function OfflineMeter({ kept, auto, waiting, budget, phoneFree }: Props) 
   ];
   return (
     <div className="flex min-w-0 flex-col gap-1.5 py-3">
+      <GroupHeading title="Usage" level={3} className="" info={[...USAGE, ...(phoneFree != null ? [PHONE] : [])].join("\n")} />
       <div className="flex min-w-0 items-baseline justify-between gap-3 text-sm">
         <span className={`font-semibold tabular-nums ${full ? "text-warning" : ""}`}>{fmtBytes(used)} of {fmtBytes(budget)}</span>
         {phoneFree != null && <span className="truncate text-xs text-muted">Phone: {fmtBytes(phoneFree)} free</span>}

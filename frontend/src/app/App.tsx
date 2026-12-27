@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "my-you-eye";
 import { queryClient } from "./queryClient";
-import { ToastHost } from "./toast";
 import { AdjustHost } from "@/features/picture/AdjustPicture";
 import { ConfirmHost } from "./confirm";
 import { replaceWith, useRoute } from "./router";
@@ -29,7 +28,8 @@ import { REMOTE_PAGE } from "./appBuild";
 import { useConnect } from "./connect";
 import { FolderAwayBanner } from "./FolderAwayBanner";
 import { CompatBanner } from "./CompatBanner";
-import { StatusPill } from "./StatusPill";
+import { Capsule } from "./going/Capsule";
+import { GoingOn } from "./going/GoingOn";
 import { startStretch } from "./stretch";
 import { FirstStart } from "./FirstStart";
 import { AddToSheet } from "@/features/library/AddToSheet";
@@ -154,7 +154,7 @@ function Shell() {
       <DetailsWindow />
       {desktop?.onMini && <MiniWindow />}
       <ImportReview />
-      <StatusPill />
+      <GoingOn />
     </div>
   );
 }
@@ -164,7 +164,7 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <>
-          <ToastHost />
+          <Capsule />
           <Shell />
           <AdjustHost />
           <ConfirmHost />

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CheckCheck, CircleCheck, FolderSearch, TriangleAlert } from "lucide-react";
-import { discoverLibrary, type LibraryItem } from "@/api";
+import type { LibraryItem } from "@/api";
+import { lookForFiles } from "@/app/going/serverWork";
 import { isPhoneLibrary } from "@/api/server";
 import { confirm } from "@/app/confirm";
 import { queryClient } from "@/app/queryClient";
@@ -22,7 +23,7 @@ import { useCanEdit, useIsServerAdmin } from "@/app/configStore";
 async function lookForNewFiles(setBusy: (b: boolean) => void) {
   setBusy(true);
   try {
-    const n = (await discoverLibrary(true)).discovered;
+    const n = (await lookForFiles()).discovered;
     // full-refetch: the server found any number of new files in the folder.
     if (n) await queryClient.invalidateQueries({ queryKey: libraryKey });
     toastInfo(n ? `Found ${n} new file${n === 1 ? "" : "s"}` : "No new files");

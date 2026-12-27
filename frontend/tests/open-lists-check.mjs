@@ -12,7 +12,7 @@ const mp3 = path.join(srv.dir, "a.mp3");
 tone(mp3, 5);
 await Promise.all(Array.from({ length: 30 }, (_, i) => srv.upload({ id: `ol${i}`, title: `Song ${i}`, audio: mp3 })));
 const browser = await chromium.launch({ args: ["--mute-audio"] });
-const LIST = "[data-radix-popper-content-wrapper] > *", PANEL = "[data-in-page]", FILTER = "[aria-label^=Filters]", SORT = "[aria-label^='Sort by']";
+const LIST = "[data-radix-popper-content-wrapper] > *", PANEL = "[role=dialog][data-in-page]", FILTER = "[aria-label^=Filters]", SORT = "[aria-label^='Sort by']";
 const FIELD = `${PANEL} button[aria-haspopup]`;
 
 for (const [name, size, mobile] of [["phone", { width: 412, height: 860 }, true], ["computer", { width: 1280, height: 800 }, false]]) {

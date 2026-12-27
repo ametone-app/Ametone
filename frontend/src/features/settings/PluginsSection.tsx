@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Input, SettingsRow, SettingsSection } from "my-you-eye";
 import { addPlugin, dismissPlugin, getPlugins, patchPlugins, pluginsKey, removePlugin, restartServer, updatePlugin, type PluginsStatus } from "@/api";
 import { confirm } from "@/app/confirm";
+import { followPlugin } from "@/app/going/serverWork";
 import { retryServer, useAway } from "@/api/away";
 import { apiUrl, authHeaders } from "@/api/server";
 import { queryClient } from "@/app/queryClient";
@@ -28,7 +29,7 @@ async function waitForServer() {
       // says so: the restart is still needed there.
       const r = await fetch(apiUrl("/plugins"), { cache: "no-store", headers: authHeaders() });
       if (!r.ok || (!down && ((await r.json()) as PluginsStatus).restart_needed)) continue;
-      if (useAway.getState().away) void retryServer(); // the pill goes at once, not at its next check
+      if (useAway.getState().away) void retryServer(); // Library Away goes at once, not at its next check
       await useConfig.getState().load();
       // full-refetch: the server started anew, with other plugins: everything it answers may differ.
       await queryClient.invalidateQueries();
@@ -104,9 +105,6 @@ export function PluginsSection() {
           <Button variant="primary" size="sm" disabled={!data.can_install} onClick={() => void restart()}>Restart Now</Button>
         </SettingsRow>
       )}
-      {data.plugins.length === 0 && !data.failures?.length && data.job.state !== "running" && (
-        <SettingsRow label="Installed" controlWidth="auto" description={<Desc>None yet, so Import takes audio files only.</Desc>}>{null}</SettingsRow>
-      )}
       <SettingsRow
         label={<InfoLabel info={ADD_INFO}>Add Plugin</InfoLabel>}
         controlWidth="auto"
@@ -121,7 +119,7 @@ export function PluginsSection() {
           />
           <Button
             variant="primary" size="sm" loading={busy} disabled={busy || !data.can_install || !spec.trim()}
-            onClick={() => void act(async () => { const d = await addPlugin(spec.trim()); setSpec(""); return d; })}
+            onClick={() => void act(async () => { const d = await addPlugin(spec.trim()); followPlugin("Installing a Plugin"); setSpec(""); return d; })}
           >
             Install
           </Button>
@@ -130,7 +128,7 @@ export function PluginsSection() {
       <PluginRows
         data={data}
         onRemove={(pkg) => void remove(pkg)}
-        onUpdate={(pkg) => void act(() => updatePlugin(pkg))}
+        onUpdate={(pkg) => void act(async () => { const d = await updatePlugin(pkg); followPlugin("Updating a Plugin"); return d; })}
         onDismiss={(pkg) => void act(() => dismissPlugin(pkg))}
         onDetails={setDetails}
         onSource={(id, on) => void act(async () => { const d = await patchPlugins({ sources: { [id]: on } }); void reloadConfig(); return d; })}

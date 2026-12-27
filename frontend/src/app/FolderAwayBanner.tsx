@@ -7,7 +7,7 @@ import { desktop } from "./desktop";
 import { useFolderWatch } from "./serverBack";
 
 /** The desktop app started and its music folder is not there (LIB-63): a card on the otherwise empty page, with the way to
- *  another folder. Later on the pill says it (StatusPill.tsx). */
+ *  another folder. Later on the capsule says it (going/). */
 export function FolderAwayBanner() {
   const away = useFolderAway();
   const [busy, setBusy] = useState(false);

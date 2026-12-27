@@ -3,6 +3,7 @@ import { useState } from "react";
 import { create } from "zustand";
 import { Link2, ListMusic, Plus } from "lucide-react";
 import { Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle, Input } from "my-you-eye";
+import { GroupHeading } from "@/app/GroupHeading";
 import { useBackToClose } from "@/util/useBackToClose";
 import { toastFail } from "@/app/toastFail";
 import { marked, useHolding } from "./holding";
@@ -89,9 +90,9 @@ export function AddToSheet() {
               <Plus aria-hidden /> New Playlist
             </Button>
           ))}
-          {s.playlists.length > 0 && <p className="m-0 px-3 pt-3 pb-1 text-xs font-medium uppercase tracking-wide text-muted">Playlists</p>}
+          {s.playlists.length > 0 && <GroupHeading title="Playlists" level={3} className="px-3 pt-2" />}
           {s.playlists.map((e) => row(marked(e, held), <ListMusic aria-hidden />))}
-          {s.shared.length > 0 && <p className="m-0 px-3 pt-3 pb-1 text-xs font-medium uppercase tracking-wide text-muted">Shared</p>}
+          {s.shared.length > 0 && <GroupHeading title="Shared" level={3} className="px-3 pt-2" />}
           {s.shared.map((e) => row(e, <Link2 aria-hidden />))}
           {!s.onCreate && !s.playlists.length && !s.shared.length && <p className="m-0 px-3 py-2 text-sm text-muted">No playlists yet.</p>}
         </div>

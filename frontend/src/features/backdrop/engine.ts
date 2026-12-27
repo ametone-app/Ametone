@@ -210,6 +210,7 @@ export class BackdropEngine {
       frame(dt);
       this.drawn.push(performance.timeOrigin + now);
       if (this.drawn.length > 120) this.drawn.shift();
+      if (weather) weather.angle = this.prefs!.rainAngle;
       weather?.frame(dt, share, rain.rings);
     };
     let running = false;

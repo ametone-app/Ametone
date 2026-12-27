@@ -2,13 +2,14 @@ import { toastInfo } from "@/app/toast";
 import { confirm } from "@/app/confirm";
 import { keptKey } from "./plan";
 import { sameKept, useOfflinePrefs, type KeptItem } from "./prefs";
+import { removedBy } from "./state";
 import { useOffline, type Why } from "./store";
 import { isPhoneLibrary } from "@/api/server";
 import { desktop } from "@/app/desktop";
 import { useConfig } from "@/app/configStore";
 import { fmtSize } from "@/util/format";
 
-/** Removing a kept item asks first when it frees at least this much. */
+/** Removing a kept item or lowering the budget asks first when it frees at least this much. */
 const ASK_FROM_BYTES = 500 * 1024 ** 2;
 
 
@@ -61,6 +62,31 @@ export const useKeptFraction = (kind: KeptItem["kind"], key: string) =>
     }
     return all ? have / all : 0;
   });
+
+/** What the waiting tracks of a kept item wait for: the reason most of them share. */
+export const useWaitsFor = (kind: KeptItem["kind"], key: string): Why | null =>
+  useOffline((s) => {
+    const n: Record<Why, number> = { space: 0, wifi: 0, server: 0 };
+    for (const id of s.kept[keptKey({ kind, key })]?.ids ?? []) { const t = s.byTrack[id]; if (t?.state === "waiting" && t.why) n[t.why]++; }
+    const most = (Object.keys(n) as Why[]).reduce((a, b) => (n[b] > n[a] ? b : a));
+    return n[most] ? most : null;
+  });
+
+/** Set the Offline Budget, asking first when a smaller one takes a lot off this device. */
+export async function setBudget(budgetGb: number): Promise<void> {
+  const prefs = useOfflinePrefs.getState();
+  const bytes = budgetGb < prefs.budgetGb ? removedBy(budgetGb) : 0;
+  if (bytes >= ASK_FROM_BYTES) {
+    const ok = await confirm({
+      title: `Lower the budget to ${budgetGb} GB?`,
+      description: `${fmtSize(bytes)} of offline music will be removed from this device.`,
+      confirmLabel: "Lower",
+      destructive: true,
+    });
+    if (!ok) return;
+  }
+  prefs.set({ budgetGb });
+}
 
 /** Add the item to this device's kept list, or remove it (asking first when that frees a lot). */
 export async function toggleKeep(item: KeptItem): Promise<void> {

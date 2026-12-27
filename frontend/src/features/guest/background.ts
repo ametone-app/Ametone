@@ -4,7 +4,7 @@ import type { ShareBg } from "@/api";
 import { serverFetch } from "@/api/server";
 import { guestPath } from "@/app/guest";
 import { showImage } from "@/features/backdrop/deviceImage";
-import { AMOUNT, MUSIC_LOOKS, useBackdrop } from "@/features/backdrop/prefs";
+import { AMOUNT, MUSIC_LOOKS, RAIN_ANGLE, useBackdrop } from "@/features/backdrop/prefs";
 import { showRain } from "@/app/rain";
 
 export async function applyShareBackground(bg: ShareBg | undefined) {
@@ -25,7 +25,7 @@ export async function applyShareBackground(bg: ShareBg | undefined) {
     waves: pick("waves", "eased"), ridgeTrue: pick("ridgeTrue", false), ridgeMirror: pick("ridgeMirror", false),
     barsMirrored: pick("barsMirrored", false), barsHeight: pick("barsHeight", 0.3),
     auroraPosition: pick("auroraPosition", 0.5), auroraSpread: pick("auroraSpread", 0.5), amount, reaction,
-    ripples: pick("ripples", true),
+    ripples: pick("ripples", true), rainAngle: pick("rainAngle", RAIN_ANGLE),
     // An older link may say "image": shown as Native.
     accent: bg.accent && bg.accent !== "image" ? bg.accent : "rain", accentHue: pick("accentHue", d.accentHue),
     image: {

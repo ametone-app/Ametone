@@ -74,6 +74,9 @@ function nearest(from: HTMLElement, dir: Dir, stops: HTMLElement[]): HTMLElement
   const c = boxOf(from).getBoundingClientRect();
   const x = (anchor ??= c.left + Math.min(c.width / 2, 60));
   let best: HTMLElement | null = null, low = Infinity;
+  // Up and down: the nearest line of the same card, however far to the side.
+  let line: HTMLElement | null = null, lineGap = Infinity;
+  const card = from.closest(".bg-surface");
   for (const s of stops) {
     if (s === from) continue;
     const r = boxOf(s).getBoundingClientRect();
@@ -83,14 +86,22 @@ function nearest(from: HTMLElement, dir: Dir, stops: HTMLElement[]): HTMLElement
       const gap = dir === "down" ? r.top - c.bottom : c.top - r.bottom;
       if (gap < -Math.min(r.height, c.height) / 2) continue;
       const apart = Math.max(0, r.left - c.right, c.left - r.right);
+      if (gap >= 0 && gap < lineGap && card?.contains(s)) [line, lineGap] = [s, gap];
       score = Math.max(0, gap) + apart * 0.6 + Math.max(0, r.left - x, x - r.right) * 0.05;
     } else {
       const over = Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top);
       const gap = dir === "right" ? r.left - c.right : c.left - r.right;
-      if (over < Math.min(r.height, c.height) * 0.3 || gap < -Math.min(r.width, c.width) / 2) continue;
+      // A button that stands in a field: Right goes from the field to it, Left back.
+      const [out, inn] = dir === "right" ? [c, r] : [r, c], within = inn.left >= out.left && inn.right <= out.right && out.width > inn.width;
+      if (over < Math.min(r.height, c.height) * 0.3 || (!within && gap < -Math.min(r.width, c.width) / 2)) continue;
       score = Math.max(0, gap) + Math.abs(mid.y - (c.top + c.height / 2)) * 0.5;
     }
     if (score < low) [best, low] = [s, score];
+  }
+  // A line that stands whole between here and there is not passed over (an (i) alone at the left).
+  if (best && line && line !== best) {
+    const a = boxOf(line).getBoundingClientRect(), b = boxOf(best).getBoundingClientRect();
+    if (dir === "down" ? a.bottom <= b.top : a.top >= b.bottom) return line;
   }
   return best;
 }

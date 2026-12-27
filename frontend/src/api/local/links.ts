@@ -59,15 +59,16 @@ export async function linkMatches(server: LibraryItem[]) {
 }
 
 /** Upload phone tracks in their folder's name. Returns how many went and each phone track with its server track. */
-export async function uploadTracks(ids: number[]): Promise<{ sent: number; errors: string[]; pairs: { phone: string; server: string }[] }> {
+export async function uploadTracks(ids: number[], onTrack?: (at: number, name: string) => void): Promise<{ sent: number; errors: string[]; pairs: { phone: string; server: string }[] }> {
   const d = await phoneDoc();
   const errors: string[] = [];
   const pairs: { phone: string; server: string }[] = [];
   let sent = 0;
-  for (const id of ids) {
+  for (const [at, id] of ids.entries()) {
     const t = d.tracks.find((x) => x.id === id);
     if (!t || t.missing || uploadedAs(d, t.track_id)) continue;
     const folder = d.folders.find((f) => f.uri === t.folder)?.name ?? "Phone";
+    onTrack?.(at, t.name);
     try {
       const blob = await fetch(fileSrc(t.uri)).then((r) => { if (!r.ok) throw new Error("the phone did not give the file"); return r.blob(); });
       const r = await importFiles([new File([blob], `${folder}/${t.rel}`, { type: blob.type })]);

@@ -6,7 +6,7 @@ import { MenuButton } from "@/features/library/MenuSheet";
 import { toastError, toastInfo } from "@/app/toast";
 import { stopRow } from "@/features/library/stopRow";
 import { useLongPress } from "@/features/library/useLongPress";
-import { GroupHeading } from "@/features/library/GroupHeading";
+import { GroupHeading } from "@/app/GroupHeading";
 import { linkKey, shareAddress, type GuestLink } from "./link";
 import { checkSavedLinks, isEnded, removeLink, useSharedWithMe, type SavedLink } from "./sharedWithMe";
 import { copyText } from "@/util/copyText";

@@ -1,6 +1,6 @@
 // What is on this device: deleted only when confirmed (LIB-71), never greyed (PHN-35), marked as it is (LIB-32), within the
 // budget (SET-16), and it arrives as soon as the server answers.
-// Usage: AMETONE_PYTHON=<python> node frontend/tests/offline-truth-check.mjs <client build> [delete|here|marks|sizes|pictures|cover|bar]
+// Usage: AMETONE_PYTHON=<python> node frontend/tests/offline-truth-check.mjs <client build> [delete|here|marks|sizes|pictures|cover|bar|budget|room]
 import { execFileSync, spawn } from "node:child_process";
 import path from "node:path";
 import { faultyProxy, loadPlaywright, reporter, serveDir, sleep, startBackend, until } from "./guard-lib.mjs";
@@ -8,7 +8,7 @@ import { faultyProxy, loadPlaywright, reporter, serveDir, sleep, startBackend, u
 const [dir, only] = process.argv.slice(2);
 // Every part changes the library: without a name each runs in a process and on a server of its own, two at a time.
 if (!only) {
-  const left = ["delete", "here", "marks", "sizes", "pictures", "cover", "bar"];
+  const left = ["delete", "here", "marks", "sizes", "pictures", "cover", "bar", "budget", "room"];
   let bad = 0;
   const next = async () => {
     for (let part; (part = left.shift());) bad += (await new Promise((r) => spawn(process.execPath, [process.argv[1], dir, part], { stdio: "inherit" }).on("exit", r))) ? 1 : 0;
@@ -33,15 +33,16 @@ for (const t of await srv.items()) await srv.api("POST", `/playlists/${list.id}/
 browser = await chromium.launch({ channel: "chromium", args: ["--mute-audio", "--autoplay-policy=no-user-gesture-required"] });
 const KEPT = [{ kind: "playlist", key: list.id, name: "Focus" }];
 
-async function open(prefs, { wide, cellular, hash = "#/library/all" } = {}) {
+async function open(prefs, { wide, cellular, free, hash = "#/library/all" } = {}) {
   net.fault = () => 0;
   const ctx = await browser.newContext({ viewport: wide ? { width: 1280, height: 800 } : { width: 390, height: 800 }, hasTouch: !wide, isMobile: !wide });
-  await ctx.addInitScript(([base, o, cell]) => {
+  await ctx.addInitScript(([base, o, cell, free]) => {
     localStorage.setItem("ametone.stories.seen", new Date().toLocaleDateString("en-CA"));
     if (!localStorage.getItem("ametone.server")) localStorage.setItem("ametone.server", JSON.stringify({ base, token: "", addresses: [base] }));
     if (!localStorage.getItem("ametone.offline.v1")) localStorage.setItem("ametone.offline.v1", JSON.stringify({ autoCopies: false, downloadOn: "any", ...o }));
+    if (free) globalThis.Capacitor = { convertFileSrc: (u) => u, isNativePlatform: () => true, Plugins: { AmetoneLibrary: { freeSpace: async () => ({ bytes: Number(localStorage["test.free"] ?? free) * 1024 ** 3 }) } } };
     if (cell) Object.defineProperty(navigator, "connection", { value: Object.assign(new EventTarget(), { type: "cellular" }) });
-  }, [net.base, prefs, !!cellular]);
+  }, [net.base, prefs, !!cellular, free ?? 0]);
   const p = await ctx.newPage();
   p.setDefaultTimeout(9000);
   await p.goto(`${site}/${hash}`);
@@ -66,6 +67,48 @@ const isList = (u) => u.pathname === `/playlists/${list.id}`;
 const go = async (p, hash) => { await p.evaluate((h) => { location.hash = h; }, hash); await sleep(900); };
 
 const cases = {
+  async room() {
+    const p = await open({ kept: KEPT, budgetGb: 2 }, { free: 0.9 });
+    await sleep(5000);
+    check((await files(p)).n === 0, "with 0.9 GB free on the phone nothing downloads");
+    check(await grey(p) === 0 && /space/i.test(await hint(p, "Alpha")), "a track says that it waits for space", await hint(p, "Alpha"));
+    await go(p, "#/settings/storage");
+    check(await p.getByText(/3 waiting for space/).first().waitFor({ timeout: 4000 }).then(() => true, () => false), "Kept Offline says so too");
+    check(await p.locator(".going[data-going~=offline][data-needs]").count() === 1, "and the capsule, in amber");
+    await p.evaluate(() => { localStorage["test.free"] = "1.05"; });
+    await sleep(11500);
+    check((await files(p)).n === 0, "a little over 1 GB is not enough to go on");
+    await p.evaluate(() => { localStorage["test.free"] = "5"; });
+    check(await stored(p, 3, 20000), "with room again they come by themselves");
+  },
+  async budget() {
+    const p = await open({ kept: KEPT, budgetGb: 2 }, { wide: true });
+    await stored(p, 3);
+    const set = async (v) => { await go(p, "#/settings/storage"); const f = p.getByLabel("Offline budget in GB"); await f.fill(String(v)); await f.press("Enter"); };
+    const ask = p.getByRole("dialog", { name: /^Lower the budget/ });
+    await set(1);
+    check((await ask.count()) === 0, "a lower budget that removes nothing asks nothing");
+    // From here on each stored file says it is 300 MB.
+    await p.addInitScript(() => {
+      const real = FileSystemFileHandle.prototype.getFile;
+      FileSystemFileHandle.prototype.getFile = async function () {
+        const f = await real.call(this);
+        return this.name.endsWith("_original") ? Object.defineProperty(f, "size", { value: 300 * 1024 ** 2 }) : f;
+      };
+    });
+    await p.reload();
+    await sleep(2500);
+    await set(0.4);
+    check(await ask.getByText("Lower the budget to 0.4 GB?").waitFor({ timeout: 4000 }).then(() => true, () => false), "one that removes 500 MB or more asks first");
+    check(/\d+ MB of offline music will be removed/.test(await ask.innerText()), "and says how much", await ask.innerText());
+    await ask.getByRole("button", { name: "Cancel" }).click();
+    await sleep(1500);
+    check((await files(p)).n === 3 && (await p.getByLabel("Offline budget in GB").inputValue()) === "1", "Cancel keeps the number and the music");
+    await set(0.4);
+    await ask.getByRole("button", { name: "Lower" }).click();
+    check(await stored(p, 1, 8000), "Lower removes what no longer fits");
+    await p.context().close();
+  },
   async here() {
     for (const [what, o] of [["the quality changed", { offlineQuality: "compact" }], ["a budget that is too small", { budgetGb: 0.0001 }], ["nothing kept any more", { kept: [] }]]) {
       const p = await open({ kept: KEPT });
@@ -90,7 +133,8 @@ const cases = {
     check(await p.getByRole("button", { name: "Waiting for Wi-Fi" }).isVisible(), "the list's button says it too");
     check((await p.locator(".offline-pulse").count()) === 0, "and nothing pulses");
     await go(p, "#/settings/storage");
-    check(await p.getByText("3 tracks wait for Wi-Fi").count() === 1, "Settings says it in words");
+    check(await p.getByText("3 waiting for Wi-Fi").count() === 1, "Settings says it in words");
+    check((await p.locator("[data-going-line=offline]").textContent()).includes("3 Tracks Waiting for Wi-Fi"), "and so does the capsule");
     await p.context().close();
     const q = await open({ kept: [] });
     await go(q, `#/library/playlist/${list.id}`);

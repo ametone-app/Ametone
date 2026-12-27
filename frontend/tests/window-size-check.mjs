@@ -62,7 +62,7 @@ for (const [width, height, scale] of [[1600, 900, 1], [1280, 720, 1.25], [390, 8
   for (const r of await win.getByRole("radio").all()) { await r.click({ force: true }); same(batch, await box(), `Batch Edit, ${await r.getAttribute("value")}`); }
 
   await go("settings/offline");
-  const add = p.getByRole("button", { name: /^Add/ }).filter({ visible: true }).first();
+  const add = p.getByRole("button", { name: "Keep More Offline" }).filter({ visible: true }).first();
   await add.click();
   const kept = await box();
   for (const r of await win.getByRole("radio").all()) { await r.click({ force: true }); same(kept, await box(), `Keep Offline, ${await r.getAttribute("value")}`); }

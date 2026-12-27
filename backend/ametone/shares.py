@@ -88,7 +88,7 @@ _BG_SWITCH = ("ripples", "ridgeTrue", "ridgeMirror", "barsMirrored")
 _BG_PER_LOOK = {"amount": (0, 400), "reaction": (0, 1)}
 _MUSIC_LOOKS = ("fog", "fireflies", "aurora", "motes", "waves", "bars")
 # zoom from 0.1: the app zooms a picture out below 100% (blurred edges); the page keeps its own minimum.
-_BG_NUMBER = {"accentHue": (0, 360), "focusX": (0, 100), "focusY": (0, 100), "zoom": (0.1, 3), "blur": (0, 40), "dim": (0, 0.9),
+_BG_NUMBER = {"accentHue": (0, 360), "rainAngle": (-45, 45), "focusX": (0, 100), "focusY": (0, 100), "zoom": (0.1, 3), "blur": (0, 40), "dim": (0, 0.9),
               "bandStart": (0, 1), "bandEase": (0, 1), "bandRound": (0, 1), "bandDark": (0, 1),
               "barsHeight": (0.1, 0.6), "auroraPosition": (0, 1), "auroraSpread": (0, 1)}
 

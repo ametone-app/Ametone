@@ -2,7 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "my-you-eye";
 import { NowPlayingLogo } from "@/app/NowPlayingLogo";
 import { queryClient } from "@/app/queryClient";
-import { ToastHost } from "@/app/toast";
+import { Capsule } from "@/app/going/Capsule";
 import { useAccent } from "@/features/backdrop/accent";
 import { useSurfaceLook } from "@/features/surface/useSurfaceLook";
 import { useLogoIcons } from "@/app/Logo";
@@ -20,7 +20,7 @@ export function GuestApp() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <>
-          <ToastHost />
+          <Capsule />
           <div className="relative isolate min-h-full bg-bg text-fg">
             <Backdrop />
             <header data-pane="bar" className="pt-safe-top fixed inset-x-0 top-0 z-[var(--z-dropdown)] border-b border-border bg-surface-opaque">

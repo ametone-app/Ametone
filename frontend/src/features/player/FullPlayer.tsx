@@ -66,9 +66,10 @@ export function FullPlayer() {
                   data-open={queueOpen ? "" : undefined}
                   inert={!queueOpen}
                   data-no-drag=""
-                  className="full-player-queue absolute inset-y-0 right-0 flex w-[min(24rem,90%)] flex-col rounded-bl-ui-lg border-b border-l border-border bg-surface-opaque p-4"
+                  data-pane="queue"
+                  className="full-player-queue absolute right-0 top-0 flex w-[min(24rem,90%)] flex-col rounded-bl-ui-lg border-b border-l border-border bg-surface-opaque p-4"
                 >
-                  <QueuePanel fill onClose={() => setQueueOpen(false)} />
+                  <QueuePanel fill />
                 </div>
               }
               info={<NowPlayingInfo track={track} large onLeave={close} />}

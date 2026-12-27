@@ -119,7 +119,7 @@ export function bendPanes(): () => void {
   });
   const look = () => {
     for (const p of panes) if (!p.isConnected) { sizes.unobserve(p); release(p); panes.delete(p); }
-    for (const p of document.querySelectorAll<HTMLElement>("[data-pane]")) if (!panes.has(p)) { panes.add(p); sizes.observe(p); }
+    for (const p of document.querySelectorAll<HTMLElement>('[data-pane]:not([data-pane="queue"])')) if (!panes.has(p)) { panes.add(p); sizes.observe(p); }
   };
   const changes = new MutationObserver(look);
   changes.observe(document.body, { childList: true, subtree: true });

@@ -157,6 +157,7 @@
  "POST /upload": "editor",
  "POST /uploads": "editor",
  "PUT /auth/picture": "open",
+ "PUT /auth/users/{uid}/picture": "open",
  "PUT /details/names": "editor",
  "PUT /facets/kept": "editor",
  "PUT /facets/{field}/{value}/cover": "editor",

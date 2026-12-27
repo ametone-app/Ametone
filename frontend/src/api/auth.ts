@@ -57,6 +57,9 @@ export async function askAt<T>(base: string, path: string, body?: unknown): Prom
 }
 /** Your picture (base64 JPEG/PNG); null goes back to the initial. */
 export const putPicture = (coverBase64: string | null) => apiPut<{ picture: string }>("/auth/picture", { cover_base64: coverBase64 });
+/** Another account's picture, by an admin. */
+export const putUserPicture = (uid: string, coverBase64: string | null) =>
+  apiPut<{ picture: string }>(`/auth/users/${encodeURIComponent(uid)}/picture`, { cover_base64: coverBase64 });
 export const pictureUrl = (uid: string, version: string) => mediaUrl(`/users/${encodeURIComponent(uid)}/picture?v=${encodeURIComponent(version)}`);
 export const signOut = () => apiPost<{ ok: boolean }>("/auth/logout");
 export const changePassword = (current: string, next: string, app = false) =>

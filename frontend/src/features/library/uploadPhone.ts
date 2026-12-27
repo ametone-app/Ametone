@@ -1,6 +1,7 @@
 import { listLibrary, type LibraryItem } from "@/api";
 import { loadedDoc } from "@/api/local/db";
 import { uploadTracks, uploadedAs } from "@/api/local/links";
+import { during } from "@/app/going/going";
 import { queryClient } from "@/app/queryClient";
 import { toastError, toastInfo } from "@/app/toast";
 import { toastFail } from "@/app/toastFail";
@@ -15,7 +16,9 @@ export function onServer(trackId: string): boolean {
 
 /** Upload phone tracks (their positive ids) to the server, then say how it went and reload the lists. */
 export async function uploadPhone(ids: number[]) {
-  const r = await uploadTracks(ids);
+  const many = ids.length;
+  const r = await during({ kind: "upload", title: many === 1 ? "Uploading 1 Track" : `Uploading ${many} Tracks`, progress: 0 }, (step) =>
+    uploadTracks(ids, (at, note) => step({ note, progress: (at / many) * 100, ...(many > 1 ? { title: `Uploading ${at + 1} of ${many}` } : {}) })));
   // Their phone playlists and Favorites come along (carryLists.ts); a failure there leaves the upload itself done.
   await carryLists(r.pairs.map((x) => x.phone)).catch((e: unknown) => {
     toastFail("Uploaded, but the playlists and Favorites did not follow", "Carry lists failed", e);

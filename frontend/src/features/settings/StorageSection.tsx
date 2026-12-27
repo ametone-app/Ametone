@@ -5,7 +5,7 @@ import { confirm } from "@/app/confirm";
 import { useConfig } from "@/app/configStore";
 import { phonePlugin } from "@/api/local/native";
 import { toastInfo } from "@/app/toast";
-import { useFilesHere, useKeepAvailable } from "@/features/offline/keep";
+import { useFilesHere, useKeepAvailable, setBudget } from "@/features/offline/keep";
 import { useOfflinePrefs, type OfflinePrefs } from "@/features/offline/prefs";
 import { useOffline } from "@/features/offline/store";
 import { clearDeviceCache } from "./deviceCache";
@@ -84,7 +84,7 @@ export function StorageSection() {
         <OfflineMeter kept={usage.kept} auto={usage.auto} waiting={missing} budget={prefs.budgetGb * 1024 ** 3} phoneFree={phoneFree.data ?? null} />
       </div>
       <SettingsRow label="Offline Budget" controlWidth="auto" description={<Desc>Kept items first, then automatic copies.</Desc>}>
-        <BudgetInput value={prefs.budgetGb} onChange={(budgetGb) => prefs.set({ budgetGb })} />
+        <BudgetInput value={prefs.budgetGb} onChange={(gb) => void setBudget(gb)} />
       </SettingsRow>
       <SettingsRow label="Offline Quality" controlWidth="auto" description={<Desc>{compact ? "For everything kept on this device." : "Compact needs ffmpeg with Opus on the server."}</Desc>}>
         <Choice value={prefs.offlineQuality} options={QUALITY} label="Offline quality" disabled={!compact} onChange={(offlineQuality) => prefs.set({ offlineQuality })} />
@@ -121,7 +121,9 @@ function BudgetInput({ value, onChange }: { value: OfflinePrefs["budgetGb"]; onC
     <Input
       size="sm" type="number" inputMode="decimal" min={0} step={1} aria-label="Offline budget in GB"
       value={draft ?? String(value)} trailing={<span className="text-xs text-muted">GB</span>}
-      onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && commit()}
+      onChange={(e) => setDraft(e.target.value)} onBlur={commit}
+      // Kept from the question that may open: the same press would answer it.
+      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commit(); } }}
     />
   );
   return <div className="w-28">{field}</div>;

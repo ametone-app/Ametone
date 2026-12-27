@@ -64,6 +64,8 @@ export interface BackdropPrefs {
   /** How high the tallest bar may reach, a share of the screen height (0.1-0.6). */
   barsHeight: number;
   ripples: boolean;
+  /** Which way the rain falls, degrees from straight down: below 0 to the left (weather.ts). */
+  rainAngle: number;
   image: ImagePrefs;
   /** The one Colour (features/backdrop/accent.ts): accent, logo and backdrop. From the Cover follows the playing track. */
   accent: Colour;
@@ -75,10 +77,11 @@ const KEY = "ametone.backdrop";
 const IMAGE_DEFAULTS: ImagePrefs = {
   fit: "fill", focusX: 50, focusY: 50, zoom: 1, blur: 0, dim: 0.2, readability: "band", bandStart: 0.55, bandEase: 0.6, bandRound: 0.3, bandDark: 0.75,
 };
+export const RAIN_ANGLE = -8;
 const each = <T,>(f: (k: MusicLook) => T) => Object.fromEntries(MUSIC_LOOKS.map((k) => [k, f(k)])) as Record<MusicLook, T>;
 const DEFAULTS: BackdropPrefs = {
   look: LOW_MEMORY ? "none" : "fog", amount: each((k) => AMOUNT[k].v), reaction: each(() => 0.7), auroraPosition: 0.5, auroraSpread: 0.5,
-  waves: "eased", ridgeTrue: false, ridgeMirror: false, barsMirrored: false, barsHeight: 0.3, ripples: false, image: IMAGE_DEFAULTS, accent: "rain", accentHue: 300,
+  waves: "eased", ridgeTrue: false, ridgeMirror: false, barsMirrored: false, barsHeight: 0.3, ripples: false, rainAngle: RAIN_ANGLE, image: IMAGE_DEFAULTS, accent: "rain", accentHue: 300,
 };
 const num = (v: unknown, lo: number, hi: number, d: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
 
@@ -104,6 +107,7 @@ function read(): BackdropPrefs {
       barsMirrored: v.barsMirrored === true,
       barsHeight: num(v.barsHeight, 0.1, 0.6, 0.3),
       ripples: typeof v.ripples === "boolean" ? v.ripples : DEFAULTS.ripples,
+      rainAngle: num(v.rainAngle, -45, 45, RAIN_ANGLE),
       image: (() => {
         const im = { ...IMAGE_DEFAULTS, ...(typeof v.image === "object" && v.image ? (v.image as Partial<ImagePrefs>) : {}) };
         return im.fit === "fill" || im.fit === "fit" ? im : { ...im, fit: "fill" as const }; // Centre is gone

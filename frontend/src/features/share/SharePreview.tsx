@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ImagePlus, Pencil, Trash2 } from "lucide-react";
 import { Button } from "my-you-eye";
 import type { ShareDisplay, ShareLook } from "@/api";
+import { RAIN_ANGLE } from "@/features/backdrop/prefs";
 import { placeImage } from "@/features/backdrop/placement";
 import { SKETCH } from "@/features/settings/LookPicker";
 
@@ -24,7 +25,7 @@ export function SharePreview({ look, s, picture, accent, onPick, onRemove }: {
       )}
       {rain && (
         <span aria-hidden className="pointer-events-none absolute inset-0"
-          style={{ background: `repeating-linear-gradient(100deg, transparent 0 ${rain}px, color-mix(in oklab, var(--color-fg) 9%, transparent) ${rain}px ${rain + 1}px)` }} />
+          style={{ background: `repeating-linear-gradient(${90 - (s.rainAngle ?? RAIN_ANGLE)}deg, transparent 0 ${rain}px, color-mix(in oklab, var(--color-fg) 9%, transparent) ${rain}px ${rain + 1}px)` }} />
       )}
       <span aria-hidden className="pointer-events-none absolute inset-x-[30%] inset-y-[20%] flex flex-col justify-end gap-1.5 rounded-ui-sm border border-fg/10 bg-card/85 p-2">
         <span className="h-1 w-3/5 rounded-full bg-fg/20" />

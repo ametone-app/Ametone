@@ -9,11 +9,24 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Added
+- One quiet place for what goes on: a small line under the top bar fills while something runs, and a press opens the list. It has imports, searched songs, a library that cannot be reached and changes that wait, and now also downloads for offline, uploads from the phone and long work on the server. Amber means that something needs you or cannot be reached.
+- Short messages grow out of that same line and shrink back into it. While its list is open, they appear at the bottom of the list.
+- Rain Angle in Settings › Display: choose which way the rain falls.
+- Admins can change, adjust and remove another person's picture in Settings › Users.
+- Lowering the Offline Budget asks first when it would remove 500 MB or more from this device.
+
 ### Changed
+- Up Next in the full player has the chosen surface, ends level with the cover and has a smaller heading.
+- Small grey headings, as in the library sidebar, also over Custom Tags, Rules and Order, Installed plugins, Kept Offline, Proxies and Signed-In Devices, with a + instead of the Add buttons.
+- New Password in Settings › Users opens the app's own window instead of the browser's prompt.
+- Storage & Offline: a heading Usage explains the numbers, and what is kept offline says what it waits for.
+- The Android app pauses downloads while the phone has 1 GB free or less, and says that they wait for space.
 - Copy from… is now From Library. Choose one of your tracks, then pick which of its details to take, one by one or with Fill Empty, Fill and Add or Replace, as in Search Details. Before, it replaced artists, albums, genres, year and all custom tags at once.
 - On a phone, the big buttons in a track's menu are now Add, Next, Queue, Favorite, with Favorite at the right end. The menu for several selected tracks has the same order.
 
 ### Fixed
+- On a TV and with the arrow keys, every button can be reached again, also the one inside the search field that opens a source's site.
 - Stats: the calendar no longer flashes as one large coloured block when the tab is opened again.
 
 ## [2026.12.33] - 2026-12-27

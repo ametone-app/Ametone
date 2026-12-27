@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { KeyRound, Plus, RefreshCw, X } from "lucide-react";
-import { Button, Input, SettingsRow, SortableHandle, StatusDot, Tooltip } from "my-you-eye";
+import { Button, Input, SortableHandle, StatusDot, Tooltip } from "my-you-eye";
 import { ReorderList } from "@/app/ReorderList";
 import { addAddress, moveAddress, pickAddress, removeAddress, useAddresses, type AddressCheck } from "@/api/addresses";
 import { serverLink } from "@/api/server";
@@ -8,9 +8,8 @@ import { useConfig } from "@/app/configStore";
 import { addressNote, resolveAddress } from "@/util/address";
 import { getExtraHeaders } from "@/api/extraHeaders";
 import type { KeyValueRow } from "my-you-eye";
+import { GroupHeading } from "@/app/GroupHeading";
 import { AddressHeaders } from "./AddressHeaders";
-import { Desc } from "./Desc";
-import { InfoLabel } from "./InfoLabel";
 import { ExtraHeaders, saveRowsToDevice } from "./ExtraHeaders";
 
 /** The server's addresses in the Android app, tried from the top, the one in use highlighted. Add checks that the address
@@ -38,19 +37,20 @@ export function AppAddresses({ title = "Proxies", info = "Other ways to the same
   };
   return (
     <div className="flex min-w-0 flex-col">
-      <SettingsRow
-        label={<InfoLabel info={info}>{title}</InfoLabel>}
-        controlWidth="auto" description={note && <Desc>{note}</Desc>}
-      >
-        <span className="flex items-center gap-1">
-        <Tooltip content="Check Now">
-          <Button variant="ghost" size="icon-sm" loading={checking} aria-label="Check Now" onClick={() => void checkNow()}>
-            <RefreshCw aria-hidden />
-          </Button>
-        </Tooltip>
-        {menu}
-        </span>
-      </SettingsRow>
+      <GroupHeading title={title} info={info} level={3} className="py-2" action={
+        <>
+          <Tooltip content="Check Now">
+            <Button variant="ghost" size="icon-sm" loading={checking} aria-label="Check Now" onClick={() => void checkNow()}>
+              <RefreshCw aria-hidden />
+            </Button>
+          </Tooltip>
+          <Tooltip content="Add Proxy">
+            <Button type="button" variant="ghost" size="icon-sm" aria-label="Add Proxy" disabled={adding} onClick={() => setAdding(true)}><Plus aria-hidden /></Button>
+          </Tooltip>
+          {menu}
+        </>
+      } />
+      {note && <p className="m-0 pb-2 text-xs text-muted">{note}</p>}
       <div className="flex min-w-0 flex-col gap-2 pb-3">
         <ReorderList
           label="Proxies"
@@ -65,13 +65,7 @@ export function AppAddresses({ title = "Proxies", info = "Other ways to the same
               onRemove={list.length > 1 ? () => { removeAddress(u); refresh(); } : undefined} />
           )}
         />
-        {adding ? (
-          <AddForm initial={publicUrl && !list.includes(publicUrl) ? publicUrl : ""} onDone={() => { setAdding(false); refresh(); }} />
-        ) : (
-          <Button type="button" variant="dashed-row" size="row" onClick={() => setAdding(true)}>
-            <Plus aria-hidden /> Add Proxy
-          </Button>
-        )}
+        {adding && <AddForm initial={publicUrl && !list.includes(publicUrl) ? publicUrl : ""} onDone={() => { setAdding(false); refresh(); }} />}
       </div>
     </div>
   );

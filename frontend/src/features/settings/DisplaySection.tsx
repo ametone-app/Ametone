@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SegmentedControl, SettingsRow, SettingsSection, Switch } from "my-you-eye";
+import { SegmentedControl, SettingsRow, SettingsSection, Slider, Switch } from "my-you-eye";
 import { PHONE_UI_QUERY, setUiScale, UI_SCALES, useUiScale, type UiScale } from "@/app/uiScale";
 import { APP_BUILD } from "@/app/appBuild";
 import { useMediaQuery } from "@/util/useMediaQuery";
@@ -22,6 +22,8 @@ const PERFORMANCE = "Turns off the background, rain, blur and animations, so a s
 function Overridden({ on, children }: { on: boolean; children: ReactNode }) {
   return <div inert={on} data-overridden={on ? "" : undefined} className={`flex flex-col divide-y divide-border ${on ? "opacity-45" : ""}`}>{children}</div>;
 }
+
+const leans = (v: number) => (v ? `${Math.abs(v)}° ${v < 0 ? "Left" : "Right"}` : "Straight");
 
 /** Display (this device): interface size, the fog and rain behind the page, its name in the device list, and whether the daily stories open by themselves. */
 export function DisplaySection() {
@@ -59,6 +61,9 @@ export function DisplaySection() {
         <div>
           <SettingsRow label={<InfoLabel info="Off when your system asks for less motion.">Rain</InfoLabel>} description={<Desc>Falls behind the page.</Desc>}>
             <SegmentedControl<RainLevel> fullWidth size="sm" aria-label="Rain" options={RAIN_OPTIONS} value={rain} onValueChange={setRain} />
+          </SettingsRow>
+          <SettingsRow label="Rain Angle" description={<Desc>Which way it falls.</Desc>}>
+            <Slider size="sm" className={rain === "off" ? "opacity-50" : ""} aria-label="Rain Angle" min={-45} max={45} step={1} value={look.rainAngle} disabled={rain === "off"} formatValue={leans} onValueChange={(rainAngle) => setBackdrop({ rainAngle })} />
           </SettingsRow>
           <SettingsRow label={<InfoLabel info="With Steady rain only.">Ripples</InfoLabel>} controlWidth="auto" description={<Desc>Drops landing along the bottom.</Desc>}>
             <Switch aria-label="Ripples" size="sm" checked={ripplesOn(rain, look.ripples)} disabled={rain !== "steady"} onCheckedChange={(ripples) => setBackdrop({ ripples })} />

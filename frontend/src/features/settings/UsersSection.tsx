@@ -1,7 +1,6 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { EllipsisVertical, KeyRound, Pencil, Trash2 } from "lucide-react";
-import { Avatar, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input, SettingsSection } from "my-you-eye";
+import { Avatar, Button, Input, SettingsSection } from "my-you-eye";
 import { addUser, editUser, listUsers, pictureUrl, removeUser, roleOf, type AuthUser, type Role } from "@/api";
 import { ROLE_NAME, roleDoes } from "@/app/roles";
 import { OptionSelect } from "@/features/download/effects/OptionSelect";
@@ -10,6 +9,8 @@ import { confirm } from "@/app/confirm";
 import { toastError, toastInfo } from "@/app/toast";
 import { serverSaid } from "@/app/toastFail";
 import { Desc } from "./Desc";
+import { PasswordDialog } from "./PasswordDialog";
+import { PersonMenu } from "./PersonMenu";
 import { UsernameField } from "./UsernameField";
 
 const ROLES = (["listener", "editor", "admin"] as const).map((r) => ({ value: r, label: ROLE_NAME[r], hint: roleDoes(r) }));
@@ -30,7 +31,7 @@ export function UsersSection({ meId }: { meId: string }) {
   const [role, setRole] = useState<Role>(first);
   const canRename = useFeature("rename-user");
   const [renaming, setRenaming] = useState<string | null>(null);
-  const picked = useRef<string | null>(null); // whose name to change once the menu is closed: it holds the focus until then
+  const [locking, setLocking] = useState<AuthUser | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: KEY });
   const run = async (fn: () => Promise<unknown>, done?: string) => {
     try {
@@ -38,14 +39,12 @@ export function UsersSection({ meId }: { meId: string }) {
       // toast-passthrough: `done` is a fixed sentence given by the caller
       if (done) toastInfo(done);
       await refresh();
+      return true;
     } catch (e) {
       // toast-passthrough: the server says what is wrong with the name, password or role
       toastError(serverSaid(e, "That did not work"));
+      return false;
     }
-  };
-  const resetPassword = async (u: AuthUser) => {
-    const next = window.prompt(`A new password for ${u.name} (at least 8 characters). They are signed out everywhere.`);
-    if (next) await run(() => editUser(u.id, { password: next }), "Password changed, they are signed out everywhere");
   };
 
   return (
@@ -74,19 +73,14 @@ export function UsersSection({ meId }: { meId: string }) {
           <div key={u.id} className="flex min-w-0 items-center gap-2 py-3 text-sm font-medium">
             {who}
             <OptionSelect className="w-30 shrink-0" label={`Role of ${u.name}`} options={ROLES} value={roleOf(u.role)} disabled={you} onChange={setRole} />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon-sm" className="shrink-0" aria-label={`${u.name}: actions`} disabled={you}><EllipsisVertical aria-hidden /></Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" onCloseAutoFocus={(e) => { if (picked.current) { e.preventDefault(); setRenaming(picked.current); picked.current = null; } }}>
-                {canRename && <DropdownMenuItem onSelect={() => { picked.current = u.id; }}><Pencil aria-hidden /> Change Username</DropdownMenuItem>}
-                <DropdownMenuItem onSelect={() => void resetPassword(u)}><KeyRound aria-hidden /> New Password</DropdownMenuItem>
-                <DropdownMenuItem destructive onSelect={remove}><Trash2 aria-hidden /> Remove</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <PersonMenu
+              u={u} you={you} onRename={canRename ? () => setRenaming(u.id) : undefined} onPassword={() => setLocking(u)} onRemove={remove}
+              onPicture={(picture) => qc.setQueryData<{ users: AuthUser[] }>(KEY, (d) => d && { ...d, users: d.users.map((x) => (x.id === u.id ? { ...x, picture } : x)) })}
+            />
           </div>
         );
       })}
+      {locking && <PasswordDialog name={locking.name} onClose={() => setLocking(null)} save={(password) => run(() => editUser(locking.id, { password }), "Password changed, they are signed out everywhere")} />}
       <div className="flex min-w-0 flex-col gap-2 py-3">
         <span className="text-sm font-medium">Add User</span>
         <span className="text-muted"><Desc>They can change the password later.</Desc></span>

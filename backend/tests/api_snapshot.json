@@ -419,6 +419,9 @@
   },
   "POST /uploads": {},
   "PUT /auth/picture": {},
+  "PUT /auth/users/{uid}/picture": {
+   "path:uid": true
+  },
   "PUT /details/names": {},
   "PUT /facets/kept": {},
   "PUT /facets/{field}/{value}/cover": {

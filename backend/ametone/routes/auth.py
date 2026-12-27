@@ -76,9 +76,21 @@ def status(request: Request):
 @router.put("/auth/picture")
 def put_picture(request: Request, body: dict = Body(...)):
     """Your picture (`cover_base64`, resized to 256 px); `null` goes back to the initial."""
-    u = _me(request)
+    return _keep_picture(_me(request)["id"], body)
+
+
+@router.put("/auth/users/{uid}/picture")
+def put_user_picture(uid: str, request: Request, body: dict = Body(...)):
+    """Another account's picture, set by an admin; like PUT /auth/picture."""
+    require_admin(request)
+    if not auth.user_by_id(uid):
+        raise HTTPException(status_code=404, detail="No such account.")
+    return _keep_picture(uid, body)
+
+
+def _keep_picture(uid: str, body: dict) -> dict:
     if body.get("cover_base64") is None:
-        auth.set_picture(u["id"], None)
+        auth.set_picture(uid, None)
         return {"picture": ""}
     from ..render import normalize_cover
     try:
@@ -87,8 +99,8 @@ def put_picture(request: Request, body: dict = Body(...)):
         data = None
     if not data:
         raise HTTPException(status_code=422, detail="Could not read that image.")
-    auth.set_picture(u["id"], data)
-    return {"picture": auth.picture_version(u["id"])}
+    auth.set_picture(uid, data)
+    return {"picture": auth.picture_version(uid)}
 
 
 @router.get("/users/{uid}/picture")

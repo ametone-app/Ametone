@@ -12,7 +12,7 @@ export type ToWorker = { type: "queue"; jobs: Job[] } | { type: "hold"; on: bool
 export type FromWorker =
   | { type: "progress"; base: string; have: number; size: number }
   | { type: "done"; base: string; size: number }
-  | { type: "error"; base: string; message: string }
+  | { type: "error"; base: string; message: string; /** No room to write it. */ full: boolean }
   | { type: "idle" };
 
 /** The worker-only OPFS handle (not in the DOM lib this project compiles with). */
@@ -74,7 +74,7 @@ async function run() {
         if (whole) queue = queue.filter((j) => j.base !== job.base);
       } catch (err) {
         if ((err as Error).name === "AbortError") continue;
-        post({ type: "error", base: job.base, message: String((err as Error).message || err) });
+        post({ type: "error", base: job.base, message: String((err as Error).message || err), full: (err as Error).name === "QuotaExceededError" });
         queue = [...queue.filter((j) => j.base !== job.base), job]; // try the others first
         await sleep(STEPS[Math.min(missed++, STEPS.length - 1)]!);
       }

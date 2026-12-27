@@ -25,7 +25,6 @@ html[data-player-island] { --island-h: 3.5rem; --island-gap: 0.5rem; --island-x:
 html[data-player-bar] {
   --page-end: calc(2 * var(--island-gap) + var(--island-h) + var(--spacing-safe-bottom));
   --action-bar-offset: calc(var(--island-h) + var(--island-gap)); /* the library ActionBar adds the safe-area inset itself */
-  --toast-offset-bottom: calc(var(--island-h) + var(--island-gap)); /* the Toaster adds its panel gap and the inset */
 }
 .island { inset-inline: var(--island-x); bottom: calc(var(--spacing-safe-bottom) + var(--island-gap)); height: var(--island-h); gap: 0.75rem; padding-inline: calc(0.5rem - 1px) 0.75rem; }
 html[data-player-island] .island { padding-inline: calc(0.375rem - 1px) 0.375rem; }
@@ -123,7 +122,7 @@ html[data-stretch], html[data-stretch] body, html[data-stretch] #app-main { over
 [data-tag-row] .flex-wrap > input:not(:focus):not(:only-child) { min-width: 0; width: 0; flex: 0 0 0; margin-inline-start: -0.25rem; }
 [data-tag-row] > button { color: var(--color-muted); }
 [data-tag-row] > button:is(:hover, :focus-visible) { color: var(--color-fg); }
-.full-player-queue { transform: translateX(100%); transition: transform var(--duration-slow) var(--ease-standard); }
+.full-player-queue { bottom: var(--top-end); transform: translateX(100%); transition: transform var(--duration-slow) var(--ease-standard); }
 .full-player-queue[data-open] { transform: none; }
 @media (prefers-reduced-motion: reduce) { .full-player-queue { transition: none; } }
 
@@ -176,9 +175,6 @@ html[data-waydroid] .island { background-color: var(--color-surface-opaque); }
 
 /* Text of a few lines has lines of about equal length, never one word or two left alone on the last (VIS-38). */
 body, .text-wrap-prose { text-wrap-style: balance; }
-
-/* Toasts leave room for the pill under the top bar, which sits in their place. */
-:root:has([data-top-pill]) { --toast-shift: 2.75rem; }
 
 /* The label of a 40 px button, in the middle. */
 button.h-10 .text-trim-cap { --text-trim-lift: 0.015em; }

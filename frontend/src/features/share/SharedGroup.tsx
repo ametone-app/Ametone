@@ -1,6 +1,6 @@
 import { Link2, Plus } from "lucide-react";
 import { Button, Separator, Tooltip } from "my-you-eye";
-import { EMPTY_LINE, GroupHeading } from "@/features/library/GroupHeading";
+import { EMPTY_LINE, GroupHeading } from "@/app/GroupHeading";
 import { useShareAvailable, useShareFollow } from "./available";
 import { openNewShared } from "./chooserStore";
 import { useShareLinks } from "./links";

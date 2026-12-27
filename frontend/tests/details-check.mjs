@@ -169,16 +169,17 @@ async function run(phone) {
   await button(/^Use \d+$/).click();
   await win.getByRole("tab").first().waitFor();
   await shut();
-  const pill = p.getByRole("button", { name: /Songs Searched/ });
-  check(await pill.count() === 1, `${tag}: the pill waits for Save or Discard`);
+  const pill = p.locator(".going[data-going~=details]");
+  check(await pill.waitFor({ timeout: 6000 }).then(() => true, () => false), `${tag}: the capsule waits for Save or Discard`);
   await p.reload();
   await pill.waitFor();
-  await pill.click();
+  await p.getByRole("button", { name: "Show What Is Going On" }).click();
+  await p.locator("[data-going-line=details]").getByRole("button", { name: "Show" }).click();
   await win.getByRole("button", { name: /^Save \d+$/ }).waitFor();
   check(String((await track(b)).year) === "1994", `${tag}: nothing saved so far, also after a reload`);
   await win.getByRole("checkbox", { name: a, exact: true }).click();
   await button("Save 1").click();
-  check(await until(async () => String((await track(b)).year) === "2001") && await until(async () => (await pill.count()) === 0), `${tag}: Save takes the ticked song with its own choice, the pill goes`);
+  check(await until(async () => String((await track(b)).year) === "2001") && await until(async () => (await pill.count()) === 0, 9000), `${tag}: Save takes the ticked song with its own choice, the capsule goes`);
 
   // ---- the cut and the effects, in the editor
   await p.goto(`${srv.base}/#/library/edit/${sound}`);
