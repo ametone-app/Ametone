@@ -4,6 +4,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 ## Open
 
+- [ ] **Import: the button to a source's own site always has its place.** A source without an address (`home`, IMP-93) shows the button disabled, where today there is none (`SourceSearchCard.tsx`). With it: IMP-03 and IMP-93, the guide's Plugins page and the guard `frontend/tests/link-list-check.mjs`.
 - [x] **A README that shows what Ametone can do.**
   - [x] The logo at the top moves: its three bars pulse like a playing track's. The app's icons stay still.
   - [x] At the top a silent loop of about 10 seconds, which plays by itself.
