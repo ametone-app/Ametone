@@ -364,6 +364,8 @@ Left out, not decided: a line "What are you working on?" with subjects, and roun
   - A press grows it into the panel "Going On" with a line per status (icon, name, what now, progress, one button at most); a press outside, x, Esc or Back shrinks it back. It never opens by itself. The list scrolls when it is longer than the screen. Performance Mode and reduced motion: no growing.
   - It comes after 3 s of work and goes 3 s after the last one ended, so short breaks do not show. Library Away shows its name once for 4 s, then only the amber mark.
   - In it: Library Away, imports (also those that failed), songs searched, changes waiting, and new: downloads of what is kept offline (also while they wait, with the reason; not automatic copies), uploads from the phone, and long work on the server (Look for New Files, Rebuild Index, a plugin being installed). No more than these for now.
+- [ ] **Rain Angle** (Settings › Display, a slider under Rain, on this device): so the rain falls the same way as the rain in one's own picture. From 45° left to 45° right, 0 is straight down; it starts at today's 8° and is greyed while Rain is off. The streaks lean and fall along the same angle, and the whole screen stays covered at every angle (`features/backdrop/weather.ts`). A Shared link takes it over with Copy My Display.
+- [ ] **Not decided: the phone's free space in Storage & Offline.** The budget is only a limit, so Budget Left can be more than the phone has free, and a full phone makes downloads fail as "waiting for the server" (`features/offline/worker.ts`; from the code, not reproduced).
 
 ## Later
 
