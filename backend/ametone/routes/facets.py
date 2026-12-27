@@ -8,19 +8,22 @@ from .. import writeback, covers
 from .. import sources
 from ..render import normalize_cover
 from ..config import FACETS_DIR, db, log
-from ..store import FACET_FIELDS, keep_facet, kept_facets, _facet_dir, _facet_index_read, _facet_index_write, _facet_slug, _require_library, facet_cover_path, save_facet_cover
+from ..store import FACET_FIELDS, keep_facet, kept_facets, _facet_dir, _facet_index_read, _facet_index_write, _facet_slug, _facet_version_set, _require_library, facet_cover_path, facet_versions, save_facet_cover
 
 router = APIRouter()
 
 
 @router.get("/facets")
-def facets_list():
-    """Which facet values have a custom cover: {field: [value, ...]}."""
+def facets_list(versions: bool = Query(False)):
+    """Which facet values have a custom cover: {field: [value, ...]}; with `versions` {field: {value: version}}, for
+    the picture's address."""
     _require_library()
     fields = set(FACET_FIELDS)
     if FACETS_DIR and os.path.isdir(FACETS_DIR):
         fields.update(d for d in os.listdir(FACETS_DIR)
                       if os.path.isdir(os.path.join(FACETS_DIR, d)))
+    if versions:
+        return {f: facet_versions(f) for f in sorted(fields)}
     return {f: sorted(_facet_index_read(f).values()) for f in sorted(fields)}
 
 
@@ -89,6 +92,7 @@ def facet_cover_delete(field: str, value: str):
     except OSError as e:
         log.warning("facet cover delete failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail="Could not remove the picture.")
+    _facet_version_set(field, slug, None)
     idx = _facet_index_read(field)
     if slug in idx:
         idx.pop(slug)

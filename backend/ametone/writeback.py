@@ -9,7 +9,7 @@ import threading
 import time
 from typing import Callable, Optional
 
-from . import folder
+from . import folder, news
 
 log = logging.getLogger("ametone.writeback")
 
@@ -142,6 +142,13 @@ def _drop_shadow(e: Optional[dict]) -> None:
 def write_bytes(path: str, data: bytes, mode: Optional[int] = None) -> None:
     """A binary library file (a picture), batched like the JSON files: until it is written, it waits as a file in the
     cache (`path()` names it), so serving it never wakes the music disk either."""
+    try:
+        _bytes_now_or_soon(path, data, mode)
+    finally:
+        news.wrote(path)
+
+
+def _bytes_now_or_soon(path: str, data: bytes, mode: Optional[int]) -> None:
     if not _deferred(path) or not _journal:
         with _lock:
             _drop_shadow(_pending.pop(path, None))
@@ -213,6 +220,13 @@ def write_text(path: str, text: str, mode: Optional[int] = None) -> None:
     """Write a library file now, or soon (batched)."""
     if path in _blocked:
         return  # an unreadable file that could not be put aside (set_aside): it stays as it is
+    try:
+        _text_now_or_soon(path, text, mode)
+    finally:
+        news.wrote(path)
+
+
+def _text_now_or_soon(path: str, text: str, mode: Optional[int]) -> None:
     if not _deferred(path):
         with _lock:
             _pending.pop(path, None)
@@ -316,6 +330,7 @@ def remove(path: str) -> None:
         os.remove(path)
     except FileNotFoundError:
         pass
+    news.wrote(path)
 
 
 def defer_job(key: str) -> None:

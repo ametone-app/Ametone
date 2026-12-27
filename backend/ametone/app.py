@@ -90,8 +90,10 @@ def _follow_files() -> None:
     """Music files changed outside Ametone (library_files.py): one look now, then the system's change notices, and
     word of it to the open pages."""
     import asyncio
-    from . import auth, folder, folder_watch, library_files, playback
+    from . import auth, folder, folder_watch, library_files, news as changed_news, playback
+    from .config import LIB_DATA_DIR
     loop = asyncio.get_running_loop()
+    changed_news.start(LIB_DATA_DIR, lambda data: loop.call_soon_threadsafe(playback.tell, "news", data))
 
     def news(what: dict) -> None:
         # How many tracks lost their files is for those who can do something about it; everyone's list follows.

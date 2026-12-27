@@ -3,6 +3,7 @@ import { serverLink, apiUrl, authHeaders, isPhoneLibrary, isProcessing, phoneAns
 import { processingConfig } from "./processing";
 import { phoneFetch, phoneSide, phoneSideFetch } from "./local";
 import { remoteFetch } from "./away";
+import { noteWrite } from "./writes";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -50,7 +51,10 @@ export interface RequestOptions {
   patient?: boolean;
 }
 
-async function request<T>(
+const request = <T>(method: string, path: string, body: unknown, opts?: RequestOptions): Promise<T> =>
+  method === "GET" ? send<T>(method, path, body, opts) : noteWrite(send<T>(method, path, body, opts));
+
+async function send<T>(
   method: string,
   path: string,
   body: unknown,

@@ -80,12 +80,15 @@ def _broadcast(r: Room) -> None:
         q.put_nowait(msg)
 
 
-def tell(event: str, data: Callable[[str], dict]) -> None:
+def tell(event: str, data: Callable[[str], Optional[dict]]) -> None:
     """Send every open page something that is not about playback, as an event of its own name (pages that do not know
-    it ignore it). `data(account)`: what that account's pages get."""
+    it ignore it). `data(account)`: what that account's pages get (None: nothing)."""
     for uid, r in list(_rooms.items()):
+        what = data(uid)
+        if what is None:
+            continue
         for q in [*r.streams, *r.alone]:
-            q.put_nowait((event, json.dumps(data(uid))))
+            q.put_nowait((event, json.dumps(what)))
 
 
 def _bump(r: Room) -> None:

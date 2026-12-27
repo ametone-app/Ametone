@@ -5,6 +5,7 @@ import type { ControlledState, SentMusic, SharedState } from "@/api";
 import { deviceKind, deviceName } from "./device";
 import { soundsHere } from "./engine";
 import { bindEar, nativeListen } from "./nativePlayback";
+import { missedNews, onNews, startNews } from "./news";
 import { notePress } from "./press";
 import { playsSeparately, useSeparate } from "./separate";
 import { onControl, startControlled } from "./controlled";
@@ -56,6 +57,7 @@ export function startShared() {
   watching = true;
   startControlling();
   startControlled();
+  startNews();
   bindEar((event, data) => handlers[event]?.(data), () => {
     resting = true;
     drop();
@@ -95,7 +97,7 @@ function open() {
     if (broke) { broke = false; retry.ok(); serverAnswers(); }
     if (!greeted) {
       greeted = true;
-      if (known) void useConfig.getState().load();
+      if (known) { void useConfig.getState().load(); missedNews(); }
       known = true;
     }
     fn((e as MessageEvent<string>).data);
@@ -112,6 +114,7 @@ function open() {
     void onState(s);
   });
   on("library", (text) => onLibrary(JSON.parse(text) as { lost?: number; away?: boolean }));
+  on("news", (text) => onNews((JSON.parse(text) as { lists: string[] }).lists));
   on("music", (text) => {
     const m = JSON.parse(text) as SentMusic;
     if (!isOver(m.now)) void receiveMusic(m);

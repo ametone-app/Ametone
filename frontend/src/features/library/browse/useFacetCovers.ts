@@ -10,9 +10,9 @@ export const facetsKey = ["facets"] as const;
 /** `GET /facets` (which groups have a custom cover); refetched on every entry to the library. */
 export function useFacetCovers() {
   const query = useQuery<FacetCovers>({ queryKey: facetsKey, queryFn: getFacets, refetchOnMount: "always" });
-  const ver = useLibraryUi((s) => s.facetVer);
+  const ver = useLibraryUi((s) => s.facetVer); // for a server that says no versions
   const sets = useMemo(
-    () => new Map(Object.entries(query.data ?? {}).map(([f, vals]) => [f, new Set(vals)])),
+    () => new Map(Object.entries(query.data ?? {}).map(([f, vals]) => [f, new Map<string, number | undefined>(Array.isArray(vals) ? vals.map((v) => [v, undefined]) : Object.entries(vals))])),
     [query.data],
   );
   const has = useCallback((field: string, value: string) => sets.get(field)?.has(value) === true, [sets]);
@@ -20,8 +20,8 @@ export function useFacetCovers() {
    *  tracks without a value and for a group without tracks: their icon shows. `original`: without the custom one. */
   const cover = useCallback(
     (field: string, f: Pick<Facet, "value" | "first">, original = false) =>
-      isNone(f.value) ? "" : !original && has(field, f.value) ? facetCoverUrl(field, f.value, ver, 300) : (field === "year" && yearCover(f.value)) || (f.first ? trackPicture(f.first, 300) : ""),
-    [has, ver],
+      isNone(f.value) ? "" : !original && has(field, f.value) ? facetCoverUrl(field, f.value, sets.get(field)?.get(f.value) ?? ver, 300) : (field === "year" && yearCover(f.value)) || (f.first ? trackPicture(f.first, 300) : ""),
+    [has, sets, ver],
   );
   return { has, cover };
 }

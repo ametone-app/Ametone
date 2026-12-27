@@ -6,6 +6,7 @@ import json
 import os
 import re
 import threading
+import time
 from fastapi import HTTPException, Request
 from typing import Optional
 from . import file_tags, folder, library_files, writeback
@@ -416,9 +417,36 @@ def _facet_index_write(field: str, index: dict):
     writeback.write_json(os.path.join(_facet_dir(field), "index.json"), index)
 
 
+def facet_versions(field: str) -> dict:
+    """{value: version} of the field's own pictures. Kept beside them, so listing them reads no picture; one from before
+    this was kept gets its file's time, once."""
+    index, path = _facet_index_read(field), os.path.join(_facet_dir(field), "versions.json")
+    held = writeback.read_json(path) or {}
+    missing = [slug for slug in index if slug not in held]
+    for slug in missing:
+        try:
+            held[slug] = int(writeback.mtime(os.path.join(_facet_dir(field), f"{slug}.jpg")) * 1000)
+        except OSError:
+            held[slug] = 0
+    if missing:
+        writeback.write_json(path, held)
+    return {value: held[slug] for slug, value in index.items()}
+
+
+def _facet_version_set(field: str, slug: str, version: Optional[int]) -> None:
+    path = os.path.join(_facet_dir(field), "versions.json")
+    held = writeback.read_json(path) or {}
+    if version is None:
+        held.pop(slug, None)
+    else:
+        held[slug] = version
+    writeback.write_json(path, held)
+
+
 def save_facet_cover(field: str, value: str, jpeg_bytes: bytes):
     """Write a facet cover image + register it in the field's index."""
     slug = _facet_slug(value)
+    _facet_version_set(field, slug, int(time.time() * 1000))
     writeback.write_bytes(os.path.join(_facet_dir(field), f"{slug}.jpg"), jpeg_bytes)  # batched (spec SRV-06)
     idx = _facet_index_read(field)
     idx[slug] = value

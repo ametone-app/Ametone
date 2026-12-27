@@ -9,6 +9,12 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Added
+- What you change on one device shows on your other open ones within a few seconds: tracks, playlists, pins and Browse pictures. A device that was asleep catches up when you open it. Needs the server updated too.
+
+### Fixed
+- A Browse picture replaced on one device no longer stays the old one on the others for up to a day.
+
 ## [2026.12.37] - 2026-12-27
 
 ### Changed

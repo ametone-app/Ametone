@@ -16,6 +16,12 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
   - Smooth: menus, the player opened and swiped down, the capsule, sliders, lists scrolling, the island swiped, a dragged row, tabs already visited. The background's own 30 frames a second are not missed frames.
   - Up Next opens and closes without motion: nothing to miss.
   - Settings at its first press held the screen 150-167 ms, now 84-117 ms: it is built before its first visit (`app/KeptPages.tsx`). Study's first press (50-84 ms) did not gain from the same and stays as it was.
+- [x] **What changes on one device shows on the others.** (LIB-82) Tracks, playlists, pins and Browse pictures (their pictures and the groups kept without tracks).
+  - The server says only that something changed, never what, over the live connection each open device has (`/playback/events`); the device then asks for what is new. Many changes close together make one message.
+  - What is a person's own (playlists, pins) is said only to that account's devices.
+  - A device that slept or lost its connection asks once when it is back.
+  - A Browse picture's address carries its version, so only a changed one is fetched again.
+  - Older apps and older servers keep today's way.
 - [x] **No Listener on a plugin-only server**, where there is nothing to listen to.
   - Settings › Users there offers Editor and Admin only, for a new account and for a changed role; the server refuses to make a Listener too.
   - A Listener account that exists stays as it is until an admin changes it, and is still told that it can only listen (ROL-08).

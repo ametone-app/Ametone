@@ -122,6 +122,9 @@ the person has, and they stay signed in; only the next sign-in uses the new name
 Settings › Account lists your signed-in devices, one entry each: signing in again on a device replaces its entry. A
 browser counts as a new device after its site data is cleared, and in a private window.
 
+A track you add, a playlist, a pin or a Browse picture you change shows on your other open devices within a few seconds.
+A device that was asleep catches up when you open it.
+
 Only an admin changes the server itself: Server Storage, Plugins, the Public Address and the Tag Separator in Settings are
 there for admins only. A listener has no Import, Trash or Unresolved either.
 
