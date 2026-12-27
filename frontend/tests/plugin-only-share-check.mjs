@@ -67,9 +67,16 @@ try {
   const admin = (await post("/auth/login", { name: "owner", password: "owner-pass-1", app: true })).token;
   const tokens = {};
   for (const role of ["editor", "listener"]) {
-    await post("/auth/users", { name: role, password: "a-password-1", role }, admin);
+    await post("/auth/users", { name: role, password: "a-password-1", role: "editor" }, admin); // no Listener is made here (ROL-06)
     tokens[role] = (await post("/auth/login", { name: role, password: "a-password-1", app: true })).token;
   }
+  // A Listener from earlier: put into the stored accounts by hand.
+  await srv.down();
+  const file = fs.readdirSync(srv.dir, { recursive: true }).map((f) => path.join(srv.dir, f)).find((f) => path.basename(f) === "auth.json");
+  const doc = JSON.parse(fs.readFileSync(file, "utf8"));
+  doc.users.find((u) => u.name === "listener").role = "listener";
+  fs.writeFileSync(file, JSON.stringify(doc));
+  await srv.back();
   let p = await share(tokens.editor, "https://one.test/track/7");
   await play(p);
   check(await until(() => p.segments > 1, 9000).catch(() => false), "an Editor's shared link opens and its preview plays");

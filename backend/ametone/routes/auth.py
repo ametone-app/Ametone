@@ -4,6 +4,7 @@ import os
 from fastapi import APIRouter, Body, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from .. import auth, throttle
+from ..config import BROWSER_DOWNLOAD_MODE, remote_mode
 from ..throttle import client_address
 
 router = APIRouter()
@@ -231,6 +232,16 @@ def end_session(sid: str, request: Request):
     return {"ok": True}
 
 
+def _no_library() -> bool:
+    """A plugin-only server: nothing to listen to, so no Listener is made there (ROL-06)."""
+    return BROWSER_DOWNLOAD_MODE and not remote_mode()
+
+
+def _check_role(role, before=None) -> None:
+    if role == "listener" and before != "listener" and _no_library():
+        raise HTTPException(status_code=400, detail="This server has no music library to listen to. Choose Editor or Admin.")
+
+
 @router.get("/auth/users")
 def list_users(request: Request):
     require_admin(request)
@@ -242,12 +253,15 @@ def add_user(request: Request, body: dict = Body(...)):
     require_admin(request)
     if not auth.enabled():
         raise HTTPException(status_code=409, detail="Set up sign-in (the first admin) first.")
-    return _guard(auth.create_user, body.get("name"), body.get("password"), body.get("role") or "listener")
+    role = body.get("role") or ("editor" if _no_library() else "listener")
+    _check_role(role)
+    return _guard(auth.create_user, body.get("name"), body.get("password"), role)
 
 
 @router.patch("/auth/users/{uid}")
 def edit_user(uid: str, request: Request, body: dict = Body(...)):
     require_admin(request)
+    _check_role(body.get("role"), auth.role_of(auth.user_by_id(uid)))
     return _guard(auth.update_user, uid, role=body.get("role"), password=body.get("password"), name=body.get("name"))
 
 

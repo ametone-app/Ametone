@@ -26,8 +26,10 @@ export function UsersSection({ meId }: { meId: string }) {
   const { data } = useQuery({ queryKey: KEY, queryFn: listUsers });
   const [name, setName] = useState("");
   const [pw, setPw] = useState("");
-  // Without a library there is nothing to listen to and Import is all there is, which a Listener may not use (SET-50).
-  const first: Role = useConfig((s) => !!s.config?.browser_download_mode || !!s.config?.processing) ? "editor" : "listener";
+  // Without a library there is nothing to listen to and Import is all there is, which a Listener may not use (ROL-06).
+  const noLibrary = useConfig((s) => !!s.config?.browser_download_mode || !!s.config?.processing);
+  const offered = noLibrary ? ROLES.filter((r) => r.value !== "listener") : ROLES;
+  const first: Role = noLibrary ? "editor" : "listener";
   const [role, setRole] = useState<Role>(first);
   const canRename = useFeature("rename-user");
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -72,7 +74,7 @@ export function UsersSection({ meId }: { meId: string }) {
         return (
           <div key={u.id} className="flex min-w-0 items-center gap-2 py-3 text-sm font-medium">
             {who}
-            <OptionSelect className="w-30 shrink-0" label={`Role of ${u.name}`} options={ROLES} value={roleOf(u.role)} disabled={you} onChange={setRole} />
+            <OptionSelect className="w-30 shrink-0" label={`Role of ${u.name}`} options={roleOf(u.role) === "listener" ? ROLES : offered} value={roleOf(u.role)} disabled={you} onChange={setRole} />
             <PersonMenu
               u={u} you={you} onRename={canRename ? () => setRenaming(u.id) : undefined} onPassword={() => setLocking(u)} onRemove={remove}
               onPicture={(picture) => qc.setQueryData<{ users: AuthUser[] }>(KEY, (d) => d && { ...d, users: d.users.map((x) => (x.id === u.id ? { ...x, picture } : x)) })}
@@ -87,7 +89,7 @@ export function UsersSection({ meId }: { meId: string }) {
         <span className={ADD_GRID}>
           <Input size="sm" className="w-full" aria-label="Username" placeholder="Username" autoCapitalize="none" value={name} onChange={(e) => setName(e.target.value)} />
           <Input size="sm" type="password" className="w-full" aria-label="Password" placeholder="Password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
-          <OptionSelect className="w-full" label="Role" options={ROLES} value={role} onChange={(r) => setRole(r as Role)} />
+          <OptionSelect className="w-full" label="Role" options={offered} value={role} onChange={(r) => setRole(r as Role)} />
           <Button
             variant="primary" size="sm" className="w-full" disabled={!name.trim() || pw.length < 8}
             onClick={() => void run(async () => { await addUser(name.trim(), pw, role); setName(""); setPw(""); setRole(first); }, "Account added")}

@@ -16,7 +16,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
   - Smooth: menus, the player opened and swiped down, the capsule, sliders, lists scrolling, the island swiped, a dragged row, tabs already visited. The background's own 30 frames a second are not missed frames.
   - Up Next opens and closes without motion: nothing to miss.
   - Settings at its first press held the screen 150-167 ms, now 84-117 ms: it is built before its first visit (`app/KeptPages.tsx`). Study's first press (50-84 ms) did not gain from the same and stays as it was.
-- [ ] **No Listener on a plugin-only server**, where there is nothing to listen to.
+- [x] **No Listener on a plugin-only server**, where there is nothing to listen to.
   - Settings › Users there offers Editor and Admin only, for a new account and for a changed role; the server refuses to make a Listener too.
   - A Listener account that exists stays as it is until an admin changes it, and is still told that it can only listen (ROL-08).
   - Once the server has a library, Listener is offered again.

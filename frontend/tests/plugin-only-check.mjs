@@ -45,12 +45,17 @@ try {
   check((await tabs(admin)).join() === "Import,Study,Settings", "the admin has Import, Study and Settings", await tabs(admin));
   await settings(admin);
   check((await sections(admin)).join() === "display,ambience,plugins,account", "Settings has only what applies without a library", await sections(admin));
+  const offered = async (l) => { const b = admin.getByLabel(l, { exact: true }); await b.scrollIntoViewIfNeeded(); await admin.waitForTimeout(400); await b.click(); await admin.getByRole("option").first().waitFor(); const t = await admin.getByRole("option").allInnerTexts(); await admin.keyboard.press("Escape"); await admin.waitForTimeout(300); return t.map((x) => x.split("\n")[0]).join(); };
+  check((await offered("Role")) === "Editor,Admin", "a new account can be Editor or Admin only", await offered("Role"));
   await admin.getByLabel("Username", { exact: true }).fill("friend");
   await admin.getByLabel("Password", { exact: true }).fill("friend-pass-1");
   await admin.getByRole("button", { name: "Add", exact: true }).click();
   await admin.waitForTimeout(1200);
   const users = await admin.evaluate(() => fetch("/auth/users").then((r) => r.json()));
   check(users.users.find((u) => u.name === "friend")?.role === "editor", "a user added in Settings is an Editor here", users);
+  check((await offered("Role of friend")) === "Editor,Admin", "and so can an account that is there", await offered("Role of friend"));
+  const told = await admin.evaluate(async (id) => { const go = (u, method, b) => fetch(u, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(b) }).then(async (r) => `${r.status} ${(await r.json()).detail ?? ""}`); return [await go("/auth/users", "POST", { name: "ear", password: "ear-pass-12", role: "listener" }), await go(`/auth/users/${id}`, "PATCH", { role: "listener" })]; }, users.users.find((u) => u.name === "friend").id);
+  check(told.every((t) => /^400 .*no music library/.test(t)), "the server refuses a Listener, new or changed", told);
   check(!admin.errors.length, "no page errors for the admin", admin.errors);
 
   for (const phone of [false, true]) {

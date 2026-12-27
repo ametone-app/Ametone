@@ -9,6 +9,9 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Changed
+- A plugin-only server no longer offers the Listener role: there is nothing to listen to on it. A Listener that exists there stays one until an admin changes it.
+
 ### Fixed
 - On a phone, the first press on Settings no longer holds the screen still as long.
 - On a phone, an open list no longer comes away from its button when the page is dragged: it closes as the finger touches the page.
