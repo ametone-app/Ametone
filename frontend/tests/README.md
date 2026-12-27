@@ -32,7 +32,8 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `performance-check.mjs <demo url>`: SET-51, what Performance Mode turns off, greys and brings back.
 - `play-separately-check.mjs`: PLY-46, the switch on and off while playing: own player, in no device list, nobody stopped, then back in the shared player. Own backend, Chromium.
 - `deleted-edit-check.mjs`: NAV-6, a track moved to the Trash here or on another device leaves the editor without a question. Own backend, Chromium.
-- `link-list-check.mjs`: IMP-68, a link to several tracks through a stand-in plugin: whole, in part, private, empty, and one that names a track. Own backend, Chromium.
+- `island-light-check.mjs`: VIS-49, each choice of Island Light, the beat, a paused song, reduced motion, Performance Mode; own backend, Chromium, folder for screenshots optional.
+- `link-list-check.mjs`: IMP-93 and IMP-95, the button to a source's site and Music Only; IMP-68, a link to several tracks through a stand-in plugin: whole, in part, private, empty, and one that names a track. Own backend, Chromium.
 - `restart-list-phone-check.mjs <app build>`: PLY-48 in the phone's own library. Stand-in for the Android plugin. Build as for `phone-editor-check.mjs`.
 - `desktop-open-file-check.mjs`: DSK-24, audio files opened with the desktop app, also through a second start. Electron, under `xvfb-run -a`.
 - `placement-check.mjs`: VIS-30 to VIS-32, PLY-56, text in fields, switch knobs, icons, the seek bar, the island's cover and the width of an opened list, measured at six sizes (`ONLY="phone"` for one). Own backend, Chromium.

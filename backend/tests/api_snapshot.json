@@ -231,6 +231,7 @@
    "query:url": true
   },
   "GET /source-search": {
+   "query:music_only": false,
    "query:q": true,
    "query:source": false
   },

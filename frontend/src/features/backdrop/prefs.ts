@@ -85,6 +85,14 @@ const DEFAULTS: BackdropPrefs = {
 };
 const num = (v: unknown, lo: number, hi: number, d: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
 
+/** One Reaction for every look and the island's light. Older settings have one per look: that of the look in use counts. */
+function reactionOf(v: Record<string, unknown>): number {
+  const r = (v.reaction ?? {}) as Record<string, unknown>;
+  return num(r[v.look as string] ?? r.fog, 0, 1, v.react === "off" || v.breathe === false ? 0 : 0.7);
+}
+export const setReaction = (v: number) => setBackdrop({ reaction: each(() => v) });
+export const useReaction = () => useBackdrop((s) => s.reaction.fog);
+
 function read(): BackdropPrefs {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) || "{}") as Record<string, unknown>;
@@ -97,7 +105,7 @@ function read(): BackdropPrefs {
         const a = AMOUNT[k], n = num(saved?.[k] ?? (k === "fireflies" ? saved?.fog : undefined), a.min, a.max, a.v);
         return a.min + Math.round((n - a.min) / a.step) * a.step;
       }),
-      reaction: each((k) => num((v.reaction as Record<string, unknown> | undefined)?.[k] ?? (k === "fireflies" ? (v.reaction as Record<string, unknown> | undefined)?.fog : undefined), 0, 1, v.react === "off" || v.breathe === false ? 0 : 0.7)),
+      reaction: each(() => reactionOf(v)),
       auroraPosition: num(v.auroraPosition, 0, 1, 0.5),
       auroraSpread: num(v.auroraSpread, 0, 1, 0.5),
       // Older settings have the Ridgeline variants as kinds of their own ("ridge-true", "true-mirror", "ridge-mirror").

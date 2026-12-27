@@ -1,13 +1,22 @@
 import { useEffect, useRef } from "react";
 import { Button, Input, SegmentedControl } from "my-you-eye";
-import { ArrowRight, ExternalLink, Search as SearchIcon } from "lucide-react";
+import { ArrowRight, Globe, Search as SearchIcon } from "lucide-react";
 import { useConfig } from "@/app/configStore";
 import { phonePlugin } from "@/api/local/native";
 import { useSource } from "@/stores/downloadSource";
-import { submitSearch, typeSearch } from "./search";
+import { searchAgain, submitSearch, typeSearch } from "./search";
+import { MusicOnly } from "./MusicOnly";
+import { setAllAudio, useAllAudio } from "./allAudio";
 import { SearchResults } from "./SearchResults";
 import { ImportCard } from "./ImportCard";
 import { PHONE_INFO, PHONE_SOURCE, usePhoneSearch } from "../phone/usePhoneSearch";
+
+/** The Music Only line of a source that can search without its filter (IMP-95). */
+function SourceMusicOnly() {
+  const all = useAllAudio((s) => s.all);
+  const n = useSource((s) => s.results.length);
+  return <MusicOnly count={n ? `${n} result${n === 1 ? "" : "s"}` : null} on={!all} onChange={(on) => { setAllAudio(!on); searchAgain(); }} />;
+}
 
 /** Import's Search card: a link or words, one chip per source when there are several, the results inside it. Nothing when
  *  there is no source. */
@@ -54,17 +63,18 @@ export function SourceSearchCard() {
             submitSearch();
           }
         }}
-        // Find lives in the field: Enter does the same. With nothing typed its place opens the source's own site (IMP-93).
+        // Find lives in the field: Enter does the same. With nothing typed its place opens the source's own site,
+        // disabled for a source without one (IMP-93).
         trailing={
           urlText.trim() || busy ? (
             <Button type="button" variant="secondary" size="icon-sm" loading={busy} aria-label={canSearch ? "Find" : "Open link"} onClick={submitSearch}>
               <ArrowRight aria-hidden />
             </Button>
-          ) : current?.home ? (
-            <Button type="button" variant="secondary" size="icon-sm" aria-label={`Open ${current.name}`} onClick={() => void window.open(current.home, "_blank", "noopener,noreferrer")}>
-              <ExternalLink aria-hidden />
+          ) : (
+            <Button type="button" variant="secondary" size="icon-sm" aria-label={`Open ${current!.name}`} disabled={!current!.home} onClick={() => void window.open(current!.home, "_blank", "noopener,noreferrer")}>
+              <Globe aria-hidden />
             </Button>
-          ) : null
+          )
         }
       />}
       {entries.length > 1 && (
@@ -74,6 +84,7 @@ export function SourceSearchCard() {
           options={entries.map((s) => ({ value: s.id, label: s.name }))} className="self-start max-sm:w-full max-sm:[&>label]:grow"
         />
       )}
+      {!onPhone && current!.music_only && <SourceMusicOnly />}
       {onPhone ? phone.below : <SearchResults />}
     </ImportCard>
   );

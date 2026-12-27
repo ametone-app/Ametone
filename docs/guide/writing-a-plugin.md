@@ -29,7 +29,7 @@ class Source:
     id = "example"                # short and stable; one plugin per id
     name = "Example"              # shown on the source's chip in Import
     hint = "Link or search terms" # the link box's placeholder
-    home = "https://example.com/" # optional: your site, opened by a button in the empty link box (https only)
+    home = "https://example.com/" # optional: your site, opened by the globe in the empty link box (https only)
 
     def item_id(self, url):
         """None: not one of our links. ValueError: ours, but broken. Else the item's id: [A-Za-z0-9_-]{1,64}, stable
@@ -47,7 +47,10 @@ class Source:
         again."""
 
     # Optional:
-    def search(self, query, limit) -> list:
+    music_only = True             # your search finds music only, and takes music_only=False for all your audio:
+                                  # Import then shows a Music Only tick. Leave it out without such a filter.
+
+    def search(self, query, limit, music_only=True) -> list:
         """[{id, url, title, author, duration, thumbnail}]: enables the Search box for this source."""
 
     def items(self, url) -> list | None:

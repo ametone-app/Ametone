@@ -2,7 +2,8 @@
 
 Ametone imports audio files by itself and fetches nothing from the internet. Links and search come from source plugins:
 small Python packages the server installs. Each appears in Import as a source, with its own search where it has one.
-While the search field is empty, the button in it opens the source's website, to look around and copy a link.
+While the search field is empty, the globe in it opens the source's website, to look around and copy a link; it is grey for a
+source that names none.
 
 A tap on a search result opens it in Import's editor. To bring in several at once, long-press a result (right-click on a
 computer) and choose **Select**, tick the others, then open **Actions** and choose **Add**, **Review** or **Review Later**
@@ -11,7 +12,8 @@ concert lists its tracks the same way, when its plugin can (both plugins below d
 list are there, a message says so.
 
 The **Internet Archive** plugin (`ametone-archive`) comes with Ametone: openly licensed and public-domain music from
-archive.org, searched and imported with its details and cover. Remove it in Settings › Plugins if you do not want it
+archive.org, searched and imported with its details and cover. Its search finds music; untick **Music Only** over the
+results to find audiobooks, radio and lectures too. Remove it in Settings › Plugins if you do not want it
 (`AMETONE_NO_DEFAULT_PLUGINS=1` keeps it out from the start).
 
 ## Plugins

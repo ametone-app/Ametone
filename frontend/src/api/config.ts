@@ -58,6 +58,8 @@ export interface SourceDesc {
   lists?: boolean;
   /** The source's own site (https), opened while nothing is typed; "" without one. */
   home?: string;
+  /** Its search finds music only and can be asked for all audio (`music_only=false`). */
+  music_only?: boolean;
 }
 
 export const getConfig = () => apiGet<AppConfig>("/config");

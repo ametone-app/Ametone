@@ -40,8 +40,7 @@ export function ImportIsland({ phone, mobile }: { phone: boolean; mobile: boolea
   useScrollAway(ref, mobile);
   const btn = mobile ? "min-w-0 flex-1 px-2" : "lg:min-w-32";
   return (
-    <Island ref={ref} aria-label="Import" className={mobile ? "gap-1.5!" : ""} data-island="import">
-      {!phone && <ProgressLine />}
+    <Island ref={ref} aria-label="Import" className={mobile ? "gap-1.5!" : ""} data-island="import" ground={!phone && <ProgressLine />}>
       <CoverPlay phone={phone} />
       {mobile || phone ? null : <div className="flex min-w-0 flex-1 items-center gap-2"><ExportFields /></div>}
       <div className={`flex min-w-0 items-center ${mobile ? "flex-1 gap-1.5" : "ml-auto gap-3"}`}>

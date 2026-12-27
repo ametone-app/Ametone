@@ -9,6 +9,17 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Added
+- Island Light in Settings › Display: a light in the app's colour around the small player, so it stands out from the page. Off, Still, Breathing, Gentle Beat (the default) or Strong Beat; the beats are the song's own.
+- Music Only for the Internet Archive, the same tick as in This Phone: untick it to find audiobooks, radio and lectures too. Only openly licensed items are offered, as before.
+
+### Changed
+- Reaction in Settings › Display is one slider for every background and for Island Light. It starts with the value of the background in use.
+- The button in Import's empty search field, which opens the source's website, is a globe and always there: grey when a source names no website.
+
+### Fixed
+- The first menu or player opened after a start comes up more smoothly.
+
 ## [2026.12.34] - 2026-12-27
 
 ### Added

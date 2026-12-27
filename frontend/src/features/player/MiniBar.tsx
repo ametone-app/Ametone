@@ -32,8 +32,7 @@ export function MiniBar({ variant, onOpen }: { variant: "sheet" | "dock"; onOpen
   if (!track) return null;
   const sheet = variant === "sheet";
   return (
-    <Island aria-label="Now playing" {...(sheet ? { ref, ...swipe } : {})} className={sheet ? "touch-pan-y" : ""}>
-      <ProgressSweep />
+    <Island aria-label="Now playing" {...(sheet ? { ref, ...swipe } : {})} className={sheet ? "touch-pan-y" : ""} moves ground={<ProgressSweep />}>
       {/* Only the cover and the title open the player, so the controls stay clickable. */}
       <div className="island-lead">
         <PlayerCover track={track} radius="lg" className="island-cover" />

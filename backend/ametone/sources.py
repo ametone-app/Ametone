@@ -80,11 +80,17 @@ def _home(source) -> str:
     return url if isinstance(url, str) and _HOME.match(url) else ""
 
 
+def _filters(source) -> bool:
+    """Its search finds music only, and takes `music_only=False` for all its audio."""
+    return getattr(source, "music_only", False) is True and callable(getattr(source, "search", None))
+
+
 def describe() -> list:
     """For /config: what the Import box offers (`items`: a link to several can list its tracks)."""
     return [{"id": s.id, "name": getattr(s, "name", s.id), "hint": getattr(s, "hint", ""),
              "search": callable(getattr(s, "search", None)), "items": callable(getattr(s, "items", None)),
-             "lists": callable(getattr(s, "is_list", None)), "home": _home(s)}
+             "lists": callable(getattr(s, "is_list", None)), "home": _home(s),
+             "music_only": _filters(s)}
             for s in active()]
 
 
@@ -126,7 +132,7 @@ def info(url: str) -> dict:
     return out
 
 
-def search(query: str, limit: int = 30, source_id: Optional[str] = None) -> list:
+def search(query: str, limit: int = 30, source_id: Optional[str] = None, music_only: bool = True) -> list:
     srcs = [_get(source_id)] if source_id else [s for s in active() if callable(getattr(s, "search", None))]
     if not srcs:
         raise NoSource("Search needs a source plugin on the server (Settings › Plugins).")
@@ -134,7 +140,7 @@ def search(query: str, limit: int = 30, source_id: Optional[str] = None) -> list
     if not callable(getattr(s, "search", None)):
         raise NoSource("This source has no search.")
     out = []
-    for r in s.search(query, limit) or []:
+    for r in (s.search(query, limit) if music_only or not _filters(s) else s.search(query, limit, music_only=False)) or []:
         r = dict(r)
         r.setdefault("video_id", r.get("id"))
         r["source"] = s.id

@@ -13,7 +13,7 @@ const WAVE_INFO =
   "• Eased: calm lines that jump with the beat.\n• Ridgeline: lines like a mountain range.\n• Swell: one sea that rises when the music gets louder.";
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-/** Settings › Display: the chosen look's own rows: its Amount and Reaction, and what only it has. */
+/** Settings › Display: the chosen look's own rows: its Amount and what only it has. */
 export function LookRows({ look }: { look: MusicLook }) {
   const p = useBackdrop();
   const a = AMOUNT[look];
@@ -44,9 +44,6 @@ export function LookRows({ look }: { look: MusicLook }) {
           )}
         </SettingsRow>
       )}
-      <SettingsRow label={<InfoLabel info="How strongly it moves with the music while a track plays. Off at 0.">Reaction</InfoLabel>} description={<Desc>To the music.</Desc>}>
-        <Slider size="sm" snap="release" aria-label="Reaction" min={0} max={1} step={0.05} value={p.reaction[look]} formatValue={pct} onValueChange={(v) => setBackdrop({ reaction: { ...p.reaction, [look]: v } })} />
-      </SettingsRow>
       {look === "aurora" && (
         <>
           <SettingsRow label="Position" description={<Desc>Where the curtains sit.</Desc>}>

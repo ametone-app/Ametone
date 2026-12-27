@@ -172,13 +172,14 @@ Tracks that are only on your phone are greyed meanwhile, because the other devic
 ## Look
 
 On a slow device turn on **Performance Mode**, at the top of Settings › Display. It turns off the background, the rain,
-blur and animations. Your choices are greyed and come back when you turn it off.
+blur, the light around the small player and animations. Your choices are greyed and come back when you turn it off.
 
 
 Settings › Display holds how the app looks on this device: the background (or your own picture), the colour, the rain,
 and **Surfaces**, how the bars, menus, cards, player and buttons look. **Solid** is plain. **Frosted**, the default, blurs what is behind,
 **Clear** is thick glass that bends it (on computers, in Chrome or the desktop app), and **Tinted** is glass in the
-**Colour** chosen above it, its buttons, the search field and the row under the pointer too, and the page behind takes a little of it. Rain and Ripples are off until you turn them on, and **Rain Angle** sets which way the rain falls. The glass is always dark enough to read; **Glass Darkness** makes it darker.
+**Colour** chosen above it, its buttons, the search field and the row under the pointer too, and the page behind takes a little of it. Rain and Ripples are off until you turn them on, and **Rain Angle** sets which way the rain falls. The glass is always dark enough to read; **Glass Darkness** makes it darker. **Island Light** is the light around the small player at the bottom: off, still,
+breathing, or brighter on the beats of the song. **Reaction** sets how strongly the background and this light move with the music.
 
 ## Keyboard
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { SelectionContext } from "@/stores/selection";
 import type { PhoneRow } from "@/features/library/select/PhoneBar";
 import { ArrowRight, Music, Search, Smartphone } from "lucide-react";
-import { Button, Checkbox, EmptyState, Input } from "my-you-eye";
+import { Button, EmptyState, Input } from "my-you-eye";
 import { phonePlugin, type PhoneAudio } from "@/api/local/native";
 import { NO_FOLDER_PICKER, usePickers } from "@/api/local/pickers";
 import { isPhoneLibrary } from "@/api/server";
@@ -13,6 +13,7 @@ import { PhoneAudioRow } from "./PhoneAudioRow";
 import { openPhoneFile } from "./phoneImport";
 import { openLink } from "../source/actions";
 import { looksLikeLink } from "../source/search";
+import { MusicOnly } from "../source/MusicOnly";
 
 const ALL_KEY = "ametone.phoneSearch.all";
 const MOST = 200; // the native search stops here
@@ -118,12 +119,7 @@ export function usePhoneSearch(active: boolean): PhoneSearch {
     ),
     below: (
       <>
-        <div className="flex min-w-0 items-center justify-between gap-3 text-sm">
-          <span className="min-w-0 truncate text-muted tabular-nums" aria-live="polite">{results && `${results.length}${results.length >= MOST ? "+" : ""} ${all ? "file" : "song"}${results.length === 1 ? "" : "s"}`}</span>
-          <label className="-my-2 flex min-h-11 shrink-0 cursor-pointer items-center gap-2">
-            <Checkbox size="sm" checked={!all} onCheckedChange={(on) => setMusicOnly(on === true)} aria-label="Music Only" /> Music Only
-          </label>
-        </div>
+        <MusicOnly count={results && `${results.length}${results.length >= MOST ? "+" : ""} ${all ? "file" : "song"}${results.length === 1 ? "" : "s"}`} on={!all} onChange={setMusicOnly} />
         {results && results.length === 0 && <EmptyState icon={<Music aria-hidden />} title="No music found" description={query ? "Nothing matches those words." : all ? "No audio files on this phone." : "No music on this phone. Without Music Only, recordings and other sounds are listed too."} />}
         {results && results.length > 0 && (
           <div role="list" aria-label="This phone's music" className="flex min-w-0 flex-col">

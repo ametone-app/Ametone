@@ -4,6 +4,7 @@ import { toastError, toastInfo } from "@/app/toast";
 import { toastFail } from "@/app/toastFail";
 import { useSource } from "@/stores/downloadSource";
 import { busy, openLink } from "./actions";
+import { useAllAudio } from "./allAudio";
 import { keepSearch } from "./keptSearch";
 
 /** A link (to hand to the source plugins) rather than search terms: a scheme, or a host with a path. */
@@ -13,7 +14,7 @@ async function keywordSearch(q: string) {
   useSource.getState().patch({ results: [], noResults: "", dropHidden: true });
   busy(true);
   try {
-    const data = await sourceSearch(q, useSource.getState().searchSource || undefined);
+    const data = await sourceSearch(q, useSource.getState().searchSource || undefined, useAllAudio.getState().all);
     const results = data.results || [];
     useSource.getState().patch({ results, noResults: results.length ? "" : q });
     keepSearch(results.length ? { text: q, results } : null);
@@ -22,6 +23,12 @@ async function keywordSearch(q: string) {
   } finally {
     busy(false);
   }
+}
+
+/** Music Only changed: the words searched before are searched again. The tracks of a link stay. */
+export function searchAgain() {
+  const { urlText, results, noResults } = useSource.getState(), q = urlText.trim();
+  if (q && !looksLikeLink(q) && (results.length || noResults)) void keywordSearch(q);
 }
 
 /** The search field changed: emptied (nothing open in the editor), Files and the page-wide drop come back. */

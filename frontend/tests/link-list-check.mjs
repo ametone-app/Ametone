@@ -1,4 +1,4 @@
-// IMP-93: the empty field opens the source's own site. IMP-68, IMP-70: a link to several tracks, with a stand-in plugin: the whole list, one in part, a private one, one naming a track.
+// IMP-93: the empty field opens the source's own site. IMP-95: Music Only. IMP-68, IMP-70: a link to several tracks, with a stand-in plugin: the whole list, one in part, a private one, one naming a track.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/link-list-check.mjs
 import fs from "node:fs";
 import os from "node:os";
@@ -23,6 +23,9 @@ class Source:
         if "/track/" not in url:
             raise ValueError("no track")
         return "g-" + url.split("/track/")[1].split("?")[0]
+    music_only = True
+    def search(self, query, limit, music_only=True):
+        return [{"id": "g-9", "url": "https://guard.test/track/9", "title": "Music" if music_only else "Lecture", "author": "Someone", "duration": 60}]
     def info(self, url):
         return {"title": "Track " + self.item_id(url), "author": "Someone", "duration": 60}
     def is_list(self, url):
@@ -60,9 +63,27 @@ for (const width of [1280, 390]) {
   check(tab.url() === "https://guard.test/", `${width}: nothing typed, the button opens the source's site`);
   await tab.close();
   await field.fill("words");
-  check(!(await open.isVisible()) && await p.getByRole("button", { name: "Open link" }).isVisible(), `${width}: something typed, it is Find again`);
+  check(!(await open.isVisible()) && await p.getByRole("button", { name: "Find" }).isVisible(), `${width}: something typed, it is Find again`);
   await field.fill("");
   check(await open.isVisible(), `${width}: emptied, the site again`);
+  // IMP-95: Music Only.
+  const tick = p.getByRole("checkbox", { name: "Music Only" }), title = (t) => p.getByRole("list", { name: "Search results" }).getByText(t).waitFor({ timeout: 5000 }).then(() => true, () => false);
+  check(await tick.isChecked(), `${width}: Music Only is there and ticked at first`);
+  await field.fill("words");
+  await field.press("Enter");
+  check(await title("Music") && await p.getByText("1 result", { exact: true }).isVisible(), `${width}: the search finds music, and says how many`);
+  await tick.click();
+  check(await title("Lecture"), `${width}: without it the same words find all audio`);
+  await p.reload();
+  check(!(await tick.isChecked()), `${width}: remembered`);
+  await tick.click();
+  // A source without a site or a filter: the button is there, disabled, and no tick.
+  await p.route("**/config", async (r) => { const a = await r.fetch(), j = await a.json(); j.sources = j.sources.map((x) => ({ ...x, home: "", music_only: false })); await r.fulfill({ response: a, json: j }); });
+  await p.reload();
+  await open.waitFor();
+  check(await open.isDisabled() && await tick.count() === 0, `${width}: without a site it is disabled, without a filter there is no tick`);
+  await p.unroute("**/config");
+  await p.goto("about:blank");
 }
 await p.setViewportSize({ width: 1280, height: 900 });
 const paste = async (link, says) => {

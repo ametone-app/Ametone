@@ -11,6 +11,8 @@ import { LookRows } from "./LookRows";
 import { AccentRows } from "./AccentRows";
 import { ImageRows } from "./ImageRows";
 import { SurfaceRows } from "./SurfaceRows";
+import { IslandLightRow } from "./IslandLightRow";
+import { ReactionRow } from "./ReactionRow";
 import { Desc } from "./Desc";
 import { InfoLabel } from "./InfoLabel";
 
@@ -57,7 +59,7 @@ export function DisplaySection() {
       </Overridden>
       <div><AccentRows /></div>
       <Overridden on={plain}>
-        <div><SurfaceRows /></div>
+        <div><SurfaceRows /><IslandLightRow /><ReactionRow /></div>
         <div>
           <SettingsRow label={<InfoLabel info="Off when your system asks for less motion.">Rain</InfoLabel>} description={<Desc>Falls behind the page.</Desc>}>
             <SegmentedControl<RainLevel> fullWidth size="sm" aria-label="Rain" options={RAIN_OPTIONS} value={rain} onValueChange={setRain} />

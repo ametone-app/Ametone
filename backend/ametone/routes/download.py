@@ -83,10 +83,11 @@ def video_info(url: str = Query(..., description="A link a source plugin handles
 @router.get("/source-search")
 @router.get("/yt-search", include_in_schema=False)  # the pre-plugin name
 def source_search(q: str = Query(..., description="Free-text search query"),
-                  source: Optional[str] = Query(None, description="Source id; the first one with search by default")):
+                  source: Optional[str] = Query(None, description="Source id; the first one with search by default"),
+                  music_only: bool = Query(True, description="False: all audio, from a source with `music_only` in /config")):
     """Search a source and return up to 30 pickable results (for input that is not a link)."""
     try:
-        return {"results": sources.search(q, 30, source)}
+        return {"results": sources.search(q, 30, source, music_only)}
     except sources.NoSource as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
