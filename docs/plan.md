@@ -351,6 +351,11 @@ Left out, not decided: a line "What are you working on?" with subjects, and roun
 - [x] **From Library: Copy From uses the Search Details window** (IMP-94).
 - [x] **A track's menu on a phone:** the big buttons are Add, Next, Queue, Favorite from left to right, for several selected tracks too (LIB-56).
 - [ ] **Up Next in the full player:** the panel takes the chosen surface (Tinted too) and ends level with the cover's bottom. Its header and rows are the same component as under the small player, with nothing of its own. It stays attached to the top and right edges and slides out of the right one. Its header is like the sidebar headings: small grey capitals, and a clear icon in line with the ⋮ buttons; no ×.
+- [ ] **Small grey headings like the sidebar's**, all through one shared heading component (`GroupHeading`), Up Next and the phone's Add To sheet included:
+  - Custom Tags in the editor: the heading, and Add becomes a + in line with the × buttons; From Library keeps its words.
+  - Rules and Order of a dynamic playlist: the headings; Start From… keeps its words.
+  - Now, Waiting and Not Imported in the panel of a running import.
+  - Not decided: Kept Offline and Signed-In Devices in Settings.
 
 ## Later
 
