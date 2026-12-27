@@ -359,7 +359,11 @@ Left out, not decided: a line "What are you working on?" with subjects, and roun
   - Settings › Kept Offline: the heading, Add becomes a + in line with the × buttons, and the line under the title goes. A row whose tracks wait says for what ("5 waiting for Wi-Fi").
   - Settings › Library, Proxies: the heading, and a + beside Check Now in place of the wide Add Proxy button.
   - Settings › Account, Signed-In Devices: the heading starts where the icons start, without "Most recent first."
-- [ ] **One quiet place for what goes on,** in place of the pill under the top bar: small and out of the way, a press opens the list of all that runs. Design not decided; until then downloads get no pill.
+- [ ] **The capsule: one quiet place for what goes on,** in place of the pill under the top bar (NTC-02 to NTC-06 are rewritten with it). Every status, also each new one, goes into it and never gets a sign of its own; AGENTS.md says so too.
+  - Closed: 48 x 6 px, centred under the top bar on phone and computer, no text; it fills with the progress of all that runs. The accent colour: runs by itself. Amber: needs someone, or something cannot be reached.
+  - A press grows it into the panel "Going On" with a line per status (icon, name, what now, progress, one button at most); a press outside, x, Esc or Back shrinks it back. It never opens by itself. The list scrolls when it is longer than the screen. Performance Mode and reduced motion: no growing.
+  - It comes after 3 s of work and goes 3 s after the last one ended, so short breaks do not show. Library Away shows its name once for 4 s, then only the amber mark.
+  - In it: Library Away, imports (also those that failed), songs searched, changes waiting, and new: downloads of what is kept offline (also while they wait, with the reason; not automatic copies), uploads from the phone, and long work on the server (Look for New Files, Rebuild Index, a plugin being installed). No more than these for now.
 
 ## Later
 
