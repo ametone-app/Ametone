@@ -7,7 +7,9 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] **A README that shows what Ametone can do.**
   - [x] The logo at the top moves: its three bars pulse like a playing track's. The app's icons stay still.
   - [ ] At the top a silent loop of about 10 seconds, which plays by itself and opens the full video on YouTube.
-  - [ ] The video: the real app, one song through it, made with a showcase library of real, openly licensed songs and covers; never the owner's own library. Its length follows the song. Open: the song, the background picture, the story.
+  - [ ] The video: the real app, one song through it, made with a showcase library of real, openly licensed songs and covers; never the owner's own library. The whole song, 2 to 2½ minutes. Open: the song, picked by listening.
+    - The look of the app: Settings is shown once, for the first look (Fog). The next ones (Aurora, Bars) change in place by a cut, without the way back to Settings.
+    - Then once more into Settings for Image: choosing a picture and the Clear surface. Three paintings by David Revoy (CC BY 4.0, credited) follow each other with a rain effect between them: Komona Sunset, The Fairy Fir Tree (blue, the app's own colour), and last Rain City, which stays.
 - [x] **New Playlist, Dynamic: rules as sentences.** Each rule is a line in plain words that opens in the same window; Match (all or any), Sort by and Limit are lines too, the starting points one Start From menu. New: Duration, Is any of / Is none of with values from the library, Is empty, Random, a limit in minutes.
 - [x] **This Phone search: a Music Only tick** beside the count, in place of Music / All Audio.
 - [x] **Six Study stories:** hours this month, streak, usual time, longest day, rounds this week, study and music by time of day; at most two of a day's five; the button opens Study.
