@@ -5,7 +5,7 @@ import { useStoredIds } from "@/features/offline/useStoredIds";
 import { useStatsList } from "@/features/stats/statsList";
 import { useListUi } from "@/stores/libraryUi";
 import { useListSort } from "@/stores/listSorts";
-import { usePlaylistDetail } from "./data";
+import { usePlaylistDetail, usePlaylistSummary } from "./data";
 import { applyFilters, applySort, DEFAULT_SORT, dynamicTracks, PLAYLIST_ORDER } from "./filter";
 import type { ListSource } from "./route";
 import { trackKey } from "@/util/trackKey";
@@ -18,6 +18,7 @@ export interface Visible {
   /** Tracks of the source before search/filters (the "is it really empty" check). */
   sourceCount: number;
   playlist: PlaylistDetail | undefined;
+  /** Pending while a playlist's tracks are on their way; `playlist` may already say its name and rules. */
   playlistStatus: "pending" | "error" | "success" | "idle";
   /** Effective sort field after defaults and the manual-order pseudo field. */
   sortField: string;
@@ -53,7 +54,8 @@ export function useVisible(source: ListSource, items: LibraryItem[], opts?: { or
   const pid = source.type === "playlist" ? source.id : null;
   const folderId = source.type === "folder" ? source.id : null;
   const detail = usePlaylistDetail(pid);
-  const playlist = detail.data;
+  const summary = usePlaylistSummary(pid);
+  const playlist = useMemo(() => detail.data ?? (summary && { ...summary, track_ids: [] }), [detail.data, summary]);
   const manual = playlist?.kind === "manual";
   // A dynamic playlist with a saved sort has an order of its own, shown as "Playlist Order" like a manual one.
   // `ordered`: the items come in an order of their own (a Shared list), shown as the list's order like a playlist's.
@@ -93,7 +95,8 @@ export function useVisible(source: ListSource, items: LibraryItem[], opts?: { or
     all,
     sourceCount: sourceItems.length,
     playlist,
-    playlistStatus: pid === null ? "idle" : detail.status,
+    // A dynamic playlist's rules are all it needs: the page finds its tracks.
+    playlistStatus: pid === null ? "idle" : detail.status === "pending" && playlist?.kind === "dynamic" ? "success" : detail.status,
     sortField,
     manualOrder: manual === true && sortField === PLAYLIST_ORDER,
     narrowed: ui.search !== "" || ui.filters.length > 0 || favOnly || offlineOnly || phoneFilter || missingOnly,

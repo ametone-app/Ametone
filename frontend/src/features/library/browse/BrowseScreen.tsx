@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Music, SearchX } from "lucide-react";
-import { Button, EmptyState, Skeleton } from "my-you-eye";
+import { Button, EmptyState } from "my-you-eye";
 import { replaceWith, useRoute } from "@/app/router";
 import { useLibraryUi, useListUi } from "@/stores/libraryUi";
 import { useLibrary, usePlaylists } from "../data";
@@ -56,18 +56,15 @@ function FacetView({ field, value }: { field: string; value: string }) {
     );
   }
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      {status === "pending" ? (
-        <Skeleton shape="rect" className="h-44 w-full" />
-      ) : (
-        <FacetHero
-          field={field}
-          value={value}
-          cover={cover(field, facet ?? { value })}
-          visible={v.visible}
-          all={facetItems}
-        />
-      )}
+    <div className="flex min-w-0 flex-col gap-3">
+      <FacetHero
+        field={field}
+        value={value}
+        cover={cover(field, facet ?? { value })}
+        visible={v.visible}
+        all={facetItems}
+        loading={status === "pending"}
+      />
       <LibraryToolbar items={facetItems} v={v} playlistOrder={false} />
       {status === "pending" ? (
         <TrackListSkeleton />

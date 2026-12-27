@@ -19,13 +19,15 @@ interface Props {
   visible: LibraryItem[];
   /** The whole group (what a share of it holds). */
   all: LibraryItem[];
+  /** The library is on its way: the numbers follow. */
+  loading?: boolean;
 }
 
 /** Header of one group (an artist, album, genre...): the shared list header, with the group's menu at the pencil. */
-export function FacetHero({ field, value, cover, visible, all }: Props) {
+export function FacetHero({ field, value, cover, visible, all, loading }: Props) {
   const canShare = useShareAvailable();
   const canEdit = useCanPicture();
-  const stats = useListStats(all);
+  const stats = useListStats(all, loading);
   const c = useCrumbs();
   const pinned = useIsPinned(field, value);
   const none = isNone(value);
@@ -39,7 +41,7 @@ export function FacetHero({ field, value, cover, visible, all }: Props) {
       round={field === "artist"}
       fallbackIcon={field === "artist" ? <User aria-hidden /> : <Music aria-hidden />}
       tracks={visible}
-      keep={all.length ? none ? { kind: "group", key: `${field}\u0000${value}`, name } : keptFacet(field, value) : undefined}
+      keep={all.length || loading ? none ? { kind: "group", key: `${field}\u0000${value}`, name } : keptFacet(field, value) : undefined}
       // The built-in "No …" group is not pinned, shared or given a picture (facets.ts NONE).
       pin={none ? undefined : { pinned, onToggle: () => togglePin({ field, value }) }}
       share={canShare && !none && all.length ? { kind: "group", ref: `${field}\u0000${value}`, title: value, trackIds: all.map(trackKey) } : undefined}

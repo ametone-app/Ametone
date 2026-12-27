@@ -60,7 +60,7 @@ export function UnresolvedScreen() {
   const [busy, setBusy] = useState(false);
   const v = useVisible({ type: "all" }, data.unresolved);
   const { library } = useCrumbs();
-  const stats = useListStats(v.all);
+  const stats = useListStats(v.all, data.status === "pending");
   const phone = isPhoneLibrary();
   const canEdit = useCanEdit();
   const admin = useIsServerAdmin();
@@ -84,7 +84,10 @@ export function UnresolvedScreen() {
         )}
       />
       {data.status === "pending" ? (
-        <TrackListSkeleton />
+        <>
+          <LibraryToolbar items={data.unresolved} v={v} playlistOrder={false} heartOff="Tracks in Unresolved cannot be favorites" />
+          <TrackListSkeleton />
+        </>
       ) : data.unresolved.length === 0 ? (
         <EmptyState
           icon={<CircleCheck aria-hidden />}

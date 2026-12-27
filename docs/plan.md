@@ -12,6 +12,13 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
     - The showcase library: 56 openly licensed songs from 19 albums with their real covers (Nine Inch Nails, Broke For Free, Josh Woodward, Jahzzar, Chris Zabriskie, Revolution Void, Brad Sucks, Tours), with playlists, Shared lists, Shared with Me and pinned artists. All credited in the description.
     - The look of the app: Settings is shown once, for the first look (Fog). The next ones (Aurora, Bars) change in place by a cut, without the way back to Settings.
     - Then once more into Settings for Image: choosing a picture and the Tinted surface. Three paintings by David Revoy (CC BY 4.0, credited) follow each other with a rain effect between them: Komona Sunset, The Fairy Fir Tree (blue, the app's own colour), and last Rain City, which stays.
+- [ ] **The demo video, next cut.**
+  - [ ] It starts in the app's own blue, not in a cover's colour. The tint is set at the change to the last picture (Rain City).
+  - [ ] No loading rows or empty boxes in view when Stats opens.
+  - [ ] Enthusiast is replaced by a softer song.
+  - [ ] Take Our Time plays on after the looks on the beat and through Stats, and fades out at the end; pressing a row in Stats changes only the picture. (Or: Stats comes earlier, before the main song.)
+  - [ ] Beside the phone: whether the computer on the left follows it.
+- [x] **Opening a playlist without a flicker** (LIB-81): the header stands at once, the tracks are fetched ahead, the search field is at one height in every list.
 - [x] **Import: a button that opens the source's own site** while nothing is typed (IMP-93); a plugin gives the address in `home`.
 - [x] **New Playlist, Dynamic: rules as sentences.** Each rule is a line in plain words that opens in the same window; Match (all or any), Sort by and Limit are lines too, the starting points one Start From menu. New: Duration, Is any of / Is none of with values from the library, Is empty, Random, a limit in minutes.
 - [x] **This Phone search: a Music Only tick** beside the count, in place of Music / All Audio.

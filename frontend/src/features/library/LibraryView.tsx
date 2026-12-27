@@ -13,7 +13,7 @@ import { APP_BUILD } from "@/app/appBuild";
 import { useCanEdit } from "@/app/configStore";
 import { useLibraryUi } from "@/stores/libraryUi";
 import { useIsMobile } from "@/util/useMediaQuery";
-import { useLibrary, usePlaylists } from "./data";
+import { useLibrary, usePlaylists, useWarmPlaylists } from "./data";
 import { BatchDialog } from "./BatchDialog";
 import { LibraryToolbar } from "./LibraryToolbar";
 import { paths, parseScreen, type ListSource } from "./route";
@@ -91,7 +91,7 @@ function SourceList({ source, data, manual }: ListProps) {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       {/* Browse has its cover row; every other list has the shared header. */}
-      {source.type === "all" ? <BrowseBand items={data.items} /> : !loading && <SourceHeader source={source} tracks={v.visible} all={v.all} playlist={v.playlist} onReorder={canReorder ? () => setReordering(true) : undefined} />}
+      {source.type === "all" ? <BrowseBand items={data.items} /> : <SourceHeader loading={loading} source={source} tracks={v.visible} all={v.all} playlist={v.playlist} onReorder={canReorder ? () => setReordering(true) : undefined} />}
       {reordering && canReorder ? <ReorderBar onDone={() => setReordering(false)} /> : <LibraryToolbar items={data.items} v={v} playlistOrder={v.playlist?.kind === "manual" || (v.playlist?.kind === "dynamic" && !!v.playlist.sort?.field)} />}
       {loading ? <TrackListSkeleton /> : <TrackList v={v} libraryCount={data.items.length} contextLabel={label} manualPlaylists={manual} reordering={reordering} />}
     </div>
@@ -141,6 +141,7 @@ function LibraryScreens() {
   const screen = parseScreen(rest);
   const data = useLibrary();
   const { playlists, status: plStatus } = usePlaylists();
+  useWarmPlaylists(playlists);
 
   useEffect(() => {
     if (!mobile) return;

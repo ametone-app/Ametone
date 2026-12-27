@@ -45,6 +45,27 @@ export function usePlaylistDetail(id: string | null) {
     queryKey: playlistKey(id ?? ""),
     queryFn: () => getPlaylist(id ?? ""),
     enabled: id !== null,
+    gcTime: Infinity, // seen once, a playlist opens at once for as long as the page is open
     retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 3, // gone is gone: no retries
   });
+}
+
+/** What the playlists list already says of one playlist: its name, picture, count and rules. */
+export function usePlaylistSummary(id: string | null) {
+  return useQuery({ queryKey: playlistsKey, queryFn: listPlaylists, enabled: false, select: (d) => d.items.find((p) => p.id === id) }).data;
+}
+
+/** Fetches the playlists whose tracks are not held here yet, or changed since, one after another (LIB-81). */
+export function useWarmPlaylists(playlists: PlaylistSummary[]) {
+  useEffect(() => {
+    let stop = false;
+    const old = playlists.filter((p) => queryClient.getQueryData<PlaylistDetail>(playlistKey(p.id))?.updated_at !== p.updated_at);
+    void (async () => {
+      for (const p of old) {
+        if (stop) return;
+        await queryClient.prefetchQuery({ queryKey: playlistKey(p.id), queryFn: () => getPlaylist(p.id), gcTime: Infinity });
+      }
+    })();
+    return () => { stop = true; };
+  }, [playlists]);
 }

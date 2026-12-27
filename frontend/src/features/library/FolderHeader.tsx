@@ -30,9 +30,9 @@ async function rescan(key: string) {
 }
 
 /** A phone folder's list header: Library › Folders, the folder's name, Rescan. */
-export function FolderHeader({ id, tracks, all }: { id: string; tracks: LibraryItem[]; all: LibraryItem[] }) {
+export function FolderHeader({ id, tracks, all, loading }: { id: string; tracks: LibraryItem[]; all: LibraryItem[]; loading?: boolean }) {
   const { library } = useCrumbs();
-  const stats = useListStats(all);
+  const stats = useListStats(all, loading);
   const folder = usePhoneFolders().find((f) => f.key === id);
   const [busy, setBusy] = useState(false);
   // On a server: which of these files the server has, and Upload for the rest.

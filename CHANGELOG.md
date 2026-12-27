@@ -9,6 +9,10 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Fixed
+- Opening a playlist no longer flickers: the header is there at once and the search field stays in place, also on a slow connection.
+- The search field is at the same height in every list. In a genre, an artist or another Browse group it was slightly lower.
+
 ## [2026.12.31] - 2026-12-27
 
 ### Added

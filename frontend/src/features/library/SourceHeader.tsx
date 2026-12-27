@@ -24,12 +24,14 @@ interface Props {
   /** Shows a playlist's drag handles; undefined while its order cannot be changed (sorted, searched, filtered). */
   onReorder?: () => void;
   playlist: PlaylistDetail | undefined;
+  /** The tracks are on their way: the header is there already, its numbers follow (LIB-81). */
+  loading?: boolean;
 }
 
 /** The shared list header for Favorites, On This Device and playlists (Browse has its cover row instead). */
-export function SourceHeader({ source, tracks, all, playlist, onReorder }: Props) {
+export function SourceHeader({ source, tracks, all, playlist, onReorder, loading }: Props) {
   const { go } = useRoute();
-  const stats = useListStats(all);
+  const stats = useListStats(all, loading, playlist?.count);
   const usage = useOffline((s) => s.usage);
   const canShare = useShareAvailable();
   const { library } = useCrumbs();
@@ -43,7 +45,7 @@ export function SourceHeader({ source, tracks, all, playlist, onReorder }: Props
     );
   }
   if (source.type === "stats") return <StatsHeader tracks={tracks} all={all} />;
-  if (source.type === "folder") return <FolderHeader id={source.id} tracks={tracks} all={all} />;
+  if (source.type === "folder") return <FolderHeader id={source.id} tracks={tracks} all={all} loading={loading} />;
   if (source.type === "offline") {
     return (
       <ListHeader
@@ -53,15 +55,17 @@ export function SourceHeader({ source, tracks, all, playlist, onReorder }: Props
       />
     );
   }
-  if (source.type !== "playlist" || !playlist) return null;
-  return <PlaylistHeader playlist={playlist} tracks={tracks} all={all} stats={stats} onReorder={onReorder} />;
+  if (source.type !== "playlist") return null;
+  // Opened before anything is known of it: the header's place is held.
+  if (!playlist) return loading ? <ListHeader crumbs={[library, { label: "Playlists" }]} title={"\u00a0"} stats={stats} cover={null} fallbackIcon={<ListMusic aria-hidden />} tracks={[]} /> : null;
+  return <PlaylistHeader playlist={playlist} tracks={tracks} all={all} stats={stats} onReorder={onReorder} loading={loading} />;
 }
 
-function PlaylistHeader({ playlist, tracks, all, stats, onReorder }: Pick<Props, "tracks" | "all" | "onReorder"> & { playlist: PlaylistDetail; stats: Stat[] }) {
+function PlaylistHeader({ playlist, tracks, all, stats, onReorder, loading }: Pick<Props, "tracks" | "all" | "onReorder" | "loading"> & { playlist: PlaylistDetail; stats: Stat[] }) {
   const canShare = useShareAvailable();
   const patch = useLibraryUi((s) => s.patch);
   const { library } = useCrumbs();
-  const { sheet } = usePlaylistMenu(playlist, all.length);
+  const { sheet } = usePlaylistMenu(playlist, loading ? playlist.count : all.length);
   return (
     <ListHeader
       crumbs={[library, { label: "Playlists" }]}
