@@ -9,6 +9,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+## [2026.12.34] - 2026-12-27
+
 ### Added
 - One quiet place for what goes on: a small line under the top bar fills while something runs, and a press opens the list. It has imports, searched songs, a library that cannot be reached and changes that wait, and now also downloads for offline, uploads from the phone and long work on the server. Amber means that something needs you or cannot be reached.
 - Short messages grow out of that same line and shrink back into it. While its list is open, they appear at the bottom of the list.
