@@ -15,6 +15,11 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] **Everything that moves, measured on the phone.** Count the missed frames of each: sheets and dialogs opening and closing, sliders dragged, tabs and pages changing, lists scrolling, the capsule, messages, Up Next, the island swiped away, dragged rows. List only what misses frames, with its cause; fix those, and measure again.
   - Smooth on the Samsung: menus and the player opening and closing, the capsule.
   - To look at: pages changing with the tabs, a slider dragged, a list scrolled (some late frames). Still to measure: Up Next, the island swiped away, dragged rows, switches.
+- [ ] **No Listener on a plugin-only server**, where there is nothing to listen to.
+  - Settings › Users there offers Editor and Admin only, for a new account and for a changed role; the server refuses to make a Listener too.
+  - A Listener account that exists stays as it is until an admin changes it, and is still told that it can only listen (ROL-08).
+  - Once the server has a library, Listener is offered again.
+  - With it: ROL-06, SET-50, the guide's Plugin-Only Server page, `plugin-only-check.mjs`, `roles_check.py`.
 - [ ] **An open list comes away from its button when the page is dragged** (every picker, on a phone), then closes. In a browser on a computer it closes in the first frame of the scroll (`app/closeListsOnScroll.ts`), so it is not the closing motion. To check on the phone by filming: whether the page already moves before the app hears of the scroll.
 - [x] **Music Only for sources that filter** (PHN-29's tick, at the same place, ticked at first and remembered on the device): a source says that it can search without its music filter, Import shows the tick for it, and `search` gets the choice. ametone-archive is the first; its licence filter always stays. A source without such a filter, and an older plugin, shows no tick.
 - [x] **A README that shows what Ametone can do.**
