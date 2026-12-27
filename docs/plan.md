@@ -348,6 +348,9 @@ Built with the simplest answer where nothing was drawn (docs/spec/study.md); to 
 
 Left out, not decided: a line "What are you working on?" with subjects, and rounds as long as a playlist.
 
+- [ ] **Copy From uses the Search Details window.** The source is a track of the library: choose the track, then its details stand in the same rows with `+` / tick, "Fills / Adds to / Replaces" and the same three modes; Use fills the card, whose own Save saves. Only the library proper is listed (IMP-79), without the track being edited. Today it replaces artists, albums, genres, year and all custom tags at once.
+  - Open: a window of its own or a third tab in Details; the button's name; whether Title, Subtitle and Cover start unticked in every mode; the mode it starts with.
+
 ## Later
 
 Ideas kept for later. Not started until the owner says so.
