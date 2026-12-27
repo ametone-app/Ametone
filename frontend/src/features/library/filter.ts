@@ -11,6 +11,8 @@ export const NUMERIC_SORT = new Set(["year", "duration", "play_count", "listened
 export const DEFAULT_SORT = "updated_at";
 /** Pseudo sort field of a manual playlist: the order of its `track_ids`. */
 export const PLAYLIST_ORDER = "playlist_order";
+/** Sort field of a dynamic playlist: an order of its own every day. */
+export const RANDOM = "random";
 
 export const SORT_OPTIONS: { value: string; label: string }[] = [
   { value: "updated_at", label: "Last Changed" },
@@ -51,7 +53,7 @@ export function fieldText(it: LibraryItem, field: string): string {
   }
 }
 
-const BASE_FIELDS = ["title", "subtitle", "artist", "genre", "album", "year", "composer", "created_at", "updated_at", "favorite"];
+const BASE_FIELDS = ["title", "subtitle", "artist", "genre", "album", "year", "duration", "composer", "created_at", "updated_at", "favorite"];
 
 /** Built-in filter fields plus every custom key in the library (case-insensitive de-dupe). */
 export function fieldOptions(items: LibraryItem[]): string[] {
@@ -102,9 +104,31 @@ export function passesChips(it: LibraryItem, chips: readonly PlaylistFilter[] | 
 
 /** A dynamic playlist's tracks: its rules, then its saved sort and limit (none saved: library order, every match). */
 export function dynamicTracks(items: LibraryItem[], filters: readonly PlaylistFilter[], sort: PlaylistSort | undefined): LibraryItem[] {
-  const hits = items.filter((it) => passesChips(it, filters));
-  const sorted = sort?.field ? applySort(hits, sort.field, sort.dir === "asc" ? 1 : -1) : hits;
-  return sort?.limit ? sorted.slice(0, sort.limit) : sorted;
+  const any = sort?.match === "any" && filters.length > 0;
+  const hits = items.filter((it) => (any ? filters.some((f) => matchRule(it, f, fieldText)) : passesChips(it, filters)));
+  const sorted = sort?.field === RANDOM ? shuffled(hits) : sort?.field ? applySort(hits, sort.field, sort.dir === "asc" ? 1 : -1) : hits;
+  return limited(sorted, sort);
+}
+
+/** An order that stays for the day and is another one the next (`_shuffled` in shares.py gives the same). */
+export function shuffled(items: LibraryItem[], day = new Date().toLocaleDateString("en-CA")): LibraryItem[] {
+  const bytes = new TextEncoder();
+  const keyed = items.map((it) => {
+    const id = String(it.track_id || it.youtube_id || it.id);
+    let h = 2166136261;
+    for (const c of bytes.encode(`${day}:${id}`)) h = Math.imul(h ^ c, 16777619);
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    return { it, id, h: (h ^ (h >>> 13)) >>> 0 };
+  });
+  return keyed.sort((a, b) => a.h - b.h || (a.id < b.id ? -1 : 1)).map((k) => k.it);
+}
+
+/** The first so many tracks, or as many as fit into the minutes (one at least). */
+function limited(items: LibraryItem[], sort: PlaylistSort | undefined): LibraryItem[] {
+  if (!sort?.minutes) return sort?.limit ? items.slice(0, sort.limit) : items;
+  let room = sort.minutes * 60;
+  const end = items.findIndex((it, i) => (room -= it.duration || 0) < 0 && i > 0);
+  return end < 0 ? items : items.slice(0, end);
 }
 
 export function applyFilters(items: LibraryItem[], q: { search: string; favOnly: boolean; filters: PlaylistFilter[] }) {

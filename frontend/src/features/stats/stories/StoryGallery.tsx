@@ -3,7 +3,7 @@ import { RefreshCw, Sparkles } from "lucide-react";
 import { Button } from "my-you-eye";
 import type { Story } from "@/api";
 import { useIsMobile } from "@/util/useMediaQuery";
-import { PER_DAY, saveRound, storedRound, todaysStories } from "./daily";
+import { saveRound, storedRound, storyPages, todaysStories } from "./daily";
 import { openStory } from "./openStory";
 import { StoryCard } from "./StoryCard";
 
@@ -61,7 +61,7 @@ export function StoryGallery({ stories }: { stories: Story[] }) {
           </span>
         )}
         <span className="flex flex-1 justify-end">
-          {stories.length > PER_DAY && (
+          {storyPages(stories).length > 1 && (
             <Button variant="secondary" size="sm" className="stats-more" onClick={more}><RefreshCw aria-hidden /> More</Button>
           )}
         </span>

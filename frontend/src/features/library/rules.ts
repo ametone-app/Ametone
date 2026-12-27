@@ -1,10 +1,11 @@
 // Typed filter rules. A rule is the stored
 // `{field, value}` plus an optional `op` and `unit`; a rule without `op` is "contains".
 import type { LibraryItem, PlaylistFilter } from "@/api";
+import { valuesOf } from "./browse/facets";
 import { fmtTotal } from "./listMeta";
 
 export type FieldKind = "text" | "number" | "duration" | "date" | "bool";
-export type RuleOp = "contains" | "not" | "gte" | "lte" | "within" | "not_within" | "never";
+export type RuleOp = "contains" | "not" | "gte" | "lte" | "within" | "not_within" | "never" | "any" | "none" | "empty";
 export type RuleUnit = "d" | "w" | "m";
 
 /** The Listening group of the sort and filter pickers (from Stats; `/library` items carry them). */
@@ -29,7 +30,17 @@ const KIND: Record<string, FieldKind> = {
 };
 export const fieldKind = (field: string): FieldKind => KIND[field] ?? "text";
 
-/** The comparisons a field offers, first one the default. */
+const PICKED: { value: RuleOp; label: string }[] = [{ value: "any", label: "Is any of" }, { value: "none", label: "Is none of" }];
+const EMPTY: { value: RuleOp; label: string } = { value: "empty", label: "Is empty" };
+
+/** What a playlist's rule offers for a field, first one the default: values picked from the library where it has them. */
+export function playlistOps(field: string): { value: RuleOp; label: string }[] {
+  if (field === "year") return [...opsFor(field), ...PICKED, EMPTY];
+  if (fieldKind(field) !== "text") return opsFor(field);
+  return field === "title" || field === "subtitle" ? [...opsFor(field), EMPTY] : [...PICKED, ...opsFor(field), EMPTY];
+}
+
+/** The comparisons the Filter panel offers, first one the default. */
 export function opsFor(field: string): { value: RuleOp; label: string }[] {
   switch (fieldKind(field)) {
     case "number":
@@ -89,6 +100,11 @@ function dateOf(it: LibraryItem, field: string): number | null {
 export function matchRule(it: LibraryItem, f: PlaylistFilter, text: (it: LibraryItem, field: string) => string): boolean {
   const op = f.op;
   const kind = fieldKind(f.field);
+  if (op === "any" || op === "none") {
+    const want = (f.values ?? [f.value]).map((v) => v.trim().toLowerCase());
+    return valuesOf(it, f.field).some((v) => want.includes(String(v).trim().toLowerCase())) === (op === "any");
+  }
+  if (op === "empty") return !text(it, f.field).trim();
   if (!op || kind === "text" || op === "contains" || op === "not") {
     if (kind === "bool" && op === undefined && (f.value === "yes" || f.value === "no")) return Boolean(it.favorite) === (f.value === "yes");
     const has = text(it, f.field).toLowerCase().includes(String(f.value).toLowerCase());
@@ -132,5 +148,26 @@ export function describeRule(f: PlaylistFilter): string {
     }
     case "never": return f.field === "last_played" ? "Never played" : `No ${label.toLowerCase()}`;
     default: return `${label}: ${f.value}`;
+  }
+}
+
+/** Seconds as they are typed: "1 h 30 min", "4 min 30 s". */
+export function durationText(seconds: number): string {
+  const parts = [[Math.floor(seconds / 3600), "h"], [Math.floor((seconds % 3600) / 60), "min"], [Math.round(seconds % 60), "s"]] as const;
+  return parts.filter(([n]) => n > 0).map(([n, u]) => `${n} ${u}`).join(" ") || "0 min";
+}
+
+/** A rule as a sentence, for its line in a playlist: "Genre is Folk or Rock", "Plays at least 10". */
+export function ruleSentence(f: PlaylistFilter): string {
+  const label = ruleFieldLabel(f.field);
+  switch (f.op) {
+    case "any":
+    case "none": return `${label} ${f.op === "any" ? "is" : "is not"} ${(f.values ?? [f.value]).join(" or ")}`;
+    case "empty": return `${label} is empty`;
+    case "gte":
+    case "lte": return `${label} ${f.op === "gte" ? "at least" : "at most"} ${fieldKind(f.field) === "duration" ? durationText(Number(f.value)) : f.value}`;
+    case undefined:
+    case "contains": return fieldKind(f.field) === "bool" ? describeRule(f) : `${label} contains ${f.value}`;
+    default: return describeRule(f);
   }
 }

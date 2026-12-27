@@ -5,7 +5,9 @@ export interface PlaylistFilter {
   field: string;
   value: string;
   /** Comparison (features/library/rules.ts); absent = "contains", as every rule before 3.3. */
-  op?: "contains" | "not" | "gte" | "lte" | "within" | "not_within" | "never";
+  op?: "contains" | "not" | "gte" | "lte" | "within" | "not_within" | "never" | "any" | "none" | "empty";
+  /** For `any` / `none`: the picked values; `value` is the first of them, for older apps. */
+  values?: string[];
   /** Days, weeks or months, for `within` / `not_within`. */
   unit?: "d" | "w" | "m";
 }
@@ -15,6 +17,10 @@ export interface PlaylistSort {
   dir?: string;
   /** Dynamic playlists: keep only the first N tracks after sorting. */
   limit?: number;
+  /** Or as many as fit into this many minutes. */
+  minutes?: number;
+  /** Absent: a track must match all rules. */
+  match?: "any";
   [key: string]: unknown;
 }
 

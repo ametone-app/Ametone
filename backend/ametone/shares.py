@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from . import writeback
+from .database import split_values
 
 DURATIONS = {"once": None, "15m": 900, "1h": 3600, "24h": 86400, "7d": 7 * 86400, "forever": None}
 GRACE = 15 * 60  # an ended link still serves audio this long, so a listener mid-song hears it out
@@ -639,9 +640,32 @@ def _date_ms(v) -> Optional[float]:
         return None
 
 
+def values_of(it: dict, field: str) -> list:
+    """facets.ts valuesOf: the separate values of a field."""
+    if field == "artist":
+        return it.get("artists") or []
+    if field == "genre":
+        return it.get("genres") or []
+    if field == "album":
+        return it.get("albums") or ([it["album"]] if it.get("album") else [])
+    if field == "year":
+        return [] if it.get("year") in (None, "") else [str(it["year"])]
+    fields = it.get("custom_fields") or {}
+    key = next((k for k in fields if k.lower() == field.lower()), None)
+    if key is None:
+        return []
+    raw = fields[key]
+    return raw if isinstance(raw, list) else split_values(raw, it.get("delimiter"))
+
+
 def _match(it: dict, f: dict) -> bool:
     """rules.ts matchRule."""
     op, field, value = f.get("op"), f.get("field", ""), f.get("value", "")
+    if op in ("any", "none"):
+        want = {str(v).strip().lower() for v in f.get("values") or [value]}
+        return any(str(v).strip().lower() in want for v in values_of(it, field)) == (op == "any")
+    if op == "empty":
+        return not _text(it, field).strip()
     kind = _KIND.get(field, "text")
     if not op or kind == "text" or op in ("contains", "not"):
         if kind == "bool" and op is None and value in ("yes", "no"):
@@ -695,6 +719,43 @@ def _sorted(items: list, field: str, down: bool) -> list:
     return out
 
 
+def _shuffled(items: list, day: Optional[str] = None) -> list:
+    """filter.ts shuffled: an order that stays for the day and is another one the next."""
+    day = day or time.strftime("%Y-%m-%d")
+
+    def key(it: dict) -> tuple:
+        tid, h = str(it.get("track_id") or it.get("youtube_id") or it.get("id")), 2166136261
+        for c in f"{day}:{tid}".encode("utf-8"):
+            h = ((h ^ c) * 16777619) & 0xFFFFFFFF
+        h = ((h ^ (h >> 15)) * 2246822507) & 0xFFFFFFFF
+        return (h ^ (h >> 13), tid)
+    return sorted(items, key=key)
+
+
+def _limited(items: list, sort: dict) -> list:
+    """filter.ts limited: the first so many tracks, or as many as fit into the minutes (one at least)."""
+    if sort.get("minutes"):
+        room, out = float(sort["minutes"]) * 60, []
+        for it in items:
+            room -= it.get("duration") or 0
+            if out and room < 0:
+                break
+            out.append(it)
+        return out
+    return items[: sort["limit"]] if sort.get("limit") else items
+
+
+def dynamic(items: list, filters: list, sort: dict) -> list:
+    """filter.ts dynamicTracks."""
+    passes = any if sort.get("match") == "any" and filters else all
+    hits = [it for it in items if passes(_match(it, f) for f in filters)]
+    if sort.get("field") == "random":
+        hits = _shuffled(hits)
+    elif sort.get("field"):
+        hits = _sorted(hits, sort["field"], sort.get("dir") != "asc")
+    return _limited(hits, sort)
+
+
 def tracks(s: dict, items: list, playlist: Optional[dict]) -> list:
     """The share's tracks now, in order. `items`: the library (with listening fields); `playlist`: its source playlist
     (only read for a link without its own `track_ids`). Tracks in Unresolved are left out; their place is kept."""
@@ -710,10 +771,6 @@ def tracks(s: dict, items: list, playlist: Optional[dict]) -> list:
         return []
     filters = playlist.get("filters") or []
     if filters or playlist.get("kind") == "dynamic":  # no rules at all: every track, e.g. the 50 most played
-        hits = [it for it in items if all(_match(it, f) for f in filters)]
-        sort = playlist.get("sort") or {}
-        if sort.get("field"):
-            hits = _sorted(hits, sort["field"], sort.get("dir") != "asc")
-        return hits[: sort["limit"]] if sort.get("limit") else hits
+        return dynamic(items, filters, playlist.get("sort") or {})
     by_id = {(it.get("track_id") or it.get("youtube_id")): it for it in items}
     return [by_id[t] for t in playlist.get("track_ids") or [] if t in by_id]

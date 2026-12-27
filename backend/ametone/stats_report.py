@@ -263,7 +263,51 @@ def _stories(snap: dict, playable: list, by_tid: dict) -> list:
         if c / len(playable) >= 0.3:
             out.append(_story("decade", "Your Library", "disc", f"The{NB}{d}", "shape your library", f"{round(100 * c / len(playable))}% of your tracks",
                               [it["id"] for it in playable if f"{str(it.get('year'))[:3]}0s" == d]))
-    out += _shared_stories(playable, name)
+    return out + _shared_stories(playable, name) + _study_stories(snap, today)
+
+
+def _study_stories(snap: dict, today: date) -> list:
+    """Stories about the time studied, all devices together. They open the Study tab, so they carry no tracks."""
+    days: dict = {}
+    for device in (snap.get("study") or {}).values():
+        for d, v in device.items():
+            sum_ = days.setdefault(d, {"s": 0.0, "r": 0, "h": Counter()})
+            sum_["s"] += v.get("s", 0)
+            sum_["r"] += v.get("r", 0)
+            for h, sec in (v.get("h") or {}).items():
+                sum_["h"][int(h)] += sec
+    out = []
+    before = today.replace(day=1) - timedelta(days=1)
+    ms, ps = (sum(v["s"] for d, v in days.items() if d.startswith(m.strftime("%Y-%m"))) for m in (today, before))
+    if ms >= 3600:
+        diff = ms - ps
+        detail = f"{_hours(abs(diff))} {'more' if diff > 0 else 'less'} than {before:%B}" if ps >= 3600 and abs(diff) >= 3600 else "And the month is not over"
+        out.append(_story("study_month", "This Month", "clock", _hours(ms), f"of study in {today:%B}", detail, []))
+    cur, best = _streaks(days)
+    if cur >= 3:
+        out.append(_story("study_streak", "Study Streak", "flame", _n(cur, "day"), "of study in a row",
+                          "Your best ever" if cur >= best else f"Your best is {_n(best, 'day')}", []))
+    total = sum(v["s"] for v in days.values())
+    part = None
+    if total >= 3 * 3600:
+        part, secs = max(((p, sum(v["h"][h] for v in days.values() for h in hs)) for p, hs in PARTS), key=lambda x: x[1])
+        out.append(_story("study_part", "Study Time", "sun", part, "are for study", f"{round(100 * secs / total)}% of your study time", []))
+    longest = max(days, key=lambda d: days[d]["s"], default=None)
+    if longest and len(days) >= 3 and days[longest]["s"] >= 3600:
+        at, (h, m) = date.fromisoformat(longest), divmod(round(days[longest]["s"] / 60), 60)
+        when = f"{at.day}{NB}{at:%B}" + (f" {at.year}" if at.year != today.year else "")
+        out.append(_story("study_longest", "Longest Day", "trophy", f"{h}{NB}h" + (f"{NB}{m}{NB}m" if m else ""), "of study in one day",
+                          f"Your longest, on {when}", []))
+    monday = today - timedelta(days=today.weekday())
+    rounds, last = (sum(v["r"] for d, v in days.items() if a.isoformat() <= d < b.isoformat())
+                    for a, b in ((monday, monday + timedelta(days=7)), (monday - timedelta(days=7), monday)))
+    if rounds >= 5:
+        detail = (f"{rounds - last}{NB}more than last week" if rounds > last else "As many as last week" if rounds == last else f"Last week it was {last}")
+        out.append(_story("study_rounds", "Rounds", "check", _n(rounds, "round"), "finished this week", detail, []))
+    if part and sum(sum(r) for r in snap["hours"]) >= 3 * 3600:
+        music = max(PARTS, key=lambda p: sum(snap["hours"][d][h] for d in range(7) for h in p[1]))[0]
+        if music != part:
+            out.append(_story("study_and_music", "Study and Music", "moon", f"{part} to study", f"{music.lower()} for music", "Your two busiest times", []))
     return out
 
 

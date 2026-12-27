@@ -5,12 +5,12 @@ import type { LibraryItem, PlaylistFilter } from "@/api";
 import { Picker } from "@/app/Picker";
 import { fieldSuggest } from "@/features/metadata/suggest";
 import { FILTER_OPTIONS, fieldGroups, fieldLabel } from "./filter";
-import { fieldKind, opsFor, parseDuration, UNITS, type RuleOp, type RuleUnit } from "./rules";
+import { ruleError, toRule } from "./ruleDraft";
+import { fieldKind, opsFor, UNITS, type RuleOp, type RuleUnit } from "./rules";
 
 const YES_NO = [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }] as const;
 
-/** One rule: the field, a comparison that fits its kind, the value and Add. Used by the Filter popover and the dynamic
- *  playlist form. */
+/** One rule: the field, a comparison that fits its kind, the value and Add. The Filter panel. */
 export function RuleEditor({ items, onAdd, initialField = "genre" }: { items: LibraryItem[]; onAdd: (f: PlaylistFilter) => void; initialField?: string }) {
   const [field, setField] = useState(initialField);
   const [opPick, setOp] = useState<RuleOp>();
@@ -25,18 +25,9 @@ export function RuleEditor({ items, onAdd, initialField = "genre" }: { items: Li
   const op = opPick && ops.some((o) => o.value === opPick) ? opPick : ops[0]?.value;
 
   const add = () => {
-    const v = value.trim();
-    let rule: PlaylistFilter | null;
-    if (kind === "bool") rule = { field, value: yes };
-    else if (kind === "text") rule = v ? { field, value: v, ...(op === "not" ? { op } : {}) } : null; // "contains" has no `op`
-    else if (kind === "date" && op === "never") rule = { field, op, value: "" };
-    else if (kind === "date") rule = /^\d+$/.test(v) && Number(v) > 0 ? { field, op, value: v, unit } : null;
-    else if (kind === "duration") {
-      const s = parseDuration(v);
-      rule = s !== null ? { field, op, value: String(s) } : null;
-    } else rule = v && Number.isFinite(Number(v)) ? { field, op, value: String(Number(v)) } : null;
+    const rule = toRule({ field, op, text: value, values: [], unit, yes });
     if (!rule) {
-      setError(kind === "text" ? "Type something to match" : kind === "duration" ? 'A time, like "1 h" or "30 min"' : "A number");
+      setError(ruleError(field, op));
       return;
     }
     onAdd(rule);

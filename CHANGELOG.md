@@ -14,10 +14,14 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 ### Added
 - Adjust: choose which part of a picture shows, by dragging and zooming. For covers, playlists, Browse groups, Shared lists and your photo; the whole picture is kept, so it can be adjusted again.
 - Change Username, in a person's ⋮ under Settings › Users. Everything they have stays theirs, and they stay signed in.
+- Dynamic playlists: rules can be changed, not only removed. New: Duration, values picked from your library (Is any of, Is none of), Is empty, any rule instead of all, a random order that is new every day, and a limit in minutes.
+- Stories about the time you study: this month, days in a row, your usual time, your longest day, rounds this week, and study beside music.
 
 ### Changed
 - Search Details is much faster, shows results as each source answers, and keeps them and your choices while the song is open in Import or the editor.
 - Import looks at what a file really is. WebM audio named .mp3, which could hold no cover, comes in as its own kind of file with the same sound.
+- New Playlist: a dynamic playlist's rules read as sentences, and each opens in the same window. The starting points are in one menu.
+- Phone: searching this phone has one tick, Music Only, in place of Music and All Audio, and counts what it found.
 - Stats › Shared: the lists have no numbers any more, and the track that is playing is marked as in the library.
 - Phone: in a song's menu, a song kept with a list shows the list's name small under Kept with. A long name no longer stretches the row.
 

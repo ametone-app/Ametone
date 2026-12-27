@@ -149,6 +149,21 @@ def main() -> int:
             got = [names[t] for t in share(a, kind="playlist", ref=d)["track_ids"]]
             check(f"a dynamic playlist by {field} {direction}", got == want, got)
 
+        # The rules of a playlist: picked values, empty ones, any instead of all, a shuffle and a limit in minutes.
+        def smart(filters, **sort):
+            d = a.post("/playlists", json={"name": "Smart", "kind": "dynamic", "filters": filters, "sort": sort}).json()["id"]
+            return [names[t] for t in share(a, kind="playlist", ref=d)["track_ids"]]
+        zed_, sub_ = {"field": "artist", "op": "any", "value": "zed", "values": ["zed"]}, {"field": "subtitle", "op": "empty", "value": ""}
+        check("is any of matches whole values", sorted(smart([zed_])) == ["Four", "Two"], smart([zed_]))
+        check("a part of a name is no match", smart([{**zed_, "values": ["ze"]}]) == [], "")
+        check("is none of is the rest", sorted(smart([{**zed_, "op": "none"}])) == ["One", "Three"], "")
+        check("is empty", sorted(smart([sub_])) == ["Four", "One"], smart([sub_]))
+        check("all rules", smart([zed_, sub_]) == ["Four"], smart([zed_, sub_]))
+        check("any rule", sorted(smart([zed_, sub_], match="any")) == ["Four", "One", "Two"], smart([zed_, sub_], match="any"))
+        mixed = smart([], field="random")
+        check("random is every track once, and the same again today", sorted(mixed) == ["Four", "One", "Three", "Two"] and smart([], field="random") == mixed, mixed)
+        check("minutes: as many as fit", len(smart([], minutes=0.1)) in (2, 3) and len(smart([], minutes=0.01)) == 1, smart([], minutes=0.1))
+
         # A Browse group by the server's own rule.
         mood = share(a, kind="group", ref="mood\0Night", title="Night", follow=True)
         check("a group of a custom tag, whatever its capitals", sorted(has(a, mood["token"])) == ["Four", "Two"], has(a, mood["token"]))

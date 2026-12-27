@@ -11,7 +11,7 @@ const SMALL = new Set(["a", "an", "the", "and", "or", "nor", "but", "of", "to", 
 // Texts that are not names (a word as it is written, a unit), checked by hand.
 const ALLOWED = new Set(["dB", "ms", "kbps", "Hz", "×",
   // Rule operators read as part of a sentence ("Plays at least 5").
-  "At least", "At most", "In the last", "Not in the last", "Doesn't contain",
+  "At least", "At most", "In the last", "Not in the last", "Doesn't contain", "Is any of", "Is none of", "Is empty",
   // Missing Metadata rows, worded like the server's "No album" and "No genre".
   "File not found"]);
 const TITLE_TAGS = ["DialogTitle", "CardTitle", "DrawerTitle", "AlertDialogTitle", "h1", "h2", "h3", "h4"];

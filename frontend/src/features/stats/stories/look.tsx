@@ -1,11 +1,12 @@
 import { createElement } from "react";
-import { CalendarCheck, Check, CircleCheck, Clock, Disc3, Flame, Heart, HeartCrack, Inbox, Link2, MicVocal, Repeat, SkipForward, Sun, type LucideIcon } from "lucide-react";
+import { CalendarCheck, Check, CircleCheck, Clock, Disc3, Flame, Heart, HeartCrack, Inbox, Link2, MicVocal, Moon, Repeat, SkipForward, Sun, Trophy, type LucideIcon } from "lucide-react";
 import type { Story } from "@/api";
 
 const ICONS: Record<string, LucideIcon> = {
   heart: HeartCrack, clock: Clock, repeat: Repeat, sparkles: Inbox, user: MicVocal, flame: Flame, sun: Sun,
   check: CircleCheck, disc: Disc3, forgotten: HeartCrack, never: Inbox, skipped: SkipForward, finished: CircleCheck,
   cover: Disc3, album: Disc3, year: CalendarCheck, genre: Disc3, unresolved: Check, link: Link2, hearted: Heart,
+  trophy: Trophy, moon: Moon,
 };
 
 /** A story's or list's icon by name. */
@@ -14,11 +15,17 @@ export function StoryIcon({ name, className }: { name: string; className?: strin
 }
 
 /** Each rule keeps its colour field (app.css `.story-field[data-tone]`, chart tokens darkened). */
-const TONE: Record<string, number> = { quiet: 0, month: 6, repeat: 4, fresh: 7, artist: 3, streak: 1, part: 5, finished: 2, decade: 8 };
+const TONE: Record<string, number> = { quiet: 0, month: 6, repeat: 4, fresh: 7, artist: 3, streak: 1, part: 5, finished: 2, decade: 8,
+  study_month: 1, study_streak: 5, study_part: 7, study_longest: 3, study_rounds: 2, study_and_music: 4 };
 export const storyTone = (s: Story) => TONE[s.key] ?? 0;
 
-/** The button on a story. */
+/** A story about the time studied: it opens the Study tab instead of a list of tracks. */
+export const isStudy = (s: Story) => s.key.startsWith("study_");
+
+/** The button on a story, "" for none. */
 export function storyAction(s: Story): string {
+  if (isStudy(s)) return "Open Study";
+  if (!s.ids.length) return "";
   switch (s.key) {
     case "quiet": return "Play them";
     case "month": return "See the month";

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { SelectionContext } from "@/stores/selection";
 import type { PhoneRow } from "@/features/library/select/PhoneBar";
 import { ArrowRight, Music, Search, Smartphone } from "lucide-react";
-import { Button, EmptyState, Input, SegmentedControl } from "my-you-eye";
+import { Button, Checkbox, EmptyState, Input } from "my-you-eye";
 import { phonePlugin, type PhoneAudio } from "@/api/local/native";
 import { NO_FOLDER_PICKER, usePickers } from "@/api/local/pickers";
 import { isPhoneLibrary } from "@/api/server";
@@ -15,6 +15,7 @@ import { openLink } from "../source/actions";
 import { looksLikeLink } from "../source/search";
 
 const ALL_KEY = "ametone.phoneSearch.all";
+const MOST = 200; // the native search stops here
 
 /** The id of the This Phone entry in Import's source picker (a server source never has this id). */
 export const PHONE_SOURCE = "@phone";
@@ -25,12 +26,12 @@ export interface PhoneSearch {
   available: boolean;
   /** The search field, or (without access) the ask for it in the field's place. */
   field: ReactNode;
-  /** Music / All Audio and the results; nothing without access. */
+  /** The count, the Music Only tick and the results; nothing without access. */
   below: ReactNode;
 }
 
-/** This Phone as a source in Import's Search card (PHN-29). Without access it asks for it. Music or All Audio is
- *  remembered on this device; switching searches again in place. */
+/** This Phone as a source in Import's Search card (PHN-29). Without access it asks for it. Music Only is
+ *  remembered on this device; changing it searches again in place. */
 export function usePhoneSearch(active: boolean): PhoneSearch {
   const p = phonePlugin();
   const stuck = usePickers((x) => x.noFolder) && isPhoneLibrary(); // nowhere to copy a found file to
@@ -64,8 +65,8 @@ export function usePhoneSearch(active: boolean): PhoneSearch {
     openLink(query.trim());
     if (useConfig.getState().config?.sources?.length) setQuery("");
   };
-  const pickKind = (v: "music" | "all") => {
-    const everything = v === "all";
+  const setMusicOnly = (on: boolean) => {
+    const everything = !on;
     setAll(everything);
     try { localStorage.setItem(ALL_KEY, everything ? "1" : "0"); } catch { /* this session only */ }
     if (results) void search(everything);
@@ -117,11 +118,13 @@ export function usePhoneSearch(active: boolean): PhoneSearch {
     ),
     below: (
       <>
-        <SegmentedControl<"music" | "all">
-          size="sm" fullWidth aria-label="What to search" value={all ? "all" : "music"} onValueChange={pickKind}
-          options={[{ value: "music", label: "Music" }, { value: "all", label: "All Audio" }]}
-        />
-        {results && results.length === 0 && <EmptyState icon={<Music aria-hidden />} title="No music found" description={query ? "Nothing matches those words." : all ? "No audio files on this phone." : "No music on this phone. All Audio also lists recordings and other sounds."} />}
+        <div className="flex min-w-0 items-center justify-between gap-3 text-sm">
+          <span className="min-w-0 truncate text-muted tabular-nums" aria-live="polite">{results && `${results.length}${results.length >= MOST ? "+" : ""} ${all ? "file" : "song"}${results.length === 1 ? "" : "s"}`}</span>
+          <label className="-my-2 flex min-h-11 shrink-0 cursor-pointer items-center gap-2">
+            <Checkbox size="sm" checked={!all} onCheckedChange={(on) => setMusicOnly(on === true)} aria-label="Music Only" /> Music Only
+          </label>
+        </div>
+        {results && results.length === 0 && <EmptyState icon={<Music aria-hidden />} title="No music found" description={query ? "Nothing matches those words." : all ? "No audio files on this phone." : "No music on this phone. Without Music Only, recordings and other sounds are listed too."} />}
         {results && results.length > 0 && (
           <div role="list" aria-label="This phone's music" className="flex min-w-0 flex-col">
             {rows.map((r, i) => <PhoneAudioRow key={r.id} r={r} index={i} ctx={ctx} onSelect={() => void run(() => openPhoneFile(r))} />)}

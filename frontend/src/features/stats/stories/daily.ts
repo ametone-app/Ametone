@@ -1,8 +1,10 @@
 import type { Story } from "@/api";
+import { isStudy } from "./look";
 
 const SEEN = "ametone.stories.seen";
 const ROUND = "ametone.stories.round";
 export const PER_DAY = 5;
+const STUDY_MOST = 2;
 
 const today = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, local
 
@@ -19,12 +21,26 @@ function dayOrder<T extends { key: string }>(xs: T[]): T[] {
   return out;
 }
 
-/** Today's round of stories: five, fixed all day; "More" moves to the next five, each once per round, then starts over. */
-export function todaysStories(all: Story[], round: number): Story[] {
+/** Today's stories in fives, at most two of them about Study; the last five is filled up from the first ones. */
+export function storyPages(all: Story[]): Story[][] {
   const order = dayOrder(all);
-  if (order.length <= PER_DAY) return order;
-  const start = (round * PER_DAY) % order.length;
-  return Array.from({ length: PER_DAY }, (_, i) => order[(start + i) % order.length]!);
+  const pages: Story[][] = [];
+  const fits = (page: Story[], s: Story) => page.length < PER_DAY && !page.includes(s) && !(isStudy(s) && page.filter(isStudy).length >= STUDY_MOST);
+  let rest = order;
+  while (rest.length) {
+    const page: Story[] = [];
+    rest = rest.filter((s) => !(fits(page, s) && page.push(s)));
+    pages.push(page);
+  }
+  const end = pages.at(-1);
+  if (end && pages.length > 1) for (const s of order) if (fits(end, s)) end.push(s);
+  return pages;
+}
+
+/** The five of a round, fixed all day; "More" moves to the next five, each once, then starts over. */
+export function todaysStories(all: Story[], round: number): Story[] {
+  const pages = storyPages(all);
+  return pages[round % Math.max(1, pages.length)] ?? [];
 }
 
 export function storedRound(): number {

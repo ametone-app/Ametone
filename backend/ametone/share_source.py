@@ -9,7 +9,6 @@ from typing import Optional
 
 from . import accounts, shares, writeback
 from .config import db, log
-from .database import split_values
 
 FOLLOWS = ("playlist", "favorites", "group")
 TTL = 5.0  # guests' requests come in bursts: a list is looked up again after this many seconds
@@ -49,26 +48,9 @@ def _track_id(it: dict) -> str:
 
 # ---- Browse groups (the page's rule: features/library/browse/facets.ts valuesOf, itemsForFacet) ----
 
-def _values(it: dict, field: str) -> list:
-    if field == "artist":
-        return it.get("artists") or []
-    if field == "genre":
-        return it.get("genres") or []
-    if field == "album":
-        return it.get("albums") or ([it["album"]] if it.get("album") else [])
-    if field == "year":
-        return [] if it.get("year") in (None, "") else [str(it["year"])]
-    fields = it.get("custom_fields") or {}
-    key = next((k for k in fields if k.lower() == field.lower()), None)
-    if key is None:
-        return []
-    raw = fields[key]
-    return raw if isinstance(raw, list) else split_values(raw, it.get("delimiter"))
-
-
 def group_tracks(items: list, ref: str) -> list:
     field, _, value = ref.partition("\0")
-    return [it for it in items if value and not it.get("unresolved") and any(str(v).strip() == value for v in _values(it, field))]
+    return [it for it in items if value and not it.get("unresolved") and any(str(v).strip() == value for v in shares.values_of(it, field))]
 
 
 # ---- What the source holds now ----

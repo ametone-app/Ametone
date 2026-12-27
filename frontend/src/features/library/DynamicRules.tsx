@@ -1,89 +1,51 @@
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronDown } from "lucide-react";
-import { Badge, Button, FormField, SegmentedControl, Tooltip } from "my-you-eye";
+import { ChevronDown, Plus, Sparkles } from "lucide-react";
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "my-you-eye";
 import type { LibraryItem, PlaylistFilter, PlaylistSort } from "@/api";
-import { Picker } from "@/app/Picker";
-import { fieldGroups, fieldLabel, SORT_OPTIONS } from "./filter";
-import { RuleEditor } from "./RuleEditor";
-import { describeRule } from "./rules";
+import { limitText, sortText } from "./order";
+import { PRESETS, type Preset } from "./presets";
+import { AddLine, ChoiceLine, Lines, RuleLine } from "./RuleLines";
+import { ruleSentence } from "./rules";
 
-export interface Preset {
-  name: string;
-  filters: PlaylistFilter[];
-  sort: PlaylistSort;
-}
-
-/** Starting points (design "Listening fields"): one tap fills the rules, the sort and the limit. */
-export const PRESETS: Preset[] = [
-  { name: "Most Played", filters: [{ field: "play_count", op: "gte", value: "5" }], sort: { field: "listened", dir: "desc", limit: 25 } },
-  { name: "On Repeat", filters: [{ field: "recent_plays", op: "gte", value: "3" }], sort: { field: "recent_plays", dir: "desc", limit: 25 } },
-  { name: "Recently Played", filters: [{ field: "last_played", op: "within", value: "2", unit: "w" }], sort: { field: "last_played", dir: "desc", limit: 50 } },
-  {
-    name: "Forgotten Favorites",
-    filters: [{ field: "favorite", value: "yes" }, { field: "last_played", op: "not_within", value: "3", unit: "m" }],
-    sort: { field: "play_count", dir: "desc" },
-  },
-  { name: "Never Played", filters: [{ field: "last_played", op: "never", value: "" }], sort: { field: "created_at", dir: "desc" } },
-  { name: "Often Skipped", filters: [{ field: "skips", op: "gte", value: "3" }], sort: { field: "skips", dir: "desc" } },
-];
-
-const LIMITS = [
-  { value: "0", label: "All" }, { value: "10", label: "10" }, { value: "25", label: "25" }, { value: "50", label: "50" }, { value: "100", label: "100" },
-] as const;
+/** What is open in place of the form: a rule (no `i`: a new one), or one of the choices. */
+export type RulesPageId = { at: "rule"; i?: number } | { at: "match" } | { at: "sort" } | { at: "limit" };
 
 interface Props {
   items: LibraryItem[];
   filters: PlaylistFilter[];
   onFilters: (f: PlaylistFilter[]) => void;
   sort: PlaylistSort;
-  onSort: (s: PlaylistSort) => void;
   onPreset: (p: Preset) => void;
+  onOpen: (p: RulesPageId) => void;
 }
 
-/** The dynamic half of the playlist form: starting points, the rules (all must match), Sort by and Limit. */
-export function DynamicRules({ items, filters, onFilters, sort, onSort, onPreset }: Props) {
-  const field = sort.field ?? "created_at";
-  const desc = sort.dir !== "asc";
-  const Dir = desc ? ArrowDownWideNarrow : ArrowUpNarrowWide;
+/** The dynamic half of the playlist form: its rules as sentences, then the order and the limit. A press opens a line in the
+ *  same window (RulesPage). */
+export function DynamicRules({ items, filters, onFilters, sort, onPreset, onOpen }: Props) {
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <div className="flex min-w-0 flex-wrap gap-1.5" role="group" aria-label="Starting points">
-        {PRESETS.map((p) => (
-          <Button key={p.name} type="button" variant="secondary" size="sm" onClick={() => onPreset(p)}>{p.name}</Button>
+      <div className="flex min-w-0 items-center justify-between gap-3">
+        <h3 className="m-0 text-sm font-semibold">Rules</h3>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" variant="secondary" size="sm"><Sparkles aria-hidden /> Start From… <ChevronDown aria-hidden /></Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {PRESETS.map((p) => <DropdownMenuItem key={p.name} onSelect={() => onPreset(p)}>{p.name}</DropdownMenuItem>)}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <Lines label="Rules">
+        <ChoiceLine name="Match" value={sort.match === "any" ? "Any rule" : "All rules"} disabled={filters.length < 2} onClick={() => onOpen({ at: "match" })} />
+        {filters.map((f, i) => (
+          <RuleLine key={`${i}:${JSON.stringify(f)}`} text={ruleSentence(f)} onClick={() => onOpen({ at: "rule", i })} onRemove={() => onFilters(filters.filter((_, j) => j !== i))} />
         ))}
-      </div>
-      <RuleEditor items={items} onAdd={(f) => onFilters([...filters, f])} />
-      {filters.length > 0 && (
-        <ul className="m-0 flex min-w-0 list-none flex-wrap gap-2 p-0" aria-label="Rules, all must match">
-          {filters.map((f, i) => (
-            <li key={`${f.field}:${f.op}:${f.value}:${i}`} className="min-w-0">
-              <Badge variant="neutral" tone="soft" removeLabel={`Remove the rule ${describeRule(f)}`} onRemove={() => onFilters(filters.filter((_, j) => j !== i))}>
-                {describeRule(f)}
-              </Badge>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="flex min-w-0 flex-col gap-3">
-        <FormField label="Sort by">
-          <div className="flex min-w-0 gap-2">
-            <Picker groups={fieldGroups(SORT_OPTIONS, items, true)} value={field} onValueChange={(f) => onSort({ ...sort, field: f })} searchPlaceholder="Find a field…">
-              <Button type="button" variant="secondary" size="sm" className="min-w-0 flex-1 justify-between" aria-label={`Sort by ${fieldLabel(field)}`}>
-                <span className="min-w-0 truncate">{fieldLabel(field)}</span>
-                <ChevronDown aria-hidden />
-              </Button>
-            </Picker>
-            <Tooltip content={desc ? "Highest or newest first" : "Lowest or oldest first"}>
-              <Button type="button" variant="secondary" size="sm" aria-label={desc ? "Order: highest first" : "Order: lowest first"} onClick={() => onSort({ ...sort, field, dir: desc ? "asc" : "desc" })}>
-                <Dir aria-hidden />
-              </Button>
-            </Tooltip>
-          </div>
-        </FormField>
-        <FormField label="Limit">
-          <SegmentedControl size="sm" fullWidth aria-label="Limit" options={[...LIMITS]} value={String(sort.limit ?? 0) as (typeof LIMITS)[number]["value"]}
-            onValueChange={(v) => onSort({ ...sort, field, limit: Number(v) || undefined })} />
-        </FormField>
-      </div>
+        <AddLine onClick={() => onOpen({ at: "rule" })}><Plus aria-hidden /> Add Rule</AddLine>
+      </Lines>
+      <h3 className="m-0 mt-1 text-sm font-semibold">Order</h3>
+      <Lines label="Order">
+        <ChoiceLine name="Sort by" value={sortText(sort, items)} onClick={() => onOpen({ at: "sort" })} />
+        <ChoiceLine name="Limit" value={limitText(sort)} onClick={() => onOpen({ at: "limit" })} />
+      </Lines>
     </div>
   );
 }

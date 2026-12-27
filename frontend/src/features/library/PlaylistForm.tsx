@@ -10,8 +10,11 @@ import { toastFail } from "@/app/toastFail";
 import { AdjustButton } from "@/features/picture/AdjustButton";
 import { adjustPicture } from "@/features/picture/AdjustPicture";
 import { choosePicture, keepWhole } from "@/features/picture/whole";
+import { useBackToClose } from "@/util/useBackToClose";
 import { dynamicTracks } from "./filter";
-import { DynamicRules, PRESETS, type Preset } from "./DynamicRules";
+import { DynamicRules, type RulesPageId } from "./DynamicRules";
+import { PRESETS, type Preset } from "./presets";
+import { RulesPage } from "./RulesPage";
 import { plural } from "./batch";
 
 const COVER_MAX = 600;
@@ -27,13 +30,24 @@ interface Props {
   onSaved: (saved: PlaylistSummary) => void;
 }
 
-/** New / Edit Playlist. Manual shows a hint where Dynamic has its filters, so switching keeps the dialog's size; the
- *  footer counts the matches. Mount it fresh on each open, so its state resets. */
+/** New / Edit Playlist; a dynamic one has its rules as lines that open in the same window. The footer counts the matches. Mount it fresh on each open, so its state resets. */
 export function PlaylistForm({ open, onOpenChange, playlist, items, onSaved }: Props) {
   const [name, setName] = useState(playlist?.name ?? "");
   const [kind, setKind] = useState<"manual" | "dynamic">(playlist?.kind ?? "manual");
   const [filters, setFilters] = useState<PlaylistFilter[]>(playlist?.filters ?? []);
-  const [sort, setSort] = useState<PlaylistSort>(playlist?.sort ?? {});
+  const [sort, setSort] = useState<PlaylistSort>(playlist?.sort ?? { field: "created_at", dir: "desc" });
+  // The rule or choice open in place of the form, and the form's height at that moment.
+  const [page, setPage] = useState<RulesPageId & { height: number }>();
+  const form = useRef<HTMLFormElement>(null), pressed = useRef<HTMLElement | null>(null);
+  const openPage = (p: RulesPageId) => {
+    pressed.current = document.activeElement as HTMLElement | null;
+    setPage({ ...p, height: form.current?.offsetHeight ?? 0 });
+  };
+  const closePage = () => {
+    setPage(undefined);
+    requestAnimationFrame(() => pressed.current?.isConnected && pressed.current.focus());
+  };
+  useBackToClose(!!page, closePage);
   // undefined: keep the current cover; null: remove it; string: the new image (base64).
   const [cover, setCover] = useState<string | null | undefined>(undefined);
   const [nameError, setNameError] = useState<string>();
@@ -92,12 +106,18 @@ export function PlaylistForm({ open, onOpenChange, playlist, items, onSaved }: P
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="md" aria-describedby={undefined}>
+      <DialogContent size="md" aria-describedby={undefined} onEscapeKeyDown={(e) => { if (page) { e.preventDefault(); closePage(); } }}>
         <DialogHeader>
           <DialogTitle>{editing ? "Edit Playlist" : "New Playlist"}</DialogTitle>
         </DialogHeader>
+        {page && (
+          <RulesPage
+            page={page} items={items} filters={filters} sort={sort} height={page.height} onBack={closePage}
+            onDone={(f, s) => { setFilters(f); setSort(s); closePage(); }}
+          />
+        )}
         <form
-          className="flex min-w-0 flex-col gap-3"
+          ref={form} className={page ? "hidden" : "flex min-w-0 flex-col gap-3"}
           onSubmit={(e) => {
             e.preventDefault();
             void save();
@@ -149,7 +169,7 @@ export function PlaylistForm({ open, onOpenChange, playlist, items, onSaved }: P
           </div>
           {nameError && <p className="m-0 text-xs text-danger" role="alert">{nameError}</p>}
           {kind !== "manual" && (
-            <DynamicRules items={items} filters={filters} onFilters={setFilters} sort={sort} onSort={setSort} onPreset={usePreset} />
+            <DynamicRules items={items} filters={filters} onFilters={setFilters} sort={sort} onPreset={usePreset} onOpen={openPage} />
           )}
           <input
             ref={file}
@@ -167,7 +187,7 @@ export function PlaylistForm({ open, onOpenChange, playlist, items, onSaved }: P
           <DialogFooter className="mt-0 items-center">
             {kind === "dynamic" && (
               <span className="mr-auto text-xs text-muted" aria-live="polite">
-                {filters.length || sort.limit ? `${plural(matching)} now · updates as you listen` : "Every track matches"}
+                {filters.length || sort.limit || sort.minutes ? `${plural(matching)} now · updates as you listen` : "Every track matches"}
               </span>
             )}
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>

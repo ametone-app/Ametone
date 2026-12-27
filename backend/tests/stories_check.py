@@ -33,10 +33,18 @@ with tempfile.TemporaryDirectory() as d:
             stats._data["hours"][0][h] += 900
     for i in range(1, 5):
         stats._data["tracks"][f"t{i}"] = {"s": 1000, "p": 4, "f": 4, "k": 0, "last": now.isoformat()}
+    # Study: every day of the last two weeks, long ones with minutes, on two devices.
+    study = {(date.today() - timedelta(days=k)).isoformat(): {"s": 11400 + 60 * k, "r": 8, "h": {"9": 3600, "10": 3600, "11": 3600}} for k in range(14)}
+    stats._data["study"] = {"one": study, "two": {date.today().isoformat(): {"s": 1500, "r": 1, "h": {"8": 1500}}}}
     out = stats_report._stories(stats.snapshot(), items, {it["track_id"]: it for it in items})
 
 keys = {s["key"] for s in out}
 problems = []
+missing = {"study_month", "study_streak", "study_part", "study_longest", "study_rounds", "study_and_music"} - keys
+if missing:
+    problems.append(f"Study stories that were not built: {sorted(missing)}")
+if stats_report._study_stories({"study": {}, "hours": [[0] * 24] * 7}, date.today()):
+    problems.append("Study stories without any study")
 for s in out:
     small = f"{s['short_hi']} {s['rest']}"
     big = f"{s['hi']} {s['rest']}"

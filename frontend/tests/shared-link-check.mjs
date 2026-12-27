@@ -63,7 +63,11 @@ async function open(server, text = null) {
     globalThis.Capacitor = { convertFileSrc: (u) => u, isNativePlatform: () => true, Plugins: {
       AmetoneLibrary: {
         audioAccess: async () => ({ state: "granted" }), access: async () => ({ read: true, write: true }), scan: async () => ({ files: [] }), forget: async () => {},
-        listAudio: async ({ query }) => { window.__asked.push(query); return { files: [] }; },
+        listAudio: async ({ query, all }) => {
+          window.__asked.push(query);
+          const f = (n) => ({ uri: `content://${n}`, name: `${n}.mp3`, title: n, artist: "Someone", album: null, duration: 60, size: 1000, where: "Music/" });
+          return { files: query !== "hum" ? [] : all ? [f("Hum"), f("Recording")] : [f("Hum")] };
+        },
       },
       AmetoneLinks: { pending: async () => { const t = text; text = null; return { url: null, text: t, file: null }; } },
     } };
@@ -96,6 +100,17 @@ await Promise.all([
     await phoneField(p).fill("some words");
     await phoneField(p).press("Enter");
     check(await seen(p.getByText("No music found")) && (await p.evaluate(() => window.__asked.join())) === "some words", "words search the phone");
+    // PHN-29: Music Only, beside the count.
+    await phoneField(p).fill("hum");
+    await phoneField(p).press("Enter");
+    const tick = p.getByRole("checkbox", { name: "Music Only" });
+    check(await seen(p.getByText("1 song", { exact: true })) && await tick.isChecked(), "Music Only is ticked, and the songs are counted");
+    await tick.click();
+    check(await seen(p.getByText("2 files", { exact: true })), "without it other sounds are found too, at once");
+    if (shots) await p.screenshot({ path: path.join(shots, "phone-music-only.png") });
+    await tick.click();
+    check(await seen(p.getByText("1 song", { exact: true })), "and with it again only the song");
+    await p.evaluate(() => (window.__asked.length = 1));
     await phoneField(p).fill("https://two.test/track/7");
     await phoneField(p).press("Enter");
     check(await titled(p, "Song 7"), "a link typed there opens in the editor");
