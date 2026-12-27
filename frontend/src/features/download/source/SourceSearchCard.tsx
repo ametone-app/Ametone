@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Button, Input, SegmentedControl } from "my-you-eye";
-import { ArrowRight, Search as SearchIcon } from "lucide-react";
+import { ArrowRight, ExternalLink, Search as SearchIcon } from "lucide-react";
 import { useConfig } from "@/app/configStore";
 import { phonePlugin } from "@/api/local/native";
 import { useSource } from "@/stores/downloadSource";
@@ -54,11 +54,15 @@ export function SourceSearchCard() {
             submitSearch();
           }
         }}
-        // Find lives in the field: Enter does the same.
+        // Find lives in the field: Enter does the same. With nothing typed its place opens the source's own site (IMP-93).
         trailing={
           urlText.trim() || busy ? (
             <Button type="button" variant="secondary" size="icon-sm" loading={busy} aria-label={canSearch ? "Find" : "Open link"} onClick={submitSearch}>
               <ArrowRight aria-hidden />
+            </Button>
+          ) : current?.home ? (
+            <Button type="button" variant="secondary" size="icon-sm" aria-label={`Open ${current.name}`} onClick={() => void window.open(current.home, "_blank", "noopener,noreferrer")}>
+              <ExternalLink aria-hidden />
             </Button>
           ) : null
         }

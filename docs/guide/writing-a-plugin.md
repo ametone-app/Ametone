@@ -29,6 +29,7 @@ class Source:
     id = "example"                # short and stable; one plugin per id
     name = "Example"              # shown on the source's chip in Import
     hint = "Link or search terms" # the link box's placeholder
+    home = "https://example.com/" # optional: your site, opened by a button in the empty link box (https only)
 
     def item_id(self, url):
         """None: not one of our links. ValueError: ours, but broken. Else the item's id: [A-Za-z0-9_-]{1,64}, stable

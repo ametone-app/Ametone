@@ -2,6 +2,7 @@
 
 Ametone imports audio files by itself and fetches nothing from the internet. Links and search come from source plugins:
 small Python packages the server installs. Each appears in Import as a source, with its own search where it has one.
+While the search field is empty, the button in it opens the source's website, to look around and copy a link.
 
 A tap on a search result opens it in Import's editor. To bring in several at once, long-press a result (right-click on a
 computer) and choose **Select**, tick the others, then open **Actions** and choose **Add**, **Review** or **Review Later**

@@ -1,4 +1,4 @@
-// IMP-68, IMP-70: a link to several tracks, with a stand-in plugin: the whole list, one in part, a private one, one naming a track.
+// IMP-93: the empty field opens the source's own site. IMP-68, IMP-70: a link to several tracks, with a stand-in plugin: the whole list, one in part, a private one, one naming a track.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/link-list-check.mjs
 import fs from "node:fs";
 import os from "node:os";
@@ -16,6 +16,7 @@ class Tracks(list):
     total = None
 class Source:
     api, id, name, hint = 1, "guard", "Guard", "Paste a link"
+    home = "https://guard.test/"
     def item_id(self, url):
         if "guard.test" not in url:
             return None
@@ -49,6 +50,21 @@ const srv = await startBackend("link-list", { PYTHONPATH: site });
 process.on("uncaughtException", async (e) => { console.error(e); await srv.stop(); process.exit(1); });
 const browser = await chromium.launch({ args: ["--mute-audio"] });
 const p = await (await newContext(browser, { viewport: { width: 1280, height: 900 }, serviceWorkers: "block" })).newPage();
+await p.context().route("https://guard.test/**", (r) => r.fulfill({ body: "site", contentType: "text/html" }));
+for (const width of [1280, 390]) {
+  await p.setViewportSize({ width, height: 900 });
+  await p.goto(`${srv.base}/#/import`);
+  const open = p.getByRole("button", { name: "Open Guard" }), field = p.getByPlaceholder("Paste a link");
+  await open.waitFor();
+  const [tab] = await Promise.all([p.context().waitForEvent("page"), open.click()]);
+  check(tab.url() === "https://guard.test/", `${width}: nothing typed, the button opens the source's site`);
+  await tab.close();
+  await field.fill("words");
+  check(!(await open.isVisible()) && await p.getByRole("button", { name: "Open link" }).isVisible(), `${width}: something typed, it is Find again`);
+  await field.fill("");
+  check(await open.isVisible(), `${width}: emptied, the site again`);
+}
+await p.setViewportSize({ width: 1280, height: 900 });
 const paste = async (link, says) => {
   await p.goto("about:blank");
   await p.goto(`${srv.base}/#/import`);

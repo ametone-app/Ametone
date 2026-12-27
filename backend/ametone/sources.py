@@ -7,6 +7,7 @@ import threading
 from typing import Callable, Optional
 
 API = 1
+_HOME = re.compile(r"^https://[A-Za-z0-9.-]+(:\d+)?(/[^\s\"'<>\\]*)?\Z")
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _sources: dict = {}  # id -> instance, in load order
 _problems: list = []  # [{package, version, message}] for Settings › Plugins
@@ -73,11 +74,17 @@ def active() -> list:
     return sorted(on, key=lambda s: order.get(plugins._norm(getattr(s, "_ametone_pkg", "")), len(order)))
 
 
+def _home(source) -> str:
+    """The source's own site, "" without one: a plain https address and nothing else."""
+    url = getattr(source, "home", "")
+    return url if isinstance(url, str) and _HOME.match(url) else ""
+
+
 def describe() -> list:
     """For /config: what the Import box offers (`items`: a link to several can list its tracks)."""
     return [{"id": s.id, "name": getattr(s, "name", s.id), "hint": getattr(s, "hint", ""),
              "search": callable(getattr(s, "search", None)), "items": callable(getattr(s, "items", None)),
-             "lists": callable(getattr(s, "is_list", None))}
+             "lists": callable(getattr(s, "is_list", None)), "home": _home(s)}
             for s in active()]
 
 

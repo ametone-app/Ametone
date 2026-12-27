@@ -56,6 +56,8 @@ export interface SourceDesc {
   items?: boolean;
   /** Tells from a link's address whether it names a list (`/source-kind`). */
   lists?: boolean;
+  /** The source's own site (https), opened while nothing is typed; "" without one. */
+  home?: string;
 }
 
 export const getConfig = () => apiGet<AppConfig>("/config");
