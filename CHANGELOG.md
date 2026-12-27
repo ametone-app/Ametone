@@ -9,6 +9,11 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+## [2026.12.36] - 2026-12-27
+
+### Changed
+- Island Light in Settings › Display shows its four choices side by side instead of in a list; Breathing is now called Breath.
+
 ## [2026.12.35] - 2026-12-27
 
 ### Added

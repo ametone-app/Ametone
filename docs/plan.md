@@ -7,7 +7,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [x] **Import: the button to a source's own site always has its place.** A source without an address (`home`, IMP-93) shows the button disabled, where today there is none (`SourceSearchCard.tsx`). With it: IMP-03 and IMP-93, the guide's Plugins page and the guard `frontend/tests/link-list-check.mjs`.
   - Its icon is a globe.
 - [x] **A light around the island** so it stands out from the page (`app/Island.tsx`): edge and glow in the app's Colour.
-  - Island Light in Settings › Display, kept on the device: Off, Still, Breathing, Beat (the default; how strong: Reaction).
+  - Island Light in Settings › Display, kept on the device: Off, Still, Breath, Beat (the default; how strong: Reaction).
   - Performance Mode locks it to Off: the row shows Off and is disabled; the choice comes back when Performance Mode ends. With the system's reduced motion the light stands still.
   - Beat follows the playing song, by the measure the logo's bars use (`features/backdrop/music.ts`), and stands still while paused. Import's and Study's islands have the still light in every choice but Off.
   - Only the glow's opacity changes, never its size or blur. Measure frames and battery on the phone before it ships.
@@ -15,6 +15,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] **Everything that moves, measured on the phone.** Count the missed frames of each: sheets and dialogs opening and closing, sliders dragged, tabs and pages changing, lists scrolling, the capsule, messages, Up Next, the island swiped away, dragged rows. List only what misses frames, with its cause; fix those, and measure again.
   - Smooth on the Samsung: menus and the player opening and closing, the capsule.
   - To look at: pages changing with the tabs, a slider dragged, a list scrolled (some late frames). Still to measure: Up Next, the island swiped away, dragged rows, switches.
+- [ ] **An open list comes away from its button when the page is dragged** (every picker, on a phone), then closes. In a browser on a computer it closes in the first frame of the scroll (`app/closeListsOnScroll.ts`), so it is not the closing motion. To check on the phone by filming: whether the page already moves before the app hears of the scroll.
 - [x] **Music Only for sources that filter** (PHN-29's tick, at the same place, ticked at first and remembered on the device): a source says that it can search without its music filter, Import shows the tick for it, and `search` gets the choice. ametone-archive is the first; its licence filter always stays. A source without such a filter, and an older plugin, shows no tick.
 - [x] **A README that shows what Ametone can do.**
   - [x] The logo at the top moves: its three bars pulse like a playing track's. The app's icons stay still.

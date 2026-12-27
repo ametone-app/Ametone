@@ -51,19 +51,14 @@ try {
     const paused = await watch(gentle);
     check(span(paused) === 0 && paused[0] === 0.6, `${name}: paused, it stands still (${paused[0]})`);
     await gentle.evaluate(() => { location.hash = "#/settings/display"; });
-    const pick = gentle.getByRole("button", { name: /^Island Light:/ }).or(gentle.getByRole("combobox", { name: /^Island Light:/ })).first();
-    // An open list closes when the page scrolls (VIS-40): it is brought into view before.
+    const pick = gentle.getByRole("radiogroup", { name: "Island Light" }), choose = (t) => pick.locator("label", { hasText: t }).click();
     await pick.waitFor();
     await sleep(600);
-    await pick.scrollIntoViewIfNeeded();
-    await sleep(500);
-    await pick.click();
-    await gentle.getByRole("option").first().waitFor();
-    check((await gentle.getByRole("option").allTextContents()).join() === "Off,Still,Breathing,Beat", `${name}: four choices`);
-    await gentle.getByRole("option", { name: "Off", exact: true }).click();
+    check((await pick.locator("label").allTextContents()).join() === "Off,Still,Breath,Beat", `${name}: four choices, all in view`);
+    check(await pick.evaluate((e) => [...e.querySelectorAll("label")].every((l) => [l, ...l.querySelectorAll("*")].every((x) => x.scrollWidth <= x.clientWidth + 1 || !x.clientWidth || x.tagName === "INPUT"))), `${name}: no name is cut off`);
+    await choose("Off");
     check(await gentle.locator(".island-light").count() === 0, `${name}: Off, no light`);
-    await pick.click();
-    await gentle.getByRole("option", { name: "Beat", exact: true }).click();
+    await choose("Beat");
     if (out) { await pick.scrollIntoViewIfNeeded(); await gentle.screenshot({ path: `${out}/light-settings-${name}.png` }); }
     const slide = gentle.getByRole("slider", { name: "Reaction" });
     check(await slide.count() === 1 && await slide.isEnabled(), `${name}: one Reaction for the background and the light`);
@@ -76,9 +71,9 @@ try {
     await sleep(700);
     check(span(await watch(gentle)) === 0, `${name}: at 0 the light stands still while the song plays`);
     await gentle.getByRole("switch", { name: "Performance Mode" }).click();
-    check(await gentle.locator(".island-light").count() === 0 && /Off/.test(await pick.textContent()) && await pick.evaluate((e) => !!e.closest("[inert]")), `${name}: Performance Mode locks it to Off`);
+    check(await gentle.locator(".island-light").count() === 0 && await pick.getByRole("radio", { name: "Off" }).isChecked() && await pick.evaluate((e) => !!e.closest("[inert]")), `${name}: Performance Mode locks it to Off`);
     await gentle.getByRole("switch", { name: "Performance Mode" }).click();
-    check(/Beat/.test(await pick.textContent()) && await gentle.locator(".island-light").count() === 1, `${name}: and the choice comes back`);
+    check(await pick.getByRole("radio", { name: "Beat" }).isChecked() && await gentle.locator(".island-light").count() === 1, `${name}: and the choice comes back`);
     await gentle.context().close();
     const rest = [];
     for (const l of ["still", "breathe", "full"]) { const p = await open(l); rest.push(await watch(p)); await p.context().close(); }
