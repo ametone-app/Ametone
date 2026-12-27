@@ -19,7 +19,7 @@
 Ametone keeps your music as plain files in a folder you choose, and plays it on every browser, phone and computer you own, online or off.
 
 <p align="center">
-  <img src="docs/screenshots/hero.webp" alt="The Library with a track playing" width="100%" />
+  <img src="docs/screenshots/loop.webp" alt="The Library, its background changing from moving lights to paintings while music plays" width="100%" />
 </p>
 
 ## Quick Start
@@ -82,3 +82,5 @@ Every other setup, and every setting, is in the [guide](docs/guide/README.md).
 ## License
 
 [Apache-2.0](LICENSE).
+
+The moving picture at the top shows paintings by [David Revoy](https://www.davidrevoy.com) (CC BY 4.0) and albums by Broke For Free, Chris Zabriskie, Josh Woodward, Revolution Void and Tours (CC BY), Brad Sucks and Jahzzar (CC BY-SA), and Nine Inch Nails (CC BY-NC-SA).
