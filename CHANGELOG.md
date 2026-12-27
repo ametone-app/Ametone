@@ -9,8 +9,16 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+## [2026.12.31] - 2026-12-27
+
+### Added
+- Import: while the search field is empty, a button in it opens the website of the picked source, to look around and copy a link. Plugins give their address (`home`).
+
 ### Changed
 - The id of a track's source is called `source_id` everywhere. Each track's record is updated once at the first start; songs, playlists and stats stay as they are. An older version cannot read the updated records.
+
+### Fixed
+- Starting a study session over a picture with Clear or Tinted surfaces: the big view no longer stops for a moment halfway up.
 
 ### Removed
 - The older setting `YTDLP_AUTO_UPDATE`. `AMETONE_NO_PLUGIN_UPDATE=1` does the same.
