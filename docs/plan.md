@@ -350,7 +350,7 @@ Left out, not decided: a line "What are you working on?" with subjects, and roun
 
 - [x] **From Library: Copy From uses the Search Details window** (IMP-94).
 - [x] **A track's menu on a phone:** the big buttons are Add, Next, Queue, Favorite from left to right, for several selected tracks too (LIB-56).
-- [ ] **Up Next in the full player:** the panel takes the chosen surface (Tinted too) and ends level with the cover's bottom. Its header and rows are the same component as under the small player, with nothing of its own. It stays attached to the top and right edges and slides out of the right one. Open: a header with less text.
+- [ ] **Up Next in the full player:** the panel takes the chosen surface (Tinted too) and ends level with the cover's bottom. Its header and rows are the same component as under the small player, with nothing of its own. It stays attached to the top and right edges and slides out of the right one. Its header is like the sidebar headings: small grey capitals, and a clear icon in line with the ⋮ buttons; no ×.
 
 ## Later
 
