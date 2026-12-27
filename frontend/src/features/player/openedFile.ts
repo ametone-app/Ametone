@@ -30,7 +30,7 @@ const madeUpId = (uri: string) => {
 function asTrack(f: ScannedFile): LibraryItem {
   const at = new Date().toISOString().slice(0, 19), id = `file:${madeUpId(f.uri)}`;
   return {
-    id: madeUpId(f.uri), track_id: id, youtube_id: id, title: titleOf(f), artists: f.artist ? [f.artist] : [], album: f.album ?? "",
+    id: madeUpId(f.uri), track_id: id, title: titleOf(f), artists: f.artist ? [f.artist] : [], album: f.album ?? "",
     albums: f.album ? [f.album] : [], genres: f.genre ? [f.genre] : [], year: f.year ?? null, duration: f.duration ?? 0,
     rel_path: "", filename: f.name, play_count: 0, last_played: null, favorite: false, unresolved: false,
     created_at: at, updated_at: at, custom_fields: {}, file: { uri: f.uri, name: f.name, cover: f.cover },

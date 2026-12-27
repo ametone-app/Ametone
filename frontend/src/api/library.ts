@@ -20,7 +20,6 @@ export interface CustomTag {
 export interface LibraryItem {
   id: number;
   track_id: string;
-  youtube_id: string;
   title: string;
   /** ID3 TIT3 / Vorbis SUBTITLE, e.g. the work a movement belongs to. */
   subtitle?: string | null;
@@ -150,7 +149,6 @@ export interface TrashItem {
   /** Unix seconds when it was deleted. */
   at: number;
   days_left: number;
-  youtube_id: string;
   /** Bytes of its file (0 or missing from a server before 2026.12.3). */
   size?: number;
   /** "phone": a Music Folder file in the phone's Trash (api/local/trash.ts); else the server's. */
@@ -231,7 +229,7 @@ export const trackCoverUrl = (it: Pick<LibraryItem, "id" | "updated_at" | "cover
  *  writes it, so a tag edit does not look like new audio. */
 export const audioVersion = (it: Pick<LibraryItem, "updated_at" | "audio_at">) => (it.audio_at || it.updated_at || "").replace("T", " ").slice(0, 19);
 
-export const audioUrl = (it: Pick<LibraryItem, "id" | "updated_at" | "audio_at" | "track_id" | "youtube_id" | "share" | "file">) => {
+export const audioUrl = (it: Pick<LibraryItem, "id" | "updated_at" | "audio_at" | "track_id" | "share" | "file">) => {
   if (it.file) return fileSrc(it.file.uri);
   if (it.share) return linkAudioUrl(it.share, it.updated_at || ""); // someone else's link
   // A track uploaded from this phone plays from the phone's file.

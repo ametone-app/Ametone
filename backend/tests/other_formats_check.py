@@ -95,7 +95,7 @@ def main() -> int:
         c.post(srv.base + "/library/write-now")
         now = c.get(f"{srv.base}/library/{it['id']}").json()
         check("made anew it is an MP3 with a cover", head == b"ID3" and c.get(f"{srv.base}/library/{it['id']}/cover").status_code == 200, head)
-        check("as long as before, its original kept", abs(now["duration"] - 4) < 0.2 and c.get(f"{srv.base}/library/originals/{now['youtube_id']}").json()["exists"], now["duration"])
+        check("as long as before, its original kept", abs(now["duration"] - 4) < 0.2 and c.get(f"{srv.base}/library/originals/{now['source_id']}").json()["exists"], now["duration"])
     finally:
         srv.stop()
         shutil.rmtree(tmp, ignore_errors=True)

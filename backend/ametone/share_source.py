@@ -43,7 +43,7 @@ def _rows(owner: Optional[str]) -> list:
 
 
 def _track_id(it: dict) -> str:
-    return it.get("track_id") or it.get("youtube_id")
+    return it.get("track_id") or it.get("source_id")
 
 
 # ---- Browse groups (the page's rule: features/library/browse/facets.ts valuesOf, itemsForFacet) ----

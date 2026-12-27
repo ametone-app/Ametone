@@ -38,7 +38,7 @@ interface ShareInfo {
 
 /** The share's tracks as library items (the player takes those); fields a guest never sees get empty values. */
 const asItem = (x: Partial<LibraryItem>): LibraryItem => ({
-  id: 0, track_id: "", youtube_id: "", title: "", album: "", albums: [], artists: [], genres: [], year: null, duration: 0,
+  id: 0, track_id: "", title: "", album: "", albums: [], artists: [], genres: [], year: null, duration: 0,
   rel_path: "", filename: "", play_count: 0, last_played: null, favorite: false, unresolved: false, created_at: "",
   updated_at: "", custom_fields: {}, ...x,
 });

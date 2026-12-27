@@ -22,7 +22,7 @@ _PLAIN = re.compile(r"^([A-Za-z0-9._-]+)\s*(?:==\s*([A-Za-z0-9._+!-]+))?$")
 
 
 def off() -> bool:
-    return bool(os.environ.get("AMETONE_NO_PLUGIN_UPDATE")) or os.environ.get("YTDLP_AUTO_UPDATE", "").strip() == "0"
+    return bool(os.environ.get("AMETONE_NO_PLUGIN_UPDATE"))
 
 
 def version_key(v: str) -> tuple:

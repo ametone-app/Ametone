@@ -215,7 +215,7 @@ async function walk(p, hash, name) {
   const p = await open(true, 960, 540);
   await p.route(/\/library(\?.*)?$/, async (r) => {
     const a = await r.fetch(), j = await a.json();
-    if (j.items) j.items = Array.from({ length: 15 }, (_, k) => j.items.map((t) => (k ? { ...t, id: t.id + k * 10000, track_id: `${t.track_id}x${k}`, youtube_id: `${t.youtube_id}x${k}` } : t))).flat();
+    if (j.items) j.items = Array.from({ length: 15 }, (_, k) => j.items.map((t) => (k ? { ...t, id: t.id + k * 10000, track_id: `${t.track_id}x${k}` } : t))).flat();
     await r.fulfill({ json: j });
   });
   await p.reload();

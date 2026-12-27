@@ -26,7 +26,7 @@ export const folderKey = (uri: string) => hash(uri);
 export function asItem(t: PhoneTrack): LibraryItem {
   const g = { ...t.tags, ...(t.edit ?? {}) };
   return {
-    id: t.id, track_id: t.track_id, youtube_id: t.track_id, title: g.title, subtitle: g.subtitle ?? null,
+    id: t.id, track_id: t.track_id, title: g.title, subtitle: g.subtitle ?? null,
     album: g.album, albums: g.albums, artists: g.artists, genres: g.genres, year: g.year, duration: t.duration,
     rel_path: t.rel, filename: t.name, play_count: t.play_count, last_played: t.last_played, favorite: t.favorite,
     unresolved: !!t.aside || ((!!t.untagged || !!t.held) && !t.resolved && !t.edit), folder: folderKey(t.folder), created_at: t.created_at, updated_at: t.updated_at, custom_fields: g.custom,

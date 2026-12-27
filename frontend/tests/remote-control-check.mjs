@@ -31,7 +31,7 @@ async function open(width, alone) {
   // One track as if it were only on this phone (a negative id, as the app gives its own).
   if (!alone) await p.route(/\/library(\?.*)?$/, async (r) => {
     const a = await r.fetch(), j = await a.json();
-    for (const t of j.items ?? []) if (t.title === "Only Here") Object.assign(t, { id: -Math.abs(t.id), track_id: "ph1", youtube_id: "ph1" });
+    for (const t of j.items ?? []) if (t.title === "Only Here") Object.assign(t, { id: -Math.abs(t.id), track_id: "ph1" });
     await r.fulfill({ json: j });
   });
   await p.goto(`${srv.base}/#/library/all`);

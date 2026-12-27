@@ -1007,7 +1007,7 @@ _PARTIAL_SUFFIXES = (".part", ".ytdl", ".tmp", ".temp")
 
 
 def is_partial_download(path: str) -> bool:
-    """yt-dlp in-progress files (<id>.webm.part, .part-FragN, .ytdl) are never a finished source."""
+    """Files of a download still running (<id>.webm.part, .part-FragN) are never a finished source."""
     name = os.path.basename(path)
     return name.endswith(_PARTIAL_SUFFIXES) or ".part-" in name
 

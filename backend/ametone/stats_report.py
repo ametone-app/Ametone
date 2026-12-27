@@ -319,7 +319,7 @@ def _shared_stories(playable: list, name) -> list:
         links = shares.list_all()
     except Exception:
         return []
-    by_key = {(it.get("track_id") or it.get("youtube_id")): it for it in playable}
+    by_key = {(it.get("track_id") or it.get("source_id")): it for it in playable}
     ids = lambda s: [by_key[t]["id"] for t in s.get("track_ids") or [] if t in by_key]  # noqa: E731
     out = []
     top = max(links, key=lambda s: (s["listeners"], s["opens"]), default=None)

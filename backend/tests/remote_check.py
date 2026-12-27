@@ -264,7 +264,7 @@ def save_checks(R: str) -> None:
         r = save(OWNER, up(OWNER, twin)["video_id"], "Bass Boost")  # another upload id: a sibling track on the owner
         other = next(x for x in mine() if x["track_id"] != tid)
         s_owner = side(other["track_id"])
-        ident = {"created_at", "updated_at", "track_id", "youtube_id", "source_url", "original_rel", "rel_path", "filename"}
+        ident = {"created_at", "updated_at", "track_id", "source_id", "source_url", "original_rel", "rel_path", "filename"}
         # Effects from a remote backend pass clean_effects, which leaves out empty values (an unset cut): read with
         # .get, missing and None are the same.
         drop_none = lambda v: {k: x for k, x in v.items() if x is not None} if isinstance(v, dict) else v  # noqa: E731

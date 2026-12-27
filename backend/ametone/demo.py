@@ -93,7 +93,7 @@ def prepare(cache_root: str, reset: bool = False) -> tuple:
     for t in tracks:
         st = data["tracks"].get(t["tid"])
         _write(os.path.join(meta, f"{t['tid']}.json"), {
-            "schema_version": 2, "track_id": t["tid"], "youtube_id": t["tid"], "source_url": f"upload:{t['tid']}",
+            "schema_version": 2, "track_id": t["tid"], "source_id": t["tid"], "source_url": f"upload:{t['tid']}",
             "rel_path": t["rel"], "filename": t["rel"], "original_rel": None, "duration": t["duration"], "effects": {},
             "metadata": {"title": t["title"], "album": t["album"], "albums": [t["album"]], "year": str(t["year"]),
                          "composer": None, "artists": [t["artist"]], "genres": [t["genre"]], "delimiter": "|",

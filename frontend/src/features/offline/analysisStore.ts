@@ -15,7 +15,7 @@ const run = idbStore("ametone-offline-analysis", "a");
 const seen = new Map<string, string>();
 
 /** The stored analysis (the envelope's JSON text) of this track version, if this device has it. */
-export async function storedAnalysis(item: Pick<LibraryItem, "track_id" | "youtube_id" | "updated_at">): Promise<string | null> {
+export async function storedAnalysis(item: Pick<LibraryItem, "track_id" | "updated_at">): Promise<string | null> {
   try {
     const row = (await run<Row | undefined>("readonly", (s) => s.get(trackKey(item)))) as Row | undefined;
     return row && row.v === (item.updated_at || "") ? row.json : null;

@@ -317,7 +317,7 @@ async def library_import(files: list[UploadFile] = File(None), staged: list[str]
         same = index.find(tmp)
         if same:
             os.remove(tmp)
-            already.append({"filename": name, "source": raw, "title": same.get("title") or "", "id": same.get("id"), "track_id": same.get("track_id") or same.get("youtube_id")})
+            already.append({"filename": name, "source": raw, "title": same.get("title") or "", "id": same.get("id"), "track_id": same.get("track_id") or same.get("source_id")})
             continue
         if not get_audio_duration(tmp):
             os.remove(tmp)
@@ -352,7 +352,7 @@ def library_patch(audio_id: int, payload: dict = Body(...)):
     if not detail:
         raise HTTPException(status_code=404, detail="Track not found")
     # An edit made while the server was away carries `base` and when it was made: the last edit wins per detail.
-    track_id = detail.get("track_id") or detail["youtube_id"]
+    track_id = detail.get("track_id") or detail["source_id"]
     payload, kept, notes = merge.merge_edit(detail, payload, read_sidecar(track_id), accounts.me())
     if set(payload) - {"delimiter"}:
         out = apply_metadata_edit(detail, payload, notes=notes)
@@ -379,7 +379,7 @@ def library_history(audio_id: int):
     detail = db.get_audio_detail(audio_id)
     if not detail:
         raise HTTPException(status_code=404, detail="Track not found")
-    return {"items": history.shown(read_sidecar(detail.get("track_id") or detail["youtube_id"]) or {})}
+    return {"items": history.shown(read_sidecar(detail.get("track_id") or detail["source_id"]) or {})}
 
 
 @router.post("/library/batch-edit")
@@ -540,13 +540,13 @@ def _baked(eff: dict) -> bool:
 def _keep_as_original(detail: dict) -> Optional[str]:
     """A track without an original whose file is unchanged: the file becomes its original, the first time effects or a
     cut need one. None when the file already carries effects."""
-    track_id = detail.get("track_id") or detail["youtube_id"]
+    track_id = detail.get("track_id") or detail["source_id"]
     eff = (read_sidecar(track_id) or {}).get("effects") or detail.get("effects") or {}
     src = _abs(detail["rel_path"])
     if _baked(eff) or not src or not os.path.exists(src):
         return None
     os.makedirs(ORIGINALS_DIR, exist_ok=True)
-    dest = os.path.join(ORIGINALS_DIR, detail["youtube_id"] + os.path.splitext(src)[1].lower())
+    dest = os.path.join(ORIGINALS_DIR, detail["source_id"] + os.path.splitext(src)[1].lower())
     shutil.copyfile(src, dest + ".part")
     os.replace(dest + ".part", dest)
     return dest
@@ -563,7 +563,7 @@ def library_edit_source(audio_id: int):
     detail = db.get_audio_detail(audio_id)
     if not detail:
         raise HTTPException(status_code=404, detail="Track not found")
-    video_id = detail["youtube_id"]
+    video_id = detail["source_id"]
     track_id = detail.get("track_id") or video_id
     original = find_original(ORIGINALS_DIR, video_id)
     source = original or _abs(detail["rel_path"])
@@ -602,7 +602,7 @@ def library_reprocess(audio_id: int, payload: dict = Body(...)):
     if not detail:
         raise HTTPException(status_code=404, detail="Track not found")
 
-    video_id = detail["youtube_id"]
+    video_id = detail["source_id"]
     track_id = detail.get("track_id") or video_id
     # Details still waiting to be written may rename the file: they go into it first.
     sync_pending_file(track_id)
@@ -659,7 +659,7 @@ def library_reprocess(audio_id: int, payload: dict = Body(...)):
             now = read_sidecar(track_id) or sidecar
             rel = now.get("rel_path") or detail["rel_path"]
             os.replace(tmp, _abs(rel))
-            for k, v in (("youtube_id", video_id), ("track_id", track_id), ("rel_path", rel)):
+            for k, v in (("source_id", video_id), ("track_id", track_id), ("rel_path", rel)):
                 now.setdefault(k, v)
             edited = (now.get("metadata") or {}) != meta
             now.setdefault("metadata", {"title": detail.get("title"), "subtitle": detail.get("subtitle"), "album": detail.get("album"),

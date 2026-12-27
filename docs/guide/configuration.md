@@ -16,7 +16,7 @@ shows on the page read-only.
 | | `AMETONE_REMOTE_HEADERS_FILE` | none | Extra headers per address from a file ([Set Up From Files](setup-from-files.md)). |
 | | `AMETONE_PLUGINS` | none | Source plugins to have, separated by spaces (not commas): package names (`name==1.2.0` for a set version) or Git and zip links ([Plugins](plugins.md)). |
 | | `AMETONE_NO_DEFAULT_PLUGINS` | `0` | `1`: no Internet Archive plugin on the first start. |
-| | `AMETONE_NO_PLUGIN_UPDATE` | `0` | `1` skips looking for plugin updates (a server without internet). `YTDLP_AUTO_UPDATE=0` does the same. |
+| | `AMETONE_NO_PLUGIN_UPDATE` | `0` | `1` skips looking for plugin updates (a server without internet). |
 | | `AMETONE_ALLOW_PLUGIN_INSTALL` | `0` | `1` lets Settings › Plugins add, update and remove plugins from any device (that runs code on the server; until an admin exists it is allowed only from the server's own machine). |
 | | `AMETONE_SETUP_CODE` | random | The first start's one-time code. Without it a new one is printed in the log at every start. |
 | | `AMETONE_ADMIN_USER`, `AMETONE_ADMIN_PASSWORD` or `AMETONE_ADMIN_PASSWORD_FILE` | none | The admin at the first start, no setup card ([Set Up From Files](setup-from-files.md)). |

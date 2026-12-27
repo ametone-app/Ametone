@@ -53,7 +53,7 @@ def _sig(path: str) -> Optional[list]:
 def note(sidecar: dict, own: bool = True) -> None:
     """Ametone just wrote this track's file (`own`: its id goes in), or took a file in as it is: keep what it holds and
     its size and date, so that nobody takes it for a change made outside. The caller writes the sidecar."""
-    tid, rel = sidecar.get("track_id") or sidecar.get("youtube_id"), sidecar.get("rel_path")
+    tid, rel = sidecar.get("track_id") or sidecar.get("source_id"), sidecar.get("rel_path")
     if not tid or not rel or BROWSER_DOWNLOAD_MODE or not os.path.exists(_abs(rel)):
         return
     if own and folder.library_id():

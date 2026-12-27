@@ -114,7 +114,7 @@ export function dynamicTracks(items: LibraryItem[], filters: readonly PlaylistFi
 export function shuffled(items: LibraryItem[], day = new Date().toLocaleDateString("en-CA")): LibraryItem[] {
   const bytes = new TextEncoder();
   const keyed = items.map((it) => {
-    const id = String(it.track_id || it.youtube_id || it.id);
+    const id = String(it.track_id || it.id);
     let h = 2166136261;
     for (const c of bytes.encode(`${day}:${id}`)) h = Math.imul(h ^ c, 16777619);
     h = Math.imul(h ^ (h >>> 15), 2246822507);

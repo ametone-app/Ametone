@@ -12,6 +12,7 @@ from . import file_tags, folder, library_files, writeback
 from . import accounts, compact, covers, history, merge, stats
 from . import sources
 from .render import get_audio_duration, read_cover, retag_mp3_in_place
+from .database import source_of
 from .config import BROWSER_DOWNLOAD_MODE, DB_PATH, DOWNLOAD_DIR, FACETS_DIR, META_DIR, ORIGINALS_DIR, PLAYLISTS_DIR, db, ensure_cache_dirs, log
 from .jobs import ALLOWED_UPLOAD_EXTS
 
@@ -28,7 +29,7 @@ def cleanup_stale_sidecars():
         base = os.path.splitext(os.path.basename(path))[0]
         try:
             with open(path) as f:
-                live_video_ids.add(json.load(f).get("youtube_id") or base)
+                live_video_ids.update((source_of(json.load(f), base), base))
         except Exception:
             return  # an unreadable record may be the one that uses an original: nothing is deleted this time
     if not live_video_ids:
@@ -87,7 +88,7 @@ def adopt_file(abs_path: str, rel_path: str, later: bool = False, name: str = ""
     sidecar = {
         "schema_version": 2,
         "track_id": track_id,
-        "youtube_id": track_id,   # no known source; the local id doubles as one
+        "source_id": track_id,   # no known source; the local id doubles as one
         "source_url": f"file:{rel_path}",
         "rel_path": rel_path,
         "filename": os.path.basename(abs_path),
@@ -125,7 +126,7 @@ def resolve_tracks(audio_ids, back: bool = False) -> list:
         detail = db.get_audio_detail(audio_id)
         if not detail or bool(detail.get("unresolved")) == back:
             continue
-        track_id = detail.get("track_id") or detail["youtube_id"]
+        track_id = detail.get("track_id") or detail["source_id"]
         with SIDECAR_LOCK:
             sidecar = read_sidecar(track_id)
             if not sidecar:
@@ -158,7 +159,7 @@ def _name_untitled() -> None:
     for it in db.get_library():
         if it.get("title") or not it.get("rel_path"):
             continue
-        track_id = it.get("track_id") or it["youtube_id"]
+        track_id = it.get("track_id") or it["source_id"]
         with SIDECAR_LOCK:
             sc = read_sidecar(track_id)
             if not sc or (sc.get("metadata") or {}).get("title"):
@@ -528,7 +529,7 @@ def record_saved_track(*, video_id: str, url: Optional[str], start_time, end_tim
         sidecar = {
             "schema_version": 2,
             "track_id": track_id,
-            "youtube_id": video_id,
+            "source_id": video_id,
             "source_url": url or f"upload:{video_id}",
             "rel_path": os.path.relpath(final_path, DOWNLOAD_DIR),
             "filename": final_filename,
@@ -560,7 +561,7 @@ def record_saved_track(*, video_id: str, url: Optional[str], start_time, end_tim
         db.upsert_audio(
             updated_at=sidecar["updated_at"],
             track_id=track_id,
-            youtube_id=video_id, title=meta.get("title"), subtitle=meta.get("subtitle") or None,
+            source_id=video_id, title=meta.get("title"), subtitle=meta.get("subtitle") or None,
             album=meta_album_first, year=meta.get("year"), duration=duration,
             rel_path=sidecar["rel_path"], filename=final_filename,
             sidecar_path=f"{track_id}.json", effects=effects,
@@ -604,7 +605,7 @@ def apply_metadata_edit(detail: dict, payload: dict, keep_time: bool = False, no
     `notes`: when each detail changed and which values lost, for an edit made while the server was away. `how`: named in
     the track's history in place of the person ("Batch Edit")."""
     audio_id = detail["id"]
-    video_id = detail["youtube_id"]
+    video_id = detail["source_id"]
     track_id = detail.get("track_id") or video_id
     sidecar = read_sidecar(track_id) or {}
     delimiter = payload.get("delimiter") or sidecar.get("metadata", {}).get("delimiter", "|")
@@ -657,7 +658,7 @@ def apply_metadata_edit(detail: dict, payload: dict, keep_time: bool = False, no
             sidecar["file_pending"] = True  # the next batch of library writes tries again
 
     # Persist sidecar + DB.
-    sidecar.setdefault("youtube_id", video_id)
+    sidecar.setdefault("source_id", video_id)
     sidecar.setdefault("track_id", track_id)
     sidecar["rel_path"] = new_rel
     sidecar["filename"] = new_filename
@@ -684,7 +685,7 @@ def apply_metadata_edit(detail: dict, payload: dict, keep_time: bool = False, no
     db.upsert_audio(
         updated_at=sidecar["updated_at"], audio_at=sidecar.get("audio_at"),
         track_id=track_id,
-        youtube_id=video_id, title=title, subtitle=subtitle, album=album, year=year,
+        source_id=video_id, title=title, subtitle=subtitle, album=album, year=year,
         duration=sidecar.get("duration", detail.get("duration")),
         rel_path=new_rel, filename=new_filename, sidecar_path=f"{track_id}.json",
         effects=eff, artists=artists, genres=genres, albums=albums,
@@ -705,7 +706,7 @@ def separator_rewrites(new: str, apply: bool) -> int:
     for it in db.get_library():
         if it.get("unresolved"):
             continue
-        tid = it.get("track_id") or it.get("youtube_id") or ""
+        tid = it.get("track_id") or it.get("source_id") or ""
         meta = (read_sidecar(tid) or {}).get("metadata") or {}
         old = meta.get("delimiter") or "|"
         if old == new:
@@ -766,6 +767,25 @@ def _sync_file(old_rel: Optional[str], meta: dict, eff: dict, source_url: str, t
         except Exception as e:
             log.warning("re-tag failed: %s", e)
     return new_rel, new_filename, tagged
+
+
+def name_source_ids() -> int:
+    """Records from before the name `source_id` get it, once; the same id under its former name goes. Nothing else changes."""
+    n = 0
+    for path in glob.glob(os.path.join(META_DIR, "*.json")):
+        track_id = os.path.basename(path)[:-len(".json")]
+        with SIDECAR_LOCK:
+            sc = read_sidecar(track_id)
+            if not sc or sc.get("source_id"):
+                continue
+            source = source_of(sc, track_id)
+            former = [k for k, v in sc.items() if k.endswith("_id") and k != "track_id" and v == source]
+            write_sidecar(track_id, {"source_id": source, **{k: v for k, v in sc.items() if k not in former}})
+            n += 1
+    if n:
+        from . import trash
+        trash.refresh_index()
+    return n
 
 
 def write_missed_details() -> int:

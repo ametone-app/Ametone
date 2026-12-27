@@ -31,6 +31,7 @@ with tempfile.TemporaryDirectory() as d:
         stats._data["days"][(date.today() - timedelta(days=day)).isoformat()] = {"s": 7200, "p": 3, "t": {"t1": [7200, 3]}}
         for h in range(24):
             stats._data["hours"][0][h] += 900
+    stats._data["hours"][0][19] += 90000  # mostly evenings, whatever the time of this run
     for i in range(1, 5):
         stats._data["tracks"][f"t{i}"] = {"s": 1000, "p": 4, "f": 4, "k": 0, "last": now.isoformat()}
     # Study: every day of the last two weeks, long ones with minutes, on two devices.

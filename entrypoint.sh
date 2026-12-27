@@ -74,10 +74,6 @@ if [ -n "$SAVE_DIRECTORY" ]; then
 fi
 
 # Source plugins (AMETONE_PLUGINS) are installed by Ametone itself into /cache/plugins, in the background.
-# YTDLP_AUTO_UPDATE=0 turns the lookup of newer releases off.
-if [ "${YTDLP_AUTO_UPDATE:-1}" = "0" ]; then
-    export AMETONE_NO_PLUGIN_UPDATE=1
-fi
 
 # Switch to the non-root user and execute the command
 exec gosu $PUID:$PGID "$@"

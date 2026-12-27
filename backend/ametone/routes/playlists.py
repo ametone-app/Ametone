@@ -140,7 +140,7 @@ def playlist_add_track(pid: str, payload: dict = Body(...)):
     pl = _mine(pid)
     if not pl:
         raise HTTPException(status_code=404, detail="Playlist not found")
-    tid = payload.get("track_id") or payload.get("youtube_id")
+    tid = payload.get("track_id")
     if not tid:
         raise HTTPException(status_code=422, detail="track_id required")
     ids = pl["track_ids"]

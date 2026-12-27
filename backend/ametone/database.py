@@ -14,6 +14,11 @@ log = logging.getLogger("ametone.database")
 SCHEMA_VERSION = 5
 
 
+def source_of(record: dict, name: str = "") -> str:
+    """The id of a track's source: as written in its record, else the front of its track id (`name`: the record's file name)."""
+    return record.get("source_id") or re.sub(r"__[0-9a-f]{8}$", "", record.get("track_id") or name)
+
+
 def split_values(value, sep: Optional[str]) -> List[str]:
     """A stored value split at its track's own separator; a record that names none: at | and ; (never a comma)."""
     parts = str(value or "").split(sep) if sep else re.split(r"[|;]", str(value or ""))
@@ -68,11 +73,15 @@ class AudioMetadataDB:
                 for t in ("metadata_fields", "audio_tags", "audio_files",
                           "tags", "playlist_tracks", "playlists"):
                     conn.execute(f"DROP TABLE IF EXISTS {t}")
+            # An index from before the name `source_id`: its third column is renamed, so every track keeps its number.
+            cols = [r[1] for r in conn.execute("PRAGMA table_info(audio_files)")]
+            if cols and "source_id" not in cols:
+                conn.execute(f'ALTER TABLE audio_files RENAME COLUMN "{cols[2]}" TO source_id')
             conn.execute('''
                 CREATE TABLE IF NOT EXISTS audio_files (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     track_id TEXT UNIQUE NOT NULL,
-                    youtube_id TEXT NOT NULL,
+                    source_id TEXT NOT NULL,
                     title TEXT,
                     album TEXT,
                     year INTEGER,
@@ -158,7 +167,7 @@ class AudioMetadataDB:
 
     # ------------------------------------------------------------------ writes
 
-    def upsert_audio(self, *, track_id: str, youtube_id: str, title: Optional[str] = None,
+    def upsert_audio(self, *, track_id: str, source_id: str, title: Optional[str] = None,
                      album: Optional[str] = None, year=None, duration=None,
                      rel_path: Optional[str] = None, filename: Optional[str] = None,
                      sidecar_path: Optional[str] = None, effects: Optional[dict] = None,
@@ -196,13 +205,13 @@ class AudioMetadataDB:
         with self.get_connection() as conn:
             conn.execute('''
                 INSERT INTO audio_files
-                    (track_id, youtube_id, title, album, year, duration, rel_path, filename,
+                    (track_id, source_id, title, album, year, duration, rel_path, filename,
                      sidecar_path, effects_json, play_count, last_played, favorite,
                      unresolved, created_at, updated_at, audio_at, subtitle, delimiter)
                 VALUES (?,?,?,?,?,?,?,?,?,?, COALESCE(?, 0), ?, COALESCE(?, 0),
                         COALESCE(?, 0), COALESCE(?, CURRENT_TIMESTAMP), COALESCE(?, CURRENT_TIMESTAMP), ?, ?, ?)
                 ON CONFLICT(track_id) DO UPDATE SET
-                    youtube_id=excluded.youtube_id,
+                    source_id=excluded.source_id,
                     title=excluded.title, album=excluded.album, year=excluded.year,
                     duration=excluded.duration, rel_path=excluded.rel_path,
                     filename=excluded.filename, sidecar_path=excluded.sidecar_path,
@@ -214,7 +223,7 @@ class AudioMetadataDB:
                     created_at=COALESCE(?, audio_files.created_at),
                     updated_at=COALESCE(?, CURRENT_TIMESTAMP),
                     audio_at=excluded.audio_at, subtitle=excluded.subtitle, delimiter=excluded.delimiter
-            ''', (track_id, youtube_id, title, album, year_val, dur_val, rel_path, filename,
+            ''', (track_id, source_id, title, album, year_val, dur_val, rel_path, filename,
                   sidecar_path, effects_json, play_count, last_played, fav_val, unres_val,
                   created_at, updated_at, audio_at, subtitle, delimiter,
                   play_count, last_played, fav_val, unres_val, created_at, updated_at))
@@ -289,20 +298,20 @@ class AudioMetadataDB:
         if not track_id:
             return False
         with self.get_connection() as conn:
-            return conn.execute("SELECT 1 FROM audio_files WHERE track_id=? OR youtube_id=? LIMIT 1",
+            return conn.execute("SELECT 1 FROM audio_files WHERE track_id=? OR source_id=? LIMIT 1",
                                 (track_id, track_id)).fetchone() is not None
 
-    def tracks_for_video(self, youtube_id: str) -> list:
+    def tracks_for_video(self, source_id: str) -> list:
         """(track_id, duration) of every track made from this source item."""
         with self.get_connection() as conn:
-            return [tuple(r) for r in conn.execute("SELECT track_id, duration FROM audio_files WHERE youtube_id=?", (youtube_id,))]
+            return [tuple(r) for r in conn.execute("SELECT track_id, duration FROM audio_files WHERE source_id=?", (source_id,))]
 
-    def count_tracks_for_video(self, youtube_id: str) -> int:
-        """How many tracks (segments) still reference this youtube_id."""
+    def count_tracks_for_video(self, source_id: str) -> int:
+        """How many tracks (segments) still reference this source_id."""
         with self.get_connection() as conn:
             return conn.execute(
-                "SELECT COUNT(*) FROM audio_files WHERE youtube_id=?",
-                (youtube_id,)).fetchone()[0]
+                "SELECT COUNT(*) FROM audio_files WHERE source_id=?",
+                (source_id,)).fetchone()[0]
 
     # ------------------------------------------------------------------- reads
 
@@ -351,10 +360,10 @@ class AudioMetadataDB:
             return items
 
     def track_files(self) -> List[dict]:
-        """Every track's file: {id, track_id, youtube_id, rel_path, missing}."""
+        """Every track's file: {id, track_id, source_id, rel_path, missing}."""
         with self.get_connection() as conn:
             return [dict(r) for r in conn.execute(
-                "SELECT id, track_id, youtube_id, rel_path, COALESCE(missing, 0) AS missing FROM audio_files WHERE rel_path IS NOT NULL")]
+                "SELECT id, track_id, source_id, rel_path, COALESCE(missing, 0) AS missing FROM audio_files WHERE rel_path IS NOT NULL")]
 
     def set_missing(self, track_ids, missing: bool) -> None:
         with self.get_connection() as conn:
@@ -503,11 +512,11 @@ class AudioMetadataDB:
         """Index one parsed sidecar dict (shared by rebuild and live imports)."""
         meta = sc.get("metadata", {})
         stats = sc.get("stats") or {}
+        name = os.path.splitext(sidecar_basename)[0]
         return self.upsert_audio(
-            # Pre-v2 sidecars carry no track_id: the youtube_id doubles
-            # as one (their filename is <youtube_id>.json).
-            track_id=sc.get("track_id") or sc["youtube_id"],
-            youtube_id=sc["youtube_id"],
+            # Pre-v2 sidecars carry no track_id: their file name is the id.
+            track_id=sc.get("track_id") or name,
+            source_id=source_of(sc, name),
             title=meta.get("title"),
             album=meta.get("album"),
             year=meta.get("year"),
@@ -548,7 +557,7 @@ class AudioMetadataDB:
                 if sc.get("trashed"):
                     continue  # in the Trash (trash.py): not in the library until restored
                 self.upsert_from_sidecar(sc, os.path.basename(path))
-                tid = sc.get("track_id") or sc["youtube_id"]
+                tid = sc.get("track_id") or os.path.splitext(os.path.basename(path))[0]
                 seen.add(tid)
                 missing[tid] = 1 if rel and not os.path.exists(os.path.join(save_dir, rel)) else 0
                 count += 1

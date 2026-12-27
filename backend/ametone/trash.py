@@ -9,6 +9,7 @@ from typing import Optional
 
 from . import folder, writeback
 from .config import DOWNLOAD_DIR, META_DIR, ORIGINALS_DIR, db, log
+from .database import source_of
 
 DAYS = 30
 _lock = threading.Lock()
@@ -36,6 +37,12 @@ def _read_index() -> dict:
         return _rebuild_index()
 
 
+def refresh_index() -> None:
+    """Make the Trash's list anew from the records, when there is one."""
+    if writeback.exists(_index_path()):
+        _rebuild_index()
+
+
 def _rebuild_index() -> dict:
     writeback.flush()
     idx = {}
@@ -55,7 +62,7 @@ def _entry(sc: dict) -> dict:
     m = sc.get("metadata") or {}
     return {"title": m.get("title") or sc.get("filename") or "", "artists": m.get("artists") or [],
             "album": m.get("album") or "", "duration": sc.get("duration"), "at": sc["trashed"]["at"],
-            "youtube_id": sc.get("youtube_id") or "", "size": _file_size(sc.get("track_id") or "")}
+            "source_id": source_of(sc), "size": _file_size(sc.get("track_id") or "")}
 
 
 def _file_size(tid: str) -> int:
@@ -112,7 +119,7 @@ def trash(audio_id: int) -> dict:
         detail = db.get_audio_detail(audio_id)
         if not detail:
             raise TrashError("Track not found")
-        tid = detail.get("track_id") or detail["youtube_id"]
+        tid = detail.get("track_id") or detail["source_id"]
         sc = read_sidecar(tid) or {}
         rel = sc.get("rel_path") or detail.get("rel_path")
         if rel and not os.path.exists(os.path.join(DOWNLOAD_DIR, rel)):
@@ -147,13 +154,13 @@ def _remove_missing(audio_id: int, tid: str, sc: dict) -> dict:
     db.delete_audio(audio_id)
     writeback.remove(sidecar_path_for(tid))
     library_files.forget(tid)
-    _drop_original(sc.get("youtube_id") or "", _read_index())
+    _drop_original(source_of(sc, tid), _read_index())
     return {"track_id": tid, "gone": True, "playlists": [pid for pid, _ in pls]}
 
 
 def _drop_original(vid: str, idx: dict) -> None:
     """Delete an archived original no track uses, in the library or in the Trash."""
-    if not vid or db.count_tracks_for_video(vid) or any(v.get("youtube_id") == vid for v in idx.values()):
+    if not vid or db.count_tracks_for_video(vid) or any(vid in (source_of(v, t), t) for t, v in idx.items()):
         return
     from .render import find_original
     orig = find_original(ORIGINALS_DIR, vid)
@@ -221,7 +228,7 @@ def _forget(track_id: str, idx: dict) -> None:
     if sc.get("rel_path", "").startswith(os.path.join(".ametone", "trash")) and os.path.isfile(p):
         os.remove(p)
     writeback.remove(sidecar_path_for(track_id))
-    vid = sc.get("youtube_id") or ""
+    vid = source_of(sc, track_id)
     idx.pop(track_id, None)
     _drop_original(vid, idx)
 

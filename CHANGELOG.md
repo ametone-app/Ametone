@@ -9,6 +9,12 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Changed
+- The id of a track's source is called `source_id` everywhere. Each track's record is updated once at the first start; songs, playlists and stats stay as they are. An older version cannot read the updated records.
+
+### Removed
+- The older setting `YTDLP_AUTO_UPDATE`. `AMETONE_NO_PLUGIN_UPDATE=1` does the same.
+
 ## [2026.12.30] - 2026-12-27
 
 ### Added

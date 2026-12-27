@@ -34,7 +34,7 @@ try:
     t.add(TIT2(encoding=3, text="Old"))
     t.add(APIC(encoding=3, mime="image/jpeg", type=3, desc="Cover", data=b"picture"))
     t.save(path)
-    sc = {"track_id": "locold", "youtube_id": "locold", "rel_path": "Old.mp3", "effects": {}, "updated_at": "2026-01-01T00:00:00",
+    sc = {"track_id": "locold", "source_id": "locold", "rel_path": "Old.mp3", "effects": {}, "updated_at": "2026-01-01T00:00:00",
           "metadata": {"title": "New", "artists": ["Anna"], "genres": ["Jazz"], "albums": [], "year": 2015, "delimiter": ";",
                        "custom_tags": [{"key": "Emotion", "value": None}, {"key": "Bpm", "value": 120}]}}
     store.write_sidecar("locold", sc)

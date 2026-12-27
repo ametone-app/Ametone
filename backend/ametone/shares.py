@@ -724,7 +724,7 @@ def _shuffled(items: list, day: Optional[str] = None) -> list:
     day = day or time.strftime("%Y-%m-%d")
 
     def key(it: dict) -> tuple:
-        tid, h = str(it.get("track_id") or it.get("youtube_id") or it.get("id")), 2166136261
+        tid, h = str(it.get("track_id") or it.get("source_id") or it.get("id")), 2166136261
         for c in f"{day}:{tid}".encode("utf-8"):
             h = ((h ^ c) * 16777619) & 0xFFFFFFFF
         h = ((h ^ (h >> 15)) * 2246822507) & 0xFFFFFFFF
@@ -761,10 +761,10 @@ def tracks(s: dict, items: list, playlist: Optional[dict]) -> list:
     (only read for a link without its own `track_ids`). Tracks in Unresolved are left out; their place is kept."""
     items = [it for it in items if not it.get("unresolved")]
     if "track_ids" in s:
-        by_id = {(it.get("track_id") or it.get("youtube_id")): it for it in items}
+        by_id = {(it.get("track_id") or it.get("source_id")): it for it in items}
         return [by_id[t] for t in s["track_ids"] if t in by_id]
     if s["kind"] == "track":
-        return [it for it in items if (it.get("track_id") or it.get("youtube_id")) == s["ref"]]
+        return [it for it in items if (it.get("track_id") or it.get("source_id")) == s["ref"]]
     if s["kind"] == "favorites":
         return [it for it in items if it.get("favorite")]
     if not playlist:
@@ -772,5 +772,5 @@ def tracks(s: dict, items: list, playlist: Optional[dict]) -> list:
     filters = playlist.get("filters") or []
     if filters or playlist.get("kind") == "dynamic":  # no rules at all: every track, e.g. the 50 most played
         return dynamic(items, filters, playlist.get("sort") or {})
-    by_id = {(it.get("track_id") or it.get("youtube_id")): it for it in items}
+    by_id = {(it.get("track_id") or it.get("source_id")): it for it in items}
     return [by_id[t] for t in playlist.get("track_ids") or [] if t in by_id]

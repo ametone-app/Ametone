@@ -58,7 +58,7 @@ def _find(of: dict) -> str:
         row = int(ident) if ident.isdigit() else db.id_for(0, ident)
         d = db.get_audio_detail(row) if row else None
         if d:
-            return "track:" + (d.get("track_id") or d["youtube_id"])
+            return "track:" + (d.get("track_id") or d["source_id"])
     if kind == "group" and edits and all(ident.partition("\n")):
         return "group:" + ident
     if kind == "playlist":

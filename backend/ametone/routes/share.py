@@ -37,13 +37,13 @@ def _library() -> list:
 def _seed(kind: str, ref: str, items: list) -> list:
     """The tracks a new Shared list starts with: its source as it is now."""
     pl = db.get_playlist(ref) if kind == "playlist" else None
-    return [it.get("track_id") or it.get("youtube_id") for it in shares.tracks({"kind": kind, "ref": ref}, items, pl)]
+    return [it.get("track_id") or it.get("source_id") for it in shares.tracks({"kind": kind, "ref": ref}, items, pl)]
 
 
 def _given(ids, items: list) -> list:
     """Tracks the page names (a Browse group as it shows it, or picked one by one), kept to this library's and without
     those in Unresolved."""
-    have = {it.get("track_id") or it.get("youtube_id") for it in items if not it.get("unresolved")}
+    have = {it.get("track_id") or it.get("source_id") for it in items if not it.get("unresolved")}
     return list(dict.fromkeys(str(t) for t in (ids if isinstance(ids, list) else []) if str(t) in have))
 
 
@@ -93,7 +93,7 @@ def create_share(body: dict = Body(...)):
         raise HTTPException(status_code=400, detail="Not a track.")
     items = _library()
     if kind == "group" and not body.get("track_ids"):
-        ids = [it.get("track_id") or it.get("youtube_id") for it in share_source.group_tracks(items, ref)]
+        ids = [it.get("track_id") or it.get("source_id") for it in share_source.group_tracks(items, ref)]
     else:
         ids = _given(body.get("track_ids"), items) if kind in ("group", "tracks") else _seed(kind, ref, items)
     if kind in ("track", "tracks") and not ids:
@@ -339,7 +339,7 @@ def guest_asset(token: str, name: str):
     return FileResponse(path, headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
-_FIELDS = ("id", "track_id", "youtube_id", "title", "subtitle", "filename", "artists", "album", "albums", "genres", "year",
+_FIELDS = ("id", "track_id", "title", "subtitle", "filename", "artists", "album", "albums", "genres", "year",
            "duration", "updated_at", "created_at")
 
 
@@ -434,7 +434,7 @@ def guest_envelope(token: str, audio_id: int, request: Request, spectrum: int = 
 def guest_listen(token: str, request: Request, body: dict = Body(...)):
     s = _share(token, request, audio=True)
     tid = str(body.get("track_id") or body.get("trackId") or "")  # trackId: the player's own listen report
-    if tid and tid not in (s.get("track_ids") or []) and not any(tid in (it.get("track_id"), it.get("youtube_id")) for it in _items(s)):
+    if tid and tid not in (s.get("track_ids") or []) and not any(tid in (it.get("track_id"), it.get("source_id")) for it in _items(s)):
         tid = ""  # not one of this list's tracks: its seconds count, no play under a made-up id
     shares.note(s, seconds=float(body.get("seconds") or 0), play=tid if body.get("played") else "")
     return {"ok": True}
@@ -446,7 +446,7 @@ def guest_heart(token: str, request: Request, body: dict = Body(...)):
     if not s.get("show_hearts", True):
         raise HTTPException(status_code=404)
     track = shares.LIST if body.get("list") else str(body.get("track_id") or "")
-    if track != shares.LIST and not any(track in (it.get("track_id"), it.get("youtube_id")) for it in _items(s)):
+    if track != shares.LIST and not any(track in (it.get("track_id"), it.get("source_id")) for it in _items(s)):
         raise HTTPException(status_code=404, detail="Not in this list.")
     visitor = _visitor(request)
     st = shares.heart(s, visitor, track, bool(body.get("on", True)))
