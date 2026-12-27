@@ -4,6 +4,10 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 ## Open
 
+- [ ] **New Year in Browse.** The last tile of Years is New Year, like New Genre, New Artist and New Album, so every standard group has it (`canAdd` in `browse/BrowseGrid.tsx` leaves Years out). LIB-74 says "not for Years": it changes in the same commit, and so does Remove from Browse where it leaves Years out.
+  - Its name is a year: the dialog takes only what the Year field takes.
+- [ ] **Review the tick in Import's search panel.** A note only: nothing about it is decided.
+
 - [x] **Import: the button to a source's own site always has its place.** A source without an address (`home`, IMP-93) shows the button disabled, where today there is none (`SourceSearchCard.tsx`). With it: IMP-03 and IMP-93, the guide's Plugins page and the guard `frontend/tests/link-list-check.mjs`.
   - Its icon is a globe.
 - [x] **A light around the island** so it stands out from the page (`app/Island.tsx`): edge and glow in the app's Colour.
