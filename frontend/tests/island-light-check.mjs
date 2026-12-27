@@ -36,7 +36,7 @@ try {
     };
     const watch = (p) => p.evaluate(async () => {
       const v = [];
-      for (let i = 0; i < 60; i++) { const l = document.querySelector(".island-light"); v.push(l ? +getComputedStyle(l).opacity : 0); await new Promise(requestAnimationFrame); await new Promise((r) => setTimeout(r, 15)); }
+      for (const t0 = performance.now(); performance.now() - t0 < 1600; ) { const l = document.querySelector(".island-light"); v.push(l ? +getComputedStyle(l).opacity : 0); await new Promise(requestAnimationFrame); }
       return v;
     });
     const gentle = await open(null);
@@ -79,7 +79,8 @@ try {
     await gentle.getByRole("switch", { name: "Performance Mode" }).click();
     check(/Strong Beat/.test(await pick.textContent()) && await gentle.locator(".island-light").count() === 1, `${name}: and the choice comes back`);
     await gentle.context().close();
-    const rest = await Promise.all(["still", "breathe", "strong"].map(async (l) => { const p = await open(l), v = await watch(p); await p.context().close(); return v; }));
+    const rest = [];
+    for (const l of ["still", "breathe", "strong"]) { const p = await open(l); rest.push(await watch(p)); await p.context().close(); }
     check(span(rest[0]) === 0 && rest[0][0] === 0.6, `${name}: Still`);
     check(span(rest[1]) > 0.05, `${name}: Breathing moves (${span(rest[1]).toFixed(2)})`);
     check(span(rest[2]) > 0.3, `${name}: Strong Beat moves more (${span(rest[2]).toFixed(2)})`);
