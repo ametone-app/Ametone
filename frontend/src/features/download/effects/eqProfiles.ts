@@ -22,7 +22,7 @@ export interface EqProfile {
   air?: number;
 }
 
-/** Built-ins, from the older single-curve presets (youtube_downloader.EQ_PRESETS) moved onto the five bands. */
+/** Built-ins, from the older single-curve presets moved onto the five bands. */
 export const BUILTIN_EQ: EqProfile[] = [
   { name: "Classical", bands: [8, 0, 0, 0, 6] },
   { name: "Electronic", bands: [10, 0, 0, 0, 8] },

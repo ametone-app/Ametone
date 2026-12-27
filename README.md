@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="frontend/src/assets/logo.svg" width="128" height="128" alt="Ametone logo" />
+<img src="docs/logo-moving.svg" width="128" height="128" alt="Ametone logo" />
 
 # Ametone
 

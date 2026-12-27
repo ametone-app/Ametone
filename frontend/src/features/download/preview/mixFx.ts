@@ -58,7 +58,7 @@ export function fxFrom(e: EffectsState): Fx {
 
 export const currentFx = () => fxFrom(useEffects.getState());
 
-/** `source_id` for uploads, otherwise the YouTube `url`. */
+/** `source_id` for uploads, otherwise the link's `url`. */
 export function sourceParam(): PreviewSource & ({ source_id: string } | { url: string }) {
   const s = useSource.getState();
   return s.sourceId ? { source_id: s.sourceId } : { url: s.url };
