@@ -7,6 +7,7 @@ import { importFiles } from "@/api";
 import { addToMusicFolder } from "@/api/local/importFiles";
 import { fileSrc, phonePlugin, type ScannedFile } from "@/api/local/native";
 import { isPhoneLibrary, isProcessing } from "@/api/server";
+import { refuseImport } from "@/app/listenOnly";
 import { queryClient } from "@/app/queryClient";
 import { toastError, toastInfo } from "@/app/toast";
 import { toastFail } from "@/app/toastFail";
@@ -31,6 +32,7 @@ export async function openPhoneFile(f: Pick<ScannedFile, "uri" | "name">) {
   try {
     // A server (with a library, or processing only) opens it in the editor with effects.
     if (!isPhoneLibrary() || isProcessing()) {
+      if (refuseImport("files")) return;
       useImportPrefs.setState({ origin: [f.uri] });
       await openFileAtOnce(f.name, () => asFile(f));
       return;

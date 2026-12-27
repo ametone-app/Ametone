@@ -89,6 +89,12 @@ export const useCanEdit = () => useConfig(canEditIn);
 /** The same answer outside React. */
 export const canEdit = () => canEditIn(useConfig.getState());
 
+/** A Listener on a plugin-only server: the phone's own library is theirs, but that server's Import is not (ROL-01). */
+export const listensOnly = (): boolean => {
+  const { config } = useConfig.getState();
+  return !canEdit() || (!!config?.processing && roleOf(config.auth) === "listener");
+};
+
 /** The server's music folder cannot be reached: one banner says so, and only tracks kept on this device play. */
 export const useFolderAway = () => useConfig((s) => s.waiting || !!s.config?.library?.away);
 

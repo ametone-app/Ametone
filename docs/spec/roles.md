@@ -11,6 +11,7 @@ Who may see and do what. The server enforces it (`need()` in `backend/ametone/ap
 - **ROL-05** A new action, screen, setting or route gets its line in the tables below in the same commit that adds it. When nothing is decided, it starts as admin only and the owner is asked.
 - **ROL-06** New people start as Listener, on a server without a library as Editor (there is nothing to listen to there, SET-50). The last admin stays an admin and cannot be removed, and nobody removes their own account.
 - **ROL-07** A role is the same in every app: the server's web page, the Android app and the desktop app on a server show the same things. Connected to a server, the desktop app goes by your role there; this computer's own things (its plugins, its server list) stay yours.
+- **ROL-08** In the Android app on a plugin-only server the phone's own library is yours whatever your role; that server's Import asks for an Editor. A Listener who opens a link, searches or picks a file is told that the account can only listen, before anything is looked up. Guard: `frontend/tests/plugin-only-share-check.mjs`.
 
 **No role applies** (everything is allowed) with sign-in off, in the desktop app with a folder on this computer, and to music that only lives on your own phone.
 

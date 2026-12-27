@@ -5,6 +5,7 @@ import { searchSource, sourceItems, sourceKind, uploadSource, type SourceSearchR
 import { ApiError } from "@/api/client";
 import { hasFeature } from "@/api/compat";
 import { useConfig } from "@/app/configStore";
+import { refuseImport } from "@/app/listenOnly";
 import { toastError, toastInfo } from "@/app/toast";
 import { toastFail } from "@/app/toastFail";
 import { useMeta } from "@/stores/downloadMeta";
@@ -38,6 +39,7 @@ async function pickSourceOf(url: string) {
 export function openLink(url: string) {
   if (openShareLink(url)) return;
   if (!useConfig.getState().config?.sources?.length) return void toastError("Links need a server with a source plugin");
+  if (refuseImport()) return;
   void pickSourceOf(url);
   return void runSearch(url);
 }

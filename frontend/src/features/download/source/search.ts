@@ -1,5 +1,6 @@
 import { sourceSearch } from "@/api";
 import { useConfig } from "@/app/configStore";
+import { refuseImport } from "@/app/listenOnly";
 import { toastError, toastInfo } from "@/app/toast";
 import { toastFail } from "@/app/toastFail";
 import { useSource } from "@/stores/downloadSource";
@@ -11,6 +12,7 @@ import { keepSearch } from "./keptSearch";
 export const looksLikeLink = (s: string) => /^[a-z][\w+.-]*:\/\//i.test(s) || /^[\w-]+(\.[\w-]+)+\/\S*$/.test(s);
 
 async function keywordSearch(q: string) {
+  if (refuseImport()) return;
   useSource.getState().patch({ results: [], noResults: "", dropHidden: true });
   busy(true);
   try {

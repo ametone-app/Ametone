@@ -1,5 +1,6 @@
 // The preview player (AGENTS.md "Preview playback rules"): 2 s segments on one AudioContext, one playhead in song time.
 // Each mix has its own GainNode ("lane"); a switch starts at the same sample and ramps both gains.
+import { serverSaid } from "@/app/toastFail";
 import { getMixInfo, focusMix, type Fx, type PreviewSource } from "@/api/preview";
 import { closeLane, fillLane, openLane, type Lane } from "./lanes";
 import { LOOKAHEAD, SEEK_FADE, START_DELAY, TICK_MS, type PlayerHooks } from "./playerConfig";
@@ -158,8 +159,8 @@ export class SegmentPlayer {
       return { id, src, fx, info: await getMixInfo(src, fx, signal) };
     } catch (e) {
       if (signal?.aborted) return null;
-      console.warn("Preview failed", e);
-      this.h.onError("The preview could not play");
+      // toast-passthrough: the server's own short reason, e.g. that the track cannot be had from its source
+      this.h.onError(serverSaid(e, "The preview could not play"));
       return null;
     }
   }

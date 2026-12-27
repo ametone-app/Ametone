@@ -8,8 +8,9 @@ import { useEditTrack } from "@/stores/editTrack";
 import { usePhoneImport } from "@/stores/phoneImport";
 import { usePipeline } from "@/stores/pipelineStore";
 import { endReview } from "@/stores/reviewQueue";
-import { canEdit, useConfig } from "./configStore";
+import { useConfig } from "./configStore";
 import { confirm } from "./confirm";
+import { refuseImport } from "./listenOnly";
 import { openShareLink } from "./openLinks";
 import { navigate } from "./router";
 import { toastError } from "./toast";
@@ -28,7 +29,7 @@ function openWork(): string | null {
 }
 
 async function open(link: string) {
-  if (!canEdit()) return void toastError("Your account can only listen, so it cannot import links");
+  if (refuseImport()) return;
   const lost = openWork();
   if (lost && !(await confirm({ title: "Discard your changes?", description: lost, confirmLabel: "Discard Changes", cancelLabel: "Keep Editing", destructive: true }))) return;
   if (useEditTrack.getState().editing) {

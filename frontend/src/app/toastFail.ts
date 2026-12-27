@@ -7,7 +7,7 @@ export function toastFail(sentence: string, context: string, err?: unknown) {
   toastError(sentence);
 }
 
-/** Sign-in, account and settings answers only: a short 4xx sentence from the server may reach the toast, anything else
+/** Sign-in, account, settings and preview answers only: a short 4xx sentence from the server may reach the toast, anything else
  *  becomes `fallback`. Mark every use `// toast-passthrough:` for the length check. */
 export function serverSaid(e: unknown, fallback: string): string {
   console.warn(fallback, e);

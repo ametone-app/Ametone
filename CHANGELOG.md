@@ -9,6 +9,10 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Fixed
+- The Android app on a plugin-only server: an account that may only listen is told so when it opens a link, searches or picks a file, instead of an unclear error.
+- When Import's preview cannot play, the message gives the server's reason, for example that the track could not be had from its source.
+
 ## [2026.12.36] - 2026-12-27
 
 ### Changed
