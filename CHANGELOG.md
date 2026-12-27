@@ -9,6 +9,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+## [2026.12.37] - 2026-12-27
+
 ### Changed
 - Reaction in Settings › Display now says that it sets both the background and Island Light.
 - A plugin-only server no longer offers the Listener role: there is nothing to listen to on it. A Listener that exists there stays one until an admin changes it.
