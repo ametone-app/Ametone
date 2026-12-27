@@ -348,8 +348,11 @@ Built with the simplest answer where nothing was drawn (docs/spec/study.md); to 
 
 Left out, not decided: a line "What are you working on?" with subjects, and rounds as long as a playlist.
 
-- [ ] **Copy From uses the Search Details window.** The source is a track of the library: choose the track, then its details stand in the same rows with `+` / tick, "Fills / Adds to / Replaces" and the same three modes; Use fills the card, whose own Save saves. Only the library proper is listed (IMP-79), without the track being edited. Today it replaces artists, albums, genres, year and all custom tags at once.
-  - Open: a window of its own or a third tab in Details; the button's name; whether Title, Subtitle and Cover start unticked in every mode; the mode it starts with.
+- [ ] **From Library: Copy From uses the Search Details window.** The source is a track of the library, in a window of its own, the same on a phone and a computer.
+  - **Button:** "From Library" with the copy icon, where "Copy from…" is; the window is called "Copy From Library".
+  - **Step 1:** Find a track, and the list of the library proper (IMP-79) without the track being edited. **Step 2:** the chosen track as a card on top (a press goes back to the list), then its details in the same rows with `+` / tick and "Fills / Adds to / Replaces"; "Not in that track" where it has none. Use fills the card, whose own Save saves. Both steps have one size (VIS-47).
+  - **Modes:** the same three, starting with Fill Empty; under Replace stands "The other track wins". Title, Subtitle and Cover start unticked in every mode and can be ticked.
+  - Today it replaces artists, albums, genres, year and all custom tags at once.
 
 ## Later
 
