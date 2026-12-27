@@ -50,6 +50,18 @@ function draw({ w, h, r, edge, depth, bar }: Shape, at: Strip, k: number) {
   return { bend: c.toDataURL(), scale: max * 2 };
 }
 
+const drawn = new Map<string, ReturnType<typeof draw>>();
+const KEEP = 32;
+
+/** A strip drawn before is used again: a pane of the same size often comes back while a sheet slides. */
+function drawOnce(pane: Shape, at: Strip, k: number) {
+  const key = JSON.stringify([pane, at, k]), known = drawn.get(key) ?? draw(pane, at, k);
+  drawn.delete(key);
+  drawn.set(key, known);
+  if (drawn.size > KEEP) drawn.delete(drawn.keys().next().value!);
+  return known;
+}
+
 const make = (tag: string, at: Record<string, string | number>) => {
   const e = document.createElementNS(NS, tag);
   for (const k in at) e.setAttribute(k, String(at[k]));
@@ -70,7 +82,7 @@ function shape(pane: HTMLElement) {
   const strips: Strip[] = bar ? [low] : [{ x: 0, y: 0, w, h: t }, low, ...(side > 0 ? [{ x: 0, y: t, w: t, h: side }, { x: w - t, y: t, w: t, h: side }] : [])];
   defs ??= document.body.appendChild(make("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;pointer-events:none" }) as SVGSVGElement);
   for (const s of strips) {
-    const { bend, scale } = draw({ w, h, r: Math.max(r, 1), edge, depth: 1.4 * edge, bar }, s, k), id = `bend${++count}`;
+    const { bend, scale } = drawOnce({ w, h, r: Math.max(r, 1), edge, depth: 1.4 * edge, bar }, s, k), id = `bend${++count}`;
     const f = make("filter", { id, x: 0, y: 0, width: s.w, height: s.h, filterUnits: "userSpaceOnUse", primitiveUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB" });
     f.append(
       make("feImage", { href: bend, x: 0, y: 0, width: s.w, height: s.h, result: "map", preserveAspectRatio: "none" }),
