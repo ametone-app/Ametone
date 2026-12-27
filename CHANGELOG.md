@@ -34,7 +34,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Phone: with many playlists, Add To scrolls instead of squeezing its rows together.
 
 ### Upgrading
-- Nothing to do beyond updating. An app that was open while the server moved to 2026.12.29 shows Search Details, History and New Genre after it is closed and opened once.
+- Update the server first, then the apps: Change Username, the adjusted pictures and the Study stories need it. A playlist with the new kinds of rules shows other tracks in an app that is not updated yet.
+- An app that was open while the server moved to 2026.12.29 shows Search Details, History and New Genre after it is closed and opened once.
 
 ## [2026.12.29] - 2026-12-27
 
