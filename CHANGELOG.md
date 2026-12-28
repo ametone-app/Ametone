@@ -29,6 +29,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - In every search field the magnifier turns into an × that clears it once something is typed.
 - Import says what happens with one file and with several, by the names of the choices: Add, Review, Review Later.
 - The button under the stories in Stats is called More Stories.
+- Surfaces: Clear, the glass that bends what is behind it, can be chosen on phones too.
 
 ### Fixed
 - After a sudden stop of the server, a playlist, Browse or share picture replaced meanwhile is no longer put back to an older one.

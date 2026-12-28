@@ -6,7 +6,7 @@ import { useBackdrop } from "@/features/backdrop/prefs";
 import { useReadFloor } from "@/features/backdrop/readability";
 import { bendPanes } from "./bend";
 import { useGround } from "./ground";
-import { canBend, drawn, useSurface } from "./prefs";
+import { bends, drawn, useSurface } from "./prefs";
 import { pressButtons } from "./press";
 import { darker, opacityFor } from "./shade";
 
@@ -27,8 +27,8 @@ export function useSurfaceLook() {
     const root = document.documentElement;
     if (look === "solid") return;
     root.dataset.glass = look;
-    if (canBend && look !== "frosted") root.dataset.bending = "";
-    const stop = [pressButtons(), ...(canBend && look !== "frosted" ? [bendPanes()] : [])];
+    if (bends(look)) root.dataset.bending = "";
+    const stop = [pressButtons(), ...(bends(look) ? [bendPanes()] : [])];
     return () => {
       delete root.dataset.glass;
       delete root.dataset.bending;

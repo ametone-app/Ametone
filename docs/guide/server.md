@@ -183,7 +183,7 @@ blur, the light around the small player and animations. Your choices are greyed 
 
 Settings › Display holds how the app looks on this device: the background (or your own picture), the colour, the rain,
 and **Surfaces**, how the bars, menus, cards, player and buttons look. **Solid** is plain. **Frosted**, the default, blurs what is behind,
-**Clear** is thick glass that bends it (on computers, in Chrome or the desktop app), and **Tinted** is glass in the
+**Clear** is thick glass that bends it (in the Android and desktop apps, Chrome and Edge; it needs a fast phone, and is not there on a TV), and **Tinted** is glass in the
 **Colour** chosen above it, its buttons, the search field and the row under the pointer too, and the page behind takes a little of it. Rain and Ripples are off until you turn them on, and **Rain Angle** sets which way the rain falls. The glass is always dark enough to read; **Glass Darkness** makes it darker. **Island Light** is the light around the small player at the bottom: off, still,
 breathing, or brighter on the beats of the song. **Reaction** sets how strongly the background and this light move with the music.
 

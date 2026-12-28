@@ -1,5 +1,5 @@
 // VIS-34 to VIS-37: Settings › Display › Surfaces. Over a bright picture small text reads at 4.5:1 on every glass, each
-// surface draws one line, buttons go down and come back without passing their size, phones do not bend, and text without a
+// surface draws one line, buttons go down and come back without passing their size, phones bend with Clear only, and text without a
 // ground has its shadow whole.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/surfaces-check.mjs
 import { execFileSync } from "node:child_process";
@@ -54,7 +54,7 @@ async function run(phone) {
   await p.locator("input[type=file][accept='image/*']").first().setInputFiles(pic);
   await sleep(1200);
   const clear = p.getByRole("radiogroup", { name: "Surfaces" }).getByRole("radio", { name: "Clear" });
-  check((await clear.isDisabled()) === phone, `${name}: Clear is ${phone ? "greyed" : "offered"}`);
+  check(!(await clear.isDisabled()), `${name}: Clear is offered`);
   await p.getByRole("radiogroup", { name: "Surfaces" }).locator("label", { hasText: "Frosted" }).click();
   await sleep(400);
   const knobs = await p.evaluate(() => [...document.querySelectorAll("main button[role=switch]")].map((e) => [e.dataset.state, getComputedStyle(e).backgroundColor, getComputedStyle(e).backgroundImage]));
@@ -66,12 +66,12 @@ async function run(phone) {
     const c = getComputedStyle(b).backgroundColor; b.remove(); return c;
   }));
   check(box[0] === box[1] && box[0] !== box[2] && !/0\.0/.test(box[0]), `${name}: a ticked and a half-ticked box keep the accent (${box[0]})`);
-  for (const [label, style] of [["Solid", "solid"], ["Frosted", "frosted"], ["Tinted", "tint"], ...(phone ? [] : [["Clear", "clear"]])]) {
+  for (const [label, style] of [["Solid", "solid"], ["Frosted", "frosted"], ["Tinted", "tint"], ["Clear", "clear"]]) {
     await p.goto(`${srv.base}/#/settings`);
     await p.getByRole("radiogroup", { name: "Surfaces" }).locator("label", { hasText: label }).click();
     await go(p);
     const at = await look(p), solid = style === "solid", tag = `${name}, ${label}`;
-    check(at.glass === (solid ? null : style) && (phone || solid || style === "frosted" ? at.bent === 0 : at.bent >= 3), `${tag}: drawn as ${at.glass ?? "solid"}, ${at.bent} panes bent`);
+    check(at.glass === (solid ? null : style) && (solid || style === "frosted" || (phone && style === "tint") ? at.bent === 0 : at.bent >= 3), `${tag}: drawn as ${at.glass ?? "solid"}, ${at.bent} panes bent`);
     if (solid) {
       const s = await p.evaluate(() => { const t = [...document.querySelectorAll("main [role=list] .truncate")].filter((e) => /Song|Tester/.test(e.textContent)), c = t.map((e) => getComputedStyle(e)); return { shadow: c.length > 10 && c.every((x) => x.textShadow !== "none"), room: c.every((x) => x.overflow === "clip" && parseFloat(x.overflowClipMargin) >= 8), cards: [...document.querySelectorAll("main .bg-secondary")].every((e) => getComputedStyle(e).textShadow === "none") }; });
       check(s.shadow && s.room && s.cards, `${tag}: bare text has its shadow whole, text on a ground has none`);
