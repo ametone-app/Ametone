@@ -103,7 +103,7 @@ async function walk(p, hash, name) {
   check(await p.evaluate(() => !!document.activeElement.closest("nav")), "Left: the sidebar");
   s = await press(p, "ArrowRight");
   check(s.index === 9 && s.main, "Right: back to the same track");
-  await p.evaluate(() => document.querySelector("input[type=search]").focus());
+  await p.evaluate(() => [...document.querySelectorAll("input[type=search]")].find((e) => e.checkVisibility()).focus());
   await p.keyboard.type("night"); await sleep(600);
   s = await press(p, "ArrowDown");
   check(s.index === 0 && s.main && s.clear, "Down from the search: the first result, in full view");

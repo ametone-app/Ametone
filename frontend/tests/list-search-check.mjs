@@ -24,7 +24,7 @@ await Promise.all(Object.entries(size).map(async ([where, opts]) => {
   const p = await (await newContext(browser, { ...opts, serviceWorkers: "block" })).newPage();
   p.setDefaultTimeout(10000);
   const go = async (to) => { await p.evaluate((h) => { location.hash = h; }, to); await sleep(700); };
-  const field = p.locator('#app-main input[type="search"]'), handles = p.locator('ul[aria-label^="Tracks in"] [aria-roledescription="sortable handle"]:not(.sr-only)');
+  const field = p.locator('#app-main input[type="search"]:visible'), handles = p.locator('ul[aria-label^="Tracks in"] [aria-roledescription="sortable handle"]:not(.sr-only)');
   const count = () => p.locator("[data-search-count]").getAttribute("data-search-count", { timeout: 1500 }).catch(() => null);
   const card = (l) => p.evaluate((n) => [...document.querySelectorAll("header[data-pane=header] span")].find((x) => x.textContent === n)?.nextElementSibling?.textContent, l);
   const rows = () => p.locator("#app-main [data-pick-index]").count();

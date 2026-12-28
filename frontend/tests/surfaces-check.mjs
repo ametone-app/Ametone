@@ -79,7 +79,7 @@ async function run(phone) {
     }
     const places = {
       "stat card": p.locator("[data-pane=header] .text-xs.text-muted").nth(1), "selected row": p.locator("main [role=list] [data-active] .truncate").last(),
-      "search hint": p.locator("main input[type=search]"), ...(phone ? { "the player": p.locator("[data-pane=island] .text-xs") } : { tab: p.getByRole("navigation", { name: "Main" }).getByText("Stats"), "the player": p.locator("[data-pane=player] .tabular-nums > span").first() }),
+      "search hint": p.locator("main input[type=search]:visible"), ...(phone ? { "the player": p.locator("[data-pane=island] .text-xs") } : { tab: p.getByRole("navigation", { name: "Main" }).getByText("Stats"), "the player": p.locator("[data-pane=player] .tabular-nums > span").first() }),
     };
     const got = [];
     for (const [w, l] of Object.entries(places)) got.push([w, await contrast(p, l.first())]);
@@ -97,7 +97,7 @@ async function run(phone) {
       for (let h = 0; h < 360; h += 30) {
         await p.evaluate((h) => document.documentElement.style.setProperty("--glass-hue", String(h)), h);
         const ground = await sort.evaluate((e) => getComputedStyle(e).backgroundImage);
-        const at = [["button", await contrast(p, sort)], ["search hint", await contrast(p, p.locator("main input[type=search]"))]];
+        const at = [["button", await contrast(p, sort)], ["search hint", await contrast(p, p.locator("main input[type=search]:visible"))]];
         await sort.evaluate((e) => (e.dataset.pressed = ""));
         await sleep(300);
         at.push(["pressed", await contrast(p, sort)]);
@@ -233,7 +233,7 @@ async function tinted() {
     const sheet = q.p.locator("[role=dialog][data-player]");
     await sheet.waitFor();
     check((await sheet.evaluate((e) => getComputedStyle(e).borderWidth)) === "0px", `${phone ? "phone" : "computer"}: no line around the full-screen player`);
-    if (phone) check((await q.p.locator("#app-main input[type=search]").first().evaluate((e) => getComputedStyle(e).borderTopWidth)) === "1px", "  a field keeps its own");
+    if (phone) check((await q.p.locator("#app-main input[type=search]:visible").first().evaluate((e) => getComputedStyle(e).borderTopWidth)) === "1px", "  a field keeps its own");
     await q.ctx.close();
   }
 }

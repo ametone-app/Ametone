@@ -112,7 +112,7 @@ function SettingsPage() {
       {!mobile && <aside className="sticky top-[calc(var(--topbar-h)+var(--spacing-safe-top)+1.5rem)] mr-6 w-44 justify-self-end">{nav}</aside>}
       <div ref={page} className="flex min-w-0 flex-col gap-4">
         <div className="flex min-w-0 items-center justify-between gap-3">
-          <h1 className="m-0 font-display text-xl font-bold">Settings</h1>
+          <h1 className="m-0 shrink-0 font-display text-xl font-bold">Settings</h1>
           <FindSetting page={page} sections={entries} onSection={pick} />
         </div>
         {entries.map((e) => (

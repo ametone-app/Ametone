@@ -27,6 +27,15 @@ async function run(phone, calm) {
   const prefs = () => p.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => !/seen|resume|device|stats/.test(k)).sort()));
   const [h, f] = [await p.getByRole("heading", { name: "Settings", exact: true }).boundingBox(), await field.boundingBox()];
   check(Math.abs(h.y + h.height / 2 - f.y - f.height / 2) < 3 && Math.abs(f.width - (phone ? 192 : 288)) < 2 && Math.abs(f.height - 36) < 1, `${tag}: beside the heading, ${f.width} x ${f.height}`);
+  // The field takes no room of its own: the row is as high as the heading, and it narrows with large text.
+  const row = () => p.evaluate(() => { const h = [...document.querySelectorAll("h1")].find((e) => e.checkVisibility()), f = document.querySelector("[aria-label='Find a setting']").getBoundingClientRect(); return { extra: h.parentElement.getBoundingClientRect().height - h.getBoundingClientRect().height, out: f.right - innerWidth, over: h.getBoundingClientRect().right - f.left }; });
+  const one = await row();
+  await p.evaluate(() => { document.documentElement.style.fontSize = "150%"; });
+  await sleep(calm ? 1600 : 300); // with reduced motion a new size takes about a second to reach every part
+  const large = await row();
+  await p.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await sleep(calm ? 1600 : 300); // with reduced motion a new size takes about a second to reach every part
+  check(one.extra < 0.5 && large.extra < 0.5 && large.out <= 0 && large.over < 0, `${tag}: it pushes nothing down and stays on the screen with large text ${JSON.stringify({ one, large })}`);
   const before = await prefs();
   const press = (l) => (phone ? l.tap() : l.click());
   await field.fill("space");
@@ -95,7 +104,8 @@ await run(false, true);
   await p.goto(`${srv.base}/#/settings`);
   const field = p.getByRole("combobox", { name: "Find a setting" }), hits = async (w) => { await field.fill(""); await field.fill(w); await sleep(150); return (await p.getByRole("listbox", { name: "Settings found" }).innerText()); };
   await p.locator("#settings-server [data-control-width]").first().waitFor();
-  check(/Hot Copies/.test(await hits("hot")), "an admin finds the server's settings");
+  await hits("hot"); // the server's rows may still be loading: the open list takes them in
+  check(await until(async () => /Hot Copies/.test(await p.getByRole("listbox", { name: "Settings found" }).innerText()), 5000), "an admin finds the server's settings");
   role = "listener";
   await p.reload();
   await p.locator("#settings-storage").waitFor();
