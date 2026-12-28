@@ -42,6 +42,8 @@ async function device({ alone = false, copies = false } = {}) {
 }
 const sounds = (p) => p.evaluate(() => window.__els.some((x) => !x.paused && x.readyState >= 3 && x.currentTime > 0));
 const press = (p, t) => p.locator("[data-row-main]").filter({ hasText: t }).first().click();
+/** The capsule says so (its sample line, out of sight, holds the same words). */
+const saysAway = (p) => p.locator(".going[data-going~=library]").count().then((n) => n > 0);
 const text = (p) => p.evaluate(() => document.body.innerText);
 const part = async (name, fn) => { if (!only || only === name) { console.log(`\n${name}`); await fn(); } };
 
@@ -56,14 +58,14 @@ await part("stream", async () => {
     await press(p, "Bravo");
     await p.evaluate(() => { location.hash = "#/library/playlists"; });
     let away = false, failed = false;
-    for (; Date.now() - broke < secs * 1000; await sleep(100)) { const t = await text(p); away ||= /Library Away/.test(t); failed ||= /Could not play/.test(t); }
+    for (; Date.now() - broke < secs * 1000; await sleep(100)) { const t = await text(p); away ||= await saysAway(p); failed ||= /Could not play/.test(t); }
     p.heal();
     const t0 = Date.now(), ok = await until(async () => { failed ||= /Could not play/.test(await text(p)); return sounds(p); }, 25000);
     const took = ((Date.now() - t0) / 1000).toFixed(1);
     check(ok && !failed, `${how} ${secs} s: the streamed track pressed meanwhile plays by itself (${took} s after)`);
     if (secs < 3) check(!away, `${how} ${secs} s: nothing says the library is away`);
     if (how === "cut" && secs > 3) check(away, `${how} ${secs} s: the library shows as away meanwhile`);
-    check(await until(async () => !/Library Away/.test(await text(p)), 12000), `${how} ${secs} s: and it is back by itself`);
+    check(await until(async () => !(await saysAway(p)), 12000), `${how} ${secs} s: and it is back by itself`);
     await p.context().close();
   }));
 });

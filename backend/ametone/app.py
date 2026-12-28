@@ -15,6 +15,7 @@ from . import __version__
 from . import folder as _folder
 from fastapi.exception_handlers import http_exception_handler
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from .packed import PackedFiles
 from .config import plain_paths
 from .config import BROWSER_DOWNLOAD_MODE, CACHE_ROOT, DIST_DIR, SERVE_UI, DOWNLOAD_DIR, META_DIR, PLAYLISTS_DIR, _ROOT_UI_FILES, db, log, remote_mode
 from .hotcache import _hot_cache_loop, refresh_hot_cache
@@ -169,7 +170,7 @@ async def _errors_without_paths(request, exc):
 
 
 if SERVE_UI and os.path.isdir(os.path.join(DIST_DIR, "assets")):
-    app.mount("/assets", StaticFiles(directory=os.path.join(DIST_DIR, "assets")), name="assets")
+    app.mount("/assets", PackedFiles(directory=os.path.join(DIST_DIR, "assets")), name="assets")
 # Background Sound loops (frontend/public/ambient), fetched only when it is on.
 if SERVE_UI and os.path.isdir(os.path.join(DIST_DIR, "ambient")):
     app.mount("/ambient", StaticFiles(directory=os.path.join(DIST_DIR, "ambient")), name="ambient")

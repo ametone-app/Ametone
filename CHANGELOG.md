@@ -14,6 +14,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ### Changed
 - For the server's safety, a request nobody gave a role is now an admin's only, instead of everybody's.
+- The first visit, and the first one after an update, loads three times less over the network: on a mobile connection of 10 Mbit/s the Library showed after 0.8 s instead of 1.8 s.
 
 ### Fixed
 - After a sudden stop of the server, a playlist, Browse or share picture replaced meanwhile is no longer put back to an older one.

@@ -10,6 +10,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, Body, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from .. import covers, share_source, writeback, shares
+from ..packed import file_answer
 from ..config import DIST_DIR, UI_DIR, db
 from ..store import _abs, _require_library, not_set_aside
 from ..throttle import client_address
@@ -326,7 +327,7 @@ def guest_page(token: str, request: Request):
 
 
 @router.get("/share/{token}/assets/{name}")
-def guest_asset(token: str, name: str):
+def guest_asset(token: str, name: str, request: Request):
     if not _ASSET.match(name):
         raise HTTPException(status_code=404)
     path = os.path.join(DIST_DIR, "assets", name)
@@ -336,7 +337,7 @@ def guest_asset(token: str, name: str):
         with open(path, encoding="utf-8") as fh:
             css = fh.read().replace("url(/assets/", f"url(/share/{token}/assets/")
         return Response(css, media_type="text/css", headers={"Cache-Control": "public, max-age=86400"})
-    return FileResponse(path, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+    return file_answer(request, path, {"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 _FIELDS = ("id", "track_id", "title", "subtitle", "filename", "artists", "album", "albums", "genres", "year",
