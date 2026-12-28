@@ -420,7 +420,11 @@ def save_audio(
                      "custom_tags": custom_tags, "later": later}
         uploaded = False
         if not BROWSER_DOWNLOAD_MODE:
-            original_dest = archive_original(CACHE_DIR, video_id, ORIGINALS_DIR)
+            try:
+                original_dest = archive_original(CACHE_DIR, video_id, ORIGINALS_DIR)
+            except OSError:
+                os.remove(final_path)  # nothing half: without its original the track is not saved
+                raise
             final_path, final_filename = record_saved_track(
                 video_id=video_id, url=url, start_time=start_time, end_time=end_time,
                 filename_base=filename_base, final_path=final_path, original_dest=original_dest,

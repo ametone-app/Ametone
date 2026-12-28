@@ -52,6 +52,8 @@ async def lifespan(app: FastAPI):
             missed = write_missed_details()
             if missed:
                 log.info("%d file(s) get the details they missed.", missed)
+            from . import repairs
+            repairs.retry_all()
             _follow_files()
         except Exception as e:
             log.warning("Startup library rebuild failed: %s", e)
@@ -248,6 +250,7 @@ _EDITOR = [(set(m.split()), re.compile(p)) for m, p in (
     ("POST", r"^/library/(upload|import|import/check|batch-edit|resolve|set-aside|look)$"),
     ("POST", r"^/library/[^/]+/(edit-source|reprocess)$"),
     ("POST", r"^/library/trash/[^/]+/restore$"),
+    ("GET HEAD POST", r"^/library/repairs(/retry)?$"),
     ("GET HEAD", r"^/library/(trash|[^/]+/history)$"),
     ("POST PUT", r"^/uploads(/[^/]+)?$"),
     ("PATCH DELETE", r"^/library/[^/]+$"),

@@ -29,6 +29,7 @@ FEATURES = [
     "details",          # /details: Search Details, one song or several, and GET /library/{id}/history (LIB-75, LIB-76)
     "adjust",           # GET and PUT /pictures/full, GET /pictures/source: the whole picture behind a cut one (LIB-77)
     "rename-user",      # `name` on PATCH /auth/users/{id}: another username for the same account (SET-54)
+    "repairs",          # GET /library/repairs, POST /library/repairs/retry: saves whose record could not be written (SRV-44)
     "user-picture",     # PUT /auth/users/{id}/picture: an admin sets another account's picture (SET-55)
 ]
 

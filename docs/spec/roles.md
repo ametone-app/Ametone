@@ -38,7 +38,7 @@ Who may see and do what. The server enforces it (`need()` in `backend/ametone/ap
 
 | | Listener | Editor | Admin |
 |---|---|---|---|
-| Import: links, search, files, effects, saving, the import queue | – | Yes | Yes |
+| Import: links, search, files, effects, saving, finishing saves (`/library/repairs`), the import queue | – | Yes | Yes |
 | Edit details and cover (Adjust too), effects of a saved track | – | Yes | Yes |
 | Batch edit | – | Yes | Yes |
 | Set, adjust or remove a Browse picture | – | Yes | Yes |

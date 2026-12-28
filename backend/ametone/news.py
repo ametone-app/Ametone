@@ -65,6 +65,12 @@ def wrote(path: str) -> None:
         _timer.start()
 
 
+def tell(what: str) -> None:
+    """A list that is not a library file changed (repairs.py)."""
+    if _say:
+        _say(lambda uid: {"lists": [what]})
+
+
 def _send() -> None:
     global _waiting
     with _lock:

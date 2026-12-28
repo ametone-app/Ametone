@@ -749,7 +749,8 @@ def upload_track(info: dict, audio_path: str, original_path: Optional[str], on_p
         except ValueError:
             detail = None
         log.warning("The library server refused the track: %s %s", resp.status_code, detail)
-        raise UploadError("The library server did not accept the track.")
+        from .repairs import SAYS
+        raise UploadError(SAYS if detail == SAYS else "The library server did not accept the track.")
     on_progress(100.0)
     return resp.json()
 

@@ -6,7 +6,7 @@ import shutil
 from fastapi import APIRouter, BackgroundTasks, Body, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 from typing import Optional
-from .. import accounts, changes, compact, covers, dupes, envelope, folder, history, library_files, merge, stats, trash, writeback
+from .. import accounts, changes, compact, covers, dupes, envelope, folder, history, library_files, merge, repairs, stats, trash, writeback
 from ..render import clean_effects, find_original, merge_effects, get_audio_duration, read_cover, reprocess_from_original, true_format
 from ..own_tmp import own_tmp
 from ..config import DOWNLOAD_DIR, HOT_DIR, META_DIR, ORIGINALS_DIR, PLAYLISTS_DIR, db, log
@@ -26,6 +26,31 @@ def library_original_exists(video_id: str):
     if not sources.valid_id(video_id):
         raise HTTPException(status_code=400, detail="Not a source id.")
     return {"exists": find_original(ORIGINALS_DIR, video_id) is not None}
+
+
+def _keep_upload(up: UploadFile, dest: str) -> None:
+    """The whole file, or nothing of it."""
+    try:
+        with open(dest + ".part", "wb") as f:
+            shutil.copyfileobj(up.file, f, 1024 * 1024)
+        os.replace(dest + ".part", dest)
+    except OSError:
+        if os.path.exists(dest + ".part"):
+            os.remove(dest + ".part")
+        raise
+
+
+@router.get("/library/repairs")
+def library_repairs():
+    """Saved tracks whose audio is there but whose record could not be written (repairs.py)."""
+    _require_library()
+    return repairs.listed()
+
+
+@router.post("/library/repairs/retry")
+def library_repairs_retry():
+    _require_library()
+    return repairs.retry_all()
 
 
 @router.post("/library/upload")
@@ -49,25 +74,23 @@ def library_upload(
     ext = os.path.splitext(audio.filename or "")[1].lower()
     if ext not in (".mp3", ".flac", ".wav"):
         raise HTTPException(status_code=400, detail="Audio must be mp3, flac or wav")
-    final_path = get_unique_path(DOWNLOAD_DIR, filename_base + ext)
-    tmp = final_path + ".part"
-    with open(tmp, "wb") as f:
-        shutil.copyfileobj(audio.file, f, 1024 * 1024)
-    os.replace(tmp, final_path)
     original_dest = find_original(ORIGINALS_DIR, video_id)
     if original is not None and original_dest is None:
         oext = os.path.splitext(original.filename or "")[1].lower() or ".audio"
         os.makedirs(ORIGINALS_DIR, exist_ok=True)
         original_dest = os.path.join(ORIGINALS_DIR, video_id + oext)
-        with open(original_dest + ".part", "wb") as f:
-            shutil.copyfileobj(original.file, f, 1024 * 1024)
-        os.replace(original_dest + ".part", original_dest)
+        _keep_upload(original, original_dest)
+    final_path = get_unique_path(DOWNLOAD_DIR, filename_base + ext)
+    _keep_upload(audio, final_path)
     meta_d = m.get("meta") if isinstance(m.get("meta"), dict) else {}
     cut = clean_effects({"start_time": m.get("start_time"), "end_time": m.get("end_time")})
-    final_path, final_filename = record_saved_track(
-        video_id=video_id, url=m.get("url"), start_time=cut.get("start_time"), end_time=cut.get("end_time"),
-        filename_base=filename_base, final_path=final_path, original_dest=original_dest,
-        effects=clean_effects(m.get("effects")), meta=meta_d)
+    try:
+        final_path, final_filename = record_saved_track(
+            video_id=video_id, url=m.get("url"), start_time=cut.get("start_time"), end_time=cut.get("end_time"),
+            filename_base=filename_base, final_path=final_path, original_dest=original_dest,
+            effects=clean_effects(m.get("effects")), meta=meta_d)
+    except repairs.NotRecorded as e:
+        raise HTTPException(status_code=500, detail=str(e))
     first_artist = (split_multi(meta_d.get("artist"), meta_d.get("delimiter") or "|") or [None])[0]
     if m.get("url") and first_artist:
         background_tasks.add_task(fetch_artist_pfp_task, m["url"], first_artist)
@@ -332,8 +355,19 @@ async def library_import(files: list[UploadFile] = File(None), staged: list[str]
         shutil.move(tmp, dest)
         rel = os.path.normpath(os.path.relpath(dest, DOWNLOAD_DIR))
         back = library_files.link(dest)  # the file of a track that had lost it
-        track_id = back or adopt_file(dest, rel, later=later, name=name)
-        audio_id = db.upsert_from_sidecar(read_sidecar(track_id), f"{track_id}.json")
+        track_id = back
+        try:
+            track_id = back or adopt_file(dest, rel, later=later, name=name)
+            audio_id = db.upsert_from_sidecar(read_sidecar(track_id), f"{track_id}.json")
+        except Exception as e:
+            log.warning("import: %s could not be recorded: %s", dest, e, exc_info=True)
+            if not back:  # nothing half stays: the file is still where it came from, and adding it again makes no second one
+                if track_id:
+                    writeback.remove(sidecar_path_for(track_id))
+                if os.path.exists(dest):
+                    os.remove(dest)
+            errors.append({"filename": name, "error": "could not be added to the library"})
+            continue
         index.add(dest, {"id": audio_id, "title": base, "track_id": track_id})
         imported.append({"filename": os.path.basename(dest), "source": raw, "track_id": track_id,
                          "id": audio_id, "unresolved": bool((read_sidecar(track_id) or {}).get("unresolved"))})

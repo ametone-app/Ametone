@@ -1032,7 +1032,13 @@ def archive_original(cache_dir: str, video_id: str, originals_dir: str) -> Optio
     ext = os.path.splitext(src)[1]
     dest = os.path.join(originals_dir, f"{video_id}{ext}")
     if not os.path.exists(dest):
-        shutil.copy2(src, dest)
+        try:
+            shutil.copy2(src, dest + ".part")
+            os.replace(dest + ".part", dest)
+        except OSError:
+            if os.path.exists(dest + ".part"):
+                os.remove(dest + ".part")
+            raise
     return dest
 
 

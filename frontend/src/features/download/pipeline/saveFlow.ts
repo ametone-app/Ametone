@@ -7,6 +7,7 @@ import { playDoneSound } from "@/features/ambient/done";
 import { useConfig } from "@/app/configStore";
 import { toastError, toastInfo } from "@/app/toast";
 import { toastFail } from "@/app/toastFail";
+import { toastSaveFailed } from "@/features/library/repairs";
 import { useSource } from "@/stores/downloadSource";
 import { usePipeline } from "@/stores/pipelineStore";
 import { keepWhole } from "@/features/picture/whole";
@@ -142,7 +143,7 @@ export async function startSave() {
           }
         } else if (data.status === "error") {
           stopSavePoll();
-          toastFail("The server could not save this track", "Save failed", data.message);
+          toastSaveFailed("Save failed", data.message);
           p.patch({ saving: false, failed: true });
           p.hide();
         }
@@ -156,7 +157,7 @@ export async function startSave() {
     await save(params, body);
   } catch (err) {
     if (mine !== run) return;
-    toastFail("The server could not save this track", "Save request failed", err);
+    toastSaveFailed("Save request failed", err);
     usePipeline.getState().patch({ saving: false, failed: true });
     stopSavePoll();
     usePipeline.getState().hide();

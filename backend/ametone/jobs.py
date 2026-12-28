@@ -2,7 +2,7 @@
 import re
 from fastapi import HTTPException
 from typing import Dict, Optional
-from . import remote
+from . import remote, repairs
 from . import sources
 from .config import CACHE_DIR, ensure_cache_dirs, log
 
@@ -27,8 +27,8 @@ _STAGE_TEXT = {
 
 def friendly_download_error(e, stage: str = "fetch") -> str:
     """A failure as one fixed sentence chosen by the stage that failed. The real text goes to the log."""
-    if isinstance(e, remote.UploadError):
-        return str(e)  # worded by remote.py, fixed sentences
+    if isinstance(e, (remote.UploadError, repairs.NotRecorded)):
+        return str(e)  # fixed sentences
     log.warning("%s failed: %s", stage, _ANSI.sub("", str(e)).strip()[:500], exc_info=True)
     return _STAGE_TEXT.get(stage, _STAGE_TEXT["fetch"])
 

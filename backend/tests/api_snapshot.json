@@ -94,6 +94,7 @@
   "GET /library/originals/{video_id}": {
    "path:video_id": true
   },
+  "GET /library/repairs": {},
   "GET /library/sizes": {},
   "GET /library/trash": {},
   "GET /library/{audio_id}": {
@@ -300,6 +301,7 @@
   "POST /library/import/check": {},
   "POST /library/look": {},
   "POST /library/rebuild": {},
+  "POST /library/repairs/retry": {},
   "POST /library/resolve": {},
   "POST /library/rewrite-separator": {
    "query:dry_run": false

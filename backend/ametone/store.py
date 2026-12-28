@@ -33,6 +33,8 @@ def cleanup_stale_sidecars():
                 live_video_ids.update((source_of(json.load(f), base), base))
         except Exception:
             return  # an unreadable record may be the one that uses an original: nothing is deleted this time
+    from . import repairs
+    live_video_ids |= repairs.sources()
     if not live_video_ids:
         return  # no records at all: not a reason to delete every original
     for fname in os.listdir(ORIGINALS_DIR):
@@ -176,6 +178,9 @@ def discover_unindexed(recursive: bool = False) -> int:
     writeback.flush()
     if BROWSER_DOWNLOAD_MODE:
         return 0
+    from . import repairs
+    repairs.retry_all()  # saves without their record are finished, not taken in as new files
+    unfinished = repairs.paths()
     library_files.look()  # first the tracks' own files: moved ones are linked, not taken in again
     referenced = set()
     lost = {r["track_id"] for r in db.track_files() if r["missing"]}  # another file may be in their place now
@@ -199,7 +204,7 @@ def discover_unindexed(recursive: bool = False) -> int:
                 continue
             abs_path = os.path.join(root, fname)
             rel = os.path.normpath(os.path.relpath(abs_path, DOWNLOAD_DIR))
-            if rel in referenced:
+            if rel in referenced or os.path.normpath(abs_path) in unfinished:
                 continue
             # A link to a file outside the library is not taken in (it would be served from wherever it points).
             if os.path.islink(abs_path) and os.path.commonpath([os.path.realpath(abs_path), os.path.realpath(DOWNLOAD_DIR)]) != os.path.realpath(DOWNLOAD_DIR):
@@ -518,15 +523,19 @@ def has_whole(video_id: str, item_duration: Optional[float] = None) -> bool:
 def record_saved_track(*, video_id: str, url: Optional[str], start_time, end_time, filename_base: str,
                        final_path: str, original_dest: Optional[str], effects: dict, meta: dict) -> tuple:
     """Write the sidecar and index a saved track (its file is at `final_path`), for /save and /library/upload.
-    Returns (path, filename); a re-save replaces the old file. Failures are logged: the audio is saved either way."""
+    Returns (path, filename); a re-save replaces the old file. Raises repairs.NotRecorded when the record could not be
+    written: the audio stays and repairs.py keeps what is needed to finish."""
+    from . import repairs
+    save = {"video_id": video_id, "url": url, "start_time": start_time, "end_time": end_time, "filename_base": filename_base,
+            "final_path": final_path, "original_dest": original_dest, "effects": effects, "meta": meta}
     final_filename = os.path.basename(final_path)
+    track_id = resolve_track_id(video_id, start_time, end_time, filename_base)
     filename_to_use = filename_base + os.path.splitext(final_path)[1]
     delimiter = meta.get("delimiter") or "|"
     custom_tags = meta.get("custom_tags") or []
     try:
         # Id from source, cut and name: the same name updates in place, another name is a sibling. The original stays
         # under the source item's id.
-        track_id = resolve_track_id(video_id, start_time, end_time, filename_base)
         original_rel = (os.path.relpath(original_dest, DOWNLOAD_DIR)
                         if original_dest else None)
         duration = get_audio_duration(final_path)
@@ -550,7 +559,7 @@ def record_saved_track(*, video_id: str, url: Optional[str], start_time, end_tim
                 desired_abs = os.path.join(DOWNLOAD_DIR, filename_to_use)
                 if final_path != desired_abs and not os.path.exists(desired_abs):
                     os.rename(final_path, desired_abs)
-                    final_path = desired_abs
+                    save["final_path"] = final_path = desired_abs
                     final_filename = filename_to_use
             except OSError as e:
                 log.warning("re-save cleanup failed: %s", e)
@@ -603,8 +612,11 @@ def record_saved_track(*, video_id: str, url: Optional[str], start_time, end_tim
             unresolved=True if later else None, delimiter=delimiter,
         )
         db.set_missing([track_id], False)
+        repairs.done(track_id, final_path)
     except Exception as e:
-        log.warning("Failed to archive/index metadata: %s", e)
+        log.warning("The record of %s could not be written: %s", final_path, e, exc_info=True)
+        repairs.add(track_id, save)
+        raise repairs.NotRecorded() from e
     compact.kick()
     return final_path, final_filename
 

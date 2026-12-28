@@ -2,7 +2,7 @@
 import { queryClient } from "@/app/queryClient";
 import { writesQuiet } from "@/api/writes";
 
-const LISTS = ["library", "playlists", "pins", "facets"] as const;
+const LISTS = ["library", "playlists", "pins", "facets", "repairs"] as const;
 type List = (typeof LISTS)[number];
 
 const QUIET_MS = 1000; // after a change of its own, so what it shows already is not put back
