@@ -23,22 +23,50 @@ def check(name, ok, detail=""):
 STORED = os.path.join(ROOT, "tests", "role_routes.json")
 
 
-def route_roles() -> dict:
-    """Every route with the least role it needs ("open": also without signing in), as app.py decides it."""
+# Not in the API's list on purpose: the page's own files, and FastAPI's description of the API (an admin's).
+OWN_FILES = {"/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}
+
+
+def route_roles() -> tuple:
+    """Every route the server has, hidden ones and mounted folders too, with the least role it needs ("open": also
+    without signing in), and those nobody decided."""
     sys.path.insert(0, ROOT)
     from ametone import app as a
-    out = {}
+    out, undecided = {}, []
+
+    def note(method, path, folder=False):
+        sample = path.replace("{", "").replace("}", "") + ("/x" if folder else "")
+        free = sample in ("/", "/sw.js", "/config") or sample.lstrip("/") in a._ROOT_UI_FILES or sample.startswith(a._PUBLIC_PREFIXES)
+        role = "open" if free else a.decided(method, sample)
+        if role is None and path not in OWN_FILES:
+            undecided.append(f"{method} {path}")
+        if path not in OWN_FILES and sample.lstrip("/") not in a._ROOT_UI_FILES:
+            out[f"{method} {path}"] = role or "admin"
+
     for path, ops in a.app.openapi()["paths"].items():
-        sample = path.replace("{", "").replace("}", "")
-        free = sample in ("/", "/sw.js", "/config") or sample.startswith(a._PUBLIC_PREFIXES)
-        for method in (m.upper() for m in ops):
-            out[f"{method} {path}"] = "open" if free else a.need(method, sample)
-    return dict(sorted(out.items()))
+        for method in ops:
+            note(method.upper(), path)
+    listed = {k.split(" ", 1)[1] for k in out}
+    todo = list(a.app.routes)
+    while todo:
+        r = todo.pop()
+        inner = getattr(getattr(r, "original_router", None), "routes", None) or getattr(r, "routes", None)
+        if getattr(r, "path", None) is None:
+            todo += inner or []
+        elif r.path not in listed:
+            methods = getattr(r, "methods", None)
+            for m in sorted(methods - {"HEAD"}) if methods else ["GET"]:
+                note(m, r.path, folder=not methods)
+    return dict(sorted(out.items())), undecided
 
 
 def check_routes(update: bool) -> None:
     """docs/spec/roles.md (ROL-05): a new route, or one whose role changed, is decided on purpose."""
-    now = route_roles()
+    now, undecided = route_roles()
+    check("every route has a role somebody decided (app.py: _ADMIN, _EDITOR, _LISTENER)", not undecided, ", ".join(sorted(undecided)))
+    from ametone import app as a
+    check("a route nobody decided is an admin's", a.decided("GET", "/something/new") is None and a.need("GET", "/something/new") == "admin"
+          and a.need("GET", "/library/1/something-new") == "admin" and a.need("POST", "/playlists/1/something-new") == "admin")
     if update:
         with open(STORED, "w", encoding="utf-8") as f:
             json.dump(now, f, indent=1)

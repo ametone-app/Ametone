@@ -43,6 +43,17 @@ let app, page;
 try {
   ({ app, page } = await open());
   await page.evaluate(() => { localStorage.setItem("ametone.stories.seen", new Date().toLocaleDateString("en-CA")); localStorage.setItem("ametone.shared", "off"); location.hash = "#/settings/playback"; });
+  // The page is kept apart from the shell, and the shell listens to the app's own page only.
+  const apart = await app.evaluate(({ BrowserWindow }) => { const p = BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences(); return [p.contextIsolation, p.sandbox, p.nodeIntegration, p.webSecurity]; });
+  check(apart[0] === true && apart[1] === true && !apart[2] && apart[3] !== false && await page.evaluate(() => typeof window.require === "undefined" && typeof window.process === "undefined"), `the window is isolated and sandboxed (${apart})`);
+  const ask = () => window.ametoneDesktop.getLibrary().then(() => "answered", (e) => String(e));
+  check(await page.evaluate(ask) === "answered", "the app's own page reaches the shell");
+  await page.route("**/share/guest", (r) => r.fulfill({ contentType: "text/html", body: "<p>guest</p>" }));
+  const own = page.url();
+  await page.goto(new URL("/share/guest", own).href);
+  check(/Not allowed/.test(await page.evaluate(ask)), "a guest's page in the same window does not");
+  await page.goto(own);
+  await sleep(1500);
   const row = page.getByRole("switch", { name: "Keep Playing When Closed" });
   await row.waitFor();
   check(await row.isDisabled() && await page.getByText("shows no app icons").isVisible(), "without a system bar the switch is greyed and says why");

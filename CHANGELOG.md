@@ -9,6 +9,9 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Changed
+- For the server's safety, a request nobody gave a role is now an admin's only, instead of everybody's.
+
 ### Fixed
 - After a sudden stop of the server, a playlist, Browse or share picture replaced meanwhile is no longer put back to an older one.
 - Edited details that could not be written into a music file (a busy or full disk) are tried again until they are, instead of once.

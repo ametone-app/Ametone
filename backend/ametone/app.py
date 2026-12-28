@@ -271,15 +271,47 @@ _ADMIN = [(set(m.split()), re.compile(p)) for m, p in (
 )]
 
 
-def need(method: str, path: str) -> str:
-    """The least role a request needs once sign-in is on: listener, editor or admin."""
+# Everybody signed in: playing, their own lists, Favorites, plays, pins, Looks and links.
+_LISTENER = [(set(m.split()), re.compile(p)) for m, p in (
+    ("GET HEAD", r"^/library(/sizes|/originals/[^/]+|/(?!repairs$|trash$)[^/]+(/(audio|cover|envelope))?)?$"),
+    ("PATCH", r"^/library/[^/]+/favorite$"),
+    ("POST", r"^/library/[^/]+/played$"),
+    ("GET HEAD", r"^/(covers/[^/]+|users/[^/]+/picture|suggestions|cache-plan|cache/status|download-file)$"),
+    ("GET HEAD", r"^/facets(/kept|/.+/cover)?$"),
+    ("GET HEAD POST", r"^/playlists$"),
+    ("GET HEAD PATCH DELETE", r"^/playlists/[^/]+$"),
+    ("POST", r"^/playlists/(reorder|[^/]+/tracks)$"),
+    ("DELETE", r"^/playlists/[^/]+/tracks/[^/]+$"),
+    ("GET HEAD", r"^/playlists/[^/]+/cover$"),
+    ("GET HEAD PUT", r"^/(pins|fx-presets|pictures/full)$"),
+    ("GET HEAD", r"^/stats$"),
+    ("POST", r"^/stats/(listen|ambience|study)$"),
+    ("GET HEAD", r"^/playback/(events|list)$"),
+    ("POST", r"^/playback/(report|take|started|cancel|close|transfer|send|received|control|controlled)$"),
+    ("GET HEAD POST", r"^/shares$"),
+    ("GET HEAD", r"^/shares/summary$"),
+    ("PATCH DELETE", r"^/shares/[^/]+$"),
+    ("GET HEAD PUT", r"^/shares/[^/]+/(image|background)$"),
+    ("POST", r"^/changes$"),
+)]
+
+
+def decided(method: str, path: str) -> Optional[str]:
+    """The least role written down for a request: listener, editor or admin. None: nobody decided."""
     if method not in ("GET", "HEAD") and path.startswith(_ADMIN_WRITES):
         return "admin"
     if any(method in ms and rx.match(path) for ms, rx in _ADMIN):
         return "admin"
     if any(method in ms and rx.match(path) for ms, rx in _EDITOR):
         return "editor"
-    return "listener"
+    if any(method in ms and rx.match(path) for ms, rx in _LISTENER):
+        return "listener"
+    return None
+
+
+def need(method: str, path: str) -> str:
+    """The least role a request needs once sign-in is on. What nobody decided is an admin's (ROL-05)."""
+    return decided(method, path) or "admin"
 
 
 def _not_your_role(role: str):
@@ -380,7 +412,7 @@ async def auth_gate(request, call_next):
               or path.startswith(_PUBLIC_PREFIXES))
     if not user and not public:
         return JSONResponse({"detail": "Sign in to use this server."}, status_code=401)
-    if user:
+    if user and not public:
         role = need(method, path)
         if not auth.at_least(user, role):
             return _not_your_role(role)
