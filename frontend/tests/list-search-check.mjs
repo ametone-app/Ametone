@@ -1,4 +1,4 @@
-// LIB-68 to LIB-70: each list keeps its own search and filters; the search field shows how many match, left of its ×, and
+// LIB-68 to LIB-70: each list keeps its own search and filters; the search field shows how many match, at its right end, and
 // the header keeps the whole list's numbers; a playlist's drag handles show only after Reorder. Phone and computer.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/list-search-check.mjs [folder for pictures]
 import path from "node:path";
@@ -39,7 +39,7 @@ await Promise.all(Object.entries(size).map(async ([where, opts]) => {
   check((await card("Tracks")) === "5", `${where}: the header keeps the whole list's number (${await card("Tracks")})`);
   await shot("search");
   const box = await field.boundingBox(), text = await p.locator("[data-count]").boundingBox();
-  check(text.x + text.width < box.x + box.width - 30, `${where}: the count ends ${Math.round(box.x + box.width - text.x - text.width)} px before the field's edge, clear of the ×`);
+  check(Math.abs(box.x + box.width - text.x - text.width - 12) < 1.5, `${where}: the count ends ${Math.round(box.x + box.width - text.x - text.width)} px before the field's edge`);
 
   await go(`#/library/playlist/${two}`);
   check((await field.inputValue()) === "" && (await rows()) === 4, `${where}: another playlist is not searched`);
@@ -55,9 +55,9 @@ await Promise.all(Object.entries(size).map(async ([where, opts]) => {
   check(await (await menu()).evaluate((e) => e.disabled || e.getAttribute("aria-disabled") === "true"), `${where}: Reorder is greyed while searched`);
   await p.keyboard.press("Escape");
   await sleep(300);
-  await p.mouse.click(box.x + box.width - 18, box.y + box.height / 2); // the ×, where it is without a count
+  await p.mouse.click(box.x + 20, box.y + box.height / 2); // the × in the magnifier's place
   await sleep(300);
-  check((await field.inputValue()) === "" && (await rows()) === 5, `${where}: the × is at the field's right end and clears`);
+  check((await field.inputValue()) === "" && (await rows()) === 5, `${where}: the × in the magnifier's place clears`);
   check((await handles.count()) === 0, `${where}: no drag handles`);
   await (await menu()).click();
   await sleep(500);

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, Check, Search } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, MediaRow } from "my-you-eye";
+import { SearchMark } from "@/app/SearchMark";
 import { trackPicture, artistText, trackTitle, type LibraryItem } from "@/api";
 import { toastFail } from "@/app/toastFail";
 import { useLibrary } from "./data";
@@ -71,7 +72,7 @@ export function AddTracksDialog({ title, heading = `Add Tracks to “${title}”
           <DialogDescription className="sr-only">Pick tracks from your library.</DialogDescription>
         </DialogHeader>
         <div className="flex min-w-0 flex-col gap-3">
-          <Input aria-label="Find a track" placeholder="Find a track" leading={<Search aria-hidden className="size-4" />} value={q} onChange={(e) => setQ(e.target.value)} />
+          <Input aria-label="Find a track" placeholder="Find a track" leading={<SearchMark text={q} onClear={() => setQ("")} />} value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="flex h-[min(26rem,55vh)] min-h-0 min-w-0 flex-col gap-0.5 overflow-y-auto">
             {shown.map((it) => {
               const id = trackKey(it);

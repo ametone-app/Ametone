@@ -1,21 +1,21 @@
 import { useEffect, useRef } from "react";
 import { Button, Input, SegmentedControl } from "my-you-eye";
-import { ArrowRight, Globe, Search as SearchIcon } from "lucide-react";
+import { ArrowRight, Globe } from "lucide-react";
+import { SearchMark } from "@/app/SearchMark";
 import { useConfig } from "@/app/configStore";
 import { phonePlugin } from "@/api/local/native";
 import { useSource } from "@/stores/downloadSource";
-import { searchAgain, submitSearch, typeSearch } from "./search";
-import { MusicOnly } from "./MusicOnly";
+import { clearSearch, searchAgain, submitSearch, typeSearch } from "./search";
+import { MusicOnly, ResultCount } from "./MusicOnly";
 import { setAllAudio, useAllAudio } from "./allAudio";
 import { SearchResults } from "./SearchResults";
 import { ImportCard } from "./ImportCard";
 import { PHONE_INFO, PHONE_SOURCE, usePhoneSearch } from "../phone/usePhoneSearch";
 
-/** The Music Only line of a source that can search without its filter (IMP-95). */
-function SourceMusicOnly() {
+/** Music Only for a source plugin; greyed for one whose search has no other kind (IMP-95). */
+function SourceMusicOnly({ only }: { only: boolean }) {
   const all = useAllAudio((s) => s.all);
-  const n = useSource((s) => s.results.length);
-  return <MusicOnly count={n ? `${n} result${n === 1 ? "" : "s"}` : null} on={!all} onChange={(on) => { setAllAudio(!on); searchAgain(); }} />;
+  return <MusicOnly only={only} on={!all} onChange={(on) => { setAllAudio(!on); searchAgain(); }} />;
 }
 
 /** Import's Search card: a link or words, one chip per source when there are several, the results inside it. Nothing when
@@ -26,6 +26,7 @@ export function SourceSearchCard() {
   const focusRequest = useSource((s) => s.focusRequest);
   const picked = useSource((s) => s.searchSource);
   const patch = useSource((s) => s.patch);
+  const count = useSource((s) => s.results.length);
   const sources = useConfig((s) => s.config?.sources) ?? [];
   const input = useRef<HTMLInputElement>(null);
   // The Android app's This Phone is one more entry of the picker: the first, and the one selected
@@ -47,6 +48,7 @@ export function SourceSearchCard() {
   return (
     <ImportCard
       title="Search"
+      extra={onPhone ? phone.musicOnly : <SourceMusicOnly only={!current!.music_only} />}
       info={onPhone ? PHONE_INFO : canSearch ? "Paste a link, or type words to search the source. Picking a result opens it here." : "Paste a link to open it here."}
     >
       {onPhone ? phone.field : <Input
@@ -55,7 +57,7 @@ export function SourceSearchCard() {
         placeholder={current?.hint || "Paste a link"}
         autoComplete="off"
         value={urlText}
-        leading={<SearchIcon aria-hidden className="size-4 text-muted" />}
+        leading={<SearchMark text={urlText} onClear={clearSearch} />}
         onChange={(e) => typeSearch(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
@@ -84,8 +86,7 @@ export function SourceSearchCard() {
           options={entries.map((s) => ({ value: s.id, label: s.name }))} className="self-start max-sm:w-full max-sm:[&>label]:grow"
         />
       )}
-      {!onPhone && current!.music_only && <SourceMusicOnly />}
-      {onPhone ? phone.below : <SearchResults />}
+      {onPhone ? phone.below : <>{count > 0 && <ResultCount>{`${count} result${count === 1 ? "" : "s"}`}</ResultCount>}<SearchResults /></>}
     </ImportCard>
   );
 }

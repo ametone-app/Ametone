@@ -23,6 +23,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Search Details has one list: a search from one song's menu, or in Import, goes on when its window is closed, and the bar at the top opens it again. Needs the server updated too.
 - In the list of Search Details, Save and Discard take the ticked songs only; the others stay.
 - With songs queued the player's × is named Stop and Clear Queue.
+- Import: Music Only is a switch beside Search, there for every source; it is greyed for one that only has music.
+- In every search field the magnifier turns into an × that clears it once something is typed.
 
 ### Fixed
 - After a sudden stop of the server, a playlist, Browse or share picture replaced meanwhile is no longer put back to an older one.

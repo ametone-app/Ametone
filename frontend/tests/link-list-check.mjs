@@ -67,21 +67,30 @@ for (const width of [1280, 390]) {
   await field.fill("");
   check(await open.isVisible(), `${width}: emptied, the site again`);
   // IMP-95: Music Only.
-  const tick = p.getByRole("checkbox", { name: "Music Only" }), title = (t) => p.getByRole("list", { name: "Search results" }).getByText(t).waitFor({ timeout: 5000 }).then(() => true, () => false);
+  const tick = p.getByRole("switch", { name: "Music Only" }), title = (t) => p.getByRole("list", { name: "Search results" }).getByText(t).waitFor({ timeout: 5000 }).then(() => true, () => false);
   check(await tick.isChecked(), `${width}: Music Only is there and ticked at first`);
   await field.fill("words");
   await field.press("Enter");
   check(await title("Music") && await p.getByText("1 result", { exact: true }).isVisible(), `${width}: the search finds music, and says how many`);
+  // VIS-54: the × empties the field; what was found stays, the field has the focus.
+  await p.getByRole("button", { name: "Clear Search" }).click();
+  check(await field.inputValue() === "" && await field.evaluate((e) => e === document.activeElement) && await title("Music") && await open.isVisible(), `${width}: the × empties the field, the results stay`);
+  check(await p.getByRole("button", { name: "Clear Search" }).count() === 0 && await p.getByText("Files", { exact: true }).isVisible(), `${width}: the magnifier is back, and Files under the results`);
+  const [bar, sw] = [await p.getByText("Search", { exact: true }).last().boundingBox(), await tick.boundingBox()];
+  check(Math.abs(bar.y + bar.height / 2 - sw.y - sw.height / 2) < 2, `${width}: Music Only is on the title's row`);
+  await field.fill("words");
+  await field.press("Enter");
+  await title("Music");
   await tick.click();
   check(await title("Lecture"), `${width}: without it the same words find all audio`);
   await p.reload();
   check(!(await tick.isChecked()), `${width}: remembered`);
   await tick.click();
-  // A source without a site or a filter: the button is there, disabled, and no tick.
+  // A source without a site or a filter: the button is there, disabled, and a greyed switch.
   await p.route("**/config", async (r) => { const a = await r.fetch(), j = await a.json(); j.sources = j.sources.map((x) => ({ ...x, home: "", music_only: false })); await r.fulfill({ response: a, json: j }); });
   await p.reload();
   await open.waitFor();
-  check(await open.isDisabled() && await tick.count() === 0, `${width}: without a site it is disabled, without a filter there is no tick`);
+  check(await open.isDisabled() && await tick.isDisabled() && await tick.isChecked(), `${width}: without a site it is disabled, without a filter the switch is greyed and on`);
   await p.unroute("**/config");
   await p.goto("about:blank");
 }

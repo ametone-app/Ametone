@@ -1,6 +1,7 @@
 import { useMemo } from "react";
-import { ChevronRight, Heart, ListMusic, Music, Search, User } from "lucide-react";
+import { ChevronRight, Heart, ListMusic, Music, User } from "lucide-react";
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, EmptyState, Input, MediaRow, SegmentedControl, VirtualList } from "my-you-eye";
+import { SearchMark } from "@/app/SearchMark";
 import { playlistCoverUrl, type LibraryItem, type PlaylistSummary } from "@/api";
 import { AddTracksDialog } from "@/features/library/AddTracksDialog";
 import { BROWSE_FIELDS, customKeys, facetsFor, isNone, itemsForFacet, kindLabel } from "@/features/library/browse/facets";
@@ -85,7 +86,7 @@ export function NewSharedList({ items, playlists }: { items: LibraryItem[]; play
           <DialogDescription className="sr-only">Choose what to share.</DialogDescription>
         </DialogHeader>
         <div className="flex min-w-0 flex-col gap-3">
-          <Input aria-label="Search everything" placeholder="Search everything" leading={<Search aria-hidden className="size-4" />} value={s.q} onChange={(e) => useChooser.setState({ q: e.target.value })} />
+          <Input aria-label="Search everything" placeholder="Search everything" leading={<SearchMark text={s.q} onClear={() => useChooser.setState({ q: "" })} />} value={s.q} onChange={(e) => useChooser.setState({ q: e.target.value })} />
           {/* One height whatever is shown, so the dialog does not jump between tabs and searches. */}
           <div className="flex h-[min(26rem,55vh)] min-h-0 min-w-0 flex-col gap-2">
             {!searching && <SegmentedControl size="sm" scrollable fade className="shrink-0" aria-label="What to share" options={tabs} value={s.tab} onValueChange={(tab) => useChooser.setState({ tab })} />}

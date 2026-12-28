@@ -12,8 +12,8 @@ concert lists its tracks the same way, when its plugin can (both plugins below d
 list are there, a message says so.
 
 The **Internet Archive** plugin (`ametone-archive`) comes with Ametone: openly licensed and public-domain music from
-archive.org, searched and imported with its details and cover. Its search finds music; untick **Music Only** over the
-results to find audiobooks, radio and lectures too. Remove it in Settings › Plugins if you do not want it
+archive.org, searched and imported with its details and cover. Its search finds music; turn **Music Only** off beside
+Search to find audiobooks, radio and lectures too. Remove it in Settings › Plugins if you do not want it
 (`AMETONE_NO_DEFAULT_PLUGINS=1` keeps it out from the start).
 
 ## Plugins

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { SearchMark } from "@/app/SearchMark";
 import type { SelectionContext } from "@/stores/selection";
 import type { PhoneRow } from "@/features/library/select/PhoneBar";
 import { ArrowRight, Music, Search, Smartphone } from "lucide-react";
@@ -13,7 +14,7 @@ import { PhoneAudioRow } from "./PhoneAudioRow";
 import { openPhoneFile } from "./phoneImport";
 import { openLink } from "../source/actions";
 import { looksLikeLink } from "../source/search";
-import { MusicOnly } from "../source/MusicOnly";
+import { MusicOnly, ResultCount } from "../source/MusicOnly";
 
 const ALL_KEY = "ametone.phoneSearch.all";
 const MOST = 200; // the native search stops here
@@ -27,7 +28,9 @@ export interface PhoneSearch {
   available: boolean;
   /** The search field, or (without access) the ask for it in the field's place. */
   field: ReactNode;
-  /** The count, the Music Only tick and the results; nothing without access. */
+  /** The Music Only switch, for the card's title. */
+  musicOnly: ReactNode;
+  /** The count and the results; nothing without access. */
   below: ReactNode;
 }
 
@@ -80,12 +83,13 @@ export function usePhoneSearch(active: boolean): PhoneSearch {
   });
   // Several can be picked: each file is a row whose id is its uri; adding them looks again.
   const rows: PhoneRow[] = useMemo(() => (results ?? []).map((r) => ({ ...r, id: r.uri })), [results]);
-  if (!p || !active) return { available: !!p, field: null, below: null };
+  if (!p || !active) return { available: !!p, field: null, musicOnly: null, below: null };
+  const musicOnly = <MusicOnly on={!all} onChange={setMusicOnly} />;
 
   const ctx: SelectionContext = { kind: "phone", list: rows, inPlaylistId: null, manualPlaylists: [], after: () => void search() };
   if (access !== "granted") {
     return {
-      available: true, below: null,
+      available: true, musicOnly, below: null,
       field: (
         <div className="flex flex-col items-center gap-3 py-1 text-center">
           <p className="m-0 text-sm text-muted">
@@ -103,12 +107,12 @@ export function usePhoneSearch(active: boolean): PhoneSearch {
     };
   }
   return {
-    available: true,
+    available: true, musicOnly,
     field: (
       <Input
         value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search this phone"
         placeholder="Title, artist, album or file name"
-        leading={<Smartphone aria-hidden className="size-4 text-muted" />}
+        leading={<SearchMark text={query} onClear={() => setQuery("")} icon={<Smartphone aria-hidden className="size-4 text-muted" />} />}
         onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
         trailing={
           <span className="flex">
@@ -119,7 +123,7 @@ export function usePhoneSearch(active: boolean): PhoneSearch {
     ),
     below: (
       <>
-        <MusicOnly count={results && `${results.length}${results.length >= MOST ? "+" : ""} ${all ? "file" : "song"}${results.length === 1 ? "" : "s"}`} on={!all} onChange={setMusicOnly} />
+        {results && results.length > 0 && <ResultCount>{`${results.length}${results.length >= MOST ? "+" : ""} ${all ? "file" : "song"}${results.length === 1 ? "" : "s"}`}</ResultCount>}
         {results && results.length === 0 && <EmptyState icon={<Music aria-hidden />} title="No music found" description={query ? "Nothing matches those words." : all ? "No audio files on this phone." : "No music on this phone. Without Music Only, recordings and other sounds are listed too."} />}
         {results && results.length > 0 && (
           <div role="list" aria-label="This phone's music" className="flex min-w-0 flex-col">

@@ -100,14 +100,17 @@ await Promise.all([
     await phoneField(p).fill("some words");
     await phoneField(p).press("Enter");
     check(await seen(p.getByText("No music found")) && (await p.evaluate(() => window.__asked.join())) === "some words", "words search the phone");
-    // PHN-29: Music Only, beside the count.
+    // PHN-29: Music Only, on the title's row.
     await phoneField(p).fill("hum");
     await phoneField(p).press("Enter");
-    const tick = p.getByRole("checkbox", { name: "Music Only" });
+    const tick = p.getByRole("switch", { name: "Music Only" });
     check(await seen(p.getByText("1 song", { exact: true })) && await tick.isChecked(), "Music Only is ticked, and the songs are counted");
     await tick.click();
     check(await seen(p.getByText("2 files", { exact: true })), "without it other sounds are found too, at once");
     if (shots) await p.screenshot({ path: path.join(shots, "phone-music-only.png") });
+    await p.getByRole("button", { name: "Clear Search" }).click();
+    check(await phoneField(p).inputValue() === "" && await p.getByText("2 files", { exact: true }).isVisible(), "the × empties the field, the files found stay");
+    await phoneField(p).fill("hum");
     await tick.click();
     check(await seen(p.getByText("1 song", { exact: true })), "and with it again only the song");
     await p.evaluate(() => (window.__asked.length = 1));

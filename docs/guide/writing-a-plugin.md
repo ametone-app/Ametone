@@ -48,7 +48,7 @@ class Source:
 
     # Optional:
     music_only = True             # your search finds music only, and takes music_only=False for all your audio:
-                                  # Import then shows a Music Only tick. Leave it out without such a filter.
+                                  # Import then has a Music Only switch, greyed for a source without this.
 
     def search(self, query, limit, music_only=True) -> list:
         """[{id, url, title, author, duration, thumbnail}]: enables the Search box for this source."""

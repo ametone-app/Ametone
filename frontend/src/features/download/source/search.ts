@@ -43,6 +43,9 @@ export function typeSearch(text: string) {
   }
 }
 
+/** The × of the field: the words go, the results stay until the next search, with Files under them again. */
+export const clearSearch = () => useSource.getState().patch({ urlText: "", dropHidden: false });
+
 /** The Find button / Enter: a link resolves, anything else is a search (when a source can search). */
 export function submitSearch() {
   const q = useSource.getState().urlText.trim();

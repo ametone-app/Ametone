@@ -190,10 +190,10 @@ body, .text-wrap-prose { text-wrap-style: balance; }
 /* The label of a 40 px button, in the middle. */
 button.h-10 .text-trim-cap { --text-trim-lift: 0.015em; }
 
-/* A searched list's count, left of the field's ×, which keeps its place and leaves the count its room. */
-[data-search-count] > [data-count] { right: 2.375rem; }
-[data-search-count] input::-webkit-search-cancel-button { margin-inline-start: calc(var(--count-w) + 1rem); }
-@supports (-moz-appearance: none) { [data-search-count] > [data-count] { right: 0.75rem; } [data-search-count] input { padding-inline-end: calc(var(--count-w) + 1.5rem); } }
+/* A searched list's count at the field's end. The × that clears it is at the left (app/SearchMark.tsx), so the browser's own goes. */
+[data-search-count] > [data-count] { right: 0.75rem; }
+[data-search-count] input { padding-inline-end: calc(var(--count-w) + 1.5rem); }
+input[type="search"]::-webkit-search-cancel-button { display: none; }
 
 /* A pinned Browse card: a filled pin before its name (MediaCard's `titleLead` keeps a cut name inside the card, this one lets it hang out). The pin
    adds no width, so the name stays centred; the name keeps the pin's room on both sides and may use half the gap between

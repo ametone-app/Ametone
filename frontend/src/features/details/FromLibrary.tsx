@@ -1,7 +1,8 @@
 // Copy From Library (IMP-94): a track of the library is chosen, then which of its details go into the editor's card.
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, Search as Glass, SearchX } from "lucide-react";
+import { Check, ChevronDown, SearchX } from "lucide-react";
 import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, EmptyState, Input, MediaRow, VirtualList } from "my-you-eye";
+import { SearchMark } from "@/app/SearchMark";
 import { artistText, trackPicture, trackTitle, type Answer, type LibraryItem, type SongChoices } from "@/api";
 import { useLibrary } from "@/features/library/data";
 import { useMeta } from "@/stores/downloadMeta";
@@ -52,7 +53,7 @@ function Choose({ q, onQ, onPick }: { q: string; onQ: (q: string) => void; onPic
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
         <Input
           size="md" value={q} placeholder="Find a track" aria-label="Find a track" autoComplete="off" autoFocus={!matchMedia("(hover: none)").matches}
-          leading={<Glass aria-hidden className="size-4" />} onChange={(e) => onQ(e.target.value)}
+          leading={<SearchMark text={q} onClear={() => onQ("")} />} onChange={(e) => onQ(e.target.value)}
         />
         {shown.length === 0 && status !== "pending" ? (
           <div className="grid min-h-0 flex-1 place-items-center">

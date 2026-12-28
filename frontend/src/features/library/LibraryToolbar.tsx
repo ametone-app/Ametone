@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
-import { Heart, Search } from "lucide-react";
+import { Heart } from "lucide-react";
 import { Button, Input, Tooltip } from "my-you-eye";
+import { SearchMark } from "@/app/SearchMark";
 import { useRoute } from "@/app/router";
 import { toastInfo } from "@/app/toast";
 import { useCanEdit } from "@/app/configStore";
@@ -45,7 +46,7 @@ export function LibraryToolbar({ items, v, playlistOrder, orderLabel = "Playlist
   const canEdit = useCanEdit();
   const sortOptions = playlistOrder ? [{ value: PLAYLIST_ORDER, label: orderLabel }, ...SORT_OPTIONS] : SORT_OPTIONS;
   const favOn = v.favOnly;
-  const found = ui.search ? `${v.visible.length} of ${v.baseCount}` : null; // left of the field's × (app.css)
+  const found = ui.search ? `${v.visible.length} of ${v.baseCount}` : null; // at the field's end (app.css)
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -56,7 +57,7 @@ export function LibraryToolbar({ items, v, playlistOrder, orderLabel = "Playlist
             type="search" enterKeyHint="search"
             aria-label={guest ? "Search this list" : "Search the library"}
             placeholder={guest ? "Search this list" : "Search your library"}
-            leading={<Search aria-hidden className="relative z-[1] size-4" />}
+            leading={<SearchMark text={ui.search} onClear={() => ui.patchList({ search: "" })} />}
             value={ui.search}
             onChange={(e) => ui.patchList({ search: e.target.value })}
           />
