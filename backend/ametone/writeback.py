@@ -16,8 +16,10 @@ log = logging.getLogger("ametone.writeback")
 _lock = threading.RLock()
 _flush_lock = threading.Lock()
 _journal_lock = threading.Lock()
-_pending: dict[str, dict] = {}      # path -> {"text", "mode", "at"}
-_jobs: dict[str, float] = {}        # job key -> first queued (monotonic)
+_pending: dict[str, dict] = {}      # path -> {"text" or "shadow", "mode", "at"}; "tries" and "due" after a failure
+_jobs: dict[str, dict] = {}         # job key -> {"at": first queued, "rev": which edit}; "tries" and "due" likewise
+_last_flush: Optional[float] = None  # when everything that waited was last written (kept in the cache)
+RETRY_S, RETRY_MOST_S = 60, 6 * 3600  # a failed write is tried again after this long, then twice as long each time
 _job_runner: Optional[Callable[[str], None]] = None
 _journal: Optional[str] = None
 _root: Optional[str] = None         # only paths under this are deferred
@@ -56,19 +58,23 @@ def configure(library_dir: Optional[str], cache_root: str, job_runner: Optional[
         now = time.monotonic()
         with _lock:
             for path, e in (doc.get("files") or {}).items():
-                if e.get("shadow") and os.path.exists(e["shadow"]):
-                    _pending[path] = {"shadow": e["shadow"], "mode": e.get("mode"), "at": now, "wall": e.get("wall") or time.time()}
-                elif "text" in e:
-                    if _newer_on_disk(path, e.get("wall")):
+                if not (os.path.exists(e["shadow"]) if e.get("shadow") else "text" in e):
+                    continue
+                if _newer_on_disk(path, e.get("wall")):
+                    if not _same(path, e):
                         log.warning("%s changed after this write was left waiting: the file is kept.", path)
-                        continue
-                    _pending[path] = {"text": e["text"], "mode": e.get("mode"), "at": now, "wall": e.get("wall")}
+                    _drop_shadow(e)
+                    continue
+                kept = {"shadow": e["shadow"]} if e.get("shadow") else {"text": e["text"]}
+                _pending[path] = {**kept, "mode": e.get("mode"), "at": now, "wall": e.get("wall")}
             for key in doc.get("jobs") or []:
-                _jobs[key] = now
+                _jobs[key] = {"at": now, "rev": 0}
+        _save_journal()
         if _pending or _jobs:
             log.info("Library writes from the last run: %d files, %d file updates waiting", len(_pending), len(_jobs))
     except (OSError, ValueError, KeyError, TypeError):
         pass
+    _read_state()
     if not _started:
         _started = True
         threading.Thread(target=_loop, daemon=True, name="writeback").start()
@@ -81,6 +87,53 @@ def _newer_on_disk(path: str, wall: Optional[float]) -> bool:
         return wall is not None and os.path.getmtime(path) > wall + 2
     except OSError:
         return False
+
+
+def _same(path: str, e: dict) -> bool:
+    """Is a waiting write in its file already (a stop after writing it, before the journal said so)?"""
+    try:
+        with open(path, "rb") as fh:
+            now = fh.read()
+        if e.get("shadow"):
+            with open(e["shadow"], "rb") as fh:
+                return fh.read() == now
+        return e["text"].encode("utf-8") == now
+    except OSError:
+        return False
+
+
+def _state_file() -> str:
+    return os.path.join(os.path.dirname(_journal), "state.json") if _journal else ""
+
+
+def _read_state() -> None:
+    global _last_flush
+    try:
+        with open(_state_file(), encoding="utf-8") as fh:
+            _last_flush = float(json.load(fh)["last_flush"])
+    except (OSError, ValueError, KeyError, TypeError):
+        _last_flush = None
+
+
+def _all_written() -> None:
+    global _last_flush
+    _last_flush = time.time()
+    if _journal:
+        try:
+            _write_now(_state_file(), json.dumps({"last_flush": _last_flush}), 0o600)
+        except OSError:
+            pass
+
+
+def _failed(e: dict) -> None:
+    """Again later: after a minute, then twice as long each time."""
+    e["tries"] = e.get("tries", 0) + 1
+    e["due"] = time.monotonic() + min(RETRY_MOST_S, RETRY_S * 2 ** (e["tries"] - 1))
+
+
+def _full() -> bool:
+    """Is a batch together? What failed does not count: it has its own time."""
+    return sum(not e.get("tries") for e in [*_pending.values(), *_jobs.values()]) >= batch()
 
 
 def set_job_runner(fn: Callable[[str], None]) -> None:
@@ -160,7 +213,7 @@ def _bytes_now_or_soon(path: str, data: bytes, mode: Optional[int]) -> None:
     with _lock:
         old = _pending.get(path)
         _pending[path] = {"shadow": shadow, "mode": mode, "at": old["at"] if old else time.monotonic(), "wall": time.time()}
-        full = len(_pending) + len(_jobs) >= batch()
+        full = _full()
     _save_journal()
     if full:
         _wake.set()
@@ -235,7 +288,7 @@ def _text_now_or_soon(path: str, text: str, mode: Optional[int]) -> None:
     with _lock:
         old = _pending.get(path)
         _pending[path] = {"text": text, "mode": mode, "at": old["at"] if old else time.monotonic(), "wall": time.time()}
-        full = len(_pending) + len(_jobs) >= batch()
+        full = _full()
     _save_journal()
     if full:
         _wake.set()
@@ -336,8 +389,9 @@ def remove(path: str) -> None:
 def defer_job(key: str) -> None:
     """Queue a file update (rename and re-tag one track: `key` is its track id) for the next flush."""
     with _lock:
-        _jobs.setdefault(key, time.monotonic())
-        full = len(_pending) + len(_jobs) >= batch() or delay_s() <= 0
+        was = _jobs.get(key)
+        _jobs[key] = {"at": was["at"], "rev": was["rev"] + 1} if was else {"at": time.monotonic(), "rev": 0}
+        full = _full() or delay_s() <= 0
     _save_journal()
     if full:
         _wake.set()
@@ -345,8 +399,10 @@ def defer_job(key: str) -> None:
 
 def waiting() -> dict:
     with _lock:
-        ages = [e["at"] for e in _pending.values()] + list(_jobs.values())
+        ages = [e["at"] for e in [*_pending.values(), *_jobs.values()]]
         return {"files": len(_pending), "file_updates": len(_jobs),
+                "failed_files": sum(bool(e.get("tries")) for e in _pending.values()),
+                "failed_updates": sum(bool(e.get("tries")) for e in _jobs.values()), "last_flush": _last_flush,
                 "oldest_s": round(time.monotonic() - min(ages)) if ages else 0,
                 "delay_s": delay_s(), "batch": batch()}
 
@@ -370,24 +426,31 @@ def _awake_fire() -> None:
     _wake.set()
 
 
-def flush() -> int:
-    """Write everything waiting now: file updates first (they may rename), then the JSON files. Returns the count."""
+def flush(due_only: bool = False) -> int:
+    """Write everything waiting now: file updates first (they may rename), then the JSON files. What cannot be written
+    stays and is tried again; `due_only` leaves out what failed a moment ago. Returns the count."""
+    late = lambda e: due_only and e.get("due", 0) > time.monotonic()  # noqa: E731
     with _flush_lock:
         if folder.away():
             return 0  # all of it waits, in the journal too, until the music folder is back
         with _lock:
-            jobs = list(_jobs) if _job_runner else []  # no runner yet: they wait
+            jobs = {k: e["rev"] for k, e in _jobs.items() if not late(e)} if _job_runner else {}  # no runner yet: they wait
         done = 0
-        for key in jobs:
+        for key, rev in jobs.items():
             try:
                 _job_runner(key)
-            except Exception as e:  # one bad file must not hold back the rest
-                log.warning("Library file update for %s failed: %s", key, e)
+            except Exception as err:  # one bad file must not hold back the rest
+                log.warning("Library file update for %s failed, it is tried again: %s", key, err)
+                with _lock:
+                    if key in _jobs and _jobs[key]["rev"] == rev:
+                        _failed(_jobs[key])
+                continue
             with _lock:
-                _jobs.pop(key, None)
+                if key in _jobs and _jobs[key]["rev"] == rev:  # unless it was edited again meanwhile
+                    _jobs.pop(key)
             done += 1
         with _lock:
-            files = dict(_pending)
+            files = {p: e for p, e in _pending.items() if not late(e)}
         for path, e in files.items():
             try:
                 if e.get("shadow"):
@@ -396,7 +459,9 @@ def flush() -> int:
                 else:
                     _write_now(path, e["text"], e["mode"])
             except OSError as err:
-                log.warning("Could not write %s: %s", path, err)
+                log.warning("Could not write %s, it is tried again: %s", path, err)
+                with _lock:
+                    _failed(e)
                 continue
             with _lock:
                 if _pending.get(path) is e:  # unless it changed again meanwhile
@@ -404,6 +469,10 @@ def flush() -> int:
                     _drop_shadow(e)
             done += 1
         _save_journal()
+        with _lock:
+            left = any(e.get("tries") for e in [*_pending.values(), *_jobs.values()])
+        if done and not left:
+            _all_written()
         if done:
             log.info("Wrote %d waiting library changes", done)
         return done
@@ -415,11 +484,14 @@ def _loop() -> None:
         woke = _wake.is_set()
         _wake.clear()
         with _lock:
-            ages = [e["at"] for e in _pending.values()] + list(_jobs.values())
-        if not ages:
+            now, all_ = time.monotonic(), [*_pending.values(), *_jobs.values()]
+            ages = [e["at"] for e in all_ if not e.get("tries")]
+            again = any(e.get("tries") and e["due"] <= now for e in all_)
+            full = _full()
+        if not all_:
             continue
-        if woke or time.monotonic() - min(ages) >= delay_s() or len(ages) >= batch():
+        if again or full or (ages and (woke or now - min(ages) >= delay_s())):
             try:
-                flush()
+                flush(due_only=True)
             except Exception as e:
                 log.warning("Library write batch failed: %s", e)

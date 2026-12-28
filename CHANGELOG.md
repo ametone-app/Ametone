@@ -9,6 +9,10 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Fixed
+- After a sudden stop of the server, a playlist, Browse or share picture replaced meanwhile is no longer put back to an older one.
+- Edited details that could not be written into a music file (a busy or full disk) are tried again until they are, instead of once.
+
 ## [2026.12.38] - 2026-12-28
 
 ### Added

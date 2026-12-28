@@ -850,10 +850,13 @@ def sync_pending_file(track_id: str) -> None:
                                                    sc.get("source_url", ""))
         if tagged:
             sc.pop("file_pending")
-        sc["rel_path"], sc["filename"] = new_rel, new_filename
-        library_files.note(sc)
-        write_sidecar(track_id, sc)
-        db.upsert_from_sidecar(sc, f"{track_id}.json")
+        if tagged or new_rel != sc.get("rel_path"):
+            sc["rel_path"], sc["filename"] = new_rel, new_filename
+            library_files.note(sc)
+            write_sidecar(track_id, sc)
+            db.upsert_from_sidecar(sc, f"{track_id}.json")
+    if not tagged:
+        raise OSError("the details could not be written into the file")  # writeback tries again
     compact.kick()
 
 
