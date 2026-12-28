@@ -12,7 +12,11 @@ html[data-glass] #app-main :is(.bg-surface, .relative.bg-surface-opaque):not(.bg
   background: rgb(var(--glass-rgb) / var(--glass-page)); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25); backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
 }
 html[data-glass="tint"] #app-main :is(.bg-surface, .relative.bg-surface-opaque):not(.bg-surface .bg-surface, [data-pane], [data-pane] .bg-surface)::before { background: oklch(0.21 0.055 var(--glass-hue) / var(--glass-page)); }
-html[data-bending] #app-main :is(.bg-surface, .relative.bg-surface-opaque):not(.bg-surface .bg-surface, [data-pane], [data-pane] .bg-surface) { box-shadow: var(--edge-in), var(--edge-out); }
+html[data-bending] #app-main :is(.bg-surface, .relative.bg-surface-opaque):not(.bg-surface .bg-surface, [data-pane], [data-pane] .bg-surface) { box-shadow: var(--edge-out); }
+html[data-bending] #app-main :is(.bg-surface, .relative.bg-surface-opaque):not(.bg-surface .bg-surface, [data-pane], [data-pane] .bg-surface)::after {
+  content: ""; position: absolute; inset: -1px; z-index: 2; padding: 1px; border-radius: inherit; pointer-events: none; background: var(--edge-line);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
 html[data-glass] #app-main { overflow-x: clip; } /* the larger layers never make the page wider */
 
 /* A card in a card: a film of light. The chosen one is the accent's glass. */

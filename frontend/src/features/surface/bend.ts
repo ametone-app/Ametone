@@ -1,6 +1,8 @@
 // Clear glass, and Tinted on a computer: a rounded slab with a curved edge that bends what is behind it (Snell's law).
 // Only the rim bends, so each pane gets thin strips along it, each with an SVG filter of its size: a filter over the whole
 // pane took half the frames.
+import { dress, FLOATS, layerOf, refit, undress } from "./floats";
+
 const NS = "http://www.w3.org/2000/svg";
 const IOR = 1.5;
 const ease = (v: number) => v * v * (3 - 2 * v);
@@ -79,6 +81,7 @@ function shape(pane: HTMLElement) {
   const bar = pane.dataset.pane === "bar", r = bar ? 0 : Math.min(parseFloat(getComputedStyle(pane).borderTopLeftRadius) || 6, h / 2);
   const edge = bar ? 14 : Math.max(r, 6), t = Math.min(Math.ceil(edge * 1.35), Math.floor(h / 2)), k = Math.max(2, Math.ceil(devicePixelRatio));
   const low = { x: 0, y: h - t, w, h: t }, side = h - 2 * t;
+  const into = layerOf(pane);
   const strips: Strip[] = bar ? [low] : [{ x: 0, y: 0, w, h: t }, low, ...(side > 0 ? [{ x: 0, y: t, w: t, h: side }, { x: w - t, y: t, w: t, h: side }] : [])];
   defs ??= document.body.appendChild(make("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;pointer-events:none" }) as SVGSVGElement);
   for (const s of strips) {
@@ -93,14 +96,14 @@ function shape(pane: HTMLElement) {
     strip.dataset.rim = id;
     strip.ariaHidden = "true";
     strip.style.cssText = `left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;backdrop-filter:url(#${id})`;
-    pane.append(strip);
+    into.append(strip);
   }
   pane.dataset.bend = "";
   pane.dataset.bent = `${w}x${h}`;
 }
 
 function release(pane: HTMLElement) {
-  for (const s of pane.querySelectorAll<HTMLElement>(":scope > [data-rim]")) {
+  for (const s of layerOf(pane).querySelectorAll<HTMLElement>(":scope > [data-rim]")) {
     document.getElementById(s.dataset.rim!)?.remove();
     s.remove();
   }
@@ -113,13 +116,14 @@ export function bendPanes(): () => void {
   const panes = new Set<HTMLElement>(), due = new Set<HTMLElement>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const sizes = new ResizeObserver((all) => {
-    for (const e of all) due.add(e.target as HTMLElement);
+    for (const e of all) { refit(e.target as HTMLElement); due.add(e.target as HTMLElement); }
     clearTimeout(timer);
     timer = setTimeout(() => { due.forEach(shape); due.clear(); }, 60);
   });
   const look = () => {
     for (const p of panes) if (!p.isConnected) { sizes.unobserve(p); release(p); panes.delete(p); }
     for (const p of document.querySelectorAll<HTMLElement>('[data-pane]:not([data-pane="queue"])')) if (!panes.has(p)) { panes.add(p); sizes.observe(p); }
+    for (const p of document.querySelectorAll<HTMLElement>(FLOATS)) if (!panes.has(p)) { dress(p); panes.add(p); sizes.observe(p); }
   };
   const changes = new MutationObserver(look);
   changes.observe(document.body, { childList: true, subtree: true });
@@ -128,6 +132,6 @@ export function bendPanes(): () => void {
     changes.disconnect();
     sizes.disconnect();
     clearTimeout(timer);
-    panes.forEach(release);
+    panes.forEach((p) => { release(p); undress(p); });
   };
 }

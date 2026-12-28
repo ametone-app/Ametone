@@ -111,8 +111,9 @@ async function run(phone) {
     const lines = await p.evaluate(() => [...document.querySelectorAll("[data-pane], main .bg-secondary, main [data-active]")].filter((e) => e.checkVisibility()).filter((e) => { const c = getComputedStyle(e), border = parseFloat(c.borderBottomWidth) > 0 && !/, 0\)$|\/ 0\)$|transparent/.test(c.borderBottomColor), ring = /inset [^,]*0px 0px 0px 1px|0px 0px 0px 1px[^,]*inset/.test(c.boxShadow); return border + ring > 1; }).map((e) => e.dataset.pane ?? e.className.slice(0, 40)));
     check(!lines.length, `${tag}: one line around every surface ${lines.join(", ")}`);
     if (at.bent) {
-      const soft = await p.evaluate(() => [...document.querySelectorAll("[data-pane]")].filter((e) => { const c = getComputedStyle(e), a = getComputedStyle(e, "::after"); return !/inset/.test(a.boxShadow) || parseFloat(a.top) !== 0 || !/, 0\)$|\/ 0\)$|transparent/.test(c.borderRightColor); }).map((e) => e.dataset.pane));
-      check(!soft.length, `${tag}: every pane ends in a soft edge inside itself, no line ${soft.join(", ")}`);
+      const wrong = await p.evaluate(() => [...document.querySelectorAll('[data-pane]:not([data-pane="bar"], [data-pane="queue"])')].filter((e) => { const c = getComputedStyle(e), a = getComputedStyle(e, "::after"); return a.boxShadow !== "none" || !/135deg/.test(a.backgroundImage) || parseFloat(a.top) !== -parseFloat(c.borderTopWidth) || !/, 0\)$|\/ 0\)$|transparent/.test(c.borderRightColor); }).map((e) => e.dataset.pane));
+      check(!wrong.length, `${tag}: a pane ends in one line on its outer edge, lit from a corner ${wrong.join(", ")}`);
+      check(await p.evaluate(() => [...document.querySelectorAll(".island-light")].every((e) => /, 0\)$|\/ 0\)$|transparent/.test(getComputedStyle(e).borderTopColor))), `${tag}: the island's light draws no line of its own`);
     }
     // The cards: the list header's tint and blur, and everything on them reads.
     const tint = await p.evaluate(() => getComputedStyle(document.querySelector("[data-pane=header]"), "::before").backgroundColor);
@@ -255,7 +256,43 @@ async function layers() {
   }
   await t.ctx.close();
 }
+// Menus, sheets and windows have the panes' glass on a layer of their own, which stays while they scroll, and one line.
+async function floats(phone) {
+  const t = await open(phone), name = phone ? "phone" : "computer";
+  for (const surface of phone ? ["clear"] : ["clear", "tint"]) {
+    await t.p.evaluate((surface) => localStorage.setItem("ametone.surface", JSON.stringify({ surface, dark: 0 })), surface);
+    await go(t.p);
+    const read = () => t.p.evaluate(() => [...document.querySelectorAll('[role=menu], [role=dialog]')].filter((e) => e.checkVisibility()).map((e) => {
+      const l = e.querySelector("[data-float-glass]"), a = e.getBoundingClientRect(), b = l?.getBoundingClientRect(), s = getComputedStyle(e);
+      return { fits: !!b && [b.x - a.x, b.y - a.y, b.width - a.width, b.height - a.height].every((v) => Math.abs(v) < 1), lines: [parseFloat(s.borderTopWidth) > 0, s.boxShadow.includes("inset"), !!l && getComputedStyle(l, "::after").backgroundImage !== "none"].filter(Boolean).length,
+        blur: l && getComputedStyle(l, "::before").backdropFilter.match(/blur\(([^)]+)\)/)?.[1], own: s.backdropFilter, ground: s.backgroundColor, strips: l?.querySelectorAll("[data-rim]").length };
+    }));
+    const want = surface === "clear" ? "1px" : "5px", good = (all) => all.length > 0 && all.every((q) => q.fits && q.lines === 1 && q.blur === want && q.own === "none" && q.ground === "rgba(0, 0, 0, 0)" && q.strips === 4);
+    await t.p.locator("main [role=list] button[aria-haspopup]").nth(1).click();
+    await sleep(700);
+    let got = await read();
+    check(good(got), `${name}, ${surface}: the track menu is the panes' glass with one line`, JSON.stringify(got));
+    await t.p.getByText("Share", { exact: true }).last().click();
+    await sleep(700);
+    const size = t.p.viewportSize();
+    await t.p.setViewportSize({ width: size.width, height: 300 });
+    await sleep(300);
+    const moved = await t.p.evaluate(() => { const e = [...document.querySelectorAll("[role=dialog]")].find((x) => x.checkVisibility()); const s = [e, ...e.querySelectorAll("*")].find((x) => x.scrollHeight > x.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(x).overflowY)); if (s) s.scrollTop = 80; return s?.scrollTop ?? 0; });
+    await sleep(300);
+    got = await read();
+    check(moved > 0 && good(got), `${name}, ${surface}: a window's glass stays while it scrolls (${moved} px)`, JSON.stringify(got));
+    await t.p.setViewportSize(size);
+    await t.p.keyboard.press("Escape");
+    await sleep(500);
+    await t.p.goto(`${srv.base}/#/settings`);
+    await t.p.getByRole("radiogroup", { name: "Surfaces" }).locator("label", { hasText: "Frosted" }).click();
+    await sleep(400);
+    check(await t.p.evaluate(() => !document.querySelector("[data-float], [data-float-glass], [data-rim]")), `${name}, ${surface}: Frosted takes it all away`);
+  }
+  await t.ctx.close();
+}
 await Promise.all([run(false), run(true)]);
+await Promise.all([floats(false), floats(true)]);
 await layers();
 await tinted();
 await others();

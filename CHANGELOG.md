@@ -30,6 +30,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Import says what happens with one file and with several, by the names of the choices: Add, Review, Review Later.
 - The button under the stories in Stats is called More Stories.
 - Surfaces: Clear, the glass that bends what is behind it, can be chosen on phones too.
+- Surfaces, Clear and Tinted where light bends: the edge is one fine line lit from a corner, in place of a white glow, and no surface shows two lines. Menus, sheets, windows and the search field have the same glass as the player.
 
 ### Fixed
 - After a sudden stop of the server, a playlist, Browse or share picture replaced meanwhile is no longer put back to an older one.

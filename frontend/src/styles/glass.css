@@ -30,13 +30,24 @@ html[data-glass] [data-pane] > div > [aria-hidden].-z-10, html[data-glass] [data
 /* Bent: thin strips along the rim (bend.ts) bend the glass under them. One filter over the whole pane halves the speed. */
 html[data-bending] [data-rim] { position: absolute; z-index: -1; pointer-events: none; }
 
-/* Clear and Tinted on computers end in a soft edge, no line: a faint glow just inside and a shadow around it. */
-html[data-bending] { --glass-line: transparent; --edge-in: inset 0 0 1px rgb(255 255 255 / 0.2), inset 0 0 16px rgb(255 255 255 / 0.09); --edge-out: 0 6px 22px -4px rgb(0 0 0 / 0.5); }
-html[data-bending] [data-pane]:not([data-pane="bar"]) { box-shadow: var(--edge-out); }
-html[data-bending] [data-pane]::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: var(--edge-in); pointer-events: none; }
-html[data-bending] [data-pane="bar"]::after { box-shadow: inset 0 -1px 1px rgb(255 255 255 / 0.07), inset 0 -14px 14px -14px rgb(255 255 255 / 0.12); }
-html[data-bending] body :is([role="menu"], [data-slot="select-content"], .backdrop-blur-ui.bg-surface-elevated:not([data-player]), .rounded-full.bg-surface-opaque.shadow-elevated) { box-shadow: var(--edge-in), var(--edge-out); }
-html[data-bending] #app-main input[type="search"] { box-shadow: var(--edge-in); }
+/* Where light bends, a surface ends in one line on its outer edge, bright at two corners, and a shadow around it. */
+html[data-bending] {
+  --glass-line: transparent; --edge-out: 0 6px 22px -4px rgb(0 0 0 / 0.5);
+  --edge-line: linear-gradient(135deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.05) 32%, rgb(255 255 255 / 0.05) 68%, rgb(255 255 255 / 0.45));
+}
+html[data-bending] :is([data-pane]:not([data-pane="bar"]), [data-float]) { box-shadow: var(--edge-out); }
+html[data-bending] :is([data-pane]:not([data-pane="bar"]), [data-float-glass], .going:is([data-open], [data-named], [data-message]), #app-main :has(> input[type="search"]))::after {
+  content: ""; position: absolute; inset: var(--edge-at, 0); z-index: 2; padding: 1px; border-radius: inherit; pointer-events: none; background: var(--edge-line);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* A pane's line lies on its invisible border, also where the pane cuts its content. */
+html[data-bending] [data-pane]:not([data-pane="bar"], [data-pane="queue"])::after { --edge-at: -1px; }
+html[data-bending] :is([data-pane="header"], [data-pane="player"]) { overflow: clip; overflow-clip-margin: border-box; }
+html[data-bending] [data-pane="bar"]::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.1); }
+html[data-bending] .island-light { border-color: transparent; } /* the glow stays, the line is the glass's */
+html[data-bending] #app-main :has(> input[type="search"]) { border-radius: var(--radius-ui); }
+html[data-bending] #app-main :has(> input[type="search"]:focus-visible)::after { display: none; } /* the focus ring is its line */
+html[data-bending] body .rounded-full.bg-surface-opaque.shadow-elevated { border-color: rgb(255 255 255 / 0.2); box-shadow: var(--edge-out); }
 
 /* Menus, popovers, lists, sheets and toasts of the library, and the open capsule. */
 html[data-glass] body :is(.backdrop-blur-ui.bg-surface-elevated:not([data-player]), [role="menu"], [role="listbox"].backdrop-blur-ui, [data-slot="select-content"], .going:is([data-open], [data-named], [data-message])) {
@@ -45,11 +56,22 @@ html[data-glass] body :is(.backdrop-blur-ui.bg-surface-elevated:not([data-player
 }
 html[data-glass="tint"] body :is(.backdrop-blur-ui.bg-surface-elevated:not([data-player]), [role="menu"], [role="listbox"].backdrop-blur-ui, [data-slot="select-content"], .going:is([data-open], [data-named], [data-message])) { background: oklch(0.21 0.045 var(--glass-hue) / max(var(--glass-over), 0.8)); }
 
+/* Where light bends they have the glass of the panes, on a layer that stays while the part scrolls (surface/floats.ts). */
+html[data-bending] body [data-float] { isolation: isolate; background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-bending] [data-float-hold] { position: sticky; z-index: -1; height: 0; flex: none; pointer-events: none; }
+html[data-bending] [data-float-glass] { position: absolute; z-index: -1; overflow: clip; pointer-events: none; }
+html[data-bending] [data-float-glass]::before {
+  content: ""; position: absolute; z-index: -1; inset: -43px; clip-path: inset(43px round var(--pane-r)); background: rgb(var(--glass-rgb) / var(--glass-over));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25); backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
+}
+html[data-bending][data-glass="tint"] [data-float-glass]::before { background: oklch(0.21 0.055 var(--glass-hue) / var(--glass-over)); }
+html[data-bending] body .going:is([data-open], [data-named], [data-message]) { background: rgb(var(--glass-rgb) / var(--glass-over)); box-shadow: var(--edge-out); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25) !important; backdrop-filter: blur(var(--glass-blur)) saturate(1.25) !important; }
+
 /* The search field on the page: darker than a pane, its hint lighter. Blurred on computers, on phones only tinted. */
 html[data-glass] #app-main input[type="search"] { background: rgb(14 17 26 / max(var(--glass-page), 0.62)); border-color: var(--glass-line); }
 html[data-glass="tint"] #app-main input[type="search"] { background: oklch(0.26 0.068 var(--glass-hue) / max(var(--glass-page), 0.62)); }
 html[data-glass] #app-main input[type="search"]::placeholder { color: oklch(0.84 0.02 257); }
-@media (pointer: fine) { html[data-glass] #app-main input[type="search"] { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); } }
+@media (pointer: fine) { html[data-glass] #app-main input[type="search"] { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); } html[data-bending] #app-main input[type="search"] { -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); } }
 
 /* The selected row: the same glass in the accent colour, with the accent's line alone. */
 html[data-glass] #app-main [data-active] { background: color-mix(in oklab, var(--color-primary) 26%, rgb(12 14 22 / max(var(--glass-page), 0.7))); --color-muted: var(--glass-muted); text-shadow: none; box-shadow: none; }
