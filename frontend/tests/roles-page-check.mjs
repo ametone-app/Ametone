@@ -101,13 +101,8 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
 
 // Without a library.
 {
-  const { page, close } = await signedIn(bare, "lisa", { width: 1280, height: 860 });
-  check(same(await tabs(page), ["Study", "Settings"]), `no library, listener: only Study and Settings (${await tabs(page)})`);
-  await page.evaluate(() => { location.hash = "#/import"; });
-  check(await page.getByText("This server has no music library to listen to.").isVisible(), "no library, listener: one sentence instead of an empty page");
-  const got = await sections(page);
-  check(!got.includes("plugins"), `no library, listener: no Plugins (${got})`);
-  await close();
+  const login = await fetch(`${bare.base}/auth/login`, { method: "POST", headers: { "content-type": "application/json", referer: `${bare.base}/` }, body: JSON.stringify({ name: "lisa", password: "password-lisa" }) });
+  check(!login.ok, `no library: no Listener can be added (${login.status})`);
   const e = await signedIn(bare, "eddie", { width: 1280, height: 860 });
   check(same(await tabs(e.page), ["Import", "Study", "Settings"]), "no library, editor: Import");
   await e.close();
