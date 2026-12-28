@@ -36,13 +36,19 @@ export function FindSetting({ page, sections, onSection }: Props) {
     setFound(findSettings(page.current, sections, t));
     setRoom(Math.max(160, (visualViewport?.height ?? innerHeight) - wrap.current.getBoundingClientRect().bottom - 16));
   };
-  // Looked up anew when the setup changes (another role, a server that answered).
-  const setup = sections.map((s) => s.id).join();
+  // Looked up anew when the page changes under the open list: rows still loading, another role, another setup.
   useEffect(() => {
-    const t = setTimeout(() => { if (page.current && text.trim()) setFound(findSettings(page.current, sections, text)); });
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setup]);
+    const el = page.current;
+    if (!shown || !el) return;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const seen = new MutationObserver((all) => {
+      if (all.every((m) => wrap.current?.contains(m.target))) return;
+      clearTimeout(t);
+      t = setTimeout(() => setFound(findSettings(el, sections, text)), 50);
+    });
+    seen.observe(el, { childList: true, subtree: true });
+    return () => { clearTimeout(t); seen.disconnect(); };
+  }, [shown, text, page, sections]);
   useEffect(() => { list.current?.children[at]?.scrollIntoView({ block: "nearest" }); }, [at]);
   // Once the list is gone: closing it takes a step out of the history, which must not move the page back.
   useEffect(() => {
