@@ -9,6 +9,9 @@ export const libraryKey = ["library"] as const;
 export const playlistsKey = ["playlists"] as const;
 export const playlistKey = (id: string) => ["playlists", id] as const;
 
+/** A list that was loaded once stays on screen when asking for it again fails (LIB-83). */
+const shownStatus = (q: { status: "pending" | "error" | "success"; data?: unknown }) => (q.data === undefined ? q.status : "success");
+
 /** The one `GET /library` payload; unresolved stubs stay out of the resolved list. */
 export function useLibrary() {
   // Each load asks only for what changed since the list held here, so loading on every mount is cheap.
@@ -28,7 +31,7 @@ export function useLibrary() {
     for (const it of all ?? []) (it.unresolved ? unresolved : items).push(it);
     return { items, unresolved };
   }, [all]);
-  return { ...split, status: query.status, error: query.error, refetch: query.refetch };
+  return { ...split, status: shownStatus(query), error: query.error, refetch: query.refetch };
 }
 
 const NONE: PlaylistSummary[] = [];
@@ -37,7 +40,7 @@ export function usePlaylists() {
   const playlists = query.data?.items ?? NONE;
   // The ones tracks can be added to. One list for as long as nothing changes: rows compare it (TrackRow's memo).
   const manual = useMemo(() => playlists.filter((p) => p.kind !== "dynamic"), [playlists]);
-  return { playlists, manual, status: query.status };
+  return { playlists, manual, status: shownStatus(query) };
 }
 
 export function usePlaylistDetail(id: string | null) {
@@ -49,6 +52,9 @@ export function usePlaylistDetail(id: string | null) {
     retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 3, // gone is gone: no retries
   });
 }
+
+/** "gone": the server has no such playlist; "error": it could not be asked, and nothing is held here. */
+export const playlistStatusOf = (q: ReturnType<typeof usePlaylistDetail>) => (q.error instanceof ApiError && q.error.status === 404 ? "gone" as const : shownStatus(q));
 
 /** What the playlists list already says of one playlist: its name, picture, count and rules. */
 export function usePlaylistSummary(id: string | null) {

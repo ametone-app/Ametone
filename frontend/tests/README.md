@@ -29,6 +29,8 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `player-away-check.mjs`: PLY-44 and PLY-45, two devices on one server that is stopped, restarted, cut off or silent: every control works, one press goes on at the position on screen, the last press wins. `RELAY=1`: the second device is the desktop app's backend on that server. Own backends. About 3 minutes, Chromium, `BROWSER=firefox`.
 - `media-play-check.mjs`: PLY-45 and PLY-59, Play on the headphones, a computer that leaves Standalone, and what both devices show after a hand-over.
 - `remote-control-check.mjs`: PLY-59, a phone controls a Standalone device: connecting, every control, restart, every way it ends.
+- `press-at-once-check.mjs`: PLY-52, presses on tracks and player buttons with the server 150 ms away: on screen at once, the sound from the beginning, never two devices for long, both pressed at once. Own backend, Chromium.
+- `list-stays-check.mjs`: LIB-83, lists stay on screen while the server does not answer; a playlist that is gone and one that could not be asked for. Own backend, Chromium.
 - `press-speed-check.mjs [computer|phone]`: VIS-51, the main presses of every screen timed with 1500 made-up tracks (`ONLY=<words>` for some, `SKIP_LIMIT=1` only prints). Nothing else may run beside it. Own backend, ffmpeg, Chromium.
 - `long-list-check.mjs`: VIS-51, a list of 1500 of which only the rows near the screen are drawn: length, jumps, coming back, ranges, Select All, search. Own backend, ffmpeg, Chromium.
 - `performance-check.mjs <demo url>`: SET-51, what Performance Mode turns off, greys and brings back.

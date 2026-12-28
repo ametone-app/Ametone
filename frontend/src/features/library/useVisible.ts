@@ -5,7 +5,7 @@ import { useStoredIds } from "@/features/offline/useStoredIds";
 import { useStatsList } from "@/features/stats/statsList";
 import { useListUi } from "@/stores/libraryUi";
 import { useListSort } from "@/stores/listSorts";
-import { usePlaylistDetail, usePlaylistSummary } from "./data";
+import { playlistStatusOf, usePlaylistDetail, usePlaylistSummary } from "./data";
 import { applyFilters, applySort, DEFAULT_SORT, dynamicTracks, PLAYLIST_ORDER } from "./filter";
 import type { ListSource } from "./route";
 import { trackKey } from "@/util/trackKey";
@@ -19,7 +19,8 @@ export interface Visible {
   sourceCount: number;
   playlist: PlaylistDetail | undefined;
   /** Pending while a playlist's tracks are on their way; `playlist` may already say its name and rules. */
-  playlistStatus: "pending" | "error" | "success" | "idle";
+  playlistStatus: "pending" | "error" | "gone" | "success" | "idle";
+  playlistQuery: Pick<ReturnType<typeof usePlaylistDetail>, "error" | "refetch">;
   /** Effective sort field after defaults and the manual-order pseudo field. */
   sortField: string;
   /** Manual playlist shown in its stored order: rows can be dragged. */
@@ -96,7 +97,8 @@ export function useVisible(source: ListSource, items: LibraryItem[], opts?: { or
     sourceCount: sourceItems.length,
     playlist,
     // A dynamic playlist's rules are all it needs: the page finds its tracks.
-    playlistStatus: pid === null ? "idle" : detail.status === "pending" && playlist?.kind === "dynamic" ? "success" : detail.status,
+    playlistStatus: pid === null ? "idle" : detail.status === "pending" && playlist?.kind === "dynamic" ? "success" : playlistStatusOf(detail),
+    playlistQuery: detail,
     sortField,
     manualOrder: manual === true && sortField === PLAYLIST_ORDER,
     narrowed: ui.search !== "" || ui.filters.length > 0 || favOnly || offlineOnly || phoneFilter || missingOnly,

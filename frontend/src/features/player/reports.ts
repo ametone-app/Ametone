@@ -5,7 +5,7 @@ import { sendReport } from "@/api/server";
 import { usePlayer } from "@/stores/playerStore";
 import { controlling } from "./controlState";
 import { audioPosition, getAudio, onAudio } from "./engine";
-import { claimAgain, handoverBusy, takeOver } from "./handover";
+import { claimAgain, handoverBusy, onReleased, takeOver } from "./handover";
 import { me, onAsk, onRejoin, onState, onUnowned, sharedPlaying, useShared } from "./shared";
 import { forgetSentList, snapshot } from "./snapshot";
 
@@ -42,6 +42,7 @@ export function startReports() {
     if (!sharedPlaying(s) || !sessionHolds(take)) take();
   });
   onUnowned((s) => void claimAgain(s));
+  onReleased(() => reportSoon(0));
   onRejoin(() => {
     if (!usePlayer.getState().track) return;
     forgetSentList();

@@ -4,8 +4,8 @@ import { postShared, type LibraryItem, type SharedState } from "@/api";
 import { sessionHolds } from "@/app/sessionGate";
 import { toastError } from "@/app/toast";
 import { usePlayer, usePlayerTime } from "@/stores/playerStore";
-import { borrowed, dropLoad, getAudio, loadTrack, playLoaded, soundsHere } from "./engine";
-import { fadeTo } from "./fade";
+import { borrowed, audioPosition, dropLoad, getAudio, loadNumber, loadTrack, playLoaded, soundsHere } from "./engine";
+import { audibleIntent, fadeTo } from "./fade";
 import { controlling } from "./controlState";
 import { forgetControlled } from "./controlling";
 import { lapseModes } from "./modes";
@@ -20,15 +20,23 @@ const START_MS = 8000;
 /** The server says within this time whether the player may be taken; else the track plays here at once. */
 const TAKE_MS = 300;
 let busy = false;
-/** Controls pressed while a takeover runs: done here once it succeeds (a pause right after play must not be lost). */
-let queued: [() => void, boolean?][] = [];
 /** This device plays already, and the server is still being asked. */
 let ahead = false;
+/** The sound waits for the server's answer. */
+let hushed = false;
+/** Where the track started by the last press begins; null: the shared track goes on. */
+let from: number | null = null;
+/** After the last press it should sound here. */
+let wanted = false;
+/** Something was pressed while a takeover ran: the server hears of it afterwards. */
+let more = false;
+const releasedHandlers: (() => void)[] = [];
+export const onReleased = (fn: () => void) => releasedHandlers.push(fn);
 
-/** A takeover is running (its result decides whether controls act here). */
-export const handoverBusy = () => busy;
+/** A takeover is running: the shared track is loaded here already, and controls act on it. */
+export const handoverBusy = () => busy || ahead;
 
-/** Run a player control here: directly when this device plays or the server is away, else after a handover.
+/** Run a player control here: at once; while another device has the player it is taken over behind it.
  *  `resume`: whether the sound should run after the control (default: as it was on the other device). `there`: what is done
  *  instead while this device controls another one. */
 export function control(action: () => void, resume?: boolean, there?: () => void) {
@@ -38,10 +46,9 @@ export function control(action: () => void, resume?: boolean, there?: () => void
   lapseModes();
   if (resume) notePress();
   if (busy) {
-    queued.push([action, resume]);
-    return;
-  }
-  if (needsTakeover() && !ahead) void takeOver(action, resume);
+    more = true;
+    act(action, resume);
+  } else if (needsTakeover() && !ahead) void takeOver(action, resume);
   else runHere(action, resume);
 }
 
@@ -56,21 +63,32 @@ function runHere(action: () => void, resume = false) {
   if (track && !soundsHere()) playLoaded();
 }
 
-/** The takeover is over: what was pressed meanwhile. */
-function release() {
-  busy = false;
-  const later = queued;
-  queued = [];
-  later.forEach(([fn, resume]) => control(fn, resume));
+const intent = () => soundsHere() && (getAudio().paused || audibleIntent(getAudio()));
+
+/** A control while a takeover runs: at once, silent as long as the sound waits. */
+function act(action: () => void, play = false) {
+  const load = loadNumber();
+  action();
+  if (play && !soundsHere()) playLoaded();
+  if (loadNumber() !== load) from = audioPosition();
+  wanted = intent();
+  if (hushed) getAudio().volume = 0;
 }
 
-function once(el: HTMLAudioElement, ev: string, ms: number): Promise<boolean> {
-  return new Promise((resolve) => {
-    const done = (ok: boolean) => { el.removeEventListener(ev, on); clearTimeout(t); resolve(ok); };
-    const on = () => done(true);
-    const t = setTimeout(() => done(false), ms);
-    el.addEventListener(ev, on);
-  });
+/** The sound, with the server's answer: a track started by a press from where it begins, whatever ran silently meanwhile. */
+function unhush() {
+  const el = getAudio();
+  hushed = false;
+  if (!wanted) return void (el.paused && (el.volume = 1)); // paused meanwhile: its fade sets the volume back
+  if (from !== null && el.currentTime > from + 0.05) el.currentTime = from;
+  void fadeTo(el, 1, 150);
+}
+
+/** The takeover is over: what was pressed meanwhile is told to the server. */
+function release() {
+  busy = hushed = false;
+  if (more) releasedHandlers.forEach((fn) => fn());
+  more = false;
 }
 
 const loaded = (el: HTMLAudioElement) => !!el.getAttribute("src") && !el.error && el.readyState >= 1;
@@ -108,51 +126,51 @@ async function askFor(s: SharedState) {
   return postShared("take", { device: me, version: r.state.version });
 }
 
+/** The press is done here at once, silent: the track, its list and its place are on screen before the server has answered.
+ *  The sound follows with the answer, or without one after TAKE_MS. */
 export async function takeOver(action: () => void, resume?: boolean) {
   const s = useShared.getState().state;
   if (busy || ahead || !s) return;
   busy = true;
   notePress();
-  const el = getAudio();
+  const asked = askFor(s), play = resume ?? sharedPlaying(s);
+  const { track, history, historyPos } = usePlayer.getState();
+  setTaking(true);
+  freeze();
+  if (track && (s.active || borrowed() || !loaded(getAudio()))) loadTrack(track, { autoplay: false, startAt: placeOf(track, s) });
+  from = null;
+  hushed = true;
+  act(action, play);
+  usePlayer.getState().patch({ playing: wanted });
   try {
-    const asked = askFor(s);
     const r = await Promise.race([asked, new Promise<null>((go) => setTimeout(() => go(null), TAKE_MS))]);
-    if (!r) return void playAhead(s, action, resume, asked);
+    if (!r) {
+      unhush();
+      return void goAhead(asked);
+    }
+    if (!r.ok && r.state) {
+      // Someone else was faster: this player shows that.
+      quiet();
+      usePlayer.getState().patch({ history, historyPos });
+      setTaking(false);
+      return void (await onState(r.state));
+    }
     if (!r.ok) {
-      if (r.state) {
-        queued = [];
-        return void (await onState(r.state)); // someone else was faster: this player now shows that
-      }
-      drop();
-      runHere(action, resume);
+      drop(); // the server is away
+      unhush();
       return;
     }
     noteState(r.state);
-    setTaking(true);
-    const wantPlay = resume ?? sharedPlaying(s);
-    const track = usePlayer.getState().track;
-    if (track && (s.active || borrowed() || !loaded(el))) {
-      loadTrack(track, { autoplay: false, startAt: placeOf(track, s) });
-      await once(el, "loadedmetadata", START_MS);
-    }
-    el.volume = 0;
-    action();
-    if (wantPlay && el.paused) void el.play().catch(() => {});
-    const playing = !el.paused && (el.readyState >= 3 || (await once(el, "playing", START_MS)));
-    if (wantPlay && !playing) throw new Error("no sound");
-    void fadeTo(el, 1, 150);
+    if (!(await sounding()) && wanted) throw new Error("no sound");
+    unhush();
     const done = await postShared("started", { device: me, ...snapshot(true) });
     if (!done.ok && done.state) throw new Error("too late");
     setTaking(false);
     if (done.state) await onState(done.state); // active now, without waiting for the event stream
     else drop(); // the server went away meanwhile: the music plays here, and it hears of it when it is back
-    // Until now the player mirrored the other device's play state; from here it shows its own audio's.
-    usePlayer.getState().patch({ playing: !el.paused, loading: false });
+    usePlayer.getState().patch({ playing: intent(), loading: false });
   } catch {
-    queued = [];
-    dropLoad();
-    el.pause();
-    el.volume = 1;
+    quiet();
     void postShared("cancel", { device: me });
     useShared.setState({ failed: true });
     toastError("Could not play here");
@@ -162,23 +180,32 @@ export async function takeOver(action: () => void, resume?: boolean) {
   }
 }
 
+/** Nothing plays here after all. */
+function quiet() {
+  const el = getAudio();
+  more = false;
+  dropLoad();
+  el.pause();
+  el.volume = 1;
+  usePlayer.getState().patch({ playing: false, loading: false });
+}
+
+/** The track asked to play has sound to give; false when the browser refuses it or it does not come in time. */
+async function sounding(): Promise<boolean> {
+  const until = Date.now() + START_MS;
+  while (soundsHere() && getAudio().readyState < 3 && Date.now() < until) await new Promise((go) => setTimeout(go, 20));
+  return soundsHere() && getAudio().readyState >= 3;
+}
+
 /** The server takes its time: the track plays here now, and the player is taken over once it answers. Without an answer
  *  it hears of it when it is back, and the last Play pressed wins. */
-async function playAhead(s: SharedState, action: () => void, resume: boolean | undefined, asked: ReturnType<typeof askFor>) {
-  const { track } = usePlayer.getState(), want = resume ?? sharedPlaying(s);
+async function goAhead(asked: ReturnType<typeof askFor>) {
   ahead = true;
-  setTaking(true);
-  if (track && (s.active || borrowed() || !loaded(getAudio()))) loadTrack(track, { autoplay: false, startAt: placeOf(track, s) });
-  action();
-  if (want && !soundsHere()) playLoaded();
   const r = await asked;
-  let last = r.state, claim = false;
+  let last = r.state, claim = !r.ok;
   if (r.ok) {
-    const until = Date.now() + START_MS;
-    while (soundsHere() && getAudio().readyState < 3 && Date.now() < until) await new Promise((go) => setTimeout(go, 50));
-    if (want && soundsHere() && getAudio().readyState < 3) {
-      dropLoad();
-      getAudio().pause();
+    if (!(await sounding()) && wanted && soundsHere()) {
+      quiet();
       last = (await postShared("cancel", { device: me })).state;
       toastError("Could not play here");
     } else {
@@ -186,7 +213,7 @@ async function playAhead(s: SharedState, action: () => void, resume: boolean | u
       last = done.state;
       claim = !done.ok;
     }
-  } else claim = true;
+  }
   ahead = false;
   setTaking(false);
   if (!last) drop();

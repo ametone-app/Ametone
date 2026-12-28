@@ -91,7 +91,19 @@ function show(p: Press) {
   else if (p.do === "repeat") patch({ repeat: p.repeat });
   else if (p.do === "shuffle") patch({ shuffle: p.on });
   else if (p.do === "sleep") patch({ sleep: p.sleep, sleepEndsAt: typeof p.sleep === "number" ? Date.now() + p.sleep * 60_000 : null });
-  else if (p.do === "step") patch({ loading: true });
+  else if (p.do === "step") patch({ loading: true, ...(p.delta > 0 ? following() : {}) });
+  else if (p.do === "playQueued") patch({ loading: true, ...shownAt(usePlayer.getState().queue[p.index]?.track) });
+}
+
+/** What Next will play there, when it is known here: the queue, then the rest of the order. */
+function following(): Partial<PlayerState> {
+  const { queue, list, order, pos } = usePlayer.getState();
+  return shownAt(queue[0]?.track ?? list[order[pos + 1] ?? -1]);
+}
+function shownAt(track?: LibraryItem): Partial<PlayerState> {
+  if (!track) return {};
+  usePlayerTime.setState({ currentTime: 0, duration: track.duration || 0 });
+  return { track, playing: true };
 }
 
 /** Play a list there, without the tracks that are only on this device. */

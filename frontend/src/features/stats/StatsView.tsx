@@ -28,7 +28,7 @@ export function StatsView() {
     placeholderData: (prev) => prev,
   });
   const { items } = useLibrary();
-  if (isError) return <p className="text-sm text-muted">Stats are not available. Restart the server after updating.</p>;
+  if (isError && !data) return <p className="text-sm text-muted">Stats are not available. Restart the server after updating.</p>;
   if (isPending || !data) return <Skeleton shape="rect" height="20rem" />;
   const l = data.listening;
   const playable = items.filter((it) => !it.unresolved);

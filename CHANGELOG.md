@@ -15,6 +15,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 ### Changed
 - For the server's safety, a request nobody gave a role is now an admin's only, instead of everybody's.
 - The first visit, and the first one after an update, loads three times less over the network: on a mobile connection of 10 Mbit/s the Library showed after 0.8 s instead of 1.8 s.
+- A press on a track or a player button shows at once, also while another device plays, however far the server is: under 0.1 s instead of 0.3 to 0.7 s with a server 150 ms away. The sound follows as soon as the server agrees.
 
 ### Fixed
 - After a sudden stop of the server, a playlist, Browse or share picture replaced meanwhile is no longer put back to an older one.
@@ -23,6 +24,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Study's timer stood still at 25:00 when the app was opened without a network. It now runs, also after an update, and the app opens offline after the very first visit.
 - Presses answer at once with a large library. With 1500 tracks on a computer, opening the groups in Browse took 1.5 s and starting to select 1.3 s; both now take under 0.1 s. Changing lists, the tabs, search, menus and hearts are several times faster too, on phones as well.
 - A new order in a very long playlist or Shared list is saved much faster (10,000 tracks: 0.1 s instead of 4 s).
+- Pause pressed right after taking the music over from another device could be lost.
+- A list on screen was replaced by "Could not load the library" when the server did not answer for a moment, and a playlist was then called deleted. The list now stays.
 
 ## [2026.12.38] - 2026-12-28
 

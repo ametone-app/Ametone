@@ -136,6 +136,7 @@ export function serveDir(dir) {
 export async function faultyProxy(base) {
   const to = new URL(base), net = { fault: () => 0, mute: false, hold: false, held: [] };
   const srv = http.createServer((q, r) => {
+    if (net.delay && !q.waited) { q.waited = true; return setTimeout(() => srv.emit("request", q, r), net.delay); } // a server further away
     const h = net.fault(new URL(q.url, "http://x"), q.method);
     if (h === "cut") return q.socket.destroy();
     if (h === "silent") return;

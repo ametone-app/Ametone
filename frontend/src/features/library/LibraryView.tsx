@@ -61,23 +61,24 @@ function SourceList({ source, data, manual }: ListProps) {
   }, [playlistId]);
   const label =
     source.type === "all" ? "Browse" : source.type === "favorites" ? "Favorites" : source.type === "offline" ? "Kept Offline" : source.type === "stats" ? "From Your Stats" : source.type === "folder" ? (folders.find((f) => f.key === source.id)?.name ?? "Folder") : (v.playlist?.name ?? "Playlist");
-  const gone = source.type === "playlist" && v.playlistStatus === "error";
+  const gone = source.type === "playlist" && v.playlistStatus === "gone";
   useEffect(() => {
     // The Library opened on a playlist that is not there (deleted, or from another library at this address).
     if (gone && playlistId && useStartView.getState().view === `playlist:${playlistId}`) setStartView("all");
   }, [gone, playlistId]);
 
-  if (data.status === "error") {
+  const failed = data.status === "error" ? data : source.type === "playlist" && v.playlistStatus === "error" ? v.playlistQuery : null;
+  if (failed) {
     return (
       <EmptyState
         icon={<CircleAlert aria-hidden />}
-        title="Could not load the library"
-        description={data.error instanceof Error ? data.error.message : "Failed to load library."}
-        action={<Button variant="secondary" onClick={() => void data.refetch()}>Retry</Button>}
+        title={failed === data ? "Could not load the library" : "Could not load the playlist"}
+        description={failed.error instanceof Error ? failed.error.message : "The server did not answer."}
+        action={<Button variant="secondary" onClick={() => void failed.refetch()}>Retry</Button>}
       />
     );
   }
-  if (source.type === "playlist" && v.playlistStatus === "error") {
+  if (gone) {
     return (
       <EmptyState
         icon={<ListX aria-hidden />}
