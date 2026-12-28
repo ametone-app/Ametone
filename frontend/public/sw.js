@@ -9,7 +9,10 @@ const AMBIENT_RE = /^\/ambient\/[^/]+\.ogg$/;
 const ROOT = '/';
 const OFFLINE_DIR = 'tracks';
 
-self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('install', e => {
+    self.skipWaiting();
+    e.waitUntil(firstShell().catch(() => { }));
+});
 self.addEventListener('activate', e => e.waitUntil((async () => {
     for (const key of await caches.keys()) {
         if (key.startsWith('ametone-') && !KEEP.includes(key)) await caches.delete(key);
@@ -86,7 +89,7 @@ async function audio(e) {
     });
 }
 
-// Keep only the assets the newest index.html references; warm them for offline.
+// Keep only the assets the newest index.html names (its list of scripts has the workers too); warm them for offline.
 async function syncAssets(html) {
     const wanted = new Set([...html.matchAll(/["'(](\/assets\/[^"')\s]+)/g)]
         .map(m => new URL(m[1], self.location.origin).href));
@@ -97,6 +100,16 @@ async function syncAssets(html) {
     for (const url of wanted) {
         try { if (!(await cache.match(url))) await cache.add(url); } catch (err) { /* keep going */ }
     }
+}
+
+/** The first visit loaded the page before this worker was there: keep it now, so the next start works offline. */
+async function firstShell() {
+    const cache = await caches.open(SHELL);
+    if (await cache.match(ROOT)) return;
+    const res = await fetch(ROOT);
+    if (!res.ok) return;
+    await cache.put(ROOT, res.clone());
+    await syncAssets(await res.text());
 }
 
 // Network-first: always the freshest shell; cache only as the offline fallback.

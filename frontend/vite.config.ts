@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
@@ -27,8 +27,20 @@ const proxied = [
   // Every backend route must be listed: a missing one gets the app's index.html instead of JSON.
 ];
 
+// Names every script of the build in index.html, the workers too: the service worker keeps what the page names (sw.js).
+const nameScripts = (): Plugin => ({
+  name: "name-scripts",
+  enforce: "post",
+  generateBundle(_, bundle) {
+    const page = bundle["index.html"];
+    if (page?.type !== "asset") return;
+    const scripts = Object.keys(bundle).filter((f) => f.endsWith(".js")).map((f) => `/${f}`);
+    page.source = String(page.source).replace("</head>", `  <script type="application/json" id="scripts">${JSON.stringify(scripts)}</script>\n  </head>`);
+  },
+});
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), nameScripts()],
   define: { __AMETONE_VERSION__: JSON.stringify(version) },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },

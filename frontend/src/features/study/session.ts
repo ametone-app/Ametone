@@ -5,6 +5,7 @@ import { soundAway } from "@/app/sounds";
 import { audio, buffer } from "@/features/ambient/voice";
 import { addRound, addTime } from "./log";
 import { useStudyPrefs } from "./prefs";
+import { startPulse, stopPulse } from "./pulse";
 
 export interface Session {
   phase: "focus" | "break";
@@ -37,7 +38,6 @@ function read(): Session | null {
 export const useStudy = create<{ s: Session | null; now: number; full: boolean }>(() => ({ s: read(), now: Date.now(), full: false }));
 
 let logged = 0; // focus time is in the log up to here
-let worker: Worker | null = null;
 
 function keep() {
   const { s } = useStudy.getState();
@@ -51,14 +51,8 @@ function keep() {
 
 function set(s: Session | null) {
   useStudy.setState({ s, now: Date.now(), ...(s ? {} : { full: false }) });
-  const run = !!s?.endsAt;
-  if (run && !worker) {
-    worker = new Worker(new URL("./clock.worker.ts", import.meta.url), { type: "module" });
-    worker.onmessage = tick;
-  } else if (!run && worker) {
-    worker.terminate();
-    worker = null;
-  }
+  if (s?.endsAt) startPulse(tick);
+  else stopPulse();
   keep();
 }
 

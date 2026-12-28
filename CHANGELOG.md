@@ -13,6 +13,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - After a sudden stop of the server, a playlist, Browse or share picture replaced meanwhile is no longer put back to an older one.
 - Edited details that could not be written into a music file (a busy or full disk) are tried again until they are, instead of once.
 - A save whose record could not be written (a full or failing disk) was still called saved, and the song was missing from the library. It now says so, keeps the audio, and Retry at the top finishes it. Needs the server updated too.
+- Study's timer stood still at 25:00 when the app was opened without a network. It now runs, also after an update, and the app opens offline after the very first visit.
 
 ## [2026.12.38] - 2026-12-28
 
