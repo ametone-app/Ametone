@@ -6,6 +6,8 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 - [ ] **New Year in Browse.** The last tile of Years is New Year, like New Genre, New Artist and New Album, so every standard group has it (`canAdd` in `browse/BrowseGrid.tsx` leaves Years out). LIB-74 says "not for Years": it changes in the same commit, and so does Remove from Browse where it leaves Years out.
   - Its name is a year: the dialog takes only what the Year field takes.
+- [ ] **Favorite beside Add in a track's menu on a phone.** The four big buttons are Add, Favorite, Next, Queue, so Next and Queue are nearest the thumb; the same in the selection's Actions (`trackSheet.tsx`, `select/SelectionBar.tsx`).
+- [ ] **The bars of the playing device in Play On move**, like the ones on the playing track's picture (`Bars` in `DevicesMenu.tsx`); still with Performance Mode or reduced motion.
 - [ ] **Review the tick in Import's search panel.** A note only: nothing about it is decided.
 
 - [x] **Import: the button to a source's own site always has its place.** A source without an address (`home`, IMP-93) shows the button disabled, where today there is none (`SourceSearchCard.tsx`). With it: IMP-03 and IMP-93, the guide's Plugins page and the guard `frontend/tests/link-list-check.mjs`.
