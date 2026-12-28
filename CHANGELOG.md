@@ -19,6 +19,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - In a track's menu on a phone, and in the Actions of several, Favorite is beside Add, so Next and Queue are nearest the thumb.
 - On touch screens the heart and ⋮ of a row stand further apart and each answers a full 44 px tap.
 - The bars of the playing device in Play On move while it plays.
+- Search Details has one list: a search from one song's menu, or in Import, goes on when its window is closed, and the bar at the top opens it again. Needs the server updated too.
+- In the list of Search Details, Save and Discard take the ticked songs only; the others stay.
 
 ### Fixed
 - After a sudden stop of the server, a playlist, Browse or share picture replaced meanwhile is no longer put back to an older one.

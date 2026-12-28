@@ -1,13 +1,13 @@
 // Several songs looked up on the server (feature "details"): this page follows the list and sends what is chosen.
 import { create } from "zustand";
-import { addPending, pendingDo, pendingStatus, type FillMode, type PendingSong, type PendingStatus, type SongSave } from "@/api";
+import { addPending, pendingDo, pendingStatus, type FillMode, type FoundSong, type PendingSong, type PendingStatus, type SongSave } from "@/api";
 import { hasFeature } from "@/api/compat";
 import { useConfig } from "@/app/configStore";
 import { queryClient } from "@/app/queryClient";
 import { toastInfo } from "@/app/toast";
 import { toastFail } from "@/app/toastFail";
 import { libraryKey } from "@/features/library/data";
-import { openManyDetails } from "../window";
+import { openManyDetails, useDetailsWindow } from "../window";
 
 interface Pending {
   rev: number;
@@ -23,25 +23,29 @@ export const usePending = create<Pending>(() => EMPTY);
 
 let timer: number | undefined;
 /** Songs handed over to the server in this page's last Save. */
-let handed = 0;
+let handed: number[] = [];
+/** Songs whose choice is on its way: an answer from before it does not take it back. */
+const sending = new Map<number, number>();
+const isTrack = () => useDetailsWindow.getState().open?.kind === "track";
+export const hasList = () => hasFeature(useConfig.getState().config, "details-list");
 
 function apply(st: PendingStatus) {
   const was = usePending.getState();
   const songs: Record<number, PendingSong> = {}, fresh = new Map(st.items.map((s) => [s.id, s]));
   for (const id of st.ids) {
-    const s = fresh.get(id) ?? was.songs[id];
-    if (s) songs[id] = s;
+    const old = was.songs[id], s = fresh.get(id) ?? old;
+    if (s) songs[id] = old && sending.has(id) ? { ...s, picks: old.picks, on: old.on } : s;
   }
   usePending.setState({ rev: st.rev, mode: st.mode, ids: st.ids, waiting: st.waiting, saving: st.saving, songs });
   // full-refetch: many songs changed on the server (it answers with what changed only).
   if (was.saving > st.saving) void queryClient.invalidateQueries({ queryKey: libraryKey });
-  if (was.saving && !st.saving && handed) {
-    const lost = st.ids.length;
-    toastInfo(lost ? `Saved ${handed - lost} of ${handed} songs` : `Saved ${handed} song${handed === 1 ? "" : "s"}`);
-    handed = 0;
+  if (was.saving && !st.saving && handed.length) {
+    const n = handed.length, lost = handed.filter((id) => st.ids.includes(id)).length;
+    toastInfo(lost ? `Saved ${n - lost} of ${n} songs` : `Saved ${n} song${n === 1 ? "" : "s"}`);
+    handed = [];
   }
   window.clearTimeout(timer);
-  if (st.waiting || st.saving) timer = window.setTimeout(followPending, 1500);
+  if (st.waiting || st.saving) timer = window.setTimeout(followPending, isTrack() ? 500 : 1500);
 }
 
 /** Look at the list now, and again while it works. A server that was restarted counts anew. */
@@ -76,7 +80,18 @@ export async function searchMany(ids: number[]) {
 
 const since = () => usePending.getState().rev;
 export const stopPending = () => act("Could not stop", pendingDo("stop", { since: since() }));
-export const discardPending = () => act("Could not discard", pendingDo("discard", { since: since() }));
+/** These songs leave the list. A server without that drops the whole list. */
+export const discardPending = (ids: number[]) => act("Could not discard", pendingDo("discard", { ids, since: since() }));
+
+/** One song joins the list from its window, or is searched there anew. */
+export function searchOne(id: number, more?: { q?: string; match?: FoundSong }) {
+  if (!more) return act("Could not search", addPending([id], true));
+  usePending.setState((p) => {
+    const it = p.songs[id];
+    return it ? { songs: { ...p.songs, [id]: { ...it, state: "waiting", found: undefined, done: 0, on: false, asked: more, picks: { mode: it.picks.mode } } } } : {};
+  });
+  return act("Could not search", pendingDo("again", { id, ...more, since: since() }));
+}
 
 /** Shown at once; the server keeps it. */
 export function choosePending(body: { mode?: FillMode; ids?: number[]; on?: boolean; picks?: PendingSong["picks"]; found?: PendingSong["found"] }) {
@@ -88,10 +103,14 @@ export function choosePending(body: { mode?: FillMode; ids?: number[]; on?: bool
     }
     return { mode: body.mode ?? s.mode, songs };
   });
-  return act("Could not keep this choice", pendingDo("choose", { ...body, since: since() }));
+  const ids = body.ids ?? [];
+  for (const id of ids) sending.set(id, (sending.get(id) ?? 0) + 1);
+  return act("Could not keep this choice", pendingDo("choose", { ...body, since: since() }).finally(() => {
+    for (const id of ids) if (sending.get(id) === 1) sending.delete(id); else sending.set(id, sending.get(id)! - 1);
+  }));
 }
 
 export async function savePending(items: SongSave[]) {
-  handed = items.length;
-  return act("Could not save", pendingDo("save", { items, since: since() }));
+  handed = items.map((x) => x.id);
+  return act("Could not save", pendingDo("save", { items, keep: true, since: since() }));
 }

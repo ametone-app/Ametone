@@ -86,23 +86,26 @@ def details_pending(since: int = Query(0)):
 
 @router.post("/details/pending")
 def details_add(body: dict = Body(...)):
-    """Look up library tracks ({ids}); they join the list that waits."""
-    added = pending.add(_me(), [i for i in body.get("ids") or [] if isinstance(i, int)][:5000])
+    """Look up library tracks ({ids}); they join the list that waits. `now`: one opened in its window goes first."""
+    added = pending.add(_me(), [i for i in body.get("ids") or [] if isinstance(i, int)][:5000], bool(body.get("now")))
     return {"added": added, **pending.status(_me())}
 
 
 @router.post("/details/pending/{action}")
 def details_do(action: str, body: dict = Body(default={})):
-    """`stop`, `discard`, `choose` ({mode} or {ids, on, picks, found}) or `save` ({items: [{id, payload, cover}]})."""
+    """`stop`, `discard` ({ids}, or all), `choose` ({mode} or {ids, on, picks, found}), `again` ({id, q, match}: searched anew)
+    or `save` ({items: [{id, payload, cover}], keep: the others stay})."""
     me = _me()
     if action == "stop":
         pending.stop(me)
     elif action == "discard":
-        pending.discard(me)
+        pending.discard(me, body["ids"] if isinstance(body.get("ids"), list) else None)
+    elif action == "again" and isinstance(body.get("id"), int):
+        pending.again(me, body["id"], " ".join(str(body.get("q") or "").split())[:300], _match(body.get("match")))
     elif action == "choose":
         pending.choose(me, body)
     elif action == "save":
-        pending.save(me, body.get("items") or [])
+        pending.save(me, body.get("items") or [], bool(body.get("keep")))
     else:
         raise HTTPException(status_code=404, detail="Not found")
     return pending.status(me, int(body.get("since") or 0))

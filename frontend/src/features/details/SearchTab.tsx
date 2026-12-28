@@ -9,7 +9,7 @@ import { Cover, DetailRows, RowsLoading } from "./DetailRows";
 import { rememberName, useTagNames } from "./names";
 import { choose, rowsOf, withMode, type DetailRow, type Mine } from "./plan";
 import { TAB_BOX } from "./tall";
-import { useSearch, wordsOf } from "./useSearch";
+import { useSearch, wordsOf, type SearchControl } from "./useSearch";
 
 interface Props {
   song: SongAsked;
@@ -18,10 +18,6 @@ interface Props {
   verb: "Use" | "Save";
   /** What the list of several chose, and what was chosen for this song. */
   mode?: FillMode;
-  picks?: SongChoices;
-  had?: DetailsFound;
-  /** The editor's song: its search stays when the window closes. */
-  keep?: string;
   onTake: (rows: DetailRow[], mine: Mine, picks: SongChoices, found: DetailsFound) => Promise<unknown> | void;
   onCancel: () => void;
 }
@@ -53,17 +49,27 @@ function Match({ found, busy, onPick }: { found: DetailsFound | null; busy: bool
   );
 }
 
-export function SearchTab({ song, mine, verb, mode = "fill", picks: first = {}, had, keep, onTake, onCancel }: Props) {
-  const { phase, done, found, mineCover, text, picks, run, set } = useSearch(song, had, first, keep);
-  const setPicks = (to: (p: SongChoices) => SongChoices) => set((s) => ({ picks: to(s.picks) }));
+interface OwnSearch {
+  picks?: SongChoices;
+  had?: DetailsFound;
+  /** The editor's song: its search stays when the window closes. */
+  keep?: string;
+}
+
+/** The window with a search of its own. */
+export function SearchTab({ picks, had, keep, ...rest }: Props & OwnSearch) {
+  return <SearchView {...rest} search={useSearch(rest.song, had, picks, keep)} />;
+}
+
+export function SearchView({ song, mine, verb, mode = "fill", search, onTake, onCancel }: Props & { search: SearchControl }) {
+  const { phase, done, found, mineCover, text, picks, run, setText, setPicks } = search;
   const [saving, setSaving] = useState(false);
   const { names, keys } = useTagNames();
   const busy = phase === "busy", nothing = phase === "done" && !Object.keys(found?.answers ?? {}).length;
   const own = mineCover && song.track ? { ...mine, cover: mineCover } : mine;
   const rows = rowsOf(found, own, mode, picks, names, keys);
   const n = rows.filter((r) => r.on).length;
-  const search = (more: Partial<SongAsked> = {}) => { setPicks((p) => ({ mode: p.mode })); void run(song, more); };
-  const go = () => { if (text.trim()) search(text.trim() === wordsOf(song) && song.title.trim() ? {} : { q: text.trim() }); };
+  const go = () => { if (text.trim()) run(text.trim() === wordsOf(song) && song.title.trim() ? {} : { q: text.trim() }); };
   const take = async () => {
     setSaving(true);
     try { await onTake(rows, own, picks, found!); } finally { setSaving(false); }
@@ -74,7 +80,7 @@ export function SearchTab({ song, mine, verb, mode = "fill", picks: first = {}, 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
         <form onSubmit={(e) => { e.preventDefault(); go(); }}>
           <Input
-            size="md" value={text} placeholder="Title and artist" aria-label="Search for" autoFocus={phase === "blank"} enterKeyHint="search" onChange={(e) => set({ text: e.target.value })}
+            size="md" value={text} placeholder="Title and artist" aria-label="Search for" autoFocus={phase === "blank"} enterKeyHint="search" onChange={(e) => setText(e.target.value)}
             trailing={<Button type="submit" variant="ghost" size="icon-sm" aria-label="Search" disabled={!text.trim()}><Glass aria-hidden /></Button>}
           />
         </form>
@@ -88,7 +94,7 @@ export function SearchTab({ song, mine, verb, mode = "fill", picks: first = {}, 
           </div>
         ) : (
           <>
-            <Match found={found} busy={busy} onPick={(match) => search({ match })} />
+            <Match found={found} busy={busy} onPick={(match) => run({ match })} />
             <div className="flex h-10 shrink-0 items-center gap-2.5 rounded-ui bg-secondary pl-3 pr-2 text-sm tabular-nums" aria-live="polite">
               {busy ? <ProgressRing value={(done / 3) * 100} size="sm" label="Searching" /> : <Check aria-hidden className="size-[1.125rem] shrink-0 text-success" />}
               <span className="truncate">{busy ? `${done} of 3 sources` : failed ? `${3 - failed} of 3 sources answered` : "3 sources"}</span>

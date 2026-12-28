@@ -87,6 +87,29 @@ async function run(phone) {
   const t = await track(a);
   check(t.custom_fields.Composer && String(t.year) === "1994" && t.genres[0] === "Rock", `${tag}: saved: ${JSON.stringify(t.custom_fields)}, the rest stays`);
 
+  // ---- one song's search is in the list, also with its window closed
+  const pill = p.locator(".going[data-going~=details]"), listOf = async () => (await (await fetch(`${srv.base}/details/pending`)).json());
+  const show = async () => { await p.getByRole("button", { name: "Show What Is Going On" }).click(); await p.locator("[data-going-line=details]").getByRole("button", { name: "Show" }).click(); };
+  check(await until(async () => (await listOf()).ids.length === 0), `${tag}: Save takes it out of the list`);
+  await p.goto(`${srv.base}/#/library/all`);
+  await dots(b);
+  await pick("Search Details");
+  await win.getByText(/of 3 sources/).waitFor();
+  await sleep(1500);
+  check(await pill.count() === 0, `${tag}: no capsule while its own window is open`);
+  await shut();
+  check(await pill.waitFor({ timeout: 5000 }).then(() => true, () => false) && (await listOf()).ids.join() === String(idOf(b)), `${tag}: closed: the search goes on in the list, the capsule says so`);
+  await show();
+  await win.getByText("1 song searched", { exact: true }).waitFor({ timeout: 15000 });
+  check(await win.getByRole("button", { name: `Open ${b}` }).count() === 1 && await button("Save 1").isEnabled() && await button("Discard 1").isEnabled(), `${tag}: the capsule opens the list with the one song`);
+  await shut();
+  await dots(b);
+  await pick("Search Details");
+  await win.locator("[data-match]").waitFor();
+  check(await win.getByText("3 sources", { exact: true }).count() === 1, `${tag}: opened again from the menu: what was found is there`);
+  await button("Cancel").click();
+  check(await until(async () => (await listOf()).ids.length === 0) && await until(async () => (await pill.count()) === 0, 9000), `${tag}: Cancel drops the search`);
+
   // ---- the Metadata card
   await p.goto(`${srv.base}/#/library/edit/${idOf(a)}`);
   const card = p.locator('[data-card="metadata"]'), S = card.getByRole("button", { name: "Search", exact: true }), H = card.getByRole("button", { name: "History", exact: true });
@@ -105,6 +128,14 @@ async function run(phone) {
   await win.waitFor();
   await sleep(100);
   check(await win.getByText("3 sources", { exact: true }).count() === 1 && await button(/^Use \d+$/).innerText() === chosen, `${tag}: closed and opened again: the answers and the choices are still there`);
+  await shut();
+  await show();
+  const mineRow = win.getByRole("button", { name: `Open ${a} in Import` });
+  await mineRow.waitFor();
+  check(/In Import/.test(await mineRow.innerText()) && await win.getByRole("checkbox", { name: a, exact: true }).isDisabled() && await button("Save").isDisabled() && await button("Discard").isDisabled(), `${tag}: the editor's search is in the list, In Import, not for its Save or Discard`);
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/in-import-${tag}.png` });
+  await mineRow.click();
+  check(await until(async () => (await button(/^Use \d+$/).innerText().catch(() => "")) === chosen), `${tag}: a press opens it in the editor, with its choices`);
   for (const t of ["History", "Search"]) { await win.getByRole("tab", { name: t }).click(); await sleep(300); check(before === await box(), `${tag}: ${t} is as tall`); }
   await button(/^Use \d+$/).click();
   await until(async () => (await win.count()) === 0);
@@ -169,17 +200,24 @@ async function run(phone) {
   await button(/^Use \d+$/).click();
   await win.getByRole("tab").first().waitFor();
   await shut();
-  const pill = p.locator(".going[data-going~=details]");
   check(await pill.waitFor({ timeout: 6000 }).then(() => true, () => false), `${tag}: the capsule waits for Save or Discard`);
   await p.reload();
   await pill.waitFor();
-  await p.getByRole("button", { name: "Show What Is Going On" }).click();
-  await p.locator("[data-going-line=details]").getByRole("button", { name: "Show" }).click();
+  await show();
   await win.getByRole("button", { name: /^Save \d+$/ }).waitFor();
   check(String((await track(b)).year) === "1994", `${tag}: nothing saved so far, also after a reload`);
   await win.getByRole("checkbox", { name: a, exact: true }).click();
   await button("Save 1").click();
-  check(await until(async () => String((await track(b)).year) === "2001") && await until(async () => (await pill.count()) === 0, 9000), `${tag}: Save takes the ticked song with its own choice, the capsule goes`);
+  check(await until(async () => String((await track(b)).year) === "2001"), `${tag}: Save takes the ticked song with its own choice`);
+  check(await until(async () => (await listOf()).ids.length === 3) && await win.getByRole("button", { name: `Open ${a}` }).count() === 1, `${tag}: the others stay in the list, with the window open`);
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/list-${tag}.png` });
+  await win.getByRole("tab", { name: /Not Found/ }).click();
+  await win.getByRole("checkbox", { name: `Unknown Delta ${tag}`, exact: true }).click();
+  await button("Discard 1").click();
+  check(await until(async () => (await listOf()).ids.length === 2) && !(await listOf()).ids.includes(idOf(`Unknown Delta ${tag}`)), `${tag}: Discard drops the ticked song alone`);
+  for (const t of [/Good/, /Check/]) { await win.getByRole("tab", { name: t }).click(); await win.getByRole("checkbox", { name: "Select all" }).click(); }
+  await button("Discard 2").click();
+  check(await until(async () => (await win.count()) === 0) && await until(async () => (await pill.count()) === 0, 9000), `${tag}: with the last one gone the window closes and the capsule goes`);
 
   // ---- the cut and the effects, in the editor
   await p.goto(`${srv.base}/#/library/edit/${sound}`);

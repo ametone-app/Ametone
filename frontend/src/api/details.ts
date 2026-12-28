@@ -78,6 +78,10 @@ export interface PendingSong {
   picks: SongChoices;
   found?: DetailsFound;
   mine_cover?: CoverSize;
+  /** While it is searched: how many sources have answered. */
+  done?: number;
+  /** The words typed or the match picked in its window. */
+  asked?: { q?: string; match?: FoundSong };
 }
 
 export interface PendingStatus {
@@ -91,8 +95,9 @@ export interface PendingStatus {
 }
 
 export const pendingStatus = (since: number) => apiGet<PendingStatus>("/details/pending", { query: { since } });
-export const addPending = (ids: number[]) => apiPost<PendingStatus & { added: number }>("/details/pending", { ids });
-export const pendingDo = (action: "stop" | "discard" | "choose" | "save", body: object = {}) => apiPost<PendingStatus>(`/details/pending/${action}`, body);
+/** `now`: one song opened in its window, which goes first. */
+export const addPending = (ids: number[], now = false) => apiPost<PendingStatus & { added: number }>("/details/pending", { ids, now });
+export const pendingDo = (action: "stop" | "discard" | "choose" | "again" | "save", body: object = {}) => apiPost<PendingStatus>(`/details/pending/${action}`, body);
 
 /** One song's changes with what they were made from, so a change made elsewhere meanwhile is not undone. */
 export interface SongSave {

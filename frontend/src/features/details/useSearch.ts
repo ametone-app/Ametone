@@ -15,10 +15,20 @@ export interface Search {
   /** The words in the search field, and what was chosen. */
   text: string;
   picks: SongChoices;
+  /** The editor took over what was found. */
+  used?: boolean;
 }
 
 const ASK_MS = 500;
 export const wordsOf = (s: SongAsked) => [s.title, s.subtitle, ...s.artists].map((x) => x.trim()).filter(Boolean).join(" ");
+
+/** What the window needs of a search, wherever it runs. */
+export interface SearchControl extends Search {
+  /** Search anew: as asked first, with typed words, or with another match. */
+  run: (more?: Partial<SongAsked>) => void;
+  setText: (text: string) => void;
+  setPicks: (to: (p: SongChoices) => SongChoices) => void;
+}
 
 /** One song's search, going on without the window; a new search drops the one before. */
 function newSearch(song: SongAsked, had?: DetailsFound, picks: SongChoices = {}) {
@@ -32,7 +42,7 @@ function newSearch(song: SongAsked, had?: DetailsFound, picks: SongChoices = {})
   const run = async (asked: SongAsked, more: Partial<SongAsked> = {}) => {
     stop();
     const me = seq;
-    store.setState({ phase: "busy", done: 0, found: null });
+    store.setState((s) => ({ phase: "busy", done: 0, found: null, used: false, picks: { mode: s.picks.mode } }));
     try {
       const { id } = await startDetails({ ...asked, ...more });
       if (me !== seq) return void stopDetails(id).catch(() => {});
@@ -54,26 +64,29 @@ function newSearch(song: SongAsked, had?: DetailsFound, picks: SongChoices = {})
   const begin = () => { if (!begun) { begun = true; void run(song); } };
   return { store, run, stop, begin };
 }
-type SongSearch = ReturnType<typeof newSearch>;
+export type SongSearch = ReturnType<typeof newSearch>;
 
-/** The editor's search, kept until its song is saved, cancelled or replaced (LIB-75). */
-const kept = new Map<string, SongSearch>();
+/** The editor's search, kept until its song is saved, cancelled or replaced (LIB-75); by the song's key. */
+export const useKept = create<Record<string, SongSearch>>(() => ({}));
 export function forgetSearch(key: string) {
-  kept.get(key)?.stop();
-  kept.delete(key);
+  const { [key]: gone, ...rest } = useKept.getState();
+  if (!gone) return false;
+  gone.stop();
+  useKept.setState(rest, true);
+  return true;
 }
 
 /** The search of one song. `keep`: the editor's song, whose search outlives the window; else closing ends it. */
-export function useSearch(song: SongAsked, had?: DetailsFound, picks?: SongChoices, keep?: string) {
-  const [s] = useState(() => (keep && kept.get(keep)) || newSearch(song, had, picks));
+export function useSearch(song: SongAsked, had?: DetailsFound, picks?: SongChoices, keep?: string): SearchControl {
+  const [s] = useState(() => (keep && useKept.getState()[keep]) || newSearch(song, had, picks));
   useEffect(() => {
     if (keep) {
-      for (const k of kept.keys()) if (k !== keep && k[0] === keep[0]) forgetSearch(k); // another song took its place
-      kept.set(keep, s);
+      for (const k of Object.keys(useKept.getState())) if (k !== keep && k[0] === keep[0]) forgetSearch(k); // another song took its place
+      useKept.setState({ [keep]: s });
     }
     const t = setTimeout(s.begin); // not twice when React mounts twice
     return () => { clearTimeout(t); if (!keep) s.stop(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return { ...s.store(), run: s.run, set: s.store.setState };
+  return { ...s.store(), run: (more) => void s.run(song, more), setText: (text) => s.store.setState({ text }), setPicks: (to) => s.store.setState((x) => ({ picks: to(x.picks) })) };
 }

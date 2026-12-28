@@ -31,7 +31,7 @@ def init(cache_root: str) -> None:
     for owner, li in _lists.items():
         for it in li["items"]:
             if it["state"] in ("waiting", "searching"):
-                _ask(owner, it)
+                _ask(owner, it, it.get("n", 0))
         for it in li["items"]:
             if it["state"] == "writing":
                 it["state"] = "saving"
@@ -101,7 +101,8 @@ def cover_size(raw: bytes | None) -> list | None:
         return None
 
 
-def _ask(owner: str, it: dict) -> None:
+def _ask(owner: str, it: dict, n: int = 0, now: bool = False) -> None:
+    """`n`: which of the song's searches this is; a later one, or an answer brought back, makes it void."""
     from ..config import db
     li = _list(owner)
     detail = db.get_audio_detail(it["id"])
@@ -110,31 +111,42 @@ def _ask(owner: str, it: dict) -> None:
             li["items"] = [x for x in li["items"] if x is not it]
             _touch(li)
         return
-    song = song_of(detail)
-    if not song["title"]:
-        _answered(owner, it, {"state": "none", "why": "It has no title to search for", "answers": {}}, None)
+    if it.get("n", 0) != n:
+        return
+    asked = it.get("asked") or {}  # the words typed or the match picked in the song's window
+    song = {**song_of(detail), **asked}
+    if not (song["title"] or asked):
+        _answered(owner, it, {"state": "none", "why": "It has no title to search for", "answers": {}}, None, n)
         return
     mine = cover_size(song["cover"])
 
-    def step(n: int):
+    def step(done: int):
         with _lock:
-            if it["state"] == "waiting":
-                it["state"] = "searching"
+            if it.get("n", 0) == n and it["state"] in ("waiting", "searching") and done < 3:
+                it.update(state="searching", done=done)
                 _touch(li, it)
 
-    find.look_up(song, lambda r: _answered(owner, it, r, mine), step, gone=lambda: not _in(owner, it))
+    def so_far(r: dict):
+        with _lock:
+            if it.get("n", 0) == n and it["state"] in ("waiting", "searching"):
+                it.update(state="searching", found=r, mine_cover=mine)
+                _touch(li, it)
+
+    find.look_up(song, lambda r: _answered(owner, it, r, mine, n), step, now=now, gone=lambda: it.get("n", 0) != n or not _in(owner, it),
+                 so_far=so_far)
 
 
-def _answered(owner: str, it: dict, r: dict | None, mine) -> None:
+def _answered(owner: str, it: dict, r: dict | None, mine, n: int) -> None:
     with _lock:
-        if r is None or not _in(owner, it):
+        if r is None or not _in(owner, it) or it.get("n", 0) != n:
             return
         it.update(state=r["state"], why=r["why"], found=r, mine_cover=mine, on=r["state"] == "good")
         _touch(_list(owner), it)
 
 
-def add(owner: str, ids: list) -> int:
-    """Songs to look up; one already in the list stays as it is, with the choices made for it."""
+def add(owner: str, ids: list, now: bool = False) -> int:
+    """Songs to look up; one already in the list stays as it is, with the choices made for it. `now`: someone waits in
+    its window, so it goes first."""
     from ..config import db
     new = []
     with _lock:
@@ -151,8 +163,31 @@ def add(owner: str, ids: list) -> int:
             li["items"].append(it)
             _touch(li, it)
             new.append(it)
-    threading.Thread(target=lambda: [_ask(owner, it) for it in new], daemon=True).start()
+    threading.Thread(target=lambda: [_ask(owner, it, 0, now) for it in new], daemon=True).start()
     return len(new)
+
+
+def again(owner: str, song: int, q: str, match: dict | None) -> None:
+    """Search one song anew, with the words typed or one of the found matches; it joins the list if it is not there."""
+    from ..config import db
+    with _lock:
+        li = _list(owner)
+        it = next((x for x in li["items"] if x["id"] == song), None)
+        if it and it["state"] in ("saving", "writing"):
+            return
+        if not it:
+            d = db.get_audio_detail(song)
+            if not d:
+                return
+            if not li["items"]:
+                li["mode"] = "fill"
+            it = {"id": d["id"], "track_id": d["track_id"], "picks": {}}
+            li["items"].append(it)
+        it.pop("found", None)
+        it.update(state="waiting", why="", on=False, done=0, n=it.get("n", 0) + 1, picks={k: v for k, v in it["picks"].items() if k == "mode"},
+                  asked={**({"q": q} if q else {}), **({"match": match} if match else {})})
+        _touch(li, it)
+    threading.Thread(target=_ask, args=(owner, it, it["n"], True), daemon=True).start()
 
 
 def status(owner: str, since: int = 0) -> dict:
@@ -162,7 +197,7 @@ def status(owner: str, since: int = 0) -> dict:
         busy = sum(it["state"] in ("waiting", "searching") for it in li["items"])
         return {"rev": li["rev"], "mode": li["mode"], "ids": [it["id"] for it in li["items"]], "waiting": busy,
                 "saving": sum(it["state"] in ("saving", "writing") for it in li["items"]), "items": [
-                    {k: v for k, v in it.items() if k not in ("payload", "rev", "take")} for it in li["items"] if it.get("rev", 0) > since]}
+                    {k: v for k, v in it.items() if k not in ("payload", "rev", "take", "n")} for it in li["items"] if it.get("rev", 0) > since]}
 
 
 def stop(owner: str) -> None:
@@ -173,10 +208,11 @@ def stop(owner: str) -> None:
         _touch(li)
 
 
-def discard(owner: str) -> None:
+def discard(owner: str, ids: list | None = None) -> None:
+    """These songs leave the list, or all of them; what is on its way into the library stays."""
     with _lock:
         li = _list(owner)
-        li["items"] = [it for it in li["items"] if it["state"] in ("saving", "writing")]
+        li["items"] = [it for it in li["items"] if it["state"] in ("saving", "writing") or (ids is not None and it["id"] not in ids)]
         _touch(li)
 
 
@@ -190,18 +226,21 @@ def choose(owner: str, body: dict) -> None:
             _touch(li)
         ids = set(body.get("ids") or [])
         for it in li["items"]:
-            if it["id"] in ids and it["state"] in ("good", "check", "none"):
+            if it["id"] in ids and it["state"] not in ("saving", "writing"):
                 if isinstance(body.get("found"), dict):
-                    it.update(found=body["found"], state="check" if it["state"] == "none" else it["state"])
+                    waits = it["state"] in ("waiting", "searching")
+                    it.update(found=body["found"], state=body["found"].get("state") if body["found"].get("state") in ("good", "check", "none") else "check",
+                              n=it.get("n", 0) + waits)  # an earlier answer brought back ends a search under way
                 if isinstance(body.get("picks"), dict):
                     it["picks"] = body["picks"]
-                if "on" in body and it["state"] != "none":
+                if "on" in body:
                     it["on"] = bool(body["on"])
                 _touch(li, it)
 
 
-def save(owner: str, rows: list) -> int:
-    """Take the songs in `rows` ({id, payload, cover}) over into the library, in the background; the rest of the list goes."""
+def save(owner: str, rows: list, keep: bool = False) -> int:
+    """Take the songs in `rows` ({id, payload, cover}) over into the library, in the background. `keep`: the rest of the
+    list stays; without it (older pages) it goes."""
     with _lock:
         li = _list(owner)
         want = {r.get("id"): r for r in rows if isinstance(r, dict)}
@@ -210,7 +249,8 @@ def save(owner: str, rows: list) -> int:
             if r and it["state"] in ("good", "check"):
                 it.update(state="saving", payload={**(r.get("payload") or {}), "at": datetime.datetime.now(datetime.UTC).isoformat()}, take=r.get("cover"))
                 _touch(li, it)
-        li["items"] = [it for it in li["items"] if it["state"] in ("saving", "writing")]
+        if not keep:
+            li["items"] = [it for it in li["items"] if it["state"] in ("saving", "writing")]
         n = len(li["items"])
         _touch(li)
     _start_saving(owner)

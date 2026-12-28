@@ -27,6 +27,7 @@ FEATURES = [
     "study",            # POST /stats/study: the time studied, per account over all its devices
     "kept-groups",      # GET and PUT /facets/kept: Browse groups that stay without songs
     "details",          # /details: Search Details, one song or several, and GET /library/{id}/history (LIB-75, LIB-76)
+    "details-list",     # /details/pending: one song from its window (now, again), discard {ids}, save {keep} (LIB-75)
     "adjust",           # GET and PUT /pictures/full, GET /pictures/source: the whole picture behind a cut one (LIB-77)
     "rename-user",      # `name` on PATCH /auth/users/{id}: another username for the same account (SET-54)
     "repairs",          # GET /library/repairs, POST /library/repairs/retry: saves whose record could not be written (SRV-44)

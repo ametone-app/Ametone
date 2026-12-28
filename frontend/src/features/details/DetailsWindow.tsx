@@ -13,10 +13,13 @@ import { FromLibrary } from "./FromLibrary";
 import { HistoryTab } from "./HistoryTab";
 import type { HistoryChange } from "./historyText";
 import { ManyDialog } from "./many/ManyDialog";
-import { mineOfTrack, patchOf, type Mine } from "./plan";
+import { mineOfTrack, patchOf, type DetailRow, type Mine } from "./plan";
 import { SearchTab } from "./SearchTab";
 import { mineOfEditor, saveFound, saveTrack, takeIntoEditor } from "./take";
-import { editorSong } from "./editorSong";
+import { editorSong, forgetEditorSearch } from "./editorSong";
+import { ListSearch } from "./many/ListSearch";
+import { hasList, usePending } from "./many/pending";
+import { useKept } from "./useSearch";
 import { closeDetails, useDetailsWindow, type DetailsTab } from "./window";
 
 export function DetailsWindow() {
@@ -57,13 +60,20 @@ function Editor({ tab }: { tab: DetailsTab }) {
   const id = ed && !ed.phone && ed.detail.id > 0 ? ed.detail.id : undefined;
   const length = Math.round((end > start ? end - start : duration) || ed?.detail.duration || 0);
   const mine: Mine = { ...mineOfEditor(m), cover };
+  const key = editorSong(), had = usePending((s) => (id ? s.songs[id] : undefined));
+  const answered = had && Object.keys(had.found?.answers ?? {}).length && (had.state === "good" || had.state === "check") ? had : undefined;
+  const take = async (rows: DetailRow[]) => {
+    if (!(await takeIntoEditor(rows))) return;
+    useKept.getState()[key]?.store.setState({ used: true });
+    closeDetails();
+  };
   return (
     <Frame
       tab={tab}
       search={
         <SearchTab
-          keep={editorSong()} verb="Use" mine={mine} song={{ title: m.title, subtitle: m.subtitle, artists: m.artists, length, track: m.thumbBase64 ? undefined : id }}
-          onCancel={closeDetails} onTake={async (rows) => { if (await takeIntoEditor(rows)) closeDetails(); }}
+          keep={key} had={answered?.found} picks={answered?.picks} verb="Use" mine={mine} song={{ title: m.title, subtitle: m.subtitle, artists: m.artists, length, track: m.thumbBase64 ? undefined : id }}
+          onCancel={() => { forgetEditorSearch(); closeDetails(); }} onTake={take}
         />
       }
       history={<HistoryTab id={id} can={(c) => inEditor(c)} isNow={(c) => valueIsNow(c, mine)} onBack={(cs) => void bringBack(cs)} />}
@@ -76,6 +86,7 @@ function Track({ item, tab }: { item: LibraryItem; tab: DetailsTab }) {
   const was = mineOfTrack(item);
   const now = picked.reduce((m, c) => valueIsNow.put(m, c), was);
   const cover = picked.find((c) => c.field === "cover");
+  const song = { title: item.title ?? "", subtitle: item.subtitle ?? "", artists: item.artists ?? [], length: Math.round(item.duration ?? 0), track: item.id > 0 ? item.id : undefined };
   const save = async () => {
     let base64: string | undefined;
     try {
@@ -88,9 +99,10 @@ function Track({ item, tab }: { item: LibraryItem; tab: DetailsTab }) {
   return (
     <Frame
       tab={tab}
-      search={
-        <SearchTab
-          verb="Save" mine={was} song={{ title: item.title ?? "", subtitle: item.subtitle ?? "", artists: item.artists ?? [], length: Math.round(item.duration ?? 0), track: item.id > 0 ? item.id : undefined }}
+      search={hasList()
+        ? <ListSearch item={item} song={song} />
+        : <SearchTab
+          verb="Save" mine={was} song={song}
           onCancel={closeDetails} onTake={async (rows) => { if (await saveFound(item, rows)) closeDetails(); }}
         />
       }

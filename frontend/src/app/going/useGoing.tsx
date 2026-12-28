@@ -5,8 +5,8 @@ import { retryServer, useAway } from "@/api/away";
 import { useCanEdit, useConfig, useFolderAway } from "@/app/configStore";
 import { navigate } from "@/app/router";
 import { toastFail } from "@/app/toastFail";
-import { usePending } from "@/features/details/many/pending";
-import { openManyDetails } from "@/features/details/window";
+import { useCounts, useEditorEntry } from "@/features/details/many/useSongs";
+import { openManyDetails, useDetailsWindow } from "@/features/details/window";
 import { ImportLists } from "@/features/download/source/ImportLists";
 import { clearFailed, queueCount, stopQueue, useImportQueue } from "@/features/download/source/importQueue";
 import { useOffline, type Why } from "@/features/offline/store";
@@ -56,13 +56,14 @@ function useImports(): Going | null {
 }
 
 function useSearched(): Going | null {
-  const { ids, waiting, saving } = usePending();
-  const total = ids.length;
-  if (!total) return null;
+  const { total, waiting, saving, onServer } = useCounts();
+  const entry = useEditorEntry().search, kind = useDetailsWindow((s) => s.open?.kind);
+  // Alone in its own window, or taken over by the editor: nothing to tell.
+  if (!total || (total === 1 && (kind === "track" || (!onServer && (kind === "editor" || entry?.used))))) return null;
   const base = { key: "details", icon: <Search aria-hidden />, button: { label: "Show", onClick: openManyDetails } };
-  if (saving) return { ...base, title: "Saving Details", note: n(total, "song") };
+  if (saving) return { ...base, title: "Saving Details", note: n(saving, "song") };
   if (waiting) return { ...base, title: `Searching ${Math.min(total, total - waiting + 1)} of ${total}`, note: "Song details", progress: ((total - waiting) / total) * 100 };
-  return { ...base, title: `${n(total, "Song")} Searched`, note: "Waiting for Save or Discard", needs: true };
+  return { ...base, title: `${n(total, "Song")} Searched`, note: onServer ? "Waiting for Save or Discard" : "In Import", needs: true };
 }
 
 const FOR: Record<Why, string> = { wifi: "Wi-Fi", server: "the Server", space: "Space" };

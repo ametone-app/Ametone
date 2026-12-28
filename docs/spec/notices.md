@@ -11,7 +11,7 @@ Code: `app/toast.ts`, `app/going/` (`messages.ts` which toast shows, `CapsuleMes
   | Library Away | the server does not answer (PHN-12), or it answers and its music folder is away (LIB-63) | Retry | which of the two it is, and what is shown meanwhile |
   | 2 Songs Not in the Library Yet | their audio is saved, but not their record (SRV-44); editors and admins | Retry | that the audio is safe |
   | Importing 4 of 10, then "2 Tracks Not Imported" | the import queue works, or tracks could not be imported (IMP-81) | Stop, then Clear | a press opens the list: Now, Waiting, Not Imported with Try Again |
-  | Searching 3 of 6, then "6 Songs Searched" | songs are looked up, or their details wait for Save or Discard (LIB-75) | Show | |
+  | Searching 3 of 6, then "6 Songs Searched" | songs are looked up, one or several, or their details wait for Save or Discard (LIB-75) | Show, which opens the list | "In Import" when it is the editor's song alone; nothing once the editor took it over |
   | Downloading 5 Tracks, or "5 Tracks Waiting for Wi-Fi" | what is kept offline is on its way or waits (for Wi-Fi, the server or space); automatic copies are not named | Show, when it waits for space | the kept item, 3 of 8 |
   | Uploading 2 of 5 | tracks of the phone go to the server | | |
   | Looking for New Files, Rebuilding the Index, Installing a Plugin | the server works on something this page started | | |

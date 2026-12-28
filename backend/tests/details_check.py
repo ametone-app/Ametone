@@ -146,6 +146,41 @@ with TestClient(app, base_url="http://localhost") as c:
     check(c.post("/details/pending/discard", json={}).json()["ids"] == [], "discarded")
     check(c.post("/details/pending/nothing", json={}).status_code == 404, "an unknown action")
 
+    print("-- one song in the list, from its window")
+    do = lambda action, **b: c.post(f"/details/pending/{action}", json=b).json()  # noqa: E731
+    one = lambda name: next((i for i in get("/details/pending")["items"] if i["id"] == ids[name]), None)  # noqa: E731
+    settled = lambda name: until(lambda: (lambda i: i if i and i["state"] in ("good", "check", "none") else None)(one(name)))  # noqa: E731
+    c.post("/details/pending", json={"ids": [ids["Longer Song"]], "now": True})
+    seen = []
+    until(lambda: (seen.append(one("Longer Song")) or seen[-1]["state"] in ("good", "check", "none")), 20)
+    check(seen[-1]["state"] == "check" and seen[-1]["found"]["match"], "one song is looked up in the list")
+    matches = seen[-1]["found"]["matches"]
+    do("choose", ids=[ids["Longer Song"]], picks={"mode": "replace", "rows": {"Year": {"on": True}}})
+    st = do("again", id=ids["Longer Song"], q="any words")
+    check(st["ids"] == [ids["Longer Song"]] and st["waiting"] == 1 and "found" not in st["items"][-1], "searched anew with other words, once in the list")
+    i = settled("Longer Song")
+    check(i["found"]["match"]["title"] == "any words" and i["picks"] == {"mode": "replace"}, "with what the words found; the choices of rows are gone, the way of saving stays")
+    do("again", id=ids["Longer Song"], match=matches[-1])
+    check(settled("Longer Song")["found"]["match"]["id"] == matches[-1]["id"], "and with another match")
+    old = one("Longer Song")["found"]
+    do("again", id=ids["Longer Song"], q="other words")
+    do("choose", ids=[ids["Longer Song"]], found=old)
+    time.sleep(1)
+    i = one("Longer Song")
+    check(i["state"] == old["state"] and i["found"]["match"]["id"] == old["match"]["id"], "an earlier answer brought back ends the search under way")
+    do("again", id=ids["Unknown Song"], q="any words")
+    check(settled("Unknown Song") and len(get("/details/pending")["ids"]) == 2, "a song that is not in the list joins it")
+    c.post("/details/pending", json={"ids": [ids["Good One"], ids["Good Two"]]})
+    settled("Good One"), settled("Good Two")
+    st = do("discard", ids=[ids["Unknown Song"]])
+    check(set(st["ids"]) == {ids["Longer Song"], ids["Good One"], ids["Good Two"]}, "Discard takes out the named ones alone")
+    do("save", items=[{"id": ids["Good Two"], "payload": {"year": "2003", "base": {"year": "1999"}}}], keep=True)
+    until(lambda: not get("/details/pending")["saving"])
+    st = get("/details/pending")
+    check(set(st["ids"]) == {ids["Longer Song"], ids["Good One"]} and str(track("Good Two")["year"]) == "2003", "Save takes the named ones, the others stay")
+    check(settled("Good One")["found"]["answers"]["Album"], "with what was found for them")
+    do("discard")
+
     print("-- tag names")
     check(c.put("/details/names", json={"detail": "Label", "name": "Record Label"}).json()["names"] == {"Label": "Record Label"}, "remembered")
     check(get("/details/names")["names"] == {"Label": "Record Label"} and c.put("/details/names", json={"detail": "Label", "name": "Label"}).json()["names"] == {}, "and forgotten")
