@@ -19,8 +19,8 @@ export function SourcePanel() {
   const dropHidden = useSource((s) => s.dropHidden);
   const touch = useMediaQuery("(hover: none)");
   const filesInfo = library
-    ? "One file opens here for its details and effects. With several files or a folder, you choose what happens next. Lossless files stay lossless."
-    : "The file opens here for its details and effects, then is saved to your library. Lossless files stay lossless.";
+    ? "One file opens in the editor, for its details and effects. For several files or a folder a window asks: Add puts them in the library, Review opens them one by one, Review Later keeps them in Unresolved. Lossless files stay lossless."
+    : "The file opens in the editor, for its details and effects. Then you save it to this device. Lossless files stay lossless.";
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-4">
       {!dropHidden && <PageDrop library={library} />}
@@ -34,15 +34,15 @@ export function SourcePanel() {
             {/* A 2:1 box (lost in the rebuild, back, IMP-65). */}
             <FileDrop
               size="sm"
-              className="aspect-[2/1] h-auto"
+              className="aspect-[2/1] h-auto min-h-40"
               accept={AUDIO_ACCEPT}
               multiple={library}
               busy={busy}
               busyLabel="Uploading…"
               aria-label="Drop audio files here, or browse"
               label={touch ? "Tap to choose files" : undefined}
-              hint={library ? "One file opens here. With several files or a folder, you choose what happens next." : "Lossless files stay lossless."}
-              // One file opens here to edit; several (or a folder) ask: Add, Review, Review Later.
+              hint={library ? "One file opens in the editor. For several, choose Add, Review or Review Later." : "One file at a time. It opens in the editor."}
+              // One file opens in the editor; several (or a folder) ask: Add, Review, Review Later.
               onDrop={(files) => openDropped(files, library)}
               onReject={(r) => toastRejected(r)}
             />

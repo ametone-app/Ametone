@@ -9,7 +9,7 @@ import { StoryCard } from "./StoryCard";
 
 const MOSAIC = ["", "grid-cols-1", "grid-cols-[1.4fr_1fr]", "grid-cols-[1.4fr_1fr]", "grid-cols-[1.4fr_1fr_1fr]", "grid-cols-[1.4fr_1fr_1fr]"];
 
-/** Today's stories: a mosaic on desktop (one big, four small), a swipe row with dots on a phone; "More" under them. */
+/** Today's stories: a mosaic on desktop (one big, four small), a swipe row with dots on a phone; More Stories under them. */
 export function StoryGallery({ stories }: { stories: Story[] }) {
   const mobile = useIsMobile();
   const [round, setRound] = useState(storedRound);
@@ -53,16 +53,16 @@ export function StoryGallery({ stories }: { stories: Story[] }) {
           ))}
         </div>
       )}
-      <div className="flex min-w-0 items-center">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
         <span className="flex-1" />
         {mobile && shown.length > 1 && (
           <span className="flex gap-1.5" aria-hidden>
             {shown.map((s, i) => <i key={s.key} className={`block h-1.5 rounded-full ${i === at ? "w-4.5 bg-primary" : "w-1.5 bg-fg/20"}`} />)}
           </span>
         )}
-        <span className="flex flex-1 justify-end">
+        <span className="flex flex-1 shrink-0 justify-end">
           {storyPages(stories).length > 1 && (
-            <Button variant="secondary" size="sm" className="stats-more" onClick={more}><RefreshCw aria-hidden /> More</Button>
+            <Button variant="secondary" size="sm" className="stats-more whitespace-nowrap" onClick={more}><RefreshCw aria-hidden /> More Stories</Button>
           )}
         </span>
       </div>

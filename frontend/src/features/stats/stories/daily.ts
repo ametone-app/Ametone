@@ -37,7 +37,7 @@ export function storyPages(all: Story[]): Story[][] {
   return pages;
 }
 
-/** The five of a round, fixed all day; "More" moves to the next five, each once, then starts over. */
+/** The five of a round, fixed all day; More Stories moves to the next five, each once, then starts over. */
 export function todaysStories(all: Story[], round: number): Story[] {
   const pages = storyPages(all);
   return pages[round % Math.max(1, pages.length)] ?? [];

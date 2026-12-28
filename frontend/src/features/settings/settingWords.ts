@@ -53,6 +53,7 @@ const WORDS: Record<string, string> = {
   "Preview Cache Size": "space effects disk gb",
   "Largest Upload": "file size limit gb",
   "Library Write Delay": "disk hard drive hdd batch save spin",
+  "Library Changes": "backup unsaved pending waiting failed writes flush disk",
   "Look for New Files": "scan rescan discover import",
   "Rebuild Index": "repair database fix reindex",
   "Plugins": "sources extensions addons",

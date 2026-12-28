@@ -1,9 +1,9 @@
 """Server storage, settings, remote library servers, effect presets, the device cache plan."""
 import os
 import threading
-from fastapi import APIRouter, Body, HTTPException, Query
+from fastapi import APIRouter, Body, HTTPException, Query, Request
 from typing import Optional
-from .. import compact, fx_presets, preview_chunks, remote, remote_connect, settings
+from .. import auth, compact, fx_presets, preview_chunks, remote, remote_connect, settings, writeback
 from ..config import BROWSER_DOWNLOAD_MODE, HOT_DIR, cache_on_library_drive, hot_cache_bytes, remote_mode
 from ..hotcache import _js_encode_uri_component, compute_cache_plan, refresh_hot_cache
 from ..store import _require_library
@@ -12,8 +12,8 @@ router = APIRouter()
 
 
 @router.get("/cache/status")
-def cache_status():
-    """Current on-disk state of the SSD hot tier."""
+def cache_status(request: Request):
+    """Current on-disk state of the SSD hot tier; for an admin also what waits for the library drive (SRV-46)."""
     _require_library()
     used = count = 0
     for f in os.listdir(HOT_DIR):
@@ -22,9 +22,13 @@ def cache_status():
             count += 1
         except OSError:
             pass
-    return {"budget": hot_cache_bytes(), "used": used, "tracks": count, "same_drive": cache_on_library_drive(),
-            "compact": compact.status(),
-            "preview": {"used": preview_chunks.usage(), "budget": preview_chunks.cache_cap()}}
+    out = {"budget": hot_cache_bytes(), "used": used, "tracks": count, "same_drive": cache_on_library_drive(),
+           "compact": compact.status(),
+           "preview": {"used": preview_chunks.usage(), "budget": preview_chunks.cache_cap()}}
+    if not auth.enabled() or auth.at_least(getattr(request.state, "user", None), "admin"):
+        w = writeback.waiting()
+        out["writes"] = {k: w[k] for k in ("files", "file_updates", "failed_files", "failed_updates", "last_flush")}
+    return out
 
 
 @router.post("/opened-file")

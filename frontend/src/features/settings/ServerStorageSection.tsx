@@ -6,6 +6,7 @@ import { fmtBytes, plural } from "./format";
 import { Desc } from "./Desc";
 import { InfoLabel } from "./InfoLabel";
 import { SettingRow } from "./SettingRow";
+import { LibraryChangesRow } from "./LibraryChangesRow";
 import { MaintenanceRows } from "./MaintenanceRows";
 
 const statusKey = ["cache", "status"] as const;
@@ -51,6 +52,7 @@ export function ServerStorageSection() {
       <SettingRow settingKey="preview_cache_gb" label="Preview Cache Size" help="Oldest previews go first." onSaved={refresh} short />
       <SettingRow settingKey="upload_max_gb" label="Largest Upload" help="The largest file this server takes in one upload." onSaved={refresh} short />
       <SettingRow settingKey="library_write_delay" label="Library Write Delay" help="Lets the library drive sleep." info="Changes are saved right away and written to the music drive together a little later, so it can rest. This is the longest they wait. 0 writes each one at once." onSaved={refresh} short />
+      {data?.writes && <LibraryChangesRow writes={data.writes} />}
       <MaintenanceRows />
     </SettingsSection>
   );

@@ -10,6 +10,9 @@ export interface HotCacheStatus {
   compact?: { used: number; tracks: number; total: number; available: boolean };
   /** Rendered effect previews against their size limit. */
   preview?: { used: number; budget: number };
+  /** Changes on their way to the library drive, for admins only (SRV-46); `files` and `file_updates` include the failed
+   *  ones. `last_flush` is in seconds, null before the first one. */
+  writes?: { files: number; file_updates: number; failed_files: number; failed_updates: number; last_flush: number | null };
 }
 
 export interface CachePlan {

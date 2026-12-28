@@ -13,6 +13,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Browse: **New Year** adds a year without tracks, like New Genre and New Album.
 - Add to Queue and Play Next say that they worked; several tracks get one message with their number.
 - Settings has a search field: find a setting by its name or by what you would call it.
+- Settings › Server Storage shows admins how many changes still wait for the library drive, which could not be written, and when all were last written.
 
 ### Changed
 - For the server's safety, a request nobody gave a role is now an admin's only, instead of everybody's.
@@ -26,6 +27,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - With songs queued the player's × is named Stop and Clear Queue.
 - Import: Music Only is a switch beside Search, there for every source; it is greyed for one that only has music.
 - In every search field the magnifier turns into an × that clears it once something is typed.
+- Import says what happens with one file and with several, by the names of the choices: Add, Review, Review Later.
+- The button under the stories in Stats is called More Stories.
 
 ### Fixed
 - After a sudden stop of the server, a playlist, Browse or share picture replaced meanwhile is no longer put back to an older one.

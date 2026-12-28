@@ -11,8 +11,16 @@
   fine but not needed.
 
 Small edits (titles, plays, playlist changes) wait on the cache disk for up to 15 minutes before reaching the music
-folder (`LIBRARY_WRITE_DELAY`), so the music disk can sleep. Stopping the server writes them all, so for a complete copy
-stop it first, copy, and start it again:
+folder (`LIBRARY_WRITE_DELAY`), so the music disk can sleep. Settings › Server Storage › **Library Changes** (admins)
+shows where they are:
+
+- **All written:** the music folder has everything up to the time shown.
+- **Waiting:** a backup made now misses that many changes. They are safe on the cache disk and follow by themselves.
+- **Failed:** the folder, or a music file, could not be written, for example because it is read-only or full. The server
+  keeps the change and tries again; the log says which file and why.
+- **None yet:** nothing has been written to this folder so far.
+
+For a complete copy, stop the server first (a normal stop writes everything that waits), copy, and start it again:
 
 ```sh
 docker stop ametone
@@ -20,7 +28,11 @@ docker stop ametone
 docker start ametone
 ```
 
-A snapshot of a running server is fine too: at worst it misses the last minutes of edits.
+`docker stop` waits 10 seconds before it kills the server. On a slow or sleeping disk give it longer: `docker stop -t 60
+ametone`. A server that was killed, or lost its power, writes the waiting changes after its next start; until then only the
+cache folder has them.
+
+A copy or snapshot of a running server is fine too: at worst it misses the changes that were waiting.
 
 ## Restore
 

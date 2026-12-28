@@ -8,7 +8,7 @@ export function ImportCard({ title, info, label, extra, children }: { title: str
   return (
     <Card aria-label={label ?? title} className="min-w-0">
       <CardHeader>
-        <CardTitle><span className="flex items-center"><InfoLabel info={info}>{title}</InfoLabel>{extra}</span></CardTitle>
+        <CardTitle><span className="flex flex-wrap items-center gap-y-1"><InfoLabel info={info}>{title}</InfoLabel>{extra}</span></CardTitle>
       </CardHeader>
       <CardContent className="flex min-w-0 flex-col gap-3">{children}</CardContent>
     </Card>
