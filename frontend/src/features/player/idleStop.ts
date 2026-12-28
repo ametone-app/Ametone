@@ -55,6 +55,7 @@ const setVolumes = (v: number) => {
 function show(phase: "off" | "fading" | "black") {
   if (useIdleStop.getState().phase === phase) return;
   useIdleStop.setState({ phase });
+  document.documentElement.toggleAttribute("data-idle-black", phase === "black");
   restVisuals(phase === "black");
 }
 

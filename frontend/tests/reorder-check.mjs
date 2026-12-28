@@ -64,6 +64,18 @@ await p.getByRole("button", { name: `Edit ${pl.name}` }).click(); // its handles
 await p.getByRole("menuitem", { name: "Reorder" }).click();
 await drag(p, `Tracks in ${pl.name}`, "a playlist's tracks", 1);
 
+// A refused order: the one before the drag comes back.
+{
+  const ul = p.locator('ul[aria-label^="Tracks in"]'), names = async () => (await ul.locator(":scope > li").allInnerTexts()).join("|"), was = await names();
+  await p.route(/\/playlists\/[^/]+$|\/changes$/, (r) => (r.request().method() === "GET" ? r.continue() : r.fulfill({ status: 500, json: { detail: "no" } })));
+  const h = ul.locator('[aria-roledescription="sortable handle"]:not(.sr-only)').nth(1);
+  await h.focus();
+  for (const k of ["Space", "ArrowDown", "Space"]) { await p.keyboard.press(k); await sleep(250); }
+  await sleep(700);
+  check((await names()) === was && (await p.getByText("Could not change the order").count()) > 0, "a refused order: the old one comes back, with a message");
+  await p.unroute(/\/playlists\/[^/]+$|\/changes$/);
+}
+
 // A long list keeps up with the pointer.
 const slow = await p.evaluate(async () => {
   const h = document.querySelectorAll('ul[aria-label^="Tracks in"] [aria-roledescription="sortable handle"]')[4] ;

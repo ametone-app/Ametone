@@ -88,7 +88,8 @@ export async function moreChangeOf(made: Made, body: unknown): Promise<Change | 
         ...d, shares: d.shares.map((s) => {
           if (s.token !== token) return s;
           let ids = (b.track_ids as string[] | undefined) ?? s.track_ids;
-          ids = [...ids.filter((t) => !((b.remove as string[] | undefined) ?? []).includes(t)), ...((b.add as string[] | undefined) ?? []).filter((t) => !ids.includes(t))];
+          const had = new Set(ids), gone = new Set(b.remove as string[] | undefined);
+          ids = [...ids.filter((t) => !gone.has(t)), ...((b.add as string[] | undefined) ?? []).filter((t) => !had.has(t))];
           const opts = Object.fromEntries(["title", "allow_save", "show_hearts", "follow"].filter((k) => b[k] != null).map((k) => [k, b[k]]));
           return (out ??= { ...s, ...opts, track_ids: ids });
         }),
@@ -116,10 +117,10 @@ export async function moreChangeOf(made: Made, body: unknown): Promise<Change | 
   }
   if (method === "POST" && (p === "/library/set-aside" || p === "/library/resolve")) {
     const ids = ((b.ids as number[] | undefined) ?? []).map(Number), all = await items();
-    const tids = all.filter((x) => ids.includes(x.id)).map(trackKey);
+    const wanted = new Set(ids), tids = all.filter((x) => wanted.has(x.id)).map(trackKey), moved = new Set(tids);
     const aside = p === "/library/set-aside";
     return change(made, body, async (answer) => {
-      await rows((l) => l.map((x) => (tids.includes(trackKey(x)) ? { ...x, unresolved: aside } : x)));
+      await rows((l) => l.map((x) => (moved.has(trackKey(x)) ? { ...x, unresolved: aside } : x)));
       return json(answer ?? (aside ? { ids } : { resolved: ids.length, ids }));
     }, { tids });
   }

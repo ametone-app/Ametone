@@ -4,10 +4,12 @@ import { isPhoneLibrary } from "@/api/server";
 import { chooseMusicFolder } from "@/api/local/library";
 import { NO_FOLDER_PICKER, usePickers } from "@/api/local/pickers";
 import { openConnect } from "@/app/connect";
+import { useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button, EmptyState, Skeleton, SortableHandle } from "my-you-eye";
 import { ReorderList } from "@/app/ReorderList";
+import { RowWindow } from "@/app/RowWindow";
 import { ArrowDownToLine, ListMusic, Music, SearchX } from "lucide-react";
 import { reorderPlaylistTracks, type LibraryItem, type PlaylistDetail, type PlaylistSummary } from "@/api";
 import { toastError, toastInfo } from "@/app/toast";
@@ -116,21 +118,24 @@ function Zero({ v, libraryCount }: Pick<Props, "v" | "libraryCount">) {
   return <EmptyState icon={<Music aria-hidden />} title="No tracks match." />;
 }
 
-/** The track rows, not virtualised: covers load lazily and the page itself scrolls, which a fixed-height VirtualList
- *  would replace. */
+/** The track rows. The page itself scrolls; of a long list only the rows near the screen are drawn (RowWindow). */
 export function TrackList({ v, libraryCount, contextLabel, manualPlaylists, selectKind, reordering }: Props) {
   const qc = useQueryClient();
+  // Always the same function: the rows are drawn anew only for what they show themselves.
+  const now = useRef(v.visible);
+  useLayoutEffect(() => { now.current = v.visible; });
+  const [list] = useState(() => () => now.current);
   if (v.visible.length === 0) return <Zero v={v} libraryCount={libraryCount} />;
   const pid = v.playlist?.kind === "manual" ? v.playlist.id : null;
   const row = (it: LibraryItem, i: number, leading?: React.ReactNode) => (
     <TrackRow
-      key={it.id} item={it} list={v.visible} index={i} contextLabel={contextLabel}
+      key={it.id} item={it} list={list} index={i} contextLabel={contextLabel}
       manualPlaylists={manualPlaylists} inPlaylistId={pid} leading={leading} selectKind={selectKind} bare={!!leading}
     />
   );
 
   if (!reordering || !v.manualOrder || v.narrowed || !v.playlist) {
-    return <div role="list" className="flex min-w-0 flex-col gap-0.5">{v.visible.map((it, i) => row(it, i))}</div>;
+    return <RowWindow items={v.visible} row={row} className="flex min-w-0 flex-col gap-0.5" />;
   }
 
   const playlist = v.playlist;
@@ -140,7 +145,7 @@ export function TrackList({ v, libraryCount, contextLabel, manualPlaylists, sele
     if (moved === undefined) return;
     ids.splice(to, 0, moved);
     // Ids of tracks missing from the library keep their relative place after the visible ones.
-    const hidden = playlist.track_ids.filter((id) => !ids.includes(id));
+    const shown = new Set(ids), hidden = playlist.track_ids.filter((id) => !shown.has(id));
     const next = [...ids, ...hidden];
     // Drawn in the same task as the drop: the list clears its drag offsets at once, so a later render would show
     // the old order for a moment (the old track flashing in the drop spot).

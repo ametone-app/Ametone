@@ -9,6 +9,9 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Added
+- Browse: **New Year** adds a year without tracks, like New Genre and New Album.
+
 ### Changed
 - For the server's safety, a request nobody gave a role is now an admin's only, instead of everybody's.
 
@@ -17,6 +20,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Edited details that could not be written into a music file (a busy or full disk) are tried again until they are, instead of once.
 - A save whose record could not be written (a full or failing disk) was still called saved, and the song was missing from the library. It now says so, keeps the audio, and Retry at the top finishes it. Needs the server updated too.
 - Study's timer stood still at 25:00 when the app was opened without a network. It now runs, also after an update, and the app opens offline after the very first visit.
+- Presses answer at once with a large library. With 1500 tracks on a computer, opening the groups in Browse took 1.5 s and starting to select 1.3 s; both now take under 0.1 s. Changing lists, the tabs, search, menus and hearts are several times faster too, on phones as well.
+- A new order in a very long playlist or Shared list is saved much faster (10,000 tracks: 0.1 s instead of 4 s).
 
 ## [2026.12.38] - 2026-12-28
 

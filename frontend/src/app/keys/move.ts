@@ -24,7 +24,7 @@ export function leavePlace(el: HTMLElement) {
   const a = areaOf(el);
   if ((a === "side" && sectionHere()) || (a === "bar" && el.matches("[aria-current]"))) seen.delete(keyFor("main"));
 }
-const sectionHere = () => [...document.querySelectorAll<HTMLElement>("#app-main [data-keys-here]")].find((s) => s.offsetWidth);
+const sectionHere = () => [...document.querySelectorAll<HTMLElement>("#app-main [data-keys-here]")].find((s) => s.offsetWidth && !s.closest("[inert]"));
 
 /** What an area selects when it is entered: its last stop, the same one drawn anew, else its natural first. */
 export function entry(a: Area): HTMLElement | null {

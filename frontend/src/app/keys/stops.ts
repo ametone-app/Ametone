@@ -1,5 +1,6 @@
 // What the arrows can select, and the areas they move in (top bar, sidebar, page, player, an open dialog).
 import { boxOf } from "./mode";
+import { pageScroller } from "../pageScroll";
 
 export type Area = "bar" | "side" | "main" | "panel" | "dock" | "dialog";
 
@@ -59,7 +60,7 @@ function shownLists(): HTMLElement[][] {
     if (list) list.push(row);
     else lists.set(row.parentElement!, [row]);
   }
-  return [...lists].filter(([list]) => (list as HTMLElement).offsetWidth).map(([, rows]) => rows);
+  return [...lists].filter(([list]) => !list.closest("[inert]") && (list as HTMLElement).offsetWidth).map(([, rows]) => rows);
 }
 
 /** The rows within a screen and a half of the screen. They stand in order, so the first is found by halving. */
@@ -75,11 +76,21 @@ function nearRows(rows: HTMLElement[]): HTMLElement[] {
   return out;
 }
 
-/** The main button of a list's row by its number, or of the last row when the list is shorter. */
+/** The main button of a list's row by its number, or of the last row when the list is shorter. A long list holds only the
+ *  rows near the screen: it is scrolled to the row first. */
 export function rowAt(index: number): HTMLElement | null {
-  const rows = shownLists().flat();
-  return rows[Math.min(index, rows.length - 1)]?.querySelector<HTMLElement>("[data-row-main]") ?? null;
+  const rows = shownLists().flat(), find = () => shownLists().flat().find((r) => placeOf(r) === index);
+  let row = find();
+  const list = rows[0]?.closest<HTMLElement>("[data-row-window]"), first = rows[0], second = rows[1];
+  if (!row && list && first && second && index < Number(list.dataset.rowWindow)) {
+    const top = first.getBoundingClientRect().top, pitch = second.getBoundingClientRect().top - top;
+    pageScroller().scrollBy({ top: top + (index - placeOf(first)) * pitch - innerHeight / 2, behavior: "instant" });
+    window.dispatchEvent(new Event("scroll")); // drawn now, not at the next frame
+    row = find();
+  }
+  return (row ?? rows.at(-1))?.querySelector<HTMLElement>("[data-row-main]") ?? null;
 }
+const placeOf = (row: HTMLElement) => Number(row.getAttribute("data-pick-index"));
 
 /** Still on the page, in its area and selectable. */
 export const stillThere = (el: HTMLElement, area: Area) => el.isConnected && areaOf(el) === area && usable(el);

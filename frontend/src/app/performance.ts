@@ -28,7 +28,8 @@ export function setPerformance(on: boolean) {
     /* this visit only */
   }
   usePerformance.setState({ on });
-  mark();
+  // The switch moves first: the mark restyles the whole page.
+  requestAnimationFrame(() => setTimeout(mark));
 }
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");

@@ -43,8 +43,8 @@ export async function sendOld(ops: Op[], sent: { late: number; refused: number }
       if (typeof cur === "string") return cur;
       if (!cur.ok) { await gone(op); continue; }
       const theirs = ((await cur.json()) as PlaylistDetail).track_ids;
-      const mine = (op.body as { track_ids: string[] }).track_ids.filter((x) => theirs.includes(x));
-      body = { track_ids: [...mine, ...theirs.filter((x) => !mine.includes(x))] };
+      const there = new Set(theirs), mine = (op.body as { track_ids: string[] }).track_ids.filter((x) => there.has(x)), moved = new Set(mine);
+      body = { track_ids: [...mine, ...theirs.filter((x) => !moved.has(x))] };
     }
     const r = await ask(op.method, path, body);
     if (typeof r === "string") return r;

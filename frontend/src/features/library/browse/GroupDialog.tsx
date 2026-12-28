@@ -36,7 +36,9 @@ function Body({ field, value }: { field: string; value: string | null }) {
   /** undefined: as it is; null: back to the first track's cover. */
   const [picture, setPicture] = useState<{ base64: string; dataUrl: string } | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
-  const kind = kindLabel(field), typed = name.trim();
+  const kind = kindLabel(field), written = name.trim(), isYear = field === "year" && value === null;
+  const wrong = isYear && !!written && !/^-?\d{1,4}$/.test(written); // a year is a whole number, as in a track's details
+  const typed = wrong ? "" : isYear && written ? String(Number(written)) : written;
   const own = value !== null && has(field, value);
   const taken = value === null && typed ? withKept(facetsFor(items, field), field, kept).find((g) => g.value.toLowerCase() === typed.toLowerCase()) : undefined;
   const first = value === null ? undefined : itemsForFacet(items, field, value)[0];
@@ -76,8 +78,9 @@ function Body({ field, value }: { field: string; value: string | null }) {
             {(picture || today) && <AdjustButton onClick={() => void adjust()} />}
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              {value === null && <Input label="Name" autoFocus value={name} maxLength={200} onChange={(e) => setName(e.target.value)}
-                invalid={!!taken} aria-describedby={taken ? "group-taken" : undefined} />}
+              {value === null && <Input label={isYear ? "Year" : "Name"} autoFocus inputMode={isYear ? "numeric" : undefined} placeholder={isYear ? "e.g. 1801" : undefined} value={name} maxLength={200} onChange={(e) => setName(e.target.value)}
+                invalid={!!taken || wrong} aria-describedby={taken || wrong ? "group-taken" : undefined} />}
+              {wrong && <p id="group-taken" className="m-0 text-sm text-warning">A year is a number, like 1801.</p>}
               {taken && <p id="group-taken" className="m-0 text-sm text-warning">{taken.value} is already in Browse.</p>}
               <div className="grid grid-cols-2 gap-2">
                 <Button type="button" variant="secondary" size="sm" aria-label="Choose Image" className={`w-full ${value === null ? "col-span-2" : ""}`} onClick={() => file.current?.click()}><ImagePlus aria-hidden /> {value === null ? "Choose Image" : "Choose"}</Button>

@@ -1,3 +1,4 @@
+import { RowWindow } from "@/app/RowWindow";
 import { useLinkEnd, watchLinkEnd } from "./ending";
 import { useEffect, useMemo, useState } from "react";
 import { Clock, Heart, MoreVertical, Music } from "lucide-react";
@@ -113,9 +114,7 @@ export function GuestView() {
         </Alert>
       )}
       {items.length > 1 && <LibraryToolbar items={items} v={v} playlistOrder orderLabel="Shared Order" guest />}
-      <ul aria-label="Tracks" className="m-0 flex list-none flex-col gap-1 p-0">
-        {v.visible.map((t, i) => <GuestRow key={trackKey(t)} t={t} list={v.visible} index={i} info={info} />)}
-      </ul>
+      <RowWindow as="ul" aria-label="Tracks" items={v.visible} className="m-0 flex list-none flex-col gap-1 p-0" row={(t, i) => <GuestRow key={trackKey(t)} t={t} list={v.visible} index={i} info={info} />} />
       {items.length > 0 && v.visible.length === 0 && <EmptyState title="No matching tracks" description="Clear the search or filters to see them all." />}
     </div>
   );

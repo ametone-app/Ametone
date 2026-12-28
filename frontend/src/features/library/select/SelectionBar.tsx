@@ -41,7 +41,7 @@ function TracksBar() {
     title: `Add ${items.length} Track${items.length === 1 ? "" : "s"} To`,
     playlists: playlists.map((p) => ({ key: p.id, label: p.name, onSelect: () => void selAddToPlaylist(p.id) })),
     shared: keys.length ? shares.filter((s) => !s.follow).map((s) => ({
-      key: s.token, label: s.title, onSelect: () => void run(() => editShare(s.token, { add: keys.filter((k) => !s.track_ids.includes(k)) })),
+      key: s.token, label: s.title, onSelect: () => { const there = new Set(s.track_ids); void run(() => editShare(s.token, { add: keys.filter((k) => !there.has(k)) })); },
     })) : [],
     onCreate: (name) => selNewPlaylist(name),
   });

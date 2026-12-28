@@ -4,6 +4,7 @@ import { useVisible } from "@/features/library/useVisible";
 import { shortCount } from "@/util/count";
 import { CircleX, Clock, Heart, Link2, ListEnd, ListMinus, ListStart, Pencil, Play, Plus, Share2, X } from "lucide-react";
 import { Button, DropdownMenuItem, EmptyState, MediaRow } from "my-you-eye";
+import { RowWindow } from "@/app/RowWindow";
 import { trackPicture, rowTitle, artistText, trackTitle, shareImageUrl, shareUrl, type LibraryItem, type PlaylistSummary, type ShareLink } from "@/api";
 import type { SelectionContext } from "@/stores/selection";
 import { useRowSelect } from "@/features/library/select/useRowSelect";
@@ -89,10 +90,8 @@ export function SharedLinkView({ token, items, manualPlaylists }: { token: strin
       {tracks.length === 0 ? (
         <EmptyState icon={<Link2 aria-hidden />} title="No tracks in this Shared list" description={a.add ? "Add some with ＋, or from any track's menu with Add To." : follows} action={a.add && <Button variant="secondary" onClick={a.add}><Plus aria-hidden /> Add Tracks</Button>} />
       ) : (
-        <div role="list" className="flex min-w-0 flex-col gap-0.5">
-          {shown.map((it, i) => <SharedRow key={it.id} it={it} list={shown} index={i} s={s} manualPlaylists={manualPlaylists} onRemove={s.follow ? undefined : () => remove(it)} />)}
-          {shown.length === 0 && <EmptyState title="No matching tracks" description="Clear the search or filters to see them all." />}
-        </div>
+        shown.length === 0 ? <EmptyState title="No matching tracks" description="Clear the search or filters to see them all." />
+          : <RowWindow items={shown} className="flex min-w-0 flex-col gap-0.5" row={(it, i) => <SharedRow key={it.id} it={it} list={shown} index={i} s={s} manualPlaylists={manualPlaylists} onRemove={s.follow ? undefined : () => remove(it)} />} />
       )}
     </div>
   );

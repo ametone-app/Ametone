@@ -7,6 +7,7 @@ import { useCanEdit, useIsAdmin } from "@/app/configStore";
 import { toastError, toastInfo } from "@/app/toast";
 import { toastFail } from "@/app/toastFail";
 import { EmptyState, MediaRow } from "my-you-eye";
+import { RowWindow } from "@/app/RowWindow";
 import type { SelectionContext } from "@/stores/selection";
 import { RowContextMenu, RowMore } from "./select/RowContextMenu";
 import type { TrashRow } from "./select/otherActions";
@@ -69,11 +70,9 @@ export function TrashScreen() {
       {q.status === "pending" ? null : items.length === 0 ? (
         <EmptyState icon={<Trash2 aria-hidden />} title="Nothing in the Trash." />
       ) : (
-        <div role="list" className="flex min-w-0 flex-col gap-0.5">
-          {items.map((t, i) => (
-            <TrashEntry key={t.id} t={t} index={i} list={items} mixed={mixed} canEdit={canEdit} admin={admin} onRestore={() => restore(t)} onForever={() => void forever(t)} />
-          ))}
-        </div>
+        <RowWindow items={items} className="flex min-w-0 flex-col gap-0.5" row={(t, i) => (
+          <TrashEntry key={t.id} t={t} index={i} list={items} mixed={mixed} canEdit={canEdit} admin={admin} onRestore={() => restore(t)} onForever={() => void forever(t)} />
+        )} />
       )}
     </div>
   );

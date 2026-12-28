@@ -1,5 +1,5 @@
 import { memo, useState, type ReactNode } from "react";
-import type { SelectionContext, SelectionKind } from "@/stores/selection";
+import type { SelectionKind } from "@/stores/selection";
 import { ListChecks } from "lucide-react";
 import { HeartIcon } from "@/features/player/Transport";
 import { Button, Tooltip, MediaRow } from "my-you-eye";
@@ -27,8 +27,8 @@ import { trackKey } from "@/util/trackKey";
 
 interface Props {
   item: LibraryItem;
-  /** The list this row plays in (prev/next scope) and its index. */
-  list: LibraryItem[];
+  /** The list this row plays in (prev/next scope), asked for at the press, and its index. */
+  list: () => LibraryItem[];
   index: number;
   contextLabel: string;
   manualPlaylists: PlaylistSummary[];
@@ -65,7 +65,7 @@ export const TrackRow = memo(function TrackRow({ item, list, index, contextLabel
   // Select in the row's menu starts selecting; on a computer also Ctrl-click or Shift-click.
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
-  const ctx: SelectionContext = { kind: selectKind, list, inPlaylistId, manualPlaylists };
+  const ctx = { kind: selectKind, list, inPlaylistId, manualPlaylists };
   const { selecting, pick, rowProps, pickProps } = useRowSelect(item, index, ctx, (at) => { setMenuAt(at ?? null); setMenuOpen(true); });
   return (
     <div className="group/row flex min-w-0 select-none items-center gap-1 [-webkit-touch-callout:none]" {...(bare ? {} : rowProps)}>
@@ -86,7 +86,7 @@ export const TrackRow = memo(function TrackRow({ item, list, index, contextLabel
         active={!selecting && current}
         playing={playing ? true : current ? "paused" : false}
         hint={[statsTooltip(item), offline.label].filter(Boolean).join("  ·  ")}
-        onSelect={() => (lost ? undefined : unavailable ? toastInfo(folderAway ? "The music folder can't be reached" : "Not kept on this device, it plays when the server answers") : playRow(list, index, contextLabel))}
+        onSelect={() => (lost ? undefined : unavailable ? toastInfo(folderAway ? "The music folder can't be reached" : "Not kept on this device, it plays when the server answers") : playRow(list(), index, contextLabel))}
         actions={bare ? undefined : (
           <>
             {lost && <MissingMark item={item} />}

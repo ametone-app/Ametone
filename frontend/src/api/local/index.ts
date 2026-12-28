@@ -109,7 +109,7 @@ function playlists(d: Awaited<ReturnType<typeof phoneDoc>>, method: string, pid?
     if (pb.kind) p.kind = pb.kind;
     if (pb.filters) p.filters = pb.filters;
     if (pb.sort) p.sort = pb.sort;
-    if (pb.track_ids) { const known = new Set(p.track_ids); const first = pb.track_ids.filter((t) => known.has(t)); p.track_ids = [...first, ...p.track_ids.filter((t) => !first.includes(t))]; }
+    if (pb.track_ids) { const known = new Set(p.track_ids); const first = pb.track_ids.filter((t) => known.has(t)), moved = new Set(first); p.track_ids = [...first, ...p.track_ids.filter((t) => !moved.has(t))]; }
   } else if (method === "POST" && sub === "tracks") {
     if (pb.track_id && !p.track_ids.includes(pb.track_id)) p.track_ids.push(pb.track_id);
   } else if (method === "DELETE" && sub === "tracks" && tid) {

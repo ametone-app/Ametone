@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, LayoutGrid, Music, Plus, User } from "lucide-re
 import { Button, EmptyState, Badge, MediaCard, ScrollArea, Tooltip } from "my-you-eye";
 import { useDragScroll } from "@/util/useDragScroll";
 import { useFlip } from "@/util/useFlip";
+import { useRowWindow } from "@/app/useRowWindow";
 import type { LibraryItem, Pin } from "@/api";
 import { BrowseTabs } from "./BrowseTabs";
 import { FacetCard } from "./FacetCard";
@@ -35,7 +36,7 @@ export function BrowseGrid({ items, field, onField, onOpen, open, onOpenChange }
   const rowRef = useRef<HTMLDivElement>(null);
   const pins = usePins(), order = orderOf(pins, field);
   const kept = useKeptGroups();
-  const canAdd = useCanKeepGroups() && field !== "year";
+  const canAdd = useCanKeepGroups();
   const all = pinnedFirst(withKept(facetsFor(items, field), field, kept), field, pins);
   const shown = open ? all : all.slice(0, ROW_LIMIT);
   useDragScroll(rowRef, !open && all.length > 0); // mouse: drag or wheel scrolls the card row sideways
@@ -47,8 +48,9 @@ export function BrowseGrid({ items, field, onField, onOpen, open, onOpenChange }
   });
   const tiles = shown.length + (canAdd ? 1 : 0);
   const fit = useColumns(rowRef, tiles > 0);
+  const drawn = useRowWindow(rowRef, tiles, Number.isFinite(fit) ? fit : 1, 5, 12, open); // 12: pb-3
   const circular = field === "artist";
-  const cards = shown.map((f) => (
+  const cards = shown.slice(drawn.from, drawn.to).map((f) => (
     <FacetCard
       key={f.value}
       field={field}
@@ -90,11 +92,11 @@ export function BrowseGrid({ items, field, onField, onOpen, open, onOpenChange }
         // One container for the row and the grid, so the cards stay and glide to their places (useFlip). The grid spreads to
         // both edges only with more cards than one row holds. pb-3 is the row's scrollbar lane.
         <ScrollArea
-          ref={rowRef} orientation="horizontal" fade
+          ref={rowRef} orientation="horizontal" fade style={drawn.style}
           className={`${CARD} -mx-1 scroll-px-1 gap-x-3 [overflow-anchor:none] px-1 pb-3 ${open ? `grid grid-cols-[repeat(auto-fill,var(--card))] ${tiles > fit ? "justify-between" : "justify-start"}` : "flex snap-x"}`}
         >
           {cards}
-          {canAdd && (
+          {canAdd && drawn.to >= tiles && (
             <div data-flip="~new" className={CARD_W}>
               <MediaCard title={`New ${kindLabel(field)}`} align="center" shape={circular ? "circle" : "square"} fallbackIcon={<Plus aria-hidden />} onSelect={() => openNewGroup(field)} />
             </div>

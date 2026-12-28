@@ -40,7 +40,7 @@ for (const phone of [true, false].filter((x) => !only || only === (x ? "phone" :
   const dots = () => p.locator('[data-player][role=dialog] button[aria-label="More for this track"], [data-pane=player] button[aria-label="More for this track"]').last();
   const entries = () => p.evaluate((ph) => {
     const box = ph ? [...document.querySelectorAll("[role=dialog]")].filter((d) => d.dataset.state === "open" && !d.hasAttribute("data-player")).pop() : document.querySelector("[role=menu]");
-    return box ? [...box.querySelectorAll(ph ? "button" : "[role=menuitem]")].filter((e) => e.offsetWidth).map((e) => e.textContent.trim() + (e.disabled || e.getAttribute("aria-disabled") === "true" ? " (off)" : "")) : [];
+    return box ? [...box.querySelectorAll(ph ? "button" : "[role=menuitem]")].filter((e) => e.offsetWidth).map((e) => e.innerText.replace(/\s+/g, " ").trim() + (e.disabled || e.getAttribute("aria-disabled") === "true" ? " (off)" : "")) : [];
   }, phone);
   const full = async () => { await p.evaluate(() => document.querySelector("button[aria-label='Open Player']").click()); await sleep(900); };
   const open = async () => { await dots().click(); await sleep(700); };

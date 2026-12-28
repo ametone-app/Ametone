@@ -99,7 +99,7 @@ async function run(name, opts) {
   await onList();
   await edit("Song Two");
   await inEditor(two, "Song Two");
-  await page.getByLabel("Year", { exact: true }).first().fill(String(1990 + Math.floor(Math.random() * 30)));
+  await page.locator("[data-page=library], #app-main").first().getByRole("combobox", { name: "Year", exact: true }).first().fill(String(1990 + Math.floor(Math.random() * 30)));
   await save.click();
   say(await onList(), "Save goes to the list");
   await page.goBack();

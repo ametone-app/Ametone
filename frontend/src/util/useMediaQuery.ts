@@ -1,14 +1,18 @@
 import { useSyncExternalStore } from "react";
 
+const queries = new Map<string, MediaQueryList>();
+/** One list per query: every row of a long list asks. */
+const queryList = (query: string) => queries.get(query) ?? (queries.set(query, window.matchMedia(query)), queries.get(query)!);
+
 /** Live `matchMedia` result (false during SSR/tests without matchMedia). */
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (cb) => {
-      const mq = window.matchMedia(query);
+      const mq = queryList(query);
       mq.addEventListener("change", cb);
       return () => mq.removeEventListener("change", cb);
     },
-    () => window.matchMedia(query).matches,
+    () => queryList(query).matches,
     () => false,
   );
 }

@@ -1,6 +1,7 @@
 """Browse-by covers and suggestions (artist pictures)."""
 import base64
 import os
+import re
 from fastapi import APIRouter, Body, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 from typing import Optional
@@ -41,6 +42,8 @@ def facet_keep(payload: dict = Body(...)):
     field, value = str(payload.get("field") or "").strip(), str(payload.get("value") or "").strip()
     if not field or not value or len(value) > 200:
         raise HTTPException(status_code=422, detail="field and value required")
+    if field.lower() == "year" and payload.get("keep", True) and not re.fullmatch(r"-?\d{1,4}", value):
+        raise HTTPException(status_code=422, detail="A year is a number, like 1801.")
     _facet_dir(field)  # refuses a name that cannot be a folder
     keep = bool(payload.get("keep", True))
     items = keep_facet(field, value, keep)

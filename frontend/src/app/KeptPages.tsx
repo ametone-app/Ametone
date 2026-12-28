@@ -8,11 +8,11 @@ import { PageScope, pageScope, type PageScopeValue, type ViewId } from "./router
  *  keep playing out of sight); the kit is a development page. */
 const KEPT: ViewId[] = ["library", "study", "stats", "settings"];
 
-/** Settings is built before its first visit, while nothing else goes on: building it at the press holds a phone's screen
- *  still for 150 ms (VIS-50). Not where memory is short. */
-const AHEAD: ViewId = "settings";
+/** Settings and Stats are built before their first visit, one after the other, while nothing else goes on: at the press it
+ *  would take too long (VIS-50, VIS-51). Not where memory is short. */
+const AHEAD: ViewId[] = ["settings", "stats"];
 const AHEAD_MS = 3000;
-const PREPARES = !LOW_MEMORY && "requestIdleCallback" in window && matchMedia("(pointer: coarse)").matches;
+const PREPARES = !LOW_MEMORY && "requestIdleCallback" in window;
 
 /** One kept page: it re-renders only from its own state, not when the shell does. */
 const Page = memo(
@@ -22,20 +22,20 @@ const Page = memo(
   (a, b) => a.scope === b.scope,
 );
 
-/** Library, Study, Stats and Settings stay built once visited and are hidden meanwhile, since building one takes 50-100 ms on a
- *  phone. Each keeps its last address (PageScope) and scroll position. */
+/** Library, Study, Stats and Settings stay built once visited and are hidden meanwhile with their layout kept (`data-away`, app.css),
+ *  since building one takes 50-100 ms on a phone. Each keeps its last address (PageScope) and scroll position. */
 export function KeptPages({ view, pages, ahead }: { view: ViewId; pages: Partial<Record<ViewId, () => ReactNode>>; ahead: boolean }) {
   const [seen, setSeen] = useState<ViewId[]>([]);
   if (KEPT.includes(view) && !seen.includes(view)) setSeen([...seen, view]);
-  const prepare = PREPARES && ahead && !seen.includes(AHEAD);
+  const next = PREPARES && ahead ? AHEAD.find((v) => pages[v] && !seen.includes(v)) : undefined;
   useEffect(() => {
-    if (!prepare) return;
+    if (!next) return;
     let idle = 0;
     const t = setTimeout(() => {
-      idle = requestIdleCallback(() => startTransition(() => setSeen((s) => (s.includes(AHEAD) ? s : [...s, AHEAD]))));
+      idle = requestIdleCallback(() => startTransition(() => setSeen((s) => (s.includes(next) ? s : [...s, next]))));
     }, AHEAD_MS);
     return () => { clearTimeout(t); cancelIdleCallback(idle); };
-  }, [prepare]);
+  }, [next]);
   const [scopes] = useState(() => {
     const m = new Map<ViewId, PageScopeValue>();
     return (v: ViewId) => m.get(v) ?? (m.set(v, pageScope(v)), m.get(v)!);
@@ -63,7 +63,7 @@ export function KeptPages({ view, pages, ahead }: { view: ViewId; pages: Partial
   return (
     <>
       {seen.map((v) => (
-        <div key={v} data-page={v} hidden={v !== view} inert={v !== view}>
+        <div key={v} data-page={v} data-away={v !== view || undefined} inert={v !== view}>
           <PageShown.Provider value={v === view}>
             <Page scope={scopes(v)} render={pages[v] ?? (() => null)} />
           </PageShown.Provider>

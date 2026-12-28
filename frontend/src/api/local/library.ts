@@ -158,7 +158,7 @@ export async function resolveTracks(ids: number[]) {
 /** Move to Unresolved. */
 export async function setAside(ids: number[]): Promise<number[]> {
   const d = await phoneDoc();
-  const on = d.tracks.filter((t) => ids.includes(t.id));
+  const wanted = new Set(ids), on = d.tracks.filter((t) => wanted.has(t.id));
   for (const t of on) t.aside = true;
   if (on.length) saveSoon();
   return on.map((t) => t.id);

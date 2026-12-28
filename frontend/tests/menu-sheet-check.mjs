@@ -91,9 +91,9 @@ async function run(phone) {
   await p.locator('[data-flip="Rock"]').waitFor();
   const tiles = () => p.evaluate(() => [...document.querySelectorAll("[data-flip]")].map((e) => e.dataset.flip));
   await p.getByRole("button", { name: "New Genre" }).click();
-  await p.getByLabel("Name").fill("rock");
+  await p.getByRole("dialog").getByLabel("Name").fill("rock");
   check(await p.getByText("Rock is already in Browse.").isVisible() && await p.getByRole("button", { name: "Create" }).isDisabled(), `${tag}: a genre that is there is not made twice`);
-  await p.getByLabel("Name").fill(name);
+  await p.getByRole("dialog").getByLabel("Name").fill(name);
   await p.getByLabel("Cover image file").setInputFiles(png);
   await sleep(300);
   await p.getByRole("button", { name: "Create" }).click();
@@ -118,6 +118,22 @@ async function run(phone) {
   await ask.getByRole("button", { name: "Remove" }).click();
   check(await until(async () => !(await tiles()).includes(name)), `${tag}: it goes after a question`);
   check(await until(async () => !(await (await fetch(`${srv.base}/facets`)).json()).genre.includes(name)), `${tag}: and its picture with it`);
+
+  // Years have it too, and take only a year.
+  await p.goto(`${srv.base}/#/library/browse/year`);
+  await p.getByRole("button", { name: "New Year" }).click();
+  await p.getByRole("dialog").getByLabel("Year", { exact: true }).fill("soon");
+  check(await p.getByText("A year is a number, like 1801.").isVisible() && await p.getByRole("button", { name: "Create" }).isDisabled(), `${tag}: a year must be a number`);
+  await p.getByRole("dialog").getByLabel("Year", { exact: true }).fill("1801");
+  await p.getByRole("button", { name: "Create" }).click();
+  const year = p.locator('[data-flip="1801"]');
+  check(await until(() => year.locator("img").evaluate((i) => i.complete && i.naturalWidth > 0)), `${tag}: a new year stands in Browse with its drawn picture`);
+  await year.click({ button: "right" });
+  await remove.click();
+  await ask.getByRole("button", { name: "Remove" }).click();
+  check(await until(async () => (await year.count()) === 0), `${tag}: and goes with Remove from Browse`);
+  await p.goto(`${srv.base}/#/library/browse/genre`);
+  await p.locator('[data-flip="Rock"]').waitFor();
 
   // Change Image: a removal waits for Save.
   await sleep(600);

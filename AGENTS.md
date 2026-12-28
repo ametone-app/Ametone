@@ -53,6 +53,7 @@ Routing is a small local hash router (`#/download`, `#/library`, `#/settings`).
 - Read `node_modules/my-you-eye/components.json` and `references/rules/*.md` before writing component code.
 - Use only the props and variants listed in `components.json`.
 - `className` on a library component is for layout only (width, margin, grid placement).
+- A list of tracks on a page is drawn with `app/RowWindow.tsx`, a long grid with `app/useRowWindow.ts` (VIS-51): only what is near the screen is in the page, so code never looks for a row in the page without expecting it to be missing (`rowAt` in `app/keys/stops.ts` goes there first). Pages out of sight are `[data-away]`: check `checkVisibility()`, not a width. Guards: `press-speed-check.mjs`, `long-list-check.mjs`.
 - Lists that can be reordered use `app/ReorderList.tsx`, choosers `app/Picker.tsx`, a filled Play `features/player/PlayIcon.tsx`.
 - Open lists (VIS-40): a picker sizes its list to the room below its button (`app/Picker.tsx`); every open list or menu closes when the page scrolls (`app/closeListsOnScroll.ts`); a panel that belongs to the page is drawn in it and closed with `app/usePanelDismiss.ts` (the Filter panel). Guard: `frontend/tests/open-lists-check.mjs`.
 - Style through tokens only; no hardcoded colors, radii, or durations.

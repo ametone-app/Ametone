@@ -219,7 +219,7 @@ async function walk(p, hash, name) {
     await r.fulfill({ json: j });
   });
   await p.reload();
-  await p.waitForSelector("[data-pick-index='479']", { state: "attached" }); await sleep(900);
+  await p.waitForSelector("[data-pick-index='3']", { state: "attached" }); await sleep(900);
   const ms = await p.evaluate(async () => {
     const all = [];
     for (let i = 0; i < 8; i++) {
@@ -231,7 +231,12 @@ async function walk(p, hash, name) {
     return all.sort((a, b) => a - b)[4];
   });
   check(ms < 100, `480 tracks: a press takes ${ms.toFixed(0)} ms`);
-  await p.evaluate(() => document.querySelector("[data-pick-index='470'] [data-row-main]").focus());
+  await p.evaluate(async () => { // only the rows near the screen are in the page: go there first
+    const list = document.querySelector("[data-pick-index]").parentElement, main = document.getElementById("app-main"), box = getComputedStyle(main).overflowY === "auto" ? main : document.scrollingElement;
+    box.scrollTop += list.getBoundingClientRect().top + list.offsetHeight * 470 / 480 - innerHeight / 2;
+    await new Promise((r) => setTimeout(r, 200));
+    document.querySelector("[data-pick-index='470'] [data-row-main]").focus();
+  });
   check((await press(p, "ArrowDown", "ArrowDown")).index === 472, "far down a long list: Down goes on row by row");
   await press(p, "ArrowLeft");
   check((await press(p, "ArrowRight")).index === 472, "and coming back finds the same row");

@@ -5,29 +5,33 @@ import { selectRange, toggleSelected, useIsSelected, useSelecting, useSelection,
 import { useLongPress } from "../useLongPress";
 import { PICK_INDEX, PICK_KIND, startDragPick } from "./dragPick";
 
+/** The list may be asked for at the press only, so that a change of one row draws that row alone. */
+type RowContext = Omit<SelectionContext, "list"> & { list: Pickable[] | (() => Pickable[]) };
+
 /** `onMenu` opens the row's own ⋮ menu on a right-click (at the pointer) or long press; a row without one uses
  *  `RowContextMenu`.
  *  Spread `rowProps` on the row's outer element, which must not be selectable text, and `pickProps` on its MediaRow. */
-export function useRowSelect(item: Pickable, index: number, ctx: SelectionContext, onMenu?: (at?: { x: number; y: number }) => void) {
+export function useRowSelect(item: Pickable, index: number, context: RowContext, onMenu?: (at?: { x: number; y: number }) => void) {
   const selecting = useSelecting();
-  const selected = useIsSelected(item.id, ctx.kind);
-  const pick = () => toggleSelected(item, index, ctx);
+  const selected = useIsSelected(item.id, context.kind);
+  const made = (): SelectionContext => ({ ...context, list: typeof context.list === "function" ? context.list() : context.list });
+  const pick = () => toggleSelected(item, index, made());
   const lastPointer = useRef("mouse");
   const hold = useLongPress(() => {
     if (!selecting) { onMenu?.(); return; }
     pick();
-    if (useSelection.getState().items.some((t) => t.id === item.id)) startDragPick(index, ctx);
+    if (useSelection.getState().items.some((t) => t.id === item.id)) startDragPick(index, made());
   }, !!onMenu || selecting);
   const keys = (e: MouseEvent) => {
     if (!(e.shiftKey || e.ctrlKey || e.metaKey)) return;
     e.preventDefault();
     e.stopPropagation();
-    if (e.shiftKey) selectRange(index, ctx);
+    if (e.shiftKey) selectRange(index, made());
     else pick();
   };
   const rowProps = {
     [PICK_INDEX]: index,
-    [PICK_KIND]: ctx.kind,
+    [PICK_KIND]: context.kind,
     "aria-selected": selecting ? selected : undefined,
     onContextMenu: (e: MouseEvent) => {
       if (!onMenu && lastPointer.current !== "touch") return;

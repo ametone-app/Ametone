@@ -119,6 +119,7 @@ function useSectionInView(ids: string[]): [string | null, (id: string) => void] 
   useEffect(() => {
     const list = key.split(",").filter(Boolean);
     const onScroll = () => {
+      if (!document.getElementById(`settings-${list[0]}`)?.checkVisibility()) return; // behind another page
       // After a click the picked section wins until the user scrolls by hand (or 1.5 s of smooth scrolling pass).
       const p = picked.current;
       if (p && performance.now() < p.until) return setCurrent(p.id);

@@ -65,7 +65,7 @@ async function run(phone) {
     await shot("away");
   }
   await p.evaluate(() => SC().scrollTo(0, 1e6)); await sleep(600);
-  const end = await box(isl), last = await p.evaluate(() => Math.max(...[...document.querySelectorAll("#app-main .bg-surface")].map((e) => e.getBoundingClientRect().bottom)));
+  const end = await box(isl), last = await p.evaluate(() => Math.max(...[...document.querySelectorAll("#app-main .bg-surface")].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().bottom)));
   const h = phone ? 844 : 860;
   check(Math.abs((end.y - last) - (h - end.b)) < 1.5, `${at}: at the end it is there, the same gap above and below (${(end.y - last).toFixed(1)}, ${(h - end.b).toFixed(1)})`);
   await shot("end");

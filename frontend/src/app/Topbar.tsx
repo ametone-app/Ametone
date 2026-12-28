@@ -6,7 +6,7 @@ import { NavList, NavListItem } from "my-you-eye";
 import { NowPlayingLogo } from "./NowPlayingLogo";
 import { useCanEdit, useServerSaveMode, useSettingsAvailable } from "./configStore";
 import type { ViewId } from "./router";
-import { UI_SCALE_EVENT } from "@/util/useMediaQuery";
+import { remPx, UI_SCALE_EVENT } from "@/util/useMediaQuery";
 import { layoutBar } from "./topbarGlide";
 import { startHash, useStartView } from "@/features/library/startView";
 import { pageToTop } from "./pageScroll";
@@ -15,14 +15,17 @@ import { paths } from "@/features/library/route";
 
 /** Sets `data-fit` on the bar to the widest of FITS that fits, measured, so the tabs are always whole. The classes below
  *  follow the attribute, without a React render. */
-function useFit(box: React.RefObject<HTMLDivElement | null>, key: string) {
-  const laid = useRef(false);
+function useFit(box: React.RefObject<HTMLDivElement | null>, key: string, away: boolean) {
+  const laid = useRef("");
   useLayoutEffect(() => {
     const el = box.current;
-    if (!el) return;
-    const fit = () => layoutBar(el, false);
-    layoutBar(el, laid.current); // a new tab or a new set of tabs animates; the first layout does not
-    laid.current = true;
+    if (!el || away) return; // the tabs are hidden: as they were once they are back
+    const now = () => `${el.clientWidth} ${remPx()}`;
+    const fit = () => { layoutBar(el, false); laid.current = `${key} ${now()}`; };
+    if (laid.current !== `${key} ${now()}`) {
+      layoutBar(el, !!laid.current); // a new tab or a new set of tabs animates; the first layout does not
+      laid.current = `${key} ${now()}`;
+    }
     let w = el.clientWidth;
     const ro = new ResizeObserver(() => {
       if (el.clientWidth !== w) {
@@ -39,7 +42,7 @@ function useFit(box: React.RefObject<HTMLDivElement | null>, key: string) {
       ro.disconnect();
       window.removeEventListener(UI_SCALE_EVENT, fit);
     };
-  }, [box, key]);
+  }, [box, key, away]);
 }
 
 interface Props {
@@ -69,13 +72,13 @@ export function Topbar({ view }: Props) {
   const home = startHash(useStartView((s) => s.view));
   const box = useRef<HTMLDivElement>(null);
   const selecting = useSelecting();
-  // The selection bar replaces the tabs: lay the bar out again either way.
-  useFit(box, `${view}:${tabs.length}:${selecting}`);
+  useFit(box, `${view}:${tabs.length}`, selecting);
   return (
     <header data-pane="bar" className="pt-safe-top fixed inset-x-0 top-0 z-[var(--z-dropdown)] border-b border-border bg-surface-opaque">
       <div ref={box} data-fit="full" data-topbar="" className="group/bar relative mx-auto flex h-[var(--topbar-h)] max-w-[var(--shell-max-w)] items-center gap-3 px-3 sm:gap-6 sm:px-6">
         {/* Tracks selected: the bar turns into the selection bar. */}
-        {selecting ? <SelectionBar /> : <>
+        {selecting && <SelectionBar />}
+        <div className={selecting ? "hidden" : "contents"}>
         {/* Every label fits: the two sides share the rest equally, so the tabs stand in the middle. */}
         <div className="flex shrink-0 items-center gap-2.5 group-data-[fit=full]/bar:flex-1">
           {/* 36 px, the drop alone: at 24 px in its tile the bars blurred together. Its bars show what
@@ -98,7 +101,7 @@ export function Topbar({ view }: Props) {
           })}
         </NavList>
         <div aria-hidden className="hidden flex-1 group-data-[fit=full]/bar:block" />
-        </>}
+        </div>
       </div>
     </header>
   );

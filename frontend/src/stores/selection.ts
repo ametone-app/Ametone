@@ -66,8 +66,8 @@ export function selectRange(index: number, ctx: SelectionContext) {
   const same = sameList(s.ctx, ctx);
   const from = same && s.anchor != null ? s.anchor : index;
   const [a, b] = from <= index ? [from, index] : [index, from];
-  const items = same ? [...s.items] : [];
-  for (const it of ctx.list.slice(a, b + 1)) if (!items.some((t) => t.id === it.id)) items.push(it);
+  const items = same ? [...s.items] : [], there = new Set(items.map((t) => t.id));
+  for (const it of ctx.list.slice(a, b + 1)) if (!there.has(it.id)) items.push(it);
   useSelection.setState({ items, anchor: from, ctx });
 }
 

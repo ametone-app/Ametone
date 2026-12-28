@@ -34,6 +34,8 @@ with TestClient(app, base_url="http://localhost") as c:
     values = [(k["field"], k["value"]) for k in c.get("/facets/kept").json()["items"]]
     check(sorted(values) == [("Instrument", "Oud"), ("genre", "AC/DC, Live"), ("genre", "Tango")], f"each once: {values}")
     check(put(field="../x", value="a").status_code == 422 and put(field="genre", value="  ").status_code == 422, "a bad field and an empty name are refused")
+    check(put(field="year", value="soon").status_code == 422 and put(field="year", value="1801").status_code == 200, "a year is a number")
+    put(field="year", value="1801", keep=False)
     buf = io.BytesIO()
     Image.new("RGB", (40, 40), "red").save(buf, "PNG")
     c.put("/facets/genre/Tango/cover", json={"cover_base64": base64.b64encode(buf.getvalue()).decode()})

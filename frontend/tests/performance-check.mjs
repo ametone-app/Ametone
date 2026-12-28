@@ -21,11 +21,11 @@ await Promise.all([[1280, 800], [390, 844]].map(async ([width, height]) => {
     const shape = () => [...document.querySelectorAll("header svg rect")].map((r) => r.getAttribute("height")).join();
     const seen = new Set();
     for (let i = 0; i < 8; i++) { seen.add(shape()); await new Promise((r) => setTimeout(r, 70)); }
-    return { logo: seen.size > 1, endless: document.getAnimations().filter((a) => a.playState === "running" && a.effect.getComputedTiming().iterations === Infinity).length };
+    return { logo: seen.size > 1, endless: document.getAnimations().filter((a) => a.effect.target?.checkVisibility() && a.playState === "running" && a.effect.getComputedTiming().iterations === Infinity).length };
   });
   const state = () => p.evaluate(() => ({
     canvases: document.querySelectorAll(".backdrop canvas").length, glass: document.documentElement.dataset.glass ?? "",
-    blur: [...document.querySelectorAll("*")].filter((e) => ["", "::before"].some((x) => /blur/.test(getComputedStyle(e, x || null).backdropFilter) && !/blur\(0px\)/.test(getComputedStyle(e, x || null).backdropFilter))).length,
+    blur: [...document.querySelectorAll("*")].filter((e) => e.checkVisibility() && ["", "::before"].some((x) => /blur/.test(getComputedStyle(e, x || null).backdropFilter) && !/blur\(0px\)/.test(getComputedStyle(e, x || null).backdropFilter))).length,
     grey: document.querySelectorAll("[data-overridden][inert]").length,
     picked: [...document.querySelectorAll("#settings-display [data-state=checked], #settings-display [aria-checked=true], #settings-display input:checked")].filter((e) => !e.closest('[aria-label="Performance Mode"]')).map((e) => e.textContent || e.value).join(),
   }));

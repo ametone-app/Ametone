@@ -1,3 +1,4 @@
+import { RowWindow } from "@/app/RowWindow";
 import { useEffect, useMemo, useState } from "react";
 import { Bookmark, Clock, Heart, Music } from "lucide-react";
 import { Alert, Button, EmptyState, Spinner } from "my-you-eye";
@@ -155,9 +156,7 @@ export function LinkView({ link: given }: { link: GuestLink }) {
         </Alert>
       )}
       {items.length > 1 && <LibraryToolbar items={items} v={v} playlistOrder orderLabel="Shared Order" guest />}
-      <ul aria-label="Tracks" className="m-0 flex list-none flex-col gap-1 p-0">
-        {v.visible.map((t, i) => <LinkRow key={t.id} t={t} list={v.visible} index={i} title={info.title} showHearts={info.show_hearts} counts={hearts.counts} />)}
-      </ul>
+      <RowWindow as="ul" aria-label="Tracks" items={v.visible} className="m-0 flex list-none flex-col gap-1 p-0" row={(t, i) => <LinkRow key={t.id} t={t} list={v.visible} index={i} title={info.title} showHearts={info.show_hearts} counts={hearts.counts} />} />
       {items.length > 0 && v.visible.length === 0 && <EmptyState title="No matching tracks" description="Clear the search or filters to see them all." />}
     </div>
   );

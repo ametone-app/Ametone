@@ -311,14 +311,16 @@ def update(token: str, *, extend: Optional[str] = None, end: bool = False, allow
             s["title"] = str(title).strip()[:120]
         ids = list(s.get("track_ids") or [])
         if add:
-            ids += [str(t) for t in add if str(t) not in ids]
+            had = set(ids)
+            ids += [t for t in dict.fromkeys(str(t) for t in add) if t not in had]
         if remove:
             gone = {str(t) for t in remove}
             ids = [t for t in ids if t not in gone]
         if isinstance(order, list):  # a new order of the same tracks; anything left out keeps its place at the end
             known = set(ids)
             first = [str(t) for t in order if str(t) in known]
-            ids = first + [t for t in ids if t not in set(first)]
+            moved = set(first)
+            ids = first + [t for t in ids if t not in moved]
         if add or remove or order is not None:
             s["track_ids"] = ids
         _save()
