@@ -178,6 +178,9 @@ On a slow device turn on **Performance Mode**, at the top of Settings › Displa
 blur, the light around the small player and animations. Your choices are greyed and come back when you turn it off.
 
 
+**Find a setting**, beside the page's name in Settings, finds one by its name or by what you would call it, such as
+"space" or "wallpaper".
+
 Settings › Display holds how the app looks on this device: the background (or your own picture), the colour, the rain,
 and **Surfaces**, how the bars, menus, cards, player and buttons look. **Solid** is plain. **Frosted**, the default, blurs what is behind,
 **Clear** is thick glass that bends it (on computers, in Chrome or the desktop app), and **Tinted** is glass in the

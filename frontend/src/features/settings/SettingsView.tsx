@@ -5,6 +5,7 @@ import { AudioLines, Blend, HardDriveDownload, Library, Monitor, Puzzle, Server,
 import { Card, CardContent, NavList, NavListItem } from "my-you-eye";
 import { useConfig, useIsServerAdmin, useRemoteLibrary, useServerSaveMode } from "@/app/configStore";
 import { desktop } from "@/app/desktop";
+import { useRoute } from "@/app/router";
 import { useCompactChrome } from "@/app/topbarFit";
 import { AmbienceSection } from "@/features/ambient/AmbienceSection";
 import { PlaybackSection } from "./PlaybackSection";
@@ -15,6 +16,7 @@ import { AccountSection } from "./AccountSection";
 import { PhoneLibrarySection } from "./PhoneLibrarySection";
 import { APP_BUILD } from "@/app/appBuild";
 import { isPhoneLibrary } from "@/api/server";
+import { FindSetting } from "./FindSetting";
 import { ServerStorageSection } from "./ServerStorageSection";
 import { StorageSection } from "./StorageSection";
 
@@ -59,6 +61,7 @@ function SettingsPage() {
   const onServer = !APP_BUILD || !phone || processing;
   // Compact together with the header: a side index beside a narrow column leaves the sections cramped.
   const mobile = useCompactChrome();
+  const page = useRef<HTMLDivElement>(null);
   const entries: Entry[] = [
     // Display and Ambience first: the ones changed most.
     { id: "display", label: "Display", icon: <Monitor aria-hidden className="size-4" />, body: <DisplaySection /> },
@@ -83,6 +86,15 @@ function SettingsPage() {
     pick(id); // the clicked section stays marked while the page scrolls (and when it cannot scroll that far)
     document.getElementById(`settings-${id}`)?.scrollIntoView({ behavior: keysOn() || calm() ? "instant" : "smooth", block: "start" });
   };
+  // An address that names a section (a "Show" elsewhere) opens there.
+  const { view, rest } = useRoute();
+  const asked = view === "settings" ? rest[0] : undefined;
+  useEffect(() => {
+    if (!asked) return;
+    const t = setTimeout(() => { pick(asked); document.getElementById(`settings-${asked}`)?.scrollIntoView({ behavior: "instant", block: "start" }); }, 150);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asked]);
   const nav = (
     <NavList aria-label="Settings sections" orientation="vertical">
       {entries.map((e) => (
@@ -98,8 +110,11 @@ function SettingsPage() {
     <div className={mobile ? "mx-auto flex min-w-0 max-w-3xl flex-col gap-4" : "grid grid-cols-[minmax(12.5rem,1fr)_minmax(0,44rem)_minmax(0,1fr)] items-start"}>
       {/* The index only beside the sections; compact, the sections just follow one another. */}
       {!mobile && <aside className="sticky top-[calc(var(--topbar-h)+var(--spacing-safe-top)+1.5rem)] mr-6 w-44 justify-self-end">{nav}</aside>}
-      <div className="flex min-w-0 flex-col gap-4">
-        <h1 className="m-0 font-display text-xl font-bold">Settings</h1>
+      <div ref={page} className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 items-center justify-between gap-3">
+          <h1 className="m-0 font-display text-xl font-bold">Settings</h1>
+          <FindSetting page={page} sections={entries} onSection={pick} />
+        </div>
         {entries.map((e) => (
           <Card key={e.id} id={`settings-${e.id}`} data-keys-here={current === e.id ? "" : undefined} className="min-w-0 scroll-mt-[calc(var(--topbar-h)+1rem)]">
             <CardContent size="lg" className="min-w-0">{e.body}</CardContent>

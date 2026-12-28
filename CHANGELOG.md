@@ -12,6 +12,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 ### Added
 - Browse: **New Year** adds a year without tracks, like New Genre and New Album.
 - Add to Queue and Play Next say that they worked; several tracks get one message with their number.
+- Settings has a search field: find a setting by its name or by what you would call it.
 
 ### Changed
 - For the server's safety, a request nobody gave a role is now an admin's only, instead of everybody's.
@@ -37,6 +38,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - A list on screen was replaced by "Could not load the library" when the server did not answer for a moment, and a playlist was then called deleted. The list now stays.
 - A second press on something that was still opening (the groups in Browse, the Filter panel, Up Next, the capsule, selecting) closed it again.
 - In a phone's browser the background no longer jumps when the address bar hides or comes back.
+- Show, on "Tracks Waiting for Space", opens Settings at Storage & Offline instead of at the top.
 
 ## [2026.12.38] - 2026-12-28
 

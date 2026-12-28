@@ -33,6 +33,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `list-stays-check.mjs`: LIB-83, lists stay on screen while the server does not answer; a playlist that is gone and one that could not be asked for. Own backend, Chromium.
 - `steady-press-check.mjs`: VIS-52, double presses on what opens in place, on a page kept busy; quick presses on Next. Own backend, Chromium.
 - `address-bar-check.mjs`: a phone browser's address bar hides, and no background moves (VIS-53).
+- `find-setting-check.mjs [folder]`: SET-57, Find a Setting by names and other words, keys, Back, roles, phone and computer. Own backend, Chromium.
 - `row-targets-check.mjs <demo url>`: VIS-16, real points around every row's buttons in three lists at two phone widths and four sizes on a tablet; LIB-56, the order of the big buttons.
 - `press-speed-check.mjs [computer|phone]`: VIS-51, the main presses of every screen timed with 1500 made-up tracks (`ONLY=<words>` for some, `SKIP_LIMIT=1` only prints). Nothing else may run beside it. Own backend, ffmpeg, Chromium.
 - `long-list-check.mjs`: VIS-51, a list of 1500 of which only the rows near the screen are drawn: length, jumps, coming back, ranges, Select All, search. Own backend, ffmpeg, Chromium.
