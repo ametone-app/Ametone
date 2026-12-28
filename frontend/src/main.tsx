@@ -29,6 +29,7 @@ import { phoneDoc } from "./api/local/db";
 import { loadPickers } from "./api/local/pickers";
 import { noteMissingPictures } from "./api/noPicture";
 import { flingSheets } from "./app/sheetFling";
+import { startSteadyPress } from "./app/steadyPress";
 import { warmSheets } from "./app/warmSheets";
 import { watchAddresses } from "./api/addresses";
 import { pushExtraHeaders } from "./api/extraHeaders";
@@ -40,6 +41,7 @@ import { installOpenLinks } from "./app/openLinks";
 noteMissingPictures();
 flingSheets();
 warmSheets();
+startSteadyPress();
 applyUiScale(); // before the first paint, so the UI never jumps size
 // The Android app opens on the phone's own library until a server is connected.
 if (APP_BUILD && !serverLink().base) setServerLink({ base: PHONE });

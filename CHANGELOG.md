@@ -26,6 +26,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - A new order in a very long playlist or Shared list is saved much faster (10,000 tracks: 0.1 s instead of 4 s).
 - Pause pressed right after taking the music over from another device could be lost.
 - A list on screen was replaced by "Could not load the library" when the server did not answer for a moment, and a playlist was then called deleted. The list now stays.
+- A second press on something that was still opening (the groups in Browse, the Filter panel, Up Next, the capsule, selecting) closed it again.
 
 ## [2026.12.38] - 2026-12-28
 
