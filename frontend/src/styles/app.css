@@ -136,7 +136,8 @@ html[data-stretch], html[data-stretch] body, html[data-stretch] #app-main { over
 
 /* The look behind the page (features/backdrop), one fixed layer under everything. Its slow timings are the effect itself,
    not duration tokens. --fog-1..3 are its colours, --pulse (0-1) the music's peaks. */
-.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+/* As tall as the window without a phone browser's address bar (backdrop/tallest.ts). */
+.backdrop { position: fixed; inset: 0; bottom: auto; height: 100vh; height: 100lvh; z-index: -1; overflow: hidden; pointer-events: none; }
 .backdrop > * { position: absolute; inset: 0; }
 .backdrop canvas { width: 100%; height: 100%; }
 .backdrop.is-resting * { animation-play-state: paused !important; }

@@ -11,6 +11,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ### Added
 - Browse: **New Year** adds a year without tracks, like New Genre and New Album.
+- Add to Queue and Play Next say that they worked; several tracks get one message with their number.
 
 ### Changed
 - For the server's safety, a request nobody gave a role is now an admin's only, instead of everybody's.
@@ -21,6 +22,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - The bars of the playing device in Play On move while it plays.
 - Search Details has one list: a search from one song's menu, or in Import, goes on when its window is closed, and the bar at the top opens it again. Needs the server updated too.
 - In the list of Search Details, Save and Discard take the ticked songs only; the others stay.
+- With songs queued the player's × is named Stop and Clear Queue.
 
 ### Fixed
 - After a sudden stop of the server, a playlist, Browse or share picture replaced meanwhile is no longer put back to an older one.
@@ -32,6 +34,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Pause pressed right after taking the music over from another device could be lost.
 - A list on screen was replaced by "Could not load the library" when the server did not answer for a moment, and a playlist was then called deleted. The list now stays.
 - A second press on something that was still opening (the groups in Browse, the Filter panel, Up Next, the capsule, selecting) closed it again.
+- In a phone's browser the background no longer jumps when the address bar hides or comes back.
 
 ## [2026.12.38] - 2026-12-28
 

@@ -1,4 +1,4 @@
-import { Button, Tooltip } from "my-you-eye";
+import { Button } from "my-you-eye";
 import { Island } from "@/app/Island";
 import { ControlLine, DisconnectButton } from "./ControlLine";
 import { TitleMarquee } from "./TitleMarquee";
@@ -7,6 +7,7 @@ import { artistText, trackTitle } from "@/api";
 import { usePlayer, usePlayerTime } from "@/stores/playerStore";
 import { PlayerCover } from "./PlayerCover";
 import { PlayPauseButton, StepButtons } from "./Transport";
+import { CloseTip } from "./CloseTip";
 import { closePlayer } from "./playback";
 import { useSwipeAway } from "./useSwipeAway";
 
@@ -55,11 +56,11 @@ export function MiniBar({ variant, onOpen }: { variant: "sheet" | "dock"; onOpen
             {/* Close: set apart by a divider so it is not hit for Next. */}
             <span data-island-end="" className="flex items-center gap-2">
             <span aria-hidden className="mx-1 h-6 w-px bg-border" />
-            <Tooltip content="Close Player">
-              <Button type="button" variant="ghost-soft" shape="round" size="icon-sm" aria-label="Close Player" onClick={closePlayer}>
+            <CloseTip>{(name) => (
+              <Button type="button" variant="ghost-soft" shape="round" size="icon-sm" aria-label={name} onClick={closePlayer}>
                 <X aria-hidden />
               </Button>
-            </Tooltip>
+            )}</CloseTip>
             </span>
           </div>
         </>

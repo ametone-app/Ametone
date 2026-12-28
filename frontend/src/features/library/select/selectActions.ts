@@ -23,16 +23,12 @@ export const inListOrder = () => {
 };
 
 export function selPlayNext() {
-  const list = inListOrder();
-  for (const t of [...list].reverse()) playNext(t); // each goes to the front: backwards keeps the list's order
-  toastInfo(`${n(list.length)} will play next`);
+  playNext(...inListOrder());
   clearSelection();
 }
 
 export function selEnqueue() {
-  const list = inListOrder();
-  for (const t of list) enqueue(t);
-  toastInfo(`Added ${n(list.length)} to the queue`);
+  enqueue(...inListOrder());
   clearSelection();
 }
 

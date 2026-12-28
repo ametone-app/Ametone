@@ -4,6 +4,7 @@ import { Button, Slider } from "my-you-eye";
 import type { ImageInfo } from "@/features/backdrop/deviceImage";
 import { MAX_ZOOM, minZoom, reachableFocus } from "@/features/backdrop/placement";
 import { setImagePrefs, useBackdrop } from "@/features/backdrop/prefs";
+import { tallest } from "@/features/backdrop/tallest";
 
 /** Settings › Display › Adjust: the page hides and the background is moved by drag, and zoomed by wheel, pinch or slider.
  *  Done keeps it, Reset centres it at 1x, Escape and Cancel put back what was there. */
@@ -20,8 +21,8 @@ export function AdjustImage({ info, onClose }: { info: ImageInfo; onClose: () =>
   }, []);
 
   const set = (zoom: number, fx: number, fy: number) => {
-    const z = Math.min(MAX_ZOOM, Math.max(minZoom(innerWidth, innerHeight, iw, ih), zoom));
-    const [x, y] = reachableFocus(innerWidth, innerHeight, iw, ih, z, fx, fy);
+    const z = Math.min(MAX_ZOOM, Math.max(minZoom(...tallest(), iw, ih), zoom));
+    const [x, y] = reachableFocus(...tallest(), iw, ih, z, fx, fy);
     setImagePrefs({ zoom: z, focusX: x, focusY: y });
   };
   const cancel = () => { setImagePrefs(before); onClose(); };
@@ -31,7 +32,7 @@ export function AdjustImage({ info, onClose }: { info: ImageInfo; onClose: () =>
     return () => removeEventListener("keydown", key);
   });
 
-  const size = (zoom: number) => Math.max(innerWidth / iw, innerHeight / ih) * zoom; // screen pixels per image pixel
+  const size = (zoom: number) => Math.max(tallest()[0] / iw, tallest()[1] / ih) * zoom; // screen pixels per image pixel
   const onMove = (e: React.PointerEvent) => {
     const old = pointers.current.get(e.pointerId);
     if (!old) return;
@@ -63,7 +64,7 @@ export function AdjustImage({ info, onClose }: { info: ImageInfo; onClose: () =>
       <div className="absolute inset-x-0 bottom-0 flex justify-center px-4 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]">
         {/* On a phone the slider takes its own row above the buttons, so it is long enough to use with a thumb. */}
         <div className="flex w-full max-w-md cursor-auto flex-wrap items-center justify-end gap-3 rounded-ui bg-surface-elevated/95 p-3 shadow-lg">
-          <Slider size="sm" className="min-w-0 basis-full sm:basis-0 sm:flex-1" aria-label="Zoom" min={Math.floor(minZoom(innerWidth, innerHeight, iw, ih) * 100) / 100} max={MAX_ZOOM} step={0.01} value={p.zoom} formatValue={(v) => `${v.toFixed(1)}×`} onValueChange={(z) => set(z, p.focusX, p.focusY)} />
+          <Slider size="sm" className="min-w-0 basis-full sm:basis-0 sm:flex-1" aria-label="Zoom" min={Math.floor(minZoom(...tallest(), iw, ih) * 100) / 100} max={MAX_ZOOM} step={0.01} value={p.zoom} formatValue={(v) => `${v.toFixed(1)}×`} onValueChange={(z) => set(z, p.focusX, p.focusY)} />
           <Button variant="ghost" size="sm" onClick={() => set(1, 50, 50)}>Reset</Button>
           <Button variant="secondary" size="sm" onClick={cancel}>Cancel</Button>
           <Button variant="primary" size="sm" onClick={onClose}>Done</Button>

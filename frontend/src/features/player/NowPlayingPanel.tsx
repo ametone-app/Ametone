@@ -1,5 +1,6 @@
-import { AmbientBackdrop, Card, CardContent, EmptyState, Tooltip } from "my-you-eye";
+import { AmbientBackdrop, Card, CardContent, EmptyState } from "my-you-eye";
 import { X } from "lucide-react";
+import { CloseTip } from "./CloseTip";
 import { closePlayer } from "./playback";
 import { usePlayer } from "@/stores/playerStore";
 import { NowPlayingControls, NowPlayingCover, NowPlayingInfo } from "./NowPlayingBody";
@@ -25,16 +26,16 @@ export function NowPlayingPanel({ onOpen }: { onOpen?: () => void }) {
               />
               {/* Close: a round × on the card's corner, shown while the pointer is over the
                   card or the × has keyboard focus. It stops the sound and clears the track and the queue. */}
-              <Tooltip content="Close Player">
+              <CloseTip>{(name) => (
                 <button
                   type="button"
-                  aria-label="Close Player"
+                  aria-label={name}
                   onClick={closePlayer}
                   className="absolute right-2.5 top-2.5 z-10 grid size-[30px] cursor-pointer place-items-center rounded-full bg-bg/70 text-fg opacity-0 transition-opacity duration-(--duration-fast) hover:bg-bg focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring group-hover:opacity-100 [&>svg]:size-4"
                 >
                   <X aria-hidden />
                 </button>
-              </Tooltip>
+              )}</CloseTip>
             </div>
             <CardContent className="relative -mt-12 flex shrink-0 flex-col gap-4">
               <NowPlayingInfo track={track} />

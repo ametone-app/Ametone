@@ -2,17 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { useImageInfo, useImageUrl } from "./deviceImage";
 import { toRgb } from "./colours";
 import { placeImage } from "./placement";
+import { onTallest, tallest } from "./tallest";
 import { useBackdrop } from "./prefs";
 import { contentBoxes, darknessFloor, luminance, lumaGrid, minDim, paintReadability, useReadFloor } from "./readability";
 
-/** The window's size, kept current (Fill places the image in pixels). */
+/** The background's size, kept current (Fill places the image in pixels). */
 function useViewport() {
-  const [size, setSize] = useState(() => [innerWidth, innerHeight] as const);
-  useEffect(() => {
-    const on = () => setSize([innerWidth, innerHeight]);
-    addEventListener("resize", on);
-    return () => removeEventListener("resize", on);
-  }, []);
+  const [size, setSize] = useState(tallest);
+  useEffect(() => onTallest((w, h) => setSize([w, h])), []);
   return size;
 }
 
@@ -55,7 +52,7 @@ export function ImageLayer() {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const bg = toRgb(getComputedStyle(document.documentElement).getPropertyValue("--color-bg").trim() || "#111");
-        paintReadability(c, p, innerWidth, innerHeight, p.readability === "band" ? [] : contentBoxes(), bg);
+        paintReadability(c, p, ...tallest(), p.readability === "band" ? [] : contentBoxes(), bg);
       });
     };
     draw();

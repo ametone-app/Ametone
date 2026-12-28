@@ -12,6 +12,7 @@ import { BackdropEngine, type Surfaces } from "./engine";
 import { onLiveFrame } from "./live";
 import { useGround } from "@/features/surface/ground";
 import { loadAnalysis, stepMusic } from "./music";
+import { tallest, onTallest } from "./tallest";
 import type { ToWorker } from "./backdropWorker";
 import type { BackdropPrefs } from "./prefs";
 
@@ -148,21 +149,21 @@ export function useBackdropLoop(refs: Refs, prefs: BackdropPrefs, rain: { streak
   useEffect(() => post({ type: "palette", colours: palette ?? rainColours() }), [palette]);
   useEffect(() => post({ type: "ground", bg: toRgb(ground ?? (getComputedStyle(document.documentElement).getPropertyValue("--bg-plain").trim() || "#15171c")) }), [ground]);
   useEffect(() => {
-    const size = () => post({ type: "size", w: innerWidth, h: innerHeight, dpr: LOW_MEMORY ? 1 : devicePixelRatio || 1, low: LOW_MEMORY });
+    const size = () => post({ type: "size", w: tallest()[0], h: tallest()[1], dpr: LOW_MEMORY ? 1 : devicePixelRatio || 1, low: LOW_MEMORY });
     const focus = () => post({ type: "focus", focused: document.hasFocus() });
     // Hidden (screen off, app or tab in the background): the backdrop stops drawing until it shows again.
     const visible = () => post({ type: "visible", visible: document.visibilityState === "visible" });
     size();
     focus();
     visible();
-    addEventListener("resize", size);
+    const off = onTallest(size);
     addEventListener("focus", focus);
     addEventListener("blur", focus);
     document.addEventListener("visibilitychange", visible);
     addEventListener("pagehide", visible);
     addEventListener("pageshow", visible);
     return () => {
-      removeEventListener("resize", size);
+      off();
       removeEventListener("focus", focus);
       removeEventListener("blur", focus);
       document.removeEventListener("visibilitychange", visible);

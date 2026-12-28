@@ -1,6 +1,7 @@
 // "Up next": the user's queue, consumed before the list on Next. Every edit is a player control (a handover first
 // when another device plays).
 import type { LibraryItem } from "@/api";
+import { toastInfo } from "@/app/toast";
 import { usePlayer, type PlayerState, type QueueEntry } from "@/stores/playerStore";
 import { drive, queueThere } from "./controlling";
 import { control } from "./handover";
@@ -14,8 +15,16 @@ const entry = (track: LibraryItem): QueueEntry => ({ qid: ++qidSeq, track });
 /** Every change of the queue: here, or on the device this one controls. */
 const edit = (next: (q: QueueEntry[]) => QueueEntry[]) =>
   control(() => patch({ queue: next(state().queue) }), undefined, () => queueThere(next(state().queue).map((e) => e.track)));
-export const enqueue = (track: LibraryItem) => edit((q) => [...q, entry(track)]);
-export const playNext = (track: LibraryItem) => edit((q) => [entry(track), ...q]);
+/** Tracks to the end of the queue, in this order, and a word that it happened (PLY-70). */
+export function enqueue(...tracks: LibraryItem[]) {
+  edit((q) => [...q, ...tracks.map(entry)]);
+  toastInfo(tracks.length === 1 ? "Added to queue" : `${tracks.length} tracks added to queue`);
+}
+/** Tracks to the front of the queue, in this order. */
+export function playNext(...tracks: LibraryItem[]) {
+  edit((q) => [...tracks.map(entry), ...q]);
+  toastInfo(tracks.length === 1 ? "Plays next" : `${tracks.length} tracks play next`);
+}
 export const clearQueue = () => edit(() => []);
 export const removeFromQueue = (index: number) => edit((q) => q.filter((_, i) => i !== index));
 const dropQueued = (index: number) => patch({ queue: state().queue.filter((_, i) => i !== index) });

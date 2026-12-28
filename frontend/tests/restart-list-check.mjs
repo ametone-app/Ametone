@@ -1,7 +1,7 @@
 // PLY-48, PLY-49: the app closed and opened again as the same device has its whole list: order, place, Up Next, modes, name.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/restart-list-check.mjs
 import path from "node:path";
-import { loadPlaywright, reporter, sleep, startBackend, tone } from "./guard-lib.mjs";
+import { loadPlaywright, reporter, sleep, startBackend, tone, until } from "./guard-lib.mjs";
 
 const { chromium } = await loadPlaywright();
 const { check, finish } = reporter();
@@ -64,8 +64,30 @@ check((await title(p)) === "Bravo", "Previous goes back to Bravo");
 await press(p, "Previous");
 check((await title(p)) === "Alpha", "and to Alpha, heard before the restart");
 
-// Up Next, Shuffle and Repeat.
+// Up Next, Shuffle and Repeat. A word for every way into the queue, and the close button says it clears it (PLY-17, PLY-70).
+const said = () => p.locator(".going-message [role]").innerText().catch(() => "");
+const close = async () => [await panel(p).getByRole("button", { name: "Close Player" }).count(), await panel(p).getByRole("button", { name: "Stop and Clear Queue" }).count()].join();
+const clear = async () => {
+  const x = p.getByRole("button", { name: "Clear Up Next" });
+  if (!(await x.count())) await panel(p).locator("[data-queue-toggle]").click(); // the list stays open while it is empty
+  await x.click();
+  await sleep(400);
+};
+check(await close() === "1,0", "with nothing queued the × is Close Player");
+await menu(p, "Echo", "Play Next");
+check((await said()) === "Plays next" && await close() === "0,1", `Play Next says so, the × says it clears the queue (${await said()})`);
+await clear();
+await menu(p, "Charlie", "Select");
+await p.locator("main").getByText("Delta", { exact: true }).last().click();
+await p.getByRole("button", { name: "Actions", exact: true }).click();
+await p.getByRole("menuitem", { name: "Play Next", exact: true }).click();
+check(await until(async () => (await said()) === "2 tracks play next", 8000), `one word for two tracks, with their number (${await said()})`);
+await sleep(700);
+const queued = (await p.evaluate(() => JSON.parse(localStorage.getItem("ametone_resume.list")))).queue.length;
+check(queued === 2, `both are queued (${queued})`);
+await clear();
 await menu(p, "Echo", "Add to Queue");
+check(await until(async () => (await said()) === "Added to queue", 8000), "Add to Queue says so");
 await press(p, "Shuffle");
 const before = await kept(p);
 p = await reopen(p);
