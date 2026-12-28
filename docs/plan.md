@@ -8,7 +8,13 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
   - Its name is a year: the dialog takes only what the Year field takes.
 - [ ] **Favorite beside Add in a track's menu on a phone.** The four big buttons are Add, Favorite, Next, Queue, so Next and Queue are nearest the thumb; the same in the selection's Actions (`trackSheet.tsx`, `select/SelectionBar.tsx`).
 - [ ] **The bars of the playing device in Play On move**, like the ones on the playing track's picture (`Bars` in `DevicesMenu.tsx`); still with Performance Mode or reduced motion.
-- [ ] **Review the tick in Import's search panel.** A note only: nothing about it is decided.
+- [ ] **One search list for details.** A search from one track's menu joins the list of several (LIB-75), and goes on when its window is closed.
+  - The capsule's line opens the list, also with one track ("0 of 1"). Cancel in a track's window drops that search; the ×, Back and a press outside keep it.
+- [ ] **Save and Discard act on the ticked tracks only**; the others stay in the list. Today Discard drops the whole list, and Save the tracks not ticked.
+- [ ] **A message for the queue:** "Added to queue", "Plays next", one for several tracks with their number.
+- [ ] **Text in fields sits half a pixel high** (capitals: 11 px above, 12 below in the library's search field, at 100 to 200 %). Every field, by the library's `--field-text-lift`; the guard's limit (0.7 px, VIS-31) gets stricter with it.
+- [ ] **The background stands still when a phone browser's address bar hides** (web page only, the app has no such bar): every background, your own image and the drawn ones, is sized for the tallest window, not the visible one (`ImageLayer.tsx`, `useBackdropLoop.ts`). Tested in a phone's browser.
+- [ ] **Music Only in Import's search** (IMP-95), the same for every source. How it looks is not decided.
 
 - [x] **Import: the button to a source's own site always has its place.** A source without an address (`home`, IMP-93) shows the button disabled, where today there is none (`SourceSearchCard.tsx`). With it: IMP-03 and IMP-93, the guide's Plugins page and the guard `frontend/tests/link-list-check.mjs`.
   - Its icon is a globe.
