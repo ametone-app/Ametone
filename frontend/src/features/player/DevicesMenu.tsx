@@ -21,6 +21,7 @@ export function DeviceIcon({ kind, className }: { kind: string; className?: stri
 export function DevicesMenu() {
   const { state, connected } = useShared();
   const target = useControlling((s) => s.device);
+  const targetPlays = usePlayer((s) => s.playing);
   const onlyHere = usePlayer((s) => !!s.track && !onOthersToo(s.track));
   if (!connected || !state) return null;
   const elsewhere = target ? true : !!state.active && state.active !== me;
@@ -58,7 +59,7 @@ export function DevicesMenu() {
               media={<span className={`grid size-full place-items-center rounded-ui-sm ${playing ? "bg-primary-soft text-primary" : "bg-secondary text-muted"}`}><DeviceIcon kind={d.kind} className="size-4" /></span>}
               // "This device" on the second line: beside the name it cut the name off.
               description={<span className={playing ? "text-primary" : undefined}>{[d.id === me ? "This device" : "", playing ? (d.online ? "Playing now" : "Not answering") : d.id === me ? "" : kind].filter(Boolean).join(" · ")}</span>}
-              trailing={playing && d.online ? <Bars /> : <i aria-hidden className={`block size-2 shrink-0 rounded-full ${d.online ? "bg-success" : "bg-fg/25"}`} />}
+              trailing={playing && d.online ? <Bars moving={sharedPlaying(state)} /> : <i aria-hidden className={`block size-2 shrink-0 rounded-full ${d.online ? "bg-success" : "bg-fg/25"}`} />}
             >
               <span className="font-medium">{d.name}</span>
             </DropdownMenuItem>
@@ -71,7 +72,7 @@ export function DevicesMenu() {
               key={d.id} disabled={onlyHere} onSelect={() => void (on || controlDevice(d))}
               description={<span className={on ? "text-primary" : undefined}>{onlyHere ? "This track is only on this device" : on ? "Controlling" : "Standalone"}</span>}
               media={<span className={`grid size-full place-items-center rounded-ui-sm ${on ? "bg-primary-soft text-primary" : "bg-secondary text-muted"}`}><DeviceIcon kind={d.kind} className="size-4" /></span>}
-              trailing={on ? <Bars /> : <i aria-hidden className="block size-2 shrink-0 rounded-full bg-success" />}
+              trailing={on ? <Bars moving={targetPlays} /> : <i aria-hidden className="block size-2 shrink-0 rounded-full bg-success" />}
             >
               <span className="font-medium">{d.name}</span>
             </DropdownMenuItem>
@@ -82,11 +83,11 @@ export function DevicesMenu() {
   );
 }
 
-/** "Playing now" glyph: three small bars. */
-function Bars() {
+/** "Playing now" glyph: three small bars, moving while it plays, like those on the playing track's picture. */
+function Bars({ moving }: { moving: boolean }) {
   return (
     <span aria-hidden className="flex h-3 shrink-0 items-end gap-0.5">
-      {[6, 12, 8].map((h, i) => <i key={i} className="block w-[3px] rounded-[1px] bg-primary" style={{ height: h }} />)}
+      {[6, 12, 8].map((h, i) => <i key={i} className={`block w-[3px] origin-bottom rounded-[1px] bg-primary ${moving ? "animate-eq-bar motion-reduce:animate-none motion-reduce:odd:scale-y-50" : ""}`} style={{ height: moving ? 12 : h, animationDelay: moving ? `${i * -0.35}s` : undefined }} />)}
     </span>
   );
 }

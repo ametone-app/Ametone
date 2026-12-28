@@ -32,6 +32,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `press-at-once-check.mjs`: PLY-52, presses on tracks and player buttons with the server 150 ms away: on screen at once, the sound from the beginning, never two devices for long, both pressed at once. Own backend, Chromium.
 - `list-stays-check.mjs`: LIB-83, lists stay on screen while the server does not answer; a playlist that is gone and one that could not be asked for. Own backend, Chromium.
 - `steady-press-check.mjs`: VIS-52, double presses on what opens in place, on a page kept busy; quick presses on Next. Own backend, Chromium.
+- `row-targets-check.mjs <demo url>`: VIS-16, real points around every row's buttons in three lists at two phone widths and four sizes on a tablet; LIB-56, the order of the big buttons.
 - `press-speed-check.mjs [computer|phone]`: VIS-51, the main presses of every screen timed with 1500 made-up tracks (`ONLY=<words>` for some, `SKIP_LIMIT=1` only prints). Nothing else may run beside it. Own backend, ffmpeg, Chromium.
 - `long-list-check.mjs`: VIS-51, a list of 1500 of which only the rows near the screen are drawn: length, jumps, coming back, ranges, Select All, search. Own backend, ffmpeg, Chromium.
 - `performance-check.mjs <demo url>`: SET-51, what Performance Mode turns off, greys and brings back.

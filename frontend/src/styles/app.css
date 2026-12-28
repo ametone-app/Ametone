@@ -170,7 +170,9 @@ html[data-waydroid] .island { background-color: var(--color-surface-opaque); }
 
 /* Touch screens: small controls answer a 44 px tap around their centre, with no change in look. */
 @media (pointer: coarse) {
-  :is([data-hit], button.button-icons:is([aria-label^="Remove "], [aria-label^="Reset "]))::after {
+  /* A row's own buttons too (Favorite, Review, ⋮): so far apart that no two of them share a place. */
+  [data-row-main] + div:has(> button.button-icons ~ button.button-icons) { gap: max(0.25rem, 44px - 1.5rem); }
+  :is([data-hit], button.button-icons:is([aria-label^="Remove "], [aria-label^="Reset "]), [data-row-main] + div button.button-icons)::after {
     content: "";
     position: absolute;
     left: 50%;

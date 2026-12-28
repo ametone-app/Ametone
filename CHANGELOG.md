@@ -16,6 +16,9 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - For the server's safety, a request nobody gave a role is now an admin's only, instead of everybody's.
 - The first visit, and the first one after an update, loads three times less over the network: on a mobile connection of 10 Mbit/s the Library showed after 0.8 s instead of 1.8 s.
 - A press on a track or a player button shows at once, also while another device plays, however far the server is: under 0.1 s instead of 0.3 to 0.7 s with a server 150 ms away. The sound follows as soon as the server agrees.
+- In a track's menu on a phone, and in the Actions of several, Favorite is beside Add, so Next and Queue are nearest the thumb.
+- On touch screens the heart and ⋮ of a row stand further apart and each answers a full 44 px tap.
+- The bars of the playing device in Play On move while it plays.
 
 ### Fixed
 - After a sudden stop of the server, a playlist, Browse or share picture replaced meanwhile is no longer put back to an older one.

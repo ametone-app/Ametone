@@ -19,15 +19,14 @@ export function trackSheet(item: LibraryItem, m: ReturnType<typeof useTrackMenu>
   const head = trackHead(item, m.name);
   if (m.missing) return { ...head, big: [], rest: m.rest, danger: m.danger, note: <MissingNote item={item} /> };
   const { addTo } = m;
-  // Favorite at the right end, nearest the thumb. A waiting song has Review and Resolve in the places of Add and Favorite.
+  // Next and Queue at the right end, nearest the thumb. A waiting song has Review and Resolve in the places of Add and Favorite.
   const [resolve, review] = m.rest.filter((a) => a.big);
   const add: MenuAction = { label: addTo?.label ?? "Add To", short: "Add", icon: <ListPlus aria-hidden />, disabled: !addTo, onSelect: () => { if (addTo) openAdd(addTo)(); } };
   const heart: MenuAction = { label: item.favorite ? "Unfavorite" : "Favorite", icon: <Heart aria-hidden className={item.favorite ? "fill-current" : undefined} />, onSelect: () => void toggleFav(item) };
   const big = [
-    item.unresolved ? review : add,
+    ...(item.unresolved ? [review, resolve] : [add, heart]),
     { label: "Play Next", short: "Next", icon: <ListStart aria-hidden />, onSelect: () => playNext(item) },
     { label: "Add to Queue", short: "Queue", icon: <ListEnd aria-hidden />, onSelect: () => enqueue(item) },
-    item.unresolved ? resolve : heart,
   ].filter((a): a is MenuAction => !!a);
   const rest = m.rest.filter((a) => !a.big);
   if (onPick) rest.push({ label: "Select", icon: <SquareCheck aria-hidden />, rank: 80, onSelect: onPick });

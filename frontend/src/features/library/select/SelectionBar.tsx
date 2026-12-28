@@ -57,10 +57,10 @@ function TracksBar() {
   }
   return (
     <ActionsBar what="tracks" actions={[
-      { label: "Add To", short: "Add", big: true, disabled: aside, icon: <ListPlus aria-hidden />, onSelect: addTo },
+      { label: "Add To", short: "Add", big: true, rank: 1, disabled: aside, icon: <ListPlus aria-hidden />, onSelect: addTo },
       { label: "Play Next", short: "Next", big: true, icon: <ListStart aria-hidden />, onSelect: selPlayNext },
       { label: "Add to Queue", short: "Queue", big: true, icon: <ListEnd aria-hidden />, onSelect: selEnqueue },
-      { label: allFav ? "Unfavorite" : "Favorite", big: true, disabled: aside, icon: <Heart aria-hidden className={allFav ? "fill-current" : undefined} />, onSelect: () => void selFavorite() },
+      { label: allFav ? "Unfavorite" : "Favorite", big: true, rank: 2, disabled: aside, icon: <Heart aria-hidden className={allFav ? "fill-current" : undefined} />, onSelect: () => void selFavorite() },
       canSearch && { label: "Search Details", rank: 50, disabled: aside || !onServer.length, icon: <Search aria-hidden />, onSelect: () => { void searchMany(onServer); clearSelection(); } },
       canKeep && { label: "Keep Offline", rank: 40, disabled: aside, icon: <ArrowDownToLine aria-hidden />, onSelect: selKeepOffline },
       canSetAside && !ctx?.shareToken && { label: "Move to Unresolved", short: "To Unresolved", rank: 10, icon: <TriangleAlert aria-hidden />, onSelect: () => void selSetAside() },
