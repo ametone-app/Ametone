@@ -4,17 +4,27 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 ## Open
 
+- [ ] **Every press answers within 0.1 s, also with a large library.** Measured with 1500 tracks on a computer: opening the groups 1.5 s, another group 0.9 s, selecting on or off 1.1-1.3 s; four times that on a slow phone. The network has no part in it.
+  - `:root:has([data-idle-cover="black"]) body *` in `styles/app.css` makes every change restyle the whole page (without it: 0.56 s in place of 1.5 s): an attribute on the page's root instead, and no other rule of that kind.
+  - Selecting draws only the rows that change anew, in every list; rows out of sight are left out of the browser's work.
+  - Then the main presses of every screen are timed (Import, Study, Stats, Settings, menus, dialogs), and what takes longer is fixed.
+  - A guard with a large made-up library times them, each several times, the middle value counts.
+- [ ] **A press on a track or a player button shows at once, everywhere.** With the player on another device the page waits for the server first (0.5 s with a server 150 ms away; `takeOver` in `handover.ts`). The row and the island change at once and the sound follows. Pressed on two devices at the same moment, one wins and the other shows its track, as today.
+- [ ] **What opens or closes in place cannot be pressed twice by mistake**, a rule for all of it (the groups in Browse, the Filter panel, Up Next, the capsule, selecting): the button changes at once, and presses made before it is open are dropped.
 - [ ] **New Year in Browse.** The last tile of Years is New Year, like New Genre, New Artist and New Album, so every standard group has it (`canAdd` in `browse/BrowseGrid.tsx` leaves Years out). LIB-74 says "not for Years": it changes in the same commit, and so does Remove from Browse where it leaves Years out.
   - Its name is a year: the dialog takes only what the Year field takes.
 - [ ] **Favorite beside Add in a track's menu on a phone.** The four big buttons are Add, Favorite, Next, Queue, so Next and Queue are nearest the thumb; the same in the selection's Actions (`trackSheet.tsx`, `select/SelectionBar.tsx`).
 - [ ] **The bars of the playing device in Play On move**, like the ones on the playing track's picture (`Bars` in `DevicesMenu.tsx`); still with Performance Mode or reduced motion.
 - [ ] **One search list for details.** A search from one track's menu joins the list of several (LIB-75), and goes on when its window is closed.
   - The capsule's line opens the list, also with one track ("0 of 1"). Cancel in a track's window drops that search; the ×, Back and a press outside keep it.
+  - Import's search is in the same list, marked "In Import": a press opens it there, the list's Save leaves it out, and what it found goes into the editor. It leaves the list with the editor's Save or Cancel, or when another track is opened. A library track that is open in the editor is in the list once, as In Import.
 - [ ] **Save and Discard act on the ticked tracks only**; the others stay in the list. Today Discard drops the whole list, and Save the tracks not ticked.
 - [ ] **A message for the queue:** "Added to queue", "Plays next", one for several tracks with their number.
 - [ ] **Text in fields sits half a pixel high** (capitals: 11 px above, 12 below in the library's search field, at 100 to 200 %). Every field, by the library's `--field-text-lift`; the guard's limit (0.7 px, VIS-31) gets stricter with it.
 - [ ] **The background stands still when a phone browser's address bar hides** (web page only, the app has no such bar): every background, your own image and the drawn ones, is sized for the tallest window, not the visible one (`ImageLayer.tsx`, `useBackdropLoop.ts`). Tested in a phone's browser.
-- [ ] **Music Only in Import's search** (IMP-95), the same for every source. How it looks is not decided.
+- [ ] **Music or Everything in Import's search, the same for every source** (IMP-95), in place of the Music Only tick, in This Phone too.
+  - The row is always there: two pills, Music and Everything, and the number of results. A source with only one of the two shows it, greyed out.
+  - A plugin that can search for songs only offers both (`music_only` in the plugin interface); each source plugin is looked through for it.
 
 - [x] **Import: the button to a source's own site always has its place.** A source without an address (`home`, IMP-93) shows the button disabled, where today there is none (`SourceSearchCard.tsx`). With it: IMP-03 and IMP-93, the guide's Plugins page and the guard `frontend/tests/link-list-check.mjs`.
   - Its icon is a globe.
