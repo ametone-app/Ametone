@@ -75,11 +75,16 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 - [ ] The section list in Settings on a card, its top level with the first card and staying at that height.
 
+**Position slider, agreed.**
+
+- [ ] The slider never falls to 0 while a track loads that goes on somewhere else in it (`loadTrack` in `engine.ts` sets position and length to 0; seen on a switch between devices): it keeps the known position and length until the sound reports its own.
+- [ ] One rule in the slider for every other cause: a larger jump that is not the listener's own drag glides there shortly, a small correction does not show, a new track starts at its beginning. None in Performance Mode. Guard: the slider's value in every frame through a switch in both directions, playing and paused, a reconnect and a change of address.
+
 **Waiting for the owner's pick.**
 
-- [ ] Readability without touching the picture: it is never darkened by the app; everything with text stands on a pane, darkened by the bright parts of the picture as much as quiet text needs (4.5:1). Replaces Readability, Darkness, Fade Starts, Fade and Corners. Open: page titles, which stand on the bare picture, and phones, where a list's pane fills the screen. Guard: white, black, accent, black and white fields and a light picture on all four surfaces.
-- [ ] Surfaces, a polish on that rule: selectors, empty tiles and the selected row follow their theme, the picked part in the Colour.
-- [ ] Devices in the player: said once, the button's place never changing with the name's length.
+- [ ] Readability and the surfaces: the design is being worked out apart from this plan; nothing is built before it. Fixed: the picture is not dimmed as a whole, and lists get no panes around them.
+- [ ] Devices in the player: while another device has the player, the small heading over the title says "Playing on <device>" in place of "Playing from …", cut with dots; no line under the artist. Open: with the device's icon before it or without. "Controlling …" of a Standalone device goes the same way.
+- [ ] Controls while another device has the player: whether they act there or bring the player here, as now (`control` in `handover.ts`).
 - [ ] The Colour "Native" renamed to "Blue".
 - [ ] Android app: no push of the page when a fast scroll arrives at an end (PHN-38); the stretch under the finger stays.
 - [ ] Browse: the first pictures of the other groups are loaded in the background.
