@@ -9,6 +9,10 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Fixed
+- Find a Setting with Tinted or Clear surfaces: its list opened behind the cards, so a click on a result did nothing.
+- Find a Setting: going to a section no longer draws a thick line around it.
+
 ## [2026.12.39] - 2026-12-29
 
 Restart the server after updating. Several fixes need it, the security ones among them.

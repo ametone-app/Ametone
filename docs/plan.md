@@ -71,6 +71,14 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [x] **Dependency checks in CI,** here and in the Android repository: npm, Python, Gradle, Actions, Docker; weekly, by hand and when a dependency file changes; readable summaries; nothing merged, released or installed by itself.
 - [x] **Security review** of password hashing, where the apps keep their sign-in, extra headers, signing out without the server, keys in addresses and logs, CORS and proxies: a report with recommendations, no change of behaviour.
 
+**Waiting for the owner's pick.**
+
+- [ ] The section list in Settings on a light picture: white names with a coloured box, or on a card.
+- [ ] The readability shade as one even area: Center Band as wide as the left list, Soft Shade in one piece.
+- [ ] One place for the devices in the player: the line under the artist, or the button below with the device's name.
+- [ ] Android app: no push of the page when a fast scroll arrives at an end (PHN-38); the stretch under the finger stays.
+- [ ] Browse: the first pictures of the other groups are loaded in the background.
+
 **Security, agreed.**
 
 - [x] **Sign-in off: a request whose sender is "null" is refused** (`_home_request` in `app.py`). A page of any website can send one from a closed-off frame and read or change the library of a server without sign-in, when it knows the address.

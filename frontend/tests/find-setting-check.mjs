@@ -93,6 +93,34 @@ async function run(phone, calm) {
   check(!errors.length, `${tag}: no errors ${errors.slice(0, 2)}`);
   await ctx.close();
 }
+// Every surface: the list lies over the cards, a press on its last line arrives, and a section gets no outline.
+async function surfaces(phone) {
+  const ctx = await newContext(browser, { ...(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1366, height: 850 } }), serviceWorkers: "block" }), p = await ctx.newPage();
+  await p.goto(`${srv.base}/#/settings`);
+  const field = p.getByRole("combobox", { name: "Find a setting" }), at = (l) => (phone ? l.tap() : l.click());
+  for (const look of ["Solid", "Frosted", "Tinted", "Clear"]) {
+    await at(p.getByRole("radiogroup", { name: "Surfaces" }).locator("label", { hasText: look }));
+    await p.evaluate(() => scrollTo(0, 0));
+    await sleep(400);
+    const tag = `${phone ? "phone" : "computer"}, ${look}`, options = p.getByRole("listbox", { name: "Settings found" }).getByRole("option");
+    await field.fill("s");
+    const under = await options.evaluateAll((all) => all.filter((e) => { const r = e.getBoundingClientRect(), l = e.parentElement.getBoundingClientRect(), y = r.top + r.height / 2; return y < l.bottom && !e.contains(document.elementFromPoint(r.left + 30, y)); }).length);
+    check(await options.count() > 3 && under === 0, `${tag}: nothing covers the list (${under} lines covered)`);
+    for (const [typed, id] of [["crossfade", null], ["ambience", "settings-ambience"]]) {
+      await field.fill(typed);
+      const b = await options.first().boundingBox();
+      await (phone ? p.touchscreen.tap(b.x + 40, b.y + b.height / 2) : p.mouse.click(b.x + 40, b.y + b.height / 2));
+      await sleep(1300);
+      const s = await p.evaluate((id) => { const e = document.activeElement, row = e.closest("[data-control-width]"), r = (id ? e : row)?.getBoundingClientRect(); return { right: id ? e.id === id : /Crossfade/.test(row?.textContent ?? ""), top: Math.round(r?.top ?? -1), line: getComputedStyle(e).outlineStyle, middle: r ? Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) : 999 }; }, id);
+      check(s.right && (id ? s.top > 50 && s.top < 120 && s.line === "none" : s.middle < 60), `${tag}: a press on ${typed} goes there ${id ? "without an outline" : "in the middle of the screen"} ${JSON.stringify(s)}`);
+      await p.evaluate(() => scrollTo(0, 0));
+      await sleep(300);
+    }
+  }
+  await ctx.close();
+}
+await surfaces(false);
+await surfaces(true);
 await run(true, false);
 await run(false, false);
 await run(false, true);

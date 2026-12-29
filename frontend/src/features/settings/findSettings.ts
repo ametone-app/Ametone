@@ -52,10 +52,13 @@ export function findSettings(page: HTMLElement, sections: { id: string; label: s
 
 const CONTROL = "[role=radio][aria-checked=true], input:checked, input:not([type=radio]), select, textarea, [role=slider], [role=switch], button";
 
-/** Scroll to a setting and select its control, which stays as it is. */
+/** Scroll to a setting and select its control, which stays as it is. A section gets no outline: nothing in it is selected. */
 export function goTo({ el, heading }: Found) {
   el.scrollIntoView({ behavior: keysOn() || calm() ? "instant" : "smooth", block: heading ? "start" : "center" });
   const control = heading ? null : [...el.querySelectorAll<HTMLElement>(CONTROL)].find((e) => !e.matches(":disabled, [data-hit]") && e.checkVisibility());
-  if (!control) el.tabIndex = -1;
+  if (!control) {
+    el.tabIndex = -1;
+    el.style.outline = "none";
+  }
   (control ?? el).focus({ preventScroll: true });
 }
