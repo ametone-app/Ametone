@@ -80,6 +80,16 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] The slider never falls to 0 while a track loads that goes on somewhere else in it (`loadTrack` in `engine.ts` sets position and length to 0; seen on a switch between devices): it keeps the known position and length until the sound reports its own.
 - [ ] One rule in the slider for every other cause: a larger jump that is not the listener's own drag glides there shortly, a small correction does not show, a new track starts at its beginning. None in Performance Mode. Guard: the slider's value in every frame through a switch in both directions, playing and paused, a reconnect and a change of address.
 
+**Playing on other devices, agreed.**
+
+- [ ] The player's controls act on the device that has the player: play, pause, skip, seek, a track, the queue, Shuffle, Repeat. The Play On list brings the music here. Play sounds here only when that device is gone (now every press brings the player here, `control` in `handover.ts`). The presses can go the way those to a Standalone device go (`playback_control.py`). Standalone stays, for a second music at the same time. With it: PLY-27, PLY-45, PLY-46, PLY-59, the guide.
+- [ ] While another device has the player, the small heading over the title says "Playing on <device>" with the device's icon before it, in place of "Playing from …", cut with dots; no line under the artist. "Controlling …" of a Standalone device goes the same way.
+- [ ] The same music on several devices at once: an entry of its own in the Play On list, set apart from the single devices (a mockup first). The server is the common clock; no connection between the devices. First a measurement of how far two real devices are apart, also with Bluetooth.
+
+**Scrolling, agreed.**
+
+- [ ] Android app: a fast scroll that arrives at an end comes to rest smoothly, without a push of the page (PHN-38); the stretch under the finger stays. Measured frame by frame on a phone.
+
 **Up Next in the expanded player, agreed.** A moving mockup first, phone and computer.
 
 - [ ] It is closed whenever the player is opened, as PLY-12 says: `showQueue` (`playerStore.ts`) stays on after the player was closed, until the app starts again.
@@ -92,12 +102,8 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 **Waiting for the owner's pick.**
 
-- [ ] Devices in the player: while another device has the player, the small heading over the title says "Playing on <device>" in place of "Playing from …", cut with dots; no line under the artist. Open: with the device's icon before it or without. "Controlling …" of a Standalone device goes the same way.
-- [ ] Controls while another device has the player: they act there, and the list brings the music back; Play sounds here only when that device is gone (now every press brings the player here, `control` in `handover.ts`). The presses can go the way those to a Standalone device go (`playback_control.py`). Standalone stays, for a second music at the same time.
-- [ ] Later, on its own: the same music on several devices at once, with the server as the common clock. First a measurement of how far two real devices are apart.
 - [ ] The Colour "Native" renamed to "Blue".
-- [ ] Android app: no push of the page when a fast scroll arrives at an end (PHN-38); the stretch under the finger stays.
-- [ ] Browse: the first pictures of the other groups are loaded in the background.
+- [ ] Browse: no blink on a switch between groups. The tiles are made anew each time, and the browser lets go of pictures that are not on the page, so they are read from the disk again (`BrowseGrid.tsx`). The pictures of the groups seen are held in memory (tried: no frame without a picture), and the first 12 of the other groups are loaded when the app is idle, not in data saver mode. Guard: frames with missing pictures through repeated switches, also after a memory cleanup.
 
 **Security, agreed.**
 
