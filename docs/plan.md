@@ -71,19 +71,21 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [x] **Dependency checks in CI,** here and in the Android repository: npm, Python, Gradle, Actions, Docker; weekly, by hand and when a dependency file changes; readable summaries; nothing merged, released or installed by itself.
 - [x] **Security review** of password hashing, where the apps keep their sign-in, extra headers, signing out without the server, keys in addresses and logs, CORS and proxies: a report with recommendations, no change of behaviour.
 
-**Security, waiting for the owner's OK.** Protections that are missing today, the most important first. Nothing here is built before a yes.
+**Security, agreed, not started.**
 
 - [ ] **Sign-in off: a request whose sender is "null" is refused** (`_home_request` in `app.py`). A page of any website can send one from a closed-off frame and read or change the library of a server without sign-in, when it knows the address.
 - [ ] **A limit on the size of ordinary requests.** Only file uploads have one; a request of 300 MB to the sign-in, without an account, takes over 1 GB of memory (`upload_limits` in `app.py`).
-- [ ] **The published Docker image is built again when Debian fixes something serious,** not only at a release.
+- [ ] **The Docker image without a compiler:** `gcc` and `python3-dev` stay in it after the build. Every plugin the guide names still installs.
+- [ ] **The guide says that a proxy's log holds media keys and share addresses,** since both are part of addresses.
+
+**Security, waiting for the owner's OK.** Nothing here is built before a yes.
+
 - [ ] **Stronger password hashes:** N = 2¹⁵ with p = 3, the same memory and about three times the time; old ones are made anew at the next sign-in, for which `_weaker` has to look at p too (`auth.py`).
 - [ ] **Signing out without an answer from the server says so** and is sent again later: today the device forgets the sign-in and the session stays valid on the server (`AccountAvatar.tsx`).
 - [ ] **The Android app keeps its sign-in and extra headers encrypted** with a key of the phone's Keystore, not in the page's storage (`api/server.ts`, `api/extraHeaders.ts`).
 - [ ] **Delete After Import deletes only files the person dropped or picked** in that window (`desktop/main.js` takes any path the page names).
 - [ ] **ffmpeg is told to open plain files only** (`-protocol_whitelist`), as a second lock: the files tried were all refused already.
-- [ ] **The Docker image without a compiler:** `gcc` and `python3-dev` stay in it after the build.
 - [ ] **Files with secrets are private from their first moment:** settings and the sign-ins for other servers get their mode only after they are written (`settings.py`, `remote.py`).
-- [ ] **The guide says that a proxy's log holds media keys and share addresses,** since both are part of addresses.
 
 - [x] **Import: the button to a source's own site always has its place.** A source without an address (`home`, IMP-93) shows the button disabled, where today there is none (`SourceSearchCard.tsx`). With it: IMP-03 and IMP-93, the guide's Plugins page and the guard `frontend/tests/link-list-check.mjs`.
   - Its icon is a globe.
