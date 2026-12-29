@@ -25,7 +25,7 @@ interface Plugin {
   /** Older apps lack it. */
   listen?(o: { url: string; device: string }): Promise<void>;
   addListener(event: "heard", cb: (m: { event: string; data: string }) => void): Promise<unknown>;
-  addListener(event: "rest" | "back", cb: () => void): Promise<unknown>;
+  addListener(event: "rest" | "back" | "unplugged", cb: () => void): Promise<unknown>;
   addListener(event: "action", cb: (a: Action) => void): Promise<unknown>;
 }
 
@@ -96,6 +96,9 @@ export function nativeStop() {
   closed = true;
   void plugin()?.stop().catch(() => {});
 }
+
+/** The headphones went while something sounded. */
+export const bindUnplugged = (cb: () => void) => void plugin()?.addListener("unplugged", cb);
 
 /** The buttons on the lock screen, the notification and headphones. */
 let on: Record<Action["action"], (position?: number) => void>;

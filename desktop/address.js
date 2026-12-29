@@ -36,6 +36,7 @@ let to = { home: 0, port: 0 };
 function pass(req, res) {
   let u;
   try { u = new URL(req.url); } catch { res.writeHead(400).end(); return; }
+  if (!["127.0.0.1", "localhost", "[::1]"].includes(u.hostname)) { res.writeHead(403).end(); return; }
   const own = u.hostname === "127.0.0.1" && Number(u.port) === to.home;
   const out = http.request({ host: u.hostname.replace(/^\[|\]$/g, ""), port: own ? to.port : u.port || 80, path: u.pathname + u.search, method: req.method, headers: req.headers }, (answer) => {
     res.writeHead(answer.statusCode, answer.rawHeaders);

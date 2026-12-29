@@ -109,6 +109,7 @@ export function startStudy() {
       if (inSession()) softPause(getAudio());
       else if (useStudySound.getState().wanted) pauseSound();
     },
+    unplugged: pauseSound, // the sound alone: the timer runs on
     // Radio and playlists are media elements, which the system pauses itself.
     call: {
       when: () => useStudySound.getState().kind === "ambience",

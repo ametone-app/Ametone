@@ -287,9 +287,14 @@ function watchRenderer(w) {
     const where = e && e.sourceId !== undefined ? `${e.sourceId}:${e.lineNumber}` : `${source}:${line}`;
     note(`console error: ${msg} (${where})`);
   });
+  let gone = [];
   w.webContents.on("render-process-gone", (_e, details) => {
     note(`page process gone: ${details.reason} (exit ${details.exitCode})`);
-    if (details.reason !== "clean-exit" && !w.isDestroyed()) w.webContents.reload();
+    if (details.reason === "clean-exit" || w.isDestroyed()) return;
+    gone = [...gone.filter((t) => Date.now() - t < 60000), Date.now()];
+    if (gone.length < 4) return w.webContents.reload();
+    dialog.showErrorBox("Ametone", `The window keeps failing. See ${file}.`); // never over and over
+    app.quit();
   });
   w.webContents.on("unresponsive", () => note("page unresponsive"));
 }

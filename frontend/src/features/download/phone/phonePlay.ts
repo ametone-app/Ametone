@@ -15,7 +15,7 @@ export const usePhonePlay = create<{ playing: boolean }>(() => ({ playing: false
 let el: HTMLAudioElement | null = null;
 let meter: ReturnType<typeof meterElement> | null = null;
 
-addSound("phone", { giveWay: () => el?.pause() });
+addSound("phone", { giveWay: () => el?.pause(), unplugged: () => el?.pause() });
 
 /** Stop and let go of the file: the next one plays its own audio. */
 export function stopPhonePlay() {

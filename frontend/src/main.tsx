@@ -1,3 +1,4 @@
+import { TOO_OLD } from "./app/olderBrowsers"; // first: functions an older browser lacks
 import { desktop } from "./app/desktop";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -14,6 +15,7 @@ import "./styles/study.css";
 import "./styles/keys.css";
 import "./styles/performance.css";
 import { App } from "./app/App";
+import { TooOld } from "./app/TooOld";
 import { GUEST } from "./app/guest";
 import { startFadeEdges } from "./app/fadeEdges";
 import { GuestApp } from "./features/guest/GuestApp";
@@ -36,6 +38,8 @@ import { pushExtraHeaders } from "./api/extraHeaders";
 import "./features/player/addressMove";
 import { installAndroidBack } from "./app/androidBack";
 import { pauseOffScreen } from "./features/download/preview/background";
+import { unplugged } from "./app/sounds";
+import { bindUnplugged } from "./features/player/nativePlayback";
 import { installOpenLinks } from "./app/openLinks";
 
 noteMissingPictures();
@@ -58,7 +62,7 @@ if (!root) throw new Error("#root missing");
 createRoot(root).render(
   <StrictMode>
     <ErrorBoundary>
-      {GUEST ? <GuestApp /> : <App />}
+      {TOO_OLD ? <TooOld /> : GUEST ? <GuestApp /> : <App />}
     </ErrorBoundary>
   </StrictMode>,
 );
@@ -70,6 +74,7 @@ if (!APP_BUILD && !GUEST) registerServiceWorker();
 // The Android app has no service worker; the offline engine still keeps copies, played by the player itself
 // (features/offline/appCopy.ts). It plans nothing in the phone's own library (filesHere).
 if (APP_BUILD) startOffline();
+if (APP_BUILD) bindUnplugged(unplugged);
 if (APP_BUILD) installAndroidBack(); // the native Back asks the page first
 if (APP_BUILD || desktop) installOpenLinks(); // what the system hands over: share links, audio files
 // Waydroid draws text inside a blurred layer at half size, so the blur is off there (app.css).

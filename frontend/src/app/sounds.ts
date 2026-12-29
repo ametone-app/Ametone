@@ -18,6 +18,8 @@ const PAUSES: Record<Sound, Sound[]> = {
 interface Part {
   /** Another one starts. */
   giveWay(to: Sound): void;
+  /** The headphones went (unplugged, out of reach): quiet, until the user plays it again. */
+  unplugged(): void;
   /** Made without a media element, which the system does not see: a call came, and it is over. */
   call?: { pause(): void; resume(): void; when?(): boolean };
 }
@@ -57,6 +59,9 @@ export function soundStops(name: Sound) {
   if (on.includes(name)) useSounds.setState({ on: on.filter((n) => n !== name) });
   holdSystem();
 }
+
+/** Nothing goes on through the phone's speaker. Browsers pause by themselves; the app is told by Android. */
+export const unplugged = () => [...parts].sort(([a]) => (a === "background" ? -1 : 0)).forEach(([, p]) => p.unplugged());
 
 const PHONE = /Android|iPhone|iPad/i.test(navigator.userAgent);
 /** A media element the system pauses by itself: notice a pause that did not come from the app. */

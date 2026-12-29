@@ -215,6 +215,7 @@ export function onEffectChange() {
 
 addSound("preview", {
   giveWay: (to) => (to === "phone" ? pausePreview() : stopPlayback()), // the phone editor has just put itself on the logo
+  unplugged: pausePreview,
   call: { pause: pausePreview, resume: () => { if (player?.paused && !starting) startPreview(); } },
 });
 

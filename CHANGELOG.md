@@ -38,6 +38,11 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - The small player's progress colours it to its very edge.
 
 ### Fixed
+- Android app: unplugging the headphones, or losing the Bluetooth ones, pauses the sound instead of playing on through the speaker.
+- Android app: when Android ends the app's page to free memory, it comes back with its track and Study session instead of closing.
+- Android app: after a new font size on the phone, music went on playing out of reach. The size now applies at once and the player stays.
+- Settings and long lists opened with an error in browsers a few years old, such as Safari before 17.4. Browsers that are too old say so.
+- Desktop app: a window that keeps failing says so instead of loading again for ever.
 - Android app: a song could be lost when the app was closed by force, the card was removed or the storage filled up while its details were being saved into the file. The whole song is now kept until the file is checked, and a cut write is finished by itself.
 - Android app: with the memory card out, Rescan marked every song as lost. It now says it could not read the folder.
 - Android app: the number of deleted originals was wrong when some of them stayed, and Empty Trash forgot files that were not deleted.

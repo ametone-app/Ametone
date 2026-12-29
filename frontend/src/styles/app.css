@@ -72,6 +72,16 @@ html[data-stretch], html[data-stretch] body, html[data-stretch] #app-main { over
 .story-field[data-tone="7"] { --tone: var(--color-chart-7); }
 .story-field[data-tone="8"] { --tone: var(--color-chart-8); }
 .story-field .story-rest { color: oklch(from var(--color-primary-fg) l c h / 0.88); }
+/* A browser that cannot make a colour from another one (Chromium before 119): the chart's colours as fixed ones. */
+@supports not (color: oklch(from red l c h)) {
+  :root {
+    --color-chart-1: oklch(0.5622 0.163 233); --color-chart-2: oklch(0.6156 0.175 18); --color-chart-3: oklch(0.6145 0.141 140); --color-chart-4: oklch(0.665 0.161 53);
+    --color-chart-5: oklch(0.6398 0.141 335); --color-chart-6: oklch(0.5382 0.18 120); --color-chart-7: oklch(0.485 0.167 261); --color-chart-8: oklch(0.5878 0.191 2);
+    --color-chart-seq-1: oklch(0.86 0.16 233); --color-chart-seq-2: oklch(0.72 0.16 233); --color-chart-seq-3: oklch(0.58 0.16 233); --color-chart-seq-4: oklch(0.44 0.16 233); --color-chart-seq-5: oklch(0.32 0.16 233);
+  }
+  .story-field { background: linear-gradient(150deg, color-mix(in oklab, var(--tone) 70%, black), color-mix(in oklab, var(--tone) 40%, black)); }
+  .story-field .story-rest { color: color-mix(in oklab, var(--color-primary-fg) 88%, transparent); }
+}
 .story-field .story-big { text-wrap: balance; }
 .offline-pulse { animation: offline-pulse 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .offline-pulse { animation: none; } }

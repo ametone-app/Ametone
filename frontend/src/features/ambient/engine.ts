@@ -192,7 +192,7 @@ export function startAmbient() {
   music = isMusic();
   usePlayer.subscribe((s, p) => s.playing !== p.playing && setMusic(isMusic()));
   useSounds.subscribe((s, p) => othersSound(s) !== othersSound(p) && setMusic(isMusic()));
-  addSound("background", { giveWay: () => {}, call: { pause: () => forCall(true), resume: () => forCall(false) } });
+  addSound("background", { giveWay: () => {}, unplugged: () => { if (voice || music) holdAmbient(true); }, call: { pause: () => forCall(true), resume: () => forCall(false) } });
   useAmbientPrefs.subscribe((s, p) => {
     if (s.volume !== p.volume && voice) setVolume(s.volume);
     if (s.order !== p.order || s.every !== p.every) scheduleNext();

@@ -167,5 +167,6 @@ export function initPlayer() {
       if (to !== "study") getAudio().pause();
       else if (soundsHere()) softPause(getAudio());
     },
+    unplugged: () => { if (soundsHere()) softPause(getAudio()); },
   });
 }

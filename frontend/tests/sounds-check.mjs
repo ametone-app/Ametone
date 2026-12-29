@@ -27,6 +27,8 @@ const spy = (ls) => {
   localStorage.setItem("ametone.shared", "off");
   localStorage.setItem("ametone.stories.seen", new Date().toLocaleDateString("en-CA"));
   for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, JSON.stringify(v));
+  window.EARS = {};
+  window.Capacitor = { Plugins: { AmetonePlayback: { addListener: async (e, cb) => { EARS[e] = cb; }, update: async () => {}, stop: async () => {} } } };
   window.LOOPS = new Set(); window.ELS = [];
   const { start, stop } = AudioBufferSourceNode.prototype, { play, pause } = HTMLMediaElement.prototype;
   AudioBufferSourceNode.prototype.start = function (...a) { if (this.loop) LOOPS.add(this); return start.apply(this, a); };
@@ -69,6 +71,23 @@ try {
   await p.evaluate(() => system(true, hold()));
   check(await until(async () => !(await holds()) || (await loops()) > 0, 7000), "a session ended during the call leaves no silent sound behind");
   await ctx.close();
+
+  // The headphones go: Android tells the app (a stand-in here), and nothing goes on through the speaker.
+  const u = await open(`http://127.0.0.1:${site.address().port}/#/study`, ls);
+  const unplug = () => u.p.evaluate(() => EARS.unplugged());
+  await u.p.mouse.click(200, 5);
+  check(await until(async () => (await u.loops()) > 0), "Background Sound plays");
+  await unplug();
+  await sleep(3500);
+  check((await u.loops()) === 0, "headphones unplugged: it is silent and stays so");
+  await u.p.getByRole("button", { name: /Start Session/ }).first().click();
+  check(await until(async () => (await u.loops()) > 0), "a session's Ambience plays");
+  const left = () => u.p.evaluate(() => document.body.innerText.match(/\b\d\d:\d\d\b/)?.[0]);
+  await unplug();
+  const was = await left();
+  await sleep(3500);
+  check((await u.loops()) === 0 && (await left()) < was, `unplugged: Ambience and Background Sound are silent, the timer runs on (${was}, ${await left()})`);
+  await u.ctx.close();
 
   const mp3 = path.join(srv.dir, "a.mp3");
   tone(mp3, 60);
