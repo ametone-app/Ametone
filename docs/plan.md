@@ -107,7 +107,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 **Library, a redesign with small additions, queued.** Not begun; starts on the owner's word.
 
-- [ ] Build it from `.dev/astra-library/` (start with `BRIEF.md`; its mockups are beside it). Read it together with the readability design above: both may change the same parts.
+- [ ] Build it from `.dev/astra-library/` (start with `BRIEF.md`; its mockups are beside it). The toolbar and the labelled actions are settled; a round of pictures comes first for the numbers in a list's header, the actions that do not fit, and the button that opens the lists on a phone. Read it together with the readability design above: both may change the same parts.
 
 **Pictures and menus in Settings, agreed.**
 
