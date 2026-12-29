@@ -109,7 +109,9 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 - [ ] Build it from `.dev/astra-library/` (start with `BRIEF.md`; its mockups are beside it). Read it together with the readability design above: both may change the same parts.
 
-**Study: the pencil.** Waits for a pick: at the time's upper corner, under the time with the lengths, or in the bottom row. The time stays in the middle; not bigger.
+**Study, agreed.**
+
+- [ ] The pencil stands at the time's upper right corner, like a small mark on it, its distance growing with the digits, in the tab and full screen, phone and computer. The time stays in the middle, the pencil keeps its size. With it: STY-01.
 
 **my-you-eye 2026.12.9, the last item before a release.** After everything above, since those changes touch the same parts.
 
