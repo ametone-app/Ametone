@@ -75,6 +75,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 - [ ] The section list in Settings on a light picture: white names with a coloured box, or on a card.
 - [ ] The readability shade as one even area: Center Band as wide as the left list, Soft Shade in one piece.
+- [ ] Surfaces, a polish: selectors, empty tiles and the selected row follow their theme (Frosted, Tinted, Clear); hearts, ⋮, chevrons and + get the shadow of text; quiet text on the picture is lighter.
 - [ ] One place for the devices in the player: the line under the artist, or the button below with the device's name.
 - [ ] Android app: no push of the page when a fast scroll arrives at an end (PHN-38); the stretch under the finger stays.
 - [ ] Browse: the first pictures of the other groups are loaded in the background.
