@@ -80,11 +80,21 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] The slider never falls to 0 while a track loads that goes on somewhere else in it (`loadTrack` in `engine.ts` sets position and length to 0; seen on a switch between devices): it keeps the known position and length until the sound reports its own.
 - [ ] One rule in the slider for every other cause: a larger jump that is not the listener's own drag glides there shortly, a small correction does not show, a new track starts at its beginning. None in Performance Mode. Guard: the slider's value in every frame through a switch in both directions, playing and paused, a reconnect and a change of address.
 
+**Up Next in the expanded player, agreed.** A moving mockup first, phone and computer.
+
+- [ ] It is closed whenever the player is opened, as PLY-12 says: `showQueue` (`playerStore.ts`) stays on after the player was closed, until the app starts again.
+- [ ] Opening it moves nothing suddenly: the list rises from below, and closing goes the same way back. None of the motion in Performance Mode.
+- [ ] The cover, the title and the controls keep their size: the player becomes taller than the screen and scrolls to the list, which is no longer a small scrolling box of its own. A drag down closes the player only from the top of that scroll. The player's panel in the Library follows the same idea.
+
+**Readability and the surfaces: Sections and Highlights, queued.** Not begun; starts on the owner's word.
+
+- [ ] Build the approved design, with tests and documentation. The description, the prototype and its pictures are in `.dev/astra-readability/` (start with its `CLAUDE.md`). Read it against the section list on a card, above, before either is built.
+
 **Waiting for the owner's pick.**
 
-- [ ] Readability and the surfaces: the design is being worked out apart from this plan; nothing is built before it. Fixed: the picture is not dimmed as a whole, and lists get no panes around them.
 - [ ] Devices in the player: while another device has the player, the small heading over the title says "Playing on <device>" in place of "Playing from …", cut with dots; no line under the artist. Open: with the device's icon before it or without. "Controlling …" of a Standalone device goes the same way.
-- [ ] Controls while another device has the player: whether they act there or bring the player here, as now (`control` in `handover.ts`).
+- [ ] Controls while another device has the player: they act there, and the list brings the music back; Play sounds here only when that device is gone (now every press brings the player here, `control` in `handover.ts`). The presses can go the way those to a Standalone device go (`playback_control.py`). Standalone stays, for a second music at the same time.
+- [ ] Later, on its own: the same music on several devices at once, with the server as the common clock. First a measurement of how far two real devices are apart.
 - [ ] The Colour "Native" renamed to "Blue".
 - [ ] Android app: no push of the page when a fast scroll arrives at an end (PHN-38); the stretch under the finger stays.
 - [ ] Browse: the first pictures of the other groups are loaded in the background.
