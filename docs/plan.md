@@ -71,12 +71,15 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [x] **Dependency checks in CI,** here and in the Android repository: npm, Python, Gradle, Actions, Docker; weekly, by hand and when a dependency file changes; readable summaries; nothing merged, released or installed by itself.
 - [x] **Security review** of password hashing, where the apps keep their sign-in, extra headers, signing out without the server, keys in addresses and logs, CORS and proxies: a report with recommendations, no change of behaviour.
 
+**Settings, agreed.**
+
+- [ ] The section list in Settings on a card, its top level with the first card and staying at that height.
+
 **Waiting for the owner's pick.**
 
-- [ ] Readability by one rule: the picture is darkened evenly by its bright parts, as much as quiet text needs (4.5:1), in place of Readability, Darkness, Fade Starts, Fade and Corners; or lists on sheets. Guard: white, black, accent, black and white fields and a light picture on all four surfaces.
-- [ ] Surfaces, a polish on that rule: selectors, empty tiles and the selected row follow their theme, the picked part in the Colour; hearts, ⋮, chevrons and + get the shadow of text; quiet text on the picture is lighter.
-- [ ] The section list in Settings on a card, its top level with the first card and staying at that height.
-- [ ] Devices in the player: only the button below, small, with the device's name while another one plays, cut with dots; no line under the artist.
+- [ ] Readability without touching the picture: it is never darkened by the app; everything with text stands on a pane, darkened by the bright parts of the picture as much as quiet text needs (4.5:1). Replaces Readability, Darkness, Fade Starts, Fade and Corners. Open: page titles, which stand on the bare picture, and phones, where a list's pane fills the screen. Guard: white, black, accent, black and white fields and a light picture on all four surfaces.
+- [ ] Surfaces, a polish on that rule: selectors, empty tiles and the selected row follow their theme, the picked part in the Colour.
+- [ ] Devices in the player: said once, the button's place never changing with the name's length.
 - [ ] The Colour "Native" renamed to "Blue".
 - [ ] Android app: no push of the page when a fast scroll arrives at an end (PHN-38); the stretch under the finger stays.
 - [ ] Browse: the first pictures of the other groups are loaded in the background.
