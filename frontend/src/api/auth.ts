@@ -61,7 +61,7 @@ export const putPicture = (coverBase64: string | null) => apiPut<{ picture: stri
 export const putUserPicture = (uid: string, coverBase64: string | null) =>
   apiPut<{ picture: string }>(`/auth/users/${encodeURIComponent(uid)}/picture`, { cover_base64: coverBase64 });
 export const pictureUrl = (uid: string, version: string) => mediaUrl(`/users/${encodeURIComponent(uid)}/picture?v=${encodeURIComponent(version)}`);
-export const signOut = () => apiPost<{ ok: boolean }>("/auth/logout");
+export const signOut = () => apiPost<{ ok: boolean }>("/auth/logout", undefined, { signal: AbortSignal.timeout(8000) });
 export const changePassword = (current: string, next: string, app = false) =>
   apiPost<SignedIn>("/auth/password", { current, new: next, app, label: app ? "Ametone for Android" : "", device: deviceId() });
 

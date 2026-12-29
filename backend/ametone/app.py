@@ -10,6 +10,7 @@ from fastapi import FastAPI
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from .body_limit import ANYONE, SIGNED_IN, BodyLimit
 from . import compact, preview_chunks, remote, stats
 from . import __version__
 from . import folder as _folder
@@ -359,8 +360,10 @@ def _home_request(request) -> bool:
     if not _home_host(request.headers.get("host", "")):
         return False
     origin = request.headers.get("origin")
-    if not origin or origin == "null":
-        return True
+    if not origin:
+        return True  # an app, a script, or a page's own reads
+    if origin == "null":
+        return False  # a closed-off frame, which any website can make
     from urllib.parse import urlparse
     o = urlparse(origin)
     if o.scheme in ("capacitor", "ionic", "app"):  # the Android app's own page
@@ -518,6 +521,23 @@ async def launch_token(request, call_next):
             from fastapi.responses import JSONResponse
             return JSONResponse({"detail": "Forbidden"}, status_code=403)
     return await call_next(request)
+
+
+def _body_limit(scope):
+    """How large this request may be; None: a file, whose own limits are `upload_limits`."""
+    from starlette.requests import Request
+    from . import auth
+    path = scope["path"]
+    if path in _UPLOAD_PATHS or path.startswith("/uploads/"):
+        return None
+    if not path.startswith(("/auth/", "/share/")) or _LAUNCH_TOKEN:
+        return SIGNED_IN  # the gates refuse everyone else without reading it
+    if path.endswith("/picture") and (remote_mode() or (auth.enabled() and _session_user(Request(scope)))):
+        return SIGNED_IN
+    return ANYONE
+
+
+app.add_middleware(BodyLimit, limit=_body_limit)
 
 
 # CORS for pages at another address (the Android app, the web client). Outermost, so the refusals of the layers

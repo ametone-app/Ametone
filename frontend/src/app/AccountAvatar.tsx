@@ -1,6 +1,8 @@
 import { Avatar } from "my-you-eye";
 import { pictureUrl, serverLink, setServerLink, signOut, type AppConfig } from "@/api";
 import { useConfig } from "./configStore";
+import { endLeftSignIns, sayToldLater } from "./leftSignIns";
+import { toastError } from "./toast";
 
 type User = { id: string; name: string; role: string; picture?: string };
 
@@ -10,11 +12,24 @@ function whoIsIn(c: AppConfig | null): User | null {
   return c?.library?.mode === "remote" && c.owner_auth?.enabled ? c.owner_auth.user : null;
 }
 
-/** Sign this device out: the session (cookie or app token) ends, then the page asks the server again. */
+/** Sign this device out. An app forgets its sign-in at once and the server is told, now or later; a browser's is a
+ *  cookie that only the server can end. */
 export async function signOutHere() {
-  await signOut().catch(() => {});
-  if (serverLink().token) setServerLink({ token: "", mediaKey: "" });
-  await useConfig.getState().load();
+  const { load } = useConfig.getState();
+  if (serverLink().token) {
+    setServerLink({ token: "", mediaKey: "" });
+    // The sign-in page at once, also when the server is away and cannot say so.
+    useConfig.setState((s) => (s.config?.auth ? { config: { ...s.config, auth: { ...s.config.auth, user: null } } } : s));
+    const [told] = await Promise.all([endLeftSignIns(), load()]);
+    if (!told) sayToldLater();
+    return;
+  }
+  try {
+    await signOut();
+  } catch {
+    return toastError("Could not sign out, this browser is still signed in. Try again later.");
+  }
+  await load();
 }
 
 /** The signed-in account's picture: its photo, or its initial. */

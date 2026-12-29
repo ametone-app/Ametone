@@ -418,7 +418,7 @@ def save_audio(
         save_meta = {"title": meta_title, "artist": meta_artist, "album": meta_album, "genre": meta_genre,
                      "year": meta_year, "composer": meta_composer, "subtitle": meta_subtitle, "delimiter": delimiter,
                      "custom_tags": custom_tags, "later": later}
-        uploaded = False
+        uploaded, track_id = False, None
         if not BROWSER_DOWNLOAD_MODE:
             try:
                 original_dest = archive_original(CACHE_DIR, video_id, ORIGINALS_DIR)
@@ -430,6 +430,7 @@ def save_audio(
                 filename_base=filename_base, final_path=final_path, original_dest=original_dest,
                 effects=effects, meta=save_meta)
             output_path = final_path
+            track_id = resolve_track_id(video_id, start_time, end_time, filename_base)
             # Default artist image from the channel pfp (background, best-effort).
             first_artist = (split_multi(meta_artist, delimiter) or [None])[0]
             if url and first_artist:
@@ -446,6 +447,7 @@ def save_audio(
                 output_path, original_src, on_upload)
             shutil.rmtree(output_dir, ignore_errors=True)
             output_path, final_filename, uploaded = res.get("path"), res.get("filename", final_filename), True
+            track_id = res.get("track_id")  # the library's server knows it (none from an older one)
 
         # 7. Final progress update
         browser_download = BROWSER_DOWNLOAD_MODE and not uploaded
@@ -455,7 +457,7 @@ def save_audio(
             "path": output_path,
             "filename": final_filename,
             "browser_download": browser_download,
-            "track_id": None if browser_download else resolve_track_id(video_id, start_time, end_time, filename_base)
+            "track_id": track_id
         }
 
         if browser_download:

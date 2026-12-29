@@ -11,6 +11,8 @@ from io import BytesIO
 from typing import Optional
 import threading
 
+from .media_tool import FILES_ONLY
+
 try:
     from PIL import Image
     PIL_AVAILABLE = True
@@ -214,7 +216,7 @@ def measured_gain(input_path: str, filters: list, target_lufs: float) -> Optiona
     """The fixed gain (dB) that brings the processed audio (input through `filters`) to `target_lufs`, measured over
     the whole of it (ebur128). None when it cannot be measured or is silent."""
     import subprocess
-    cmd = ["ffmpeg", "-hide_banner", "-nostats", "-i", input_path, "-af", ",".join([*filters, "ebur128=framelog=quiet"]), "-f", "null", "-"]
+    cmd = ["ffmpeg", "-hide_banner", "-nostats", *FILES_ONLY, "-i", input_path, "-af", ",".join([*filters, "ebur128=framelog=quiet"]), "-f", "null", "-"]
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
     except (OSError, subprocess.TimeoutExpired):
@@ -230,7 +232,7 @@ def get_audio_duration(path: str) -> Optional[float]:
     import subprocess
     try:
         out = subprocess.run(
-            ['ffprobe', '-v', 'quiet', '-show_entries', 'format=duration',
+            ['ffprobe', '-v', 'quiet', *FILES_ONLY, '-show_entries', 'format=duration',
              '-of', 'default=noprint_wrappers=1:nokey=1', path],
             capture_output=True, text=True, timeout=15
         )
@@ -250,7 +252,7 @@ def true_format(path: str, ext: str) -> tuple:
     cover, so its sound is put into its own kind of file, not encoded again. The file at `path` is replaced."""
     import subprocess
     try:
-        out = json.loads(subprocess.run(["ffprobe", "-v", "quiet", "-select_streams", "a:0", "-show_entries", "format=format_name:stream=codec_name",
+        out = json.loads(subprocess.run(["ffprobe", "-v", "quiet", *FILES_ONLY, "-select_streams", "a:0", "-show_entries", "format=format_name:stream=codec_name",
                                          "-of", "json", path], capture_output=True, text=True, timeout=15).stdout)
         kind, codec = out["format"]["format_name"], out["streams"][0]["codec_name"]
     except Exception:
@@ -267,7 +269,7 @@ def true_format(path: str, ext: str) -> tuple:
     if not right:
         return path, ext
     dest = f"{os.path.splitext(path)[0]}.true.{right}"
-    done = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-map", "0:a:0", "-c", "copy", dest], capture_output=True, timeout=300)
+    done = subprocess.run(["ffmpeg", "-v", "error", "-y", *FILES_ONLY, "-i", path, "-map", "0:a:0", "-c", "copy", dest], capture_output=True, timeout=300)
     if done.returncode or not get_audio_duration(dest):
         log.warning("A file named .%s that holds WebM audio could not be put into .%s", ext, right)
         try:
@@ -290,7 +292,7 @@ def probe_audio(path: str) -> dict:
     info = {"codec": None, "sample_fmt": None, "sample_rate": None, "lossless": False}
     try:
         out = subprocess.run(
-            ['ffprobe', '-v', 'quiet', '-select_streams', 'a:0',
+            ['ffprobe', '-v', 'quiet', *FILES_ONLY, '-select_streams', 'a:0',
              '-show_entries', 'stream=codec_name,sample_fmt,sample_rate',
              '-of', 'default=noprint_wrappers=1', path],
             capture_output=True, text=True, timeout=15
@@ -366,7 +368,7 @@ def process_audio(
             plain = build_filter_chain(**{**effect_kwargs, 'normalize': False})
             gain = measured_gain(input_path, plain, effect_kwargs.get('normalize_i', -16.0))
             filters = build_filter_chain(**{**effect_kwargs, 'gain_db': gain})
-        cmd = ['ffmpeg', '-y', '-i', input_path]
+        cmd = ['ffmpeg', '-y', *FILES_ONLY, '-i', input_path]
         if filters:
             cmd.extend(['-af', ",".join(filters)])
         cmd.extend(['-map', 'a'])
@@ -425,7 +427,7 @@ def _fx_export_cmd(input_path: str, fx, kw: dict) -> list:
             fades.append(f"afade=t=out:st={clip - fx.fade_out:.3f}:d={fx.fade_out:g}")
     if fades:
         g = g.replace("[out]", "," + ",".join(fades) + "[out]")
-    return ['ffmpeg', '-y', '-i', input_path, *inputs_for(fx, preview_chunks.impulses()),
+    return ['ffmpeg', '-y', *FILES_ONLY, '-i', input_path, *inputs_for(fx, preview_chunks.impulses()),
             '-filter_complex', g, '-map', '[out]']
 
 
@@ -553,7 +555,7 @@ def get_silence_offsets(audio_path: str, silence_thresh: float = -40.0):
         if not duration:
             raise ValueError("no duration")
         p = subprocess.run(
-            ['ffmpeg', '-hide_banner', '-nostats', '-i', audio_path,
+            ['ffmpeg', '-hide_banner', '-nostats', *FILES_ONLY, '-i', audio_path,
              '-af', f'silencedetect=noise={float(silence_thresh)}dB:d=0.001', '-f', 'null', '-'],
             capture_output=True, text=True, timeout=120)
         if p.returncode != 0:
@@ -1260,7 +1262,7 @@ def get_ffmpeg_stream_args(
     silence_thresh: float = -40.0
 ) -> list:
     """FFmpeg arguments to stream a processed source, with the same filter chain as the saved file."""
-    args = ['ffmpeg', '-y', '-i', input_path]
+    args = ['ffmpeg', '-y', *FILES_ONLY, '-i', input_path]
 
     filters = build_filter_chain(
         start_time=start_time,

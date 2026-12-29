@@ -19,6 +19,8 @@ dependencies = []
 example = "ametone_example:Source"
 ```
 
+Libraries you name in `dependencies` have to come ready made (as wheels) for Linux: the Docker image has no compiler.
+
 ## The Class
 
 Ametone makes one instance, without arguments.

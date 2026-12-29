@@ -4,6 +4,7 @@ import { askAt, serverLink, setServerLink, signIn, type AppConfig, type SignedIn
 import { says } from "@/features/connect/says";
 import { PHONE } from "@/api/server";
 import { extraHeadersFor } from "@/api/extraHeaders";
+import { leaveSignIn } from "@/api/leftSignIns";
 import type { KeyValueRow } from "my-you-eye";
 import { ExtraHeaders, saveRowsToDevice } from "@/features/settings/ExtraHeaders";
 import { APP_BUILD } from "./appBuild";
@@ -68,7 +69,7 @@ export function SignIn() {
       if (same) sameServerAt(base, token, mediaKey);
       else {
         if (!(await agreeToLeave())) {
-          if (token) void fetch(`${base}/auth/logout`, { method: "POST", headers: { ...extraHeadersFor(base), Authorization: `Bearer ${token}` } }).catch(() => {});
+          if (token) leaveSignIn({ token, addresses: [base], serverId: "" });
           return;
         }
         await forgetOldServer();

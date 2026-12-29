@@ -20,6 +20,7 @@ from typing import Callable, Dict, Optional, Tuple
 
 import numpy as np
 
+from .media_tool import FILES_ONLY
 from .fx_chain import SR, Fx, ensure_impulses, graph, inputs_for, sofa_path
 
 log = logging.getLogger("ametone")
@@ -76,7 +77,7 @@ def source_file(video_id: str, cached_path: str) -> Tuple[str, int]:
     with lock:
         if not os.path.exists(path):
             tmp = path + ".tmp.wav"
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", cached_path, "-map", "a:0",
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *FILES_ONLY, "-i", cached_path, "-map", "a:0",
                             "-ac", "2", "-ar", str(SR), "-c:a", "pcm_s16le", tmp], check=True)
             os.replace(tmp, path)
         _touch(path)
@@ -180,7 +181,7 @@ def _render(src: str, fx: Fx, m0: int, n: int, gain: Optional[float]) -> np.ndar
     start = pre + lat                               # first wanted sample in the raw output
     need = max(0, start) + n
     g = graph(fx, t0=s0 / eff, gain_db=gain, ir=_IR, sofa=sofa_path())
-    y = _ffmpeg_pcm(["-ss", f"{s0:.9f}", "-t", f"{need / SR * eff + 1.0:.6f}", "-i", src,
+    y = _ffmpeg_pcm(["-ss", f"{s0:.9f}", "-t", f"{need / SR * eff + 1.0:.6f}", *FILES_ONLY, "-i", src,
                      *inputs_for(fx, _IR), "-filter_complex", g, "-map", "[out]"])
     if start < 0:                                   # the effect runs early: the mix starts with silence
         y = np.concatenate([np.zeros((-start, 2), np.float32), y])

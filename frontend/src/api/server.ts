@@ -2,6 +2,7 @@ import { phoneFetch, phoneSide, phoneSideFetch } from "./local";
 import { phoneMedia } from "./local/media";
 import { remoteFetch } from "./away";
 import { extraHeadersFor } from "./extraHeaders";
+import { leaveSignIn } from "./leftSignIns";
 /** Which server this page talks to. A page the server serves uses its own origin and cookie. The Android app and the web
  *  client set a link: address, Bearer token, and a media key (`?key=`) for <audio>, <img> and EventSource. */
 export interface ServerLink {
@@ -52,6 +53,7 @@ export function setServerLink(next: Partial<ServerLink>) {
   const known = base === PHONE || link.addresses.includes(base);
   const addresses = next.addresses ?? (known ? link.addresses : base ? [base] : []);
   const serverId = next.serverId ?? (known ? link.serverId : "");
+  if (link.token && next.token !== undefined && next.token !== link.token) leaveSignIn(link);
   const processing = base !== PHONE && (next.processing ?? (known ? link.processing : false));
   link = { ...link, ...next, base, addresses: addresses.map(trim), serverId, processing };
   try {

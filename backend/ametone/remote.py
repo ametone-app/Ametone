@@ -17,7 +17,7 @@ from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 
 from .own_tmp import own_tmp
-from . import changes, settings
+from . import changes, left_sessions, settings
 
 log = logging.getLogger("ametone.remote")
 
@@ -89,9 +89,8 @@ def _write_tokens(data: dict) -> None:
     if not path:
         return
     tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
+    with settings.private_file(tmp) as f:
         json.dump(data, f, indent=2)
-    os.chmod(tmp, 0o600)
     os.replace(tmp, path)
 
 
@@ -115,8 +114,7 @@ def _write_session(data: Optional[dict]) -> None:
         return
     os.makedirs(_root, exist_ok=True)
     tmp = path + ".tmp"
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
+    with settings.private_file(tmp) as f:
         json.dump(data, f)
     os.replace(tmp, path)
 
@@ -137,19 +135,27 @@ def sign_in(name: str, password: str, code: str = "") -> dict:
     raise rc.Refused("gone")
 
 
-def sign_out() -> None:
-    s = _session()
-    if s.get("token"):
-        for u in urls():
-            if u not in _verified:
-                continue
-            try:
-                httpx.post(u + "/auth/logout", headers=_auth(u), timeout=4.0)
-                break
-            except httpx.HTTPError:
-                continue
-    _write_session(None)
+def sign_out() -> bool:
+    """Signed out here at once. False: the server did not answer and is told later."""
+    _leave()
+    told = left_sessions.tell()
     probe()
+    return told
+
+
+def leave_server() -> None:
+    """Another server, or none, from now on: the sign-in goes, and nobody waits while the old one is told."""
+    _leave()
+    threading.Thread(target=left_sessions.tell, daemon=True).start()
+
+
+def _leave() -> None:
+    """Forget the sign-in, and remember that its server still has to end it."""
+    from . import remote_connect as rc
+    tok, b = _session().get("token"), rc.bound()
+    if tok and b:
+        left_sessions.leave(tok, b.get("server_id") or "", {u: _access(u) for u in b["urls"]})
+    _write_session(None)
 
 
 def signed_in_user() -> Optional[dict]:
@@ -311,7 +317,7 @@ def _moved_on() -> None:
     from . import remote_connect as rc
     if rc.bound() and settings.locked("remote_urls"):
         log.info("REMOTE_URLS leads to another server than before.")
-        _write_session(None)
+        _leave()
         rc.unbind()
 
 
@@ -409,7 +415,7 @@ def set_servers(entries: list) -> None:
         clean.append((u, e))
     old = _tokens()
     if not clean and urls():  # the last address goes: nothing is left of that server, its sign-in neither
-        sign_out()
+        leave_server()
         from . import remote_connect
         remote_connect.unbind()
         with _lock:
@@ -451,6 +457,7 @@ def loop() -> None:
                 check_all()
         except Exception as e:  # never let the loop die
             log.warning("remote loop: %s", e)
+        left_sessions.tell()
         time.sleep(REPROBE_S)
 
 

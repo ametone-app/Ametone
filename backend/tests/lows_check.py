@@ -88,7 +88,7 @@ def accounts():
     check(f"unknown name {unknown * 1000:.0f} ms, wrong password {known * 1000:.0f} ms (same work)", 0.5 < unknown / known < 2, (unknown, known))
 
     # New hashes at the current cost; an older, cheaper one is stored again at the next sign-in.
-    check("new passwords hashed at scrypt 2^15", auth._load()["users"][0]["pw"].split("$")[1] == str(2 ** 15))
+    check("new passwords hashed at the current cost", auth._load()["users"][0]["pw"].split("$")[1:4] == ["32768", "8", "3"])
     import hashlib
     import secrets
     salt = secrets.token_bytes(16)
@@ -97,7 +97,7 @@ def accounts():
         auth._load()["users"][0]["pw"] = old
         auth._save()
     auth.sign_in(made[0]["name"], PW, who="192.0.2.1")
-    check("an older hash still signs in and is upgraded", auth._load()["users"][0]["pw"].split("$")[1] == str(2 ** 15))
+    check("an older hash still signs in and is upgraded", auth._load()["users"][0]["pw"].split("$")[1:4] == ["32768", "8", "3"])
 
     code = auth.new_pair_code(made[0]["id"])["code"]
     auth.update_user(made[0]["id"], password=PW + "-new")

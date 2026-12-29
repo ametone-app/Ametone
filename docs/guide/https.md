@@ -72,3 +72,6 @@ home network.
   answers.
 - Plugins install from the server's own machine, or by an admin when sign-in is on; never by a visitor through the
   proxy.
+- **The proxy's own log** writes down whole addresses, and some of them open something: a share link's address, and the
+  `key=` in the addresses the apps load music and covers from. Whoever can read that log can use them, so keep it to
+  yourself, keep it short, or turn it off. Ametone's own log leaves the keys out.

@@ -2,7 +2,7 @@ import { TOO_OLD } from "./app/olderBrowsers"; // first: functions an older brow
 import { desktop } from "./app/desktop";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { APP_BUILD } from "./app/appBuild"; // first: marks the page as the app before anything reads it
+import { APP_BUILD, REMOTE_PAGE } from "./app/appBuild"; // first: marks the page as the app before anything reads it
 import "./app/fontScale"; // the phone's Font Size as a zoom of the whole page, before the first paint
 import "./styles/fonts.css";
 import "./styles/theme.css";
@@ -41,6 +41,7 @@ import { pauseOffScreen } from "./features/download/preview/background";
 import { unplugged } from "./app/sounds";
 import { bindUnplugged } from "./features/player/nativePlayback";
 import { installOpenLinks } from "./app/openLinks";
+import { startLeftSignIns } from "./app/leftSignIns";
 
 noteMissingPictures();
 flingSheets();
@@ -52,6 +53,7 @@ if (APP_BUILD && !serverLink().base) setServerLink({ base: PHONE });
 // The app: use the first of the server's addresses that answers.
 if (APP_BUILD) pushExtraHeaders(); // before the first request to any address
 watchAddresses();
+if (REMOTE_PAGE) startLeftSignIns(); // a server that did not hear of signing out yet
 if (APP_BUILD) void phoneDoc(); // the phone's folders and upload links are read synchronously later
 if (APP_BUILD) void loadPickers(); // what needs a missing system picker is disabled
 if (!APP_BUILD && !GUEST) takeSharedLink(); // a link shared to the installed app opens the Import tab (before the router reads the hash)

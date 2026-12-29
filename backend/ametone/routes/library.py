@@ -13,7 +13,7 @@ from ..config import DOWNLOAD_DIR, HOT_DIR, META_DIR, ORIGINALS_DIR, PLAYLISTS_D
 from ..database import split_values
 from ..jobs import ALLOWED_UPLOAD_EXTS
 from .facets import fetch_artist_pfp_task
-from ..store import SIDECAR_LOCK, _abs, _note_served, _require_library, adopt_file, apply_metadata_edit, cleanup_stale_sidecars, discover_unindexed, get_unique_path, in_order, not_set_aside, read_sidecar, record_saved_track, resolve_tracks, sanitize, sidecar_path_for, split_multi, sync_pending_file, write_sidecar
+from ..store import SIDECAR_LOCK, _abs, _note_served, _require_library, adopt_file, apply_metadata_edit, cleanup_stale_sidecars, discover_unindexed, get_unique_path, in_order, not_set_aside, read_sidecar, record_saved_track, resolve_track_id, resolve_tracks, sanitize, sidecar_path_for, split_multi, sync_pending_file, write_sidecar
 
 router = APIRouter()
 
@@ -95,7 +95,8 @@ def library_upload(
     if m.get("url") and first_artist:
         background_tasks.add_task(fetch_artist_pfp_task, m["url"], first_artist)
     return {"status": "success", "message": f"Saved to {final_path}", "browser_download": False,
-            "path": final_path, "filename": final_filename}
+            "path": final_path, "filename": final_filename,
+            "track_id": resolve_track_id(video_id, cut.get("start_time"), cut.get("end_time"), filename_base)}
 
 
 @router.get("/library")

@@ -16,6 +16,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Settings › Server Storage shows admins how many changes still wait for the library drive, which could not be written, and when all were last written.
 
 ### Changed
+- Passwords are stored in a form that takes three times as much work to guess. It happens by itself at the next sign-in, which takes a moment longer.
+- The Docker image has no compiler any more. A plugin with libraries that have to be compiled can no longer be added there.
 - Long lists in windows open faster too: Up Next, Keep Offline, Add Tracks, the import review and search results.
 - For the server's safety, a request nobody gave a role is now an admin's only, instead of everybody's.
 - The first visit, and the first one after an update, loads three times less over the network: on a mobile connection of 10 Mbit/s the Library showed after 0.8 s instead of 1.8 s.
@@ -38,6 +40,11 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - The small player's progress colours it to its very edge.
 
 ### Fixed
+- Desktop app with a server's library: Import said "Saving failed" although the track had been saved.
+- Signing out while the server does not answer: the app says so and the server ends the sign-in as soon as it answers, instead of keeping it valid for up to a year. A browser says that it is still signed in.
+- With sign-in off, a website could read and change the library through a closed-off frame when it knew the server's address.
+- A very large request, also without an account, could fill the server's memory.
+- Desktop app: Delete After Import deletes only files that were picked or dropped.
 - Cover pictures are read with Pillow 13, which closes 42 known security holes of the version before. One of them could be reached with an ordinary JPEG.
 - Android app: a server's extra headers and sign-in are no longer passed on when the server sends a request to another address.
 - Android app: unplugging the headphones, or losing the Bluetooth ones, pauses the sound instead of playing on through the speaker.

@@ -1,7 +1,7 @@
 """A remote backend browses, plays, edits and saves through two relays to an owner, which are cut and brought back.
-The owner needs two tracks and LIBRARY_WRITE_DELAY=0.
+Without an address it starts an owner of its own; one that is given needs two tracks and LIBRARY_WRITE_DELAY=0.
 
-Usage: python backend/tests/remote_check.py [owner_url]   (default http://127.0.0.1:8000; ffmpeg; about 2 min)"""
+Usage: python backend/tests/remote_check.py [owner_url]   (ffmpeg; about 1 min)"""
 import asyncio
 import json
 import os
@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-OWNER = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000").rstrip("/")
+OWNER = (sys.argv[1] if len(sys.argv) > 1 else "").rstrip("/")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOKEN = ("check-id", "check-secret")
 
@@ -91,7 +91,41 @@ def check(name: str, ok: bool, info: str = "") -> None:
     print(("PASS " if ok else "FAIL ") + name + (f"  [{info}]" if info and not ok else ""))
 
 
+def own_owner(tmp: str) -> subprocess.Popen:
+    """A library server with three tracks."""
+    global OWNER
+    port = free_port()
+    OWNER = f"http://127.0.0.1:{port}"
+    os.makedirs(os.path.join(tmp, "music"))
+    env = {**os.environ, "SAVE_DIRECTORY": os.path.join(tmp, "music"), "CACHE_DIRECTORY": os.path.join(tmp, "cache"), "LIBRARY_WRITE_DELAY": "0", "AMETONE_AUTH": "off"}
+    p = subprocess.Popen([sys.executable, "-m", "uvicorn", "ametone.app:app", "--port", str(port)], cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(60):
+        try:
+            httpx.get(OWNER + "/config", timeout=1)
+            break
+        except httpx.HTTPError:
+            time.sleep(0.5)
+    for i in range(3):
+        f = os.path.join(tmp, f"t{i}.mp3")
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"sine=f={300 + 90 * i}:d={20 + i}", "-b:a", "128k", "-metadata", f"title=T{i}", "-metadata", f"artist=A{i}", f], check=True)
+        with open(f, "rb") as fh:
+            httpx.post(OWNER + "/library/import", files={"files": (f"t{i}.mp3", fh)}, timeout=60).raise_for_status()
+    return p
+
+
 def main() -> int:
+    if OWNER:
+        return check_all()
+    with tempfile.TemporaryDirectory(prefix="ametone-owner-", ignore_cleanup_errors=True) as tmp:
+        p = own_owner(tmp)
+        try:
+            return check_all()
+        finally:
+            p.terminate()
+            p.wait(20)
+
+
+def check_all() -> int:
     owner_port = urlparse(OWNER).port or 80
     home, public = Relay(free_port(), owner_port, False), Relay(free_port(), owner_port, True)
     home.up()

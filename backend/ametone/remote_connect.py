@@ -198,7 +198,7 @@ def finish(keep: bool) -> None:
         return
     same = bool(p["server_id"]) and bound().get("server_id") == p["server_id"]
     if not same:
-        remote.sign_out()  # of the server used before
+        remote.leave_server()  # the one used before
     others = [u for u in remote.urls() if u != p["url"]] if same else []
     tokens = {u: t for u, t in remote._tokens().items() if u in others}
     if p["headers"]:

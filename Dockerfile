@@ -33,12 +33,11 @@ WORKDIR /app
 RUN mkdir -p /cache
 
 # Install system dependencies
-# ffmpeg for audio, gosu for privilege dropping, gcc/python3-dev for C extensions (audioop-lts)
+# ffmpeg for audio, gosu for privilege dropping. No compiler: Ametone's libraries, and those of the plugins the guide
+# names, come ready made.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     gosu \
-    gcc \
-    python3-dev \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
@@ -57,7 +56,7 @@ COPY . .
 COPY --from=web /web/dist /app/frontend/dist
 
 # Install Python dependencies
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir --only-binary :all: --no-binary ametone .
 # A server that does not load is not published.
 RUN CACHE_DIRECTORY=/tmp/check python -c "import ametone.app" && rm -rf /tmp/check
 

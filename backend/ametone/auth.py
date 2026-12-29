@@ -84,20 +84,21 @@ def _save() -> None:
     writeback.write_json(_path, _doc, indent=1, mode=0o600)
 
 
-# scrypt cost: 2^15 (32 MB, about 0.1 s). Each hash keeps its own parameters; one stored with less is stored again at
-# the next sign-in.
-SCRYPT_N = 2 ** 15
+# scrypt cost: 32 MB of memory, gone through three times (about 0.2 s). Each hash keeps its own parameters; one stored
+# with less is stored again at the next sign-in.
+SCRYPT_N, SCRYPT_P = 2 ** 15, 3
 
 
 def _hash_pw(pw: str) -> str:
     salt = secrets.token_bytes(16)
-    h = hashlib.scrypt(pw.encode(), salt=salt, n=SCRYPT_N, r=8, p=1, dklen=32, maxmem=64 * 1024 * 1024)
-    return f"scrypt${SCRYPT_N}$8$1${salt.hex()}${h.hex()}"
+    h = hashlib.scrypt(pw.encode(), salt=salt, n=SCRYPT_N, r=8, p=SCRYPT_P, dklen=32, maxmem=64 * 1024 * 1024)
+    return f"scrypt${SCRYPT_N}$8${SCRYPT_P}${salt.hex()}${h.hex()}"
 
 
 def _weaker(stored: str) -> bool:
     try:
-        return int(stored.split("$")[1]) < SCRYPT_N
+        _, n, _r, p, *_ = stored.split("$")
+        return int(n) * int(p) < SCRYPT_N * SCRYPT_P
     except (IndexError, ValueError):
         return False
 

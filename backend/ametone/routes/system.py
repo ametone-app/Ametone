@@ -143,8 +143,7 @@ def remote_connect_finish(body: dict = Body(...)):
 
 @router.post("/remote/signout")
 def remote_signout():
-    remote.sign_out()
-    return {"ok": True}
+    return {"ok": True, "told": remote.sign_out()}
 
 
 @router.post("/remote/check")

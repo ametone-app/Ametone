@@ -9,6 +9,8 @@ import threading
 import time
 from typing import Callable, Optional
 
+from .media_tool import FILES_ONLY
+
 log = logging.getLogger("ametone.compact")
 
 BITRATE = "160k"
@@ -85,7 +87,7 @@ def _playable() -> list:
 
 def _make(src: str, dest: str) -> bool:
     tmp = dest + ".part"
-    cmd = [shutil.which("ffmpeg") or "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src, "-map", "0:a:0",
+    cmd = [shutil.which("ffmpeg") or "ffmpeg", "-nostdin", "-v", "error", "-y", *FILES_ONLY, "-i", src, "-map", "0:a:0",
            "-c:a", "libopus", "-b:a", BITRATE, "-vbr", "on", "-f", "webm", tmp]
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=3600,

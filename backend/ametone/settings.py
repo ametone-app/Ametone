@@ -74,6 +74,13 @@ _path: Optional[str] = None
 _lock = threading.Lock()
 
 
+def private_file(path: str):
+    """A new file to write text into that only this user can read, from its first moment."""
+    if os.path.exists(path):
+        os.remove(path)  # a leftover would keep its own permissions
+    return os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8")
+
+
 def init(cache_root: str) -> None:
     global _path
     _path = os.path.join(cache_root, "settings.json")
@@ -182,8 +189,7 @@ def update(changes: dict) -> list[dict]:
             else:
                 data[key] = value.strip() if isinstance(value, str) else float(value)
         tmp = _path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
+        with private_file(tmp) as f:  # may hold secrets (settings of kind "secret")
             json.dump(data, f, indent=2)
-        os.chmod(tmp, 0o600)  # may hold secrets (settings of kind "secret")
         os.replace(tmp, _path)
     return describe()

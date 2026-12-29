@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button, Input, SettingsRow } from "my-you-eye";
 import { apiPost } from "@/api";
 import { useConfig } from "@/app/configStore";
+import { sayToldLater } from "@/app/leftSignIns";
 import { toastError, toastInfo } from "@/app/toast";
 import { serverSaid } from "@/app/toastFail";
 import { Desc } from "./Desc";
@@ -15,12 +16,10 @@ export function ServerSignIn() {
   const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
   if (!ownerAuth?.enabled) return null;
-  const run = async (fn: () => Promise<unknown>, done: string) => {
+  const run = async <T,>(fn: () => Promise<T>, done: (answer: T) => void) => {
     setBusy(true);
     try {
-      await fn();
-      // toast-passthrough: `done` is a fixed sentence given by the caller
-      toastInfo(done);
+      done(await fn());
       setPw("");
       await load();
     } catch (e) {
@@ -33,7 +32,7 @@ export function ServerSignIn() {
   if (ownerAuth.user)
     return (
       <SettingsRow label="Signed In to the Server" controlWidth="auto" description={<Desc>{`As ${ownerAuth.user.name}.`}</Desc>}>
-        <Button id="server-sign-out" variant="secondary" size="sm" loading={busy} onClick={() => void run(() => apiPost("/remote/signout"), "Signed out of the server")}>Sign Out</Button>
+        <Button id="server-sign-out" variant="secondary" size="sm" loading={busy} onClick={() => void run(() => apiPost<{ told?: boolean }>("/remote/signout"), (r) => (r.told === false ? sayToldLater() : toastInfo("Signed out of the server")))}>Sign Out</Button>
       </SettingsRow>
     );
   return (
@@ -41,7 +40,7 @@ export function ServerSignIn() {
       <span className="flex flex-wrap items-center gap-2">
         <Input size="sm" className="w-32" aria-label="Username" placeholder="Username" autoCapitalize="none" autoComplete="username" value={name} onChange={(e) => setName(e.target.value)} />
         <Input size="sm" type="password" className="w-36" aria-label="Password" placeholder="Password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} />
-        <Button variant="primary" size="sm" loading={busy} disabled={!name.trim() || !pw} onClick={() => void run(() => apiPost("/remote/signin", { name: name.trim(), password: pw }), "Signed in to the server")}>Sign In</Button>
+        <Button variant="primary" size="sm" loading={busy} disabled={!name.trim() || !pw} onClick={() => void run(() => apiPost("/remote/signin", { name: name.trim(), password: pw }), () => toastInfo("Signed in to the server"))}>Sign In</Button>
       </span>
     </SettingsRow>
   );

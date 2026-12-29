@@ -12,6 +12,8 @@ from typing import Optional
 
 import numpy as np
 
+from .media_tool import FILES_ONLY
+
 HZ = 20  # the effects preview's loudness curve (measure_db)
 FPS = 30  # levels and spectrum
 VERSION = 2
@@ -39,7 +41,7 @@ def _path(track_id: str, updated_at: Optional[str]) -> str:
 
 
 def _decode(source: str) -> np.ndarray:
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", source, "-ac", "1", "-ar", str(_SR), "-f", "f32le", "-"],
+    raw = subprocess.run(["ffmpeg", "-v", "error", *FILES_ONLY, "-i", source, "-ac", "1", "-ar", str(_SR), "-f", "f32le", "-"],
                          capture_output=True, timeout=300, check=True).stdout
     return np.frombuffer(raw, dtype=np.float32)
 
@@ -131,7 +133,7 @@ def measure_db(source: str, rate: int = 48000) -> list:
     graph = (f"pan=mono|c0=0.5*c0+0.5*c1,aresample={rate},asetnsamples=n={rate // HZ}:p=0,"
              "astats=metadata=1:reset=1:measure_overall=RMS_level:measure_perchannel=none,"
              "ametadata=mode=print:key=lavfi.astats.Overall.RMS_level:file=-")
-    out = subprocess.run(["ffmpeg", "-v", "error", "-i", source, "-af", graph, "-f", "null", "-"],
+    out = subprocess.run(["ffmpeg", "-v", "error", *FILES_ONLY, "-i", source, "-af", graph, "-f", "null", "-"],
                          capture_output=True, text=True, timeout=300, check=True).stdout
     vals = []
     for line in out.splitlines():

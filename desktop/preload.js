@@ -2,6 +2,17 @@
 // Everything else goes through the backend's HTTP API, as in a browser.
 const { contextBridge, ipcRenderer, webUtils } = require("electron");
 
+// Where the files the person dropped or picked are: Delete After Import deletes these only. The page cannot reach this list,
+// and a file it makes up itself has no path.
+const given = new Set();
+const pathOf = (file) => {
+  try {
+    const p = webUtils.getPathForFile(file) || "";
+    if (p) given.add(p);
+    return p;
+  } catch { return ""; }
+};
+
 contextBridge.exposeInMainWorld("ametoneDesktop", {
   /** Started with --performance: Performance Mode is on for this start. */
   performance: process.argv.includes("--ametone-performance"),
@@ -12,9 +23,9 @@ contextBridge.exposeInMainWorld("ametoneDesktop", {
   /** Saves the choice and restarts the backend; the window reloads on Settings, or on the Library (`view`). */
   setLibrary: (dir, view) => ipcRenderer.invoke("library:set", dir, view),
   /** Where a dropped or picked file is on disk ("" when it has no path), for Delete After Import. */
-  pathForFile: (file) => { try { return webUtils.getPathForFile(file) || ""; } catch { return ""; } },
-  /** Delete After Import: delete these originals; never one inside the library folder. */
-  deleteFiles: (paths) => ipcRenderer.invoke("files:delete", paths),
+  pathForFile: pathOf,
+  /** Delete After Import: delete these originals, each one that `pathForFile` named; never one inside the library folder. */
+  deleteFiles: (paths) => ipcRenderer.invoke("files:delete", (Array.isArray(paths) ? paths : []).filter((p) => given.delete(p))),
   /** An audio file opened with the app: `onFile` calls back for each new one, `fileWaiting` says one came before the page. */
   onFile: (fn) => { ipcRenderer.on("file:opened", () => fn()); },
   fileWaiting: () => ipcRenderer.invoke("file:waiting"),
