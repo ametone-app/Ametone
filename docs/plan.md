@@ -77,13 +77,12 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] **A limit on the size of ordinary requests.** Only file uploads have one; a request of 300 MB to the sign-in, without an account, takes over 1 GB of memory (`upload_limits` in `app.py`).
 - [ ] **The Docker image without a compiler:** `gcc` and `python3-dev` stay in it after the build. Every plugin the guide names still installs.
 - [ ] **The guide says that a proxy's log holds media keys and share addresses,** since both are part of addresses.
+- [ ] **Stronger password hashes:** N = 2¹⁵ with p = 3, the same memory and about three times the time; old ones are made anew at the next sign-in, for which `_weaker` has to look at p too (`auth.py`).
+- [ ] **Signing out without an answer from the server says so** and is sent again later: today the device forgets the sign-in and the session stays valid on the server (`AccountAvatar.tsx`). The device is signed out at once in any case; a browser, whose cookie only the server can end, is told that it is still signed in.
+- [ ] **Delete After Import deletes only files the person dropped or picked** in that window (`desktop/main.js` takes any path the page names).
 
 **Security, waiting for the owner's OK.** Nothing here is built before a yes.
 
-- [ ] **Stronger password hashes:** N = 2¹⁵ with p = 3, the same memory and about three times the time; old ones are made anew at the next sign-in, for which `_weaker` has to look at p too (`auth.py`).
-- [ ] **Signing out without an answer from the server says so** and is sent again later: today the device forgets the sign-in and the session stays valid on the server (`AccountAvatar.tsx`).
-- [ ] **The Android app keeps its sign-in and extra headers encrypted** with a key of the phone's Keystore, not in the page's storage (`api/server.ts`, `api/extraHeaders.ts`).
-- [ ] **Delete After Import deletes only files the person dropped or picked** in that window (`desktop/main.js` takes any path the page names).
 - [ ] **ffmpeg is told to open plain files only** (`-protocol_whitelist`), as a second lock: the files tried were all refused already.
 - [ ] **Files with secrets are private from their first moment:** settings and the sign-ins for other servers get their mode only after they are written (`settings.py`, `remote.py`).
 
@@ -292,6 +291,7 @@ The Android app on Google Play, without ads. Start on the owner's word.
 - [ ] **Store listing:** texts, screenshots (phone, from the demo library), banner and icon.
 - [ ] **Answers for the console's forms:** data safety, content rating, audience, background playback with a short video.
 - [ ] **Test server for reviewers:** openly licensed music and only the Internet Archive plugin.
+- [ ] **The Android app keeps its sign-in and extra headers encrypted** with a key of the phone's Keystore, not in the page's storage (`api/server.ts`, `api/extraHeaders.ts`).
 - [ ] **Closed test:** at least 12 testers for 14 days in a row, then the request for the public release. The guide's Google Play link is checked when the page is live. A trademark check on "Ametone" before that.
 
 ## Performance Mode, Standalone and the phone as a remote
