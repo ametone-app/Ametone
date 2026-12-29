@@ -5,9 +5,9 @@ const { spawn } = require("node:child_process");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const http = require("node:http");
-const netNode = require("node:net");
 const path = require("node:path");
 const { fileURLToPath } = require("node:url");
+const address = require("./address");
 const tray = require("./tray");
 
 const REPO = path.resolve(__dirname, "..");
@@ -29,7 +29,8 @@ const data = app.getPath("userData");
 const prefsFile = path.join(data, "desktop.json");
 
 let backend = null;
-let port = 0;
+let port = 0; // the backend's
+let home = 0; // the page's, the same at every start
 let win = null;
 let quitting = false;
 let recovering = false; // a backend that went down is being brought back (DSK-07)
@@ -38,8 +39,7 @@ let restarting = false; // a deliberate restart is running: its stop is not a cr
 // ---------------------------------------------------------------------------------------------- preferences
 
 /** Desktop-only choices the backend cannot hold itself: the local music folder (null = no folder of its own) and
- *  the port of the last start (the page's own storage, offline tracks included, belongs to that address), and Keep
- *  Playing When Closed. */
+ *  the page's port (its own storage, offline tracks included, belongs to that address), and Keep Playing When Closed. */
 function prefs() {
   try {
     const p = JSON.parse(fs.readFileSync(prefsFile, "utf8"));
@@ -61,30 +61,12 @@ function savePrefs(p) {
 
 // --------------------------------------------------------------------------------------------------- backend
 
-function tryPort(want) {
-  return new Promise((resolve, reject) => {
-    const s = netNode.createServer();
-    s.once("error", reject);
-    s.listen(want, "127.0.0.1", () => {
-      const p = s.address().port;
-      s.close(() => resolve(p));
-    });
-  });
-}
-
-/** The same port as last time when it is free (stored tracks and settings in the page stay), else a new one. */
-async function stablePort() {
+/** The page's port (kept at the first start) and the backend's; the page is led to it. */
+async function choosePorts() {
   const saved = prefs().port;
-  if (saved) {
-    try {
-      return await tryPort(saved);
-    } catch {
-      /* taken: pick another and remember it */
-    }
-  }
-  const p = await tryPort(0);
-  savePrefs({ ...prefs(), port: p });
-  return p;
+  ({ home, port } = await address.ports(saved));
+  if (!saved) savePrefs({ ...prefs(), port: home });
+  await address.lead(session.defaultSession, home, port);
 }
 
 function get(pathname, timeout = 1000) {
@@ -157,7 +139,7 @@ function rotateLog(file) {
 const answers = (status) => status === 200 || status === 504;
 
 async function startBackend() {
-  port = await stablePort();
+  await choosePorts();
   const cache = path.join(data, "cache");
   fs.mkdirSync(cache, { recursive: true });
   const { libraryDir } = prefs();
@@ -200,7 +182,7 @@ async function startBackend() {
   for (let i = 0; i < 120; i++) {
     if (answers(await get("/config"))) {
       started = true;
-      log.write(`--- answering on port ${port}; later output is in backend.log ---\n`);
+      log.write(`--- answering on port ${port}${port === home ? "" : `, the page keeps ${home}`}; later output is in backend.log ---\n`);
       return;
     }
     if (!backend) break;
@@ -220,8 +202,8 @@ async function recover(reason) {
     for (let i = 0; ok && i < 30; i++) {
       if (answers(await get("/config"))) {
         if (!win || win.isDestroyed()) return;
-        await session.defaultSession.cookies.set({ url: `http://127.0.0.1:${port}/`, name: COOKIE, value: TOKEN, httpOnly: true, sameSite: "strict" });
-        await win.loadURL(`http://127.0.0.1:${port}/?started=${Date.now()}`);
+        await session.defaultSession.cookies.set({ url: `http://127.0.0.1:${home}/`, name: COOKIE, value: TOKEN, httpOnly: true, sameSite: "strict" });
+        await win.loadURL(`http://127.0.0.1:${home}/?started=${Date.now()}`);
         return;
       }
       await new Promise((r) => setTimeout(r, 1000));
@@ -247,7 +229,7 @@ function stopBackend() {
 // ---------------------------------------------------------------------------------------------------- window
 
 async function openWindow() {
-  const url = `http://127.0.0.1:${port}/`;
+  const url = `http://127.0.0.1:${home}/`;
   await session.defaultSession.cookies.set({ url, name: COOKIE, value: TOKEN, httpOnly: true, sameSite: "strict" });
   // A service worker left from the last start can hold the first load without an answer. The page registers it again;
   // stored files are not touched.
@@ -322,10 +304,10 @@ async function restart(view = "settings") {
     restarting = false;
   }
   if (old) {
-    await session.defaultSession.cookies.set({ url: `http://127.0.0.1:${port}/`, name: COOKIE, value: TOKEN, httpOnly: true, sameSite: "strict" });
+    await session.defaultSession.cookies.set({ url: `http://127.0.0.1:${home}/`, name: COOKIE, value: TOKEN, httpOnly: true, sameSite: "strict" });
     // A fresh address: loading the same one (same port, only the #hash) would be a jump inside the page, not a
     // reload, and the page would keep the state of the library mode it just left (endless loading).
-    await old.loadURL(`http://127.0.0.1:${port}/?started=${Date.now()}#/${view}`);
+    await old.loadURL(`http://127.0.0.1:${home}/?started=${Date.now()}#/${view}`);
   }
 }
 
@@ -334,7 +316,7 @@ async function restart(view = "settings") {
 // Only the app's own page may call these, not another site or a guest page: the frame's address is checked on every call.
 const fromApp = (e) => {
   const u = e.senderFrame?.url || "";
-  return u.startsWith(`http://127.0.0.1:${port}/`) && !new URL(u).pathname.startsWith("/share/");
+  return u.startsWith(`http://127.0.0.1:${home}/`) && !new URL(u).pathname.startsWith("/share/");
 };
 const handle = (name, fn) => ipcMain.handle(name, (e, ...args) => {
   if (!fromApp(e)) throw new Error("Not allowed from this page.");

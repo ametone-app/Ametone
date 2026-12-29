@@ -6,7 +6,7 @@ Electron shell, modes, local backend, nix.
 - **DSK-02** Two modes chosen at first start and switchable in Settings: This Computer (runs its own server on a folder, used exactly as picked) or Connect to a Server (pure client). A "Process here, send there" use is allowed: rendering and effects run locally and the finished file is uploaded to the library owner.
 - **DSK-03** The window uses the whole screen with no black gap; the logo is the rounded-corner version.
 - **DSK-04** One library has exactly one owner that writes to it; others read through its API.
-- **DSK-05** The shell keeps one port in desktop.json so page storage (offline copies) survives restarts; the desktop uses the same offline engine as a browser.
+- **DSK-05** The page keeps one address for good (its port is in desktop.json, chosen at the first start among 20000 to 29999), so what it stores (offline music, settings) is there at every start and it uses the same offline engine as a browser. When another program holds that port, the backend takes a free one and the shell leads the page's connections there (`desktop/address.js`); the address does not change. In such a session the page uses no system proxy. Guard: `frontend/tests/desktop-port-check.mjs`.
 - **DSK-06** The backend listens on 127.0.0.1 and requires a random per-launch token from the window.
 - **DSK-07** Switching library mode restarts the app's server and reloads the window itself; a server found down reloads without the user reopening the app.
 - **DSK-08** Source plugins are installed by the backend itself (Settings › Plugins), into its cache folder; there is no separate updater.

@@ -87,6 +87,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `from-library-check.mjs [folder for pictures]`: IMP-94, Copy From Library: the list, the modes, what is taken. Own backend.
 - `stats-open-check.mjs`: STA-04, the calendar in every frame as Stats opens. Own backend.
 - `window-size-check.mjs`: VIS-47, windows keep their place and size between tabs, pages and searches. Own backend.
+- `desktop-port-check.mjs`: DSK-05, what the page keeps is there while another program holds its port. `xvfb-run -a node ...`.
 - `desktop-tray-check.mjs [folder for screenshots]`: DSK-25, Keep Playing When Closed: hiding, the small player, the icon, Quit. `xvfb-run -a dbus-run-session node ...`; no real system bar is needed.
 - `desktop-unsaved-check.mjs`: NAV-6 in the desktop app, closing the window with unsaved changes asks. `xvfb-run -a node ...`, needs Electron in `desktop/node_modules`.
 - `lib-21-default-sort.mjs`: LIB-21, the default sort puts new and newly edited tracks first. Own backend.

@@ -9,6 +9,7 @@ import { MiniPlayer } from "./MiniPlayer";
 export function MiniWindow() {
   const [win, setWin] = useState<Window | null>(null);
   const [asked, setAsked] = useState(0);
+  const [dressed, setDressed] = useState<Window | null>(null);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     desktop?.onMini?.(() => {
@@ -16,7 +17,12 @@ export function MiniWindow() {
       setAsked((n) => n + 1);
     });
   }, []);
-  useLayoutEffect(() => (win ? sameLook(win) : undefined), [win]);
+  useLayoutEffect(() => {
+    if (!win) return;
+    const { ready, stop } = sameLook(win);
+    void ready.then(() => setDressed(win));
+    return stop;
+  }, [win]);
   useEffect(() => {
     if (!win) return;
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") void desktop?.hideMini?.(); };
@@ -27,14 +33,14 @@ export function MiniWindow() {
     window.addEventListener("pagehide", gone);
     return () => window.removeEventListener("pagehide", gone);
   }, [win]);
-  // Shown once it is drawn, in its own height; a longer or shorter content sizes it again.
+  // Shown once it is drawn in its styles, in its own height; a longer or shorter content sizes it again.
   useEffect(() => {
-    if (!win || !asked) return;
+    if (!win || !asked || dressed !== win) return;
     const fit = () => { if (box.current) void desktop?.showMini?.(Math.ceil(box.current.getBoundingClientRect().height)); };
     const t = setTimeout(fit, 120);
     const seen = new (win as Window & typeof globalThis).ResizeObserver(() => { if (win.document.visibilityState === "visible") fit(); });
     if (box.current) seen.observe(box.current);
     return () => { clearTimeout(t); seen.disconnect(); };
-  }, [win, asked]);
+  }, [win, asked, dressed]);
   return win && createPortal(<div ref={box}><MiniPlayer /></div>, win.document.body);
 }

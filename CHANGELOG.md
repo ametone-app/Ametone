@@ -38,6 +38,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - The small player's progress colours it to its very edge.
 
 ### Fixed
+- Desktop app: offline music and the settings kept in the window were gone when another program used the app's port at one start. They stay now, whatever the port does.
+- Desktop app: the small player has its look from the first moment, also when its styles cannot be loaded.
 - Surfaces, Clear and Tinted on a computer: the glass of a menu reaches its right and lower edge.
 - After a sudden stop of the server, a playlist, Browse or share picture replaced meanwhile is no longer put back to an older one.
 - Edited details that could not be written into a music file (a busy or full disk) are tried again until they are, instead of once.
