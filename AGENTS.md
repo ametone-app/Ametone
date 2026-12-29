@@ -10,6 +10,8 @@ FastAPI app serving the React single-page frontend built into `frontend/dist`. T
 
 Who may see and do what is in `docs/spec/roles.md`. A new action, screen, setting or route gets its line there in the same commit (ROL-05).
 
+What protects accounts and data is in `docs/spec/security.md`. Every change of signing in, permissions, routes, server communication, storage, connections to other places, plugins or the native parts is checked against it first, keeps it true in the same commit, and never claims a protection the code does not have. Libraries with known holes: `docs/dependency-checks.md` (GitHub Actions, `.github/dependency-audit.json`).
+
 ## How we work
 
 Asking and deciding
@@ -255,4 +257,5 @@ Layout: `config.py` (folders, mode, index DB, read at import) · `store.py` (tra
 ## Dependency management
 
 - `pyproject.toml` (PEP 621) — single source of truth. `pip install .` to install.
+- A finding of the dependency checks is fixed on `main` by the steps in `docs/dependency-checks.md`; never by merging a proposal.
 - Key deps: `fastapi`, `uvicorn`, `mutagen`, `Pillow`, `python-multipart`, `numpy`, `httpx` (fetching from the internet belongs to source plugins)

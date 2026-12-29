@@ -1,0 +1,37 @@
+name: Dependency check (Docker image)
+
+# The image as it would be built today, with the system's packages in it (docs/dependency-checks.md). It is built here
+# only to be looked at: no secret, never pushed anywhere.
+on:
+  schedule:
+    - cron: "43 5 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - ".github/workflows/dependencies-image.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependencies-image
+  cancel-in-progress: true
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: osv-scanner
+        run: |
+          curl -sSfL -o osv-scanner https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64
+          echo "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f  osv-scanner" | sha256sum -c
+          chmod +x osv-scanner && echo "OSV_SCANNER=$PWD/osv-scanner" >> "$GITHUB_ENV"
+      - run: docker build --pull -t ametone-check:ci .
+      - name: Check
+        run: python3 .github/scripts/dependency_audit.py .github/dependency-audit.json --only image

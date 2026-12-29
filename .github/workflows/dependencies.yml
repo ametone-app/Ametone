@@ -1,0 +1,47 @@
+name: Dependency check
+
+# Known security holes in the libraries of the page, the desktop app and the server (docs/dependency-checks.md).
+# It only reads: no secret, nothing published, nothing changed.
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: &files
+      - "frontend/package.json"
+      - "frontend/package-lock.json"
+      - "desktop/package.json"
+      - "desktop/package-lock.json"
+      - "pyproject.toml"
+      - "packaging/requirements.txt"
+      - ".github/dependency-audit.json"
+      - ".github/scripts/dependency_audit.py"
+      - ".github/workflows/dependencies.yml"
+  pull_request:
+    paths: *files
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependencies-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  libraries:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+      - run: pip install -q pip-audit==2.10.1
+      - name: Check
+        run: python .github/scripts/dependency_audit.py .github/dependency-audit.json --only npm python

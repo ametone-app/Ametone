@@ -31,6 +31,7 @@ How the work is done (mockups, guards, commits, releases, docs) is in `AGENTS.md
 | [desktop.md](desktop.md) | DSK | Desktop app and its modes |
 | [server.md](server.md) | SRV | Modes, storage tiers, plugins, accounts, compatibility, deployment |
 | [roles.md](roles.md) | ROL | Who may see and do what: Listener, Editor, Admin, guests |
+| [security.md](security.md) | SEC | Accounts, sessions, who may ask for what, the network, files, plugins, and the boundaries of the desktop and Android apps |
 | [notices.md](notices.md) | NTC | Toasts, the capsule and cards: which is used when, and how they stand together |
 | [navigation.md](navigation.md) | NAV | Back, Forward and reload, what adds a step, closing pages and sheets |
 | [visual-language.md](visual-language.md) | VIS | Rules that apply to every screen |

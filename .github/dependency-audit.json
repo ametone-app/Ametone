@@ -1,0 +1,42 @@
+{
+  "parts": [
+    {
+      "name": "Web page",
+      "kind": "npm",
+      "path": "frontend"
+    },
+    {
+      "name": "Desktop app",
+      "kind": "npm",
+      "path": "desktop",
+      "ships": [
+        "electron"
+      ]
+    },
+    {
+      "name": "Server",
+      "kind": "python",
+      "path": "pyproject.toml"
+    },
+    {
+      "name": "Desktop packages' server",
+      "kind": "python",
+      "path": "packaging/requirements.txt"
+    },
+    {
+      "name": "Docker image",
+      "kind": "osv",
+      "job": "image",
+      "image": "ametone-check:ci",
+      "fixable_only": true
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "*",
+      "package": "stdlib in gosu",
+      "reason": "gosu only changes the user as the container starts; it reads nothing from outside and opens no connection, so these parts of Go are never reached",
+      "review": "2027-06-30"
+    }
+  ]
+}

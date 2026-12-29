@@ -38,6 +38,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - The small player's progress colours it to its very edge.
 
 ### Fixed
+- Cover pictures are read with Pillow 13, which closes 42 known security holes of the version before. One of them could be reached with an ordinary JPEG.
+- Android app: a server's extra headers and sign-in are no longer passed on when the server sends a request to another address.
 - Android app: unplugging the headphones, or losing the Bluetooth ones, pauses the sound instead of playing on through the speaker.
 - Android app: when Android ends the app's page to free memory, it comes back with its track and Study session instead of closing.
 - Android app: after a new font size on the phone, music went on playing out of reach. The size now applies at once and the player stays.
