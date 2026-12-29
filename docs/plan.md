@@ -82,6 +82,8 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] **Delete After Import deletes only files the person dropped or picked** in that window (`desktop/main.js` takes any path the page names).
 - [ ] **ffmpeg is told to open plain files only** (`-protocol_whitelist`), as a second lock: the files tried were all refused already.
 - [ ] **The Docker image without a compiler:** `gcc` and `python3-dev` stay in it after the build.
+- [ ] **Files with secrets are private from their first moment:** settings and the sign-ins for other servers get their mode only after they are written (`settings.py`, `remote.py`).
+- [ ] **The guide says that a proxy's log holds media keys and share addresses,** since both are part of addresses.
 
 - [x] **Import: the button to a source's own site always has its place.** A source without an address (`home`, IMP-93) shows the button disabled, where today there is none (`SourceSearchCard.tsx`). With it: IMP-03 and IMP-93, the guide's Plugins page and the guard `frontend/tests/link-list-check.mjs`.
   - Its icon is a globe.
