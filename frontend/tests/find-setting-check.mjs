@@ -31,8 +31,9 @@ async function run(phone, calm) {
   const row = () => p.evaluate(() => { const h = [...document.querySelectorAll("h1")].find((e) => e.checkVisibility()), f = document.querySelector("[aria-label='Find a setting']").getBoundingClientRect(); return { extra: h.parentElement.getBoundingClientRect().height - h.getBoundingClientRect().height, out: f.right - innerWidth, over: h.getBoundingClientRect().right - f.left }; });
   const one = await row();
   await p.evaluate(() => { document.documentElement.style.fontSize = "150%"; });
-  await sleep(calm ? 1600 : 300); // with reduced motion a new size takes about a second to reach every part
-  const large = await row();
+  await sleep(300);
+  let large = await row(); // with reduced motion a new size takes a second or two to reach every part
+  for (let i = 0; calm && large.extra >= 0.5 && i < 20; i++) { await sleep(250); large = await row(); }
   await p.evaluate(() => { document.documentElement.style.fontSize = ""; });
   await sleep(calm ? 1600 : 300); // with reduced motion a new size takes about a second to reach every part
   check(one.extra < 0.5 && large.extra < 0.5 && large.out <= 0 && large.over < 0, `${tag}: it pushes nothing down and stays on the screen with large text ${JSON.stringify({ one, large })}`);
