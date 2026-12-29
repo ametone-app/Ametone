@@ -58,6 +58,8 @@ COPY --from=web /web/dist /app/frontend/dist
 
 # Install Python dependencies
 RUN pip install --no-cache-dir .
+# A server that does not load is not published.
+RUN CACHE_DIRECTORY=/tmp/check python -c "import ametone.app" && rm -rf /tmp/check
 
 # Expose the port the app runs on
 EXPOSE 8000

@@ -20,7 +20,10 @@ PY=$(uv python find 3.13)
 # shipped a link to the build machine's own folder and started no backend).
 cp -r "$(readlink -f "$(dirname "$(dirname "$PY")")")" "$APPDIR/runtime/python"
 [ ! -L "$APPDIR/runtime/python" ] && [ -x "$APPDIR/runtime/python/bin/python3" ] || { echo "runtime/python is not a real Python" >&2; exit 1; }
+# This copy is the app's own: uv's mark that only uv may change it does not apply.
+rm -f "$APPDIR"/runtime/python/lib/python3.*/EXTERNALLY-MANAGED
 "$APPDIR/runtime/python/bin/python3" -m pip install --no-cache-dir --no-warn-script-location -r "$ROOT/packaging/requirements.txt"
+AMETONE_PYTHON="$APPDIR/runtime/python/bin/python3" "$ROOT/packaging/start-check.sh" "$APPDIR/ametone"
 
 # ffmpeg and ffprobe: the newest numbered static GPL build (BtbN keeps only the current ones).
 # GITHUB_TOKEN makes the API rate limit count per repository instead of per runner address.

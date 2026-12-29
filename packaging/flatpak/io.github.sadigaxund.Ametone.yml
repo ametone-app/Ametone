@@ -83,6 +83,8 @@ modules:
       - install -Dm644 share/metainfo/io.github.sadigaxund.Ametone.metainfo.xml /app/share/metainfo/io.github.sadigaxund.Ametone.metainfo.xml
       - install -Dm644 share/icons/hicolor/512x512/apps/io.github.sadigaxund.Ametone.png /app/share/icons/hicolor/512x512/apps/io.github.sadigaxund.Ametone.png
       - install -Dm755 flatpak-launch /app/bin/ametone
+      # A server that does not load on this Python is not packaged.
+      - CACHE_DIRECTORY=/tmp/check PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/app/ametone/app/backend python3 -c "import ametone.app"
     sources:
       @AMETONE_SOURCE@
       - type: script

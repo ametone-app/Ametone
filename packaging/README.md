@@ -28,3 +28,5 @@ builder (`flatpak install flathub org.flatpak.Builder`). Flathub is not used for
 python3 packaging/flatpak/render.py dist/ametone-desktop-2026.12.0-linux-x64.tar.gz > packaging/flatpak/build.yml
 flatpak run org.flatpak.Builder --user --install-deps-from=flathub --force-clean --install build-flatpak packaging/flatpak/build.yml
 ```
+
+Every package tries its server while it is built (`start-check.sh` for the AppImage, a load of the server in the Dockerfile and the Flatpak): one that does not start is not published. Before a release, `python backend/tests/python_versions_check.py 3.11 3.13` does the same for each Python (needs uv).
