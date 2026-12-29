@@ -73,10 +73,11 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 **Waiting for the owner's pick.**
 
-- [ ] The section list in Settings on a light picture: white names with a coloured box, or on a card.
-- [ ] The readability shade as one even area: Center Band as wide as the left list, Soft Shade in one piece.
-- [ ] Surfaces, a polish: selectors, empty tiles and the selected row follow their theme (Frosted, Tinted, Clear); hearts, ⋮, chevrons and + get the shadow of text; quiet text on the picture is lighter.
-- [ ] One place for the devices in the player: the line under the artist, or the button below with the device's name.
+- [ ] Readability by one rule: the picture is darkened evenly by its bright parts, as much as quiet text needs (4.5:1), in place of Readability, Darkness, Fade Starts, Fade and Corners; or lists on sheets. Guard: white, black, accent, black and white fields and a light picture on all four surfaces.
+- [ ] Surfaces, a polish on that rule: selectors, empty tiles and the selected row follow their theme, the picked part in the Colour; hearts, ⋮, chevrons and + get the shadow of text; quiet text on the picture is lighter.
+- [ ] The section list in Settings on a card, its top level with the first card and staying at that height.
+- [ ] Devices in the player: only the button below, small, with the device's name while another one plays, cut with dots; no line under the artist.
+- [ ] The Colour "Native" renamed to "Blue".
 - [ ] Android app: no push of the page when a fast scroll arrives at an end (PHN-38); the stretch under the finger stays.
 - [ ] Browse: the first pictures of the other groups are loaded in the background.
 

@@ -14,7 +14,7 @@ export function ReactionRow() {
   const light = useIslandLightChoice();
   const none = (look === "none" || look === "image") && light !== "beat";
   return (
-    <SettingsRow label={<InfoLabel info={INFO}>Reaction</InfoLabel>} description={<Desc>How strongly the background and Island Light react to the music.</Desc>}>
+    <SettingsRow label={<InfoLabel info={INFO}>Reaction</InfoLabel>} description={<Desc>How much things move with the music.</Desc>}>
       <Slider size="sm" snap="release" className={none ? "opacity-50" : ""} aria-label="Reaction" min={0} max={1} step={0.05} value={useReaction()} disabled={none} formatValue={pct} onValueChange={setReaction} />
     </SettingsRow>
   );
