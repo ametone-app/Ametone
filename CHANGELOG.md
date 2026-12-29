@@ -38,6 +38,9 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - The small player's progress colours it to its very edge.
 
 ### Fixed
+- Android app: a song could be lost when the app was closed by force, the card was removed or the storage filled up while its details were being saved into the file. The whole song is now kept until the file is checked, and a cut write is finished by itself.
+- Android app: with the memory card out, Rescan marked every song as lost. It now says it could not read the folder.
+- Android app: the number of deleted originals was wrong when some of them stayed, and Empty Trash forgot files that were not deleted.
 - Desktop app: offline music and the settings kept in the window were gone when another program used the app's port at one start. They stay now, whatever the port does.
 - Desktop app: the small player has its look from the first moment, also when its styles cannot be loaded.
 - Surfaces, Clear and Tinted on a computer: the glass of a menu reaches its right and lower edge.

@@ -49,7 +49,7 @@ export function PhoneLibrarySection() {
       await fn();
       await refresh();
     } catch (e) {
-      toastFail("That did not work", "Phone library action failed", e);
+      toastFail(what === "scan" ? "Could not read that folder" : "That did not work", "Phone library action failed", e);
     } finally {
       setBusy(null);
     }

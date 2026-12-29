@@ -53,7 +53,10 @@ export function TrashScreen() {
   };
   const empty = async () => {
     const ok = await confirm({ title: "Empty the Trash?", description: "These tracks and their files are deleted for good.", confirmLabel: "Empty Trash", destructive: true });
-    if (ok) void run(() => emptyTrash());
+    if (ok) void run(async () => {
+      const left = items.length - (await emptyTrash()).deleted;
+      if (left > 0) toastError(left === 1 ? "One file could not be deleted, it stays in the Trash" : "Some files could not be deleted, they stay in the Trash");
+    });
   };
 
   return (

@@ -55,14 +55,14 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 **Desktop and Android compatibility.** Each finding is confirmed in the code or by reproducing it before it is changed, fixed for its kind, and gets a guard.
 
 - [ ] **The server starts on every supported Python.** `app.py` names `Optional` without importing it. Check 3.11 and 3.13, the AppImage, the Flatpak and the Docker image; a guard for the start.
-- [ ] **Android: a music file survives an interrupted write.** `AmetoneLibraryPlugin.java` writes tags into a temporary file, empties the original and deletes the temporary file even after a failure. Recoverable writes: interruption, no space, permission taken away, SD card removed; also the other places that copy files.
+- [x] **Android: a music file survives an interrupted write.** `AmetoneLibraryPlugin.java` writes tags into a temporary file, empties the original and deletes the temporary file even after a failure. Recoverable writes: interruption, no space, permission taken away, SD card removed; also the other places that copy files.
 - [x] **Desktop: a port taken by another program does not lose what the app keeps** (`desktop/main.js`, DSK-05): offline music and settings of the page are there again.
 - [x] **Desktop: the small window** has its size, theme, seeking and scrolling title from the start (`features/mini/`); guard `desktop-tray-check.mjs`.
 - [ ] **Older Android WebViews:** no crash without `checkVisibility`; the other newer browser functions the page uses are checked the same way.
 - [ ] **Android: the page's process ended by the system** (memory) comes back with its state, and playback, Study and the notification agree with it again.
 - [ ] **Android TV:** launcher entry, banner, optional touch screen; remote control, start, Back, typing, media keys, devices without a file picker. Phones stay as they are.
 - [ ] **Android: text size, TV and low memory reach the page on older WebViews too;** Clear only where it is fast.
-- [ ] **Android: deleting reports what was really deleted:** partial failures, a cancelled question, missing files, several storages.
+- [x] **Android: deleting reports what was really deleted:** partial failures, a cancelled question, missing files, several storages.
 - [ ] **Both shells reviewed for the rest:** headphones, calls and other players, screen off, the service and its notification, sleep and network changes, removable storage, little memory, Wayland, X11, tray, display scaling, the cost of Clear.
 
 **Security.** Changes to how signing in works need the owner's OK first; missing protections found on the way are listed here for review.

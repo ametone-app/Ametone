@@ -63,10 +63,11 @@ async function purgeOld(d: PhoneDoc) {
 async function forever(d: PhoneDoc, items: PhoneTrashed[]): Promise<boolean> {
   const p = phonePlugin();
   if (!p?.deleteFiles || !items.length) return false;
-  const r = await p.deleteFiles({ uris: items.map((t) => t.uri) }).catch(() => ({ deleted: false }));
+  const r = await p.deleteFiles({ uris: items.map((t) => t.uri) }).catch(() => null);
   // A file already gone (removed by hand, say) leaves the list too; one Android kept stays listed.
-  if (!r.deleted && items.length === 1) return false;
-  d.trash = (d.trash ?? []).filter((t) => !items.includes(t));
+  const away = new Set([...(r?.uris ?? []), ...(r?.gone ?? [])]);
+  if (!away.size) return false;
+  d.trash = (d.trash ?? []).filter((t) => !away.has(t.uri));
   saveSoon();
   return true;
 }

@@ -30,10 +30,16 @@ try {
       pickFolder: async () => ({ uri: "content://f", name: "Music", kept: true }),
       access: async () => ({ read: true, write: true }),
       scan: async ({ known }) => {
+        if (localStorage.getItem("test.away")) throw new Error("Could not read that folder");
         const had = new Set((known ?? []).map((k) => k.split("\t").slice(0, 3).join("\t")));
         return { files: files().map((f) => (had.has([f.uri, f.size, f.modified].join("\t")) ? { uri: f.uri, rel: f.rel, name: f.name, size: f.size, modified: f.modified, same: true } : f)) };
       },
       forget: async () => {},
+      trashFile: async ({ uri }) => ({ uri: `${uri}#trash` }),
+      deleteFiles: async ({ uris }) => {
+        const keep = uris.filter((u) => u.includes(localStorage.getItem("test.kept") ?? "-"));
+        return { deleted: !keep.length, uris: uris.filter((u) => !keep.includes(u)), gone: [], failed: keep, cancelled: false };
+      },
     } } };
   });
   const p = await ctx.newPage();
@@ -118,6 +124,29 @@ try {
   await row("Some Band - Live (1999)").click();
   await p.getByRole("button", { name: "Resolve", exact: true }).click();
   check(await until(async () => !(await named()).aside && await row("Some Band - Live (1999)").count() === 0), "Resolve takes it back");
+  // A card taken out is not an empty folder.
+  await p.evaluate(() => { localStorage.setItem("test.away", "1"); location.hash = "#/settings"; });
+  const before = JSON.stringify((await doc()).tracks);
+  await p.getByRole("button", { name: "Rescan" }).click();
+  check(await until(() => p.getByText("Could not read that folder").first().isVisible()) && JSON.stringify((await doc()).tracks) === before, "a folder that does not answer: said, and no track is marked lost");
+  await p.evaluate(() => localStorage.removeItem("test.away"));
+  // PHN-27: what Android did not delete stays in the Trash.
+  await put([file("Rock/a.mp3", "Moves", 1000, t0), start[4], file("x1.mp3", "Leaves", 1500, t0 + 1), file("x2.mp3", "Kept", 1600, t0 + 2)]);
+  await p.getByRole("button", { name: "Rescan" }).click();
+  await until(async () => (await doc()).tracks.some((t) => t.tags.title === "Kept"));
+  await p.evaluate(() => { localStorage.setItem("test.kept", "x2.mp3"); location.hash = "#/library"; });
+  for (const n of ["Leaves", "Kept"]) {
+    await row(n).click();
+    await p.getByRole("button", { name: /^(Delete|Move to Trash)/ }).last().click();
+    await p.getByRole("button", { name: "Move to Trash", exact: true }).last().click();
+    await until(async () => !(await doc()).tracks.some((t) => t.tags.title === n));
+  }
+  await p.evaluate(() => { location.hash = "#/library/trash"; });
+  await p.getByRole("button", { name: "Empty Trash" }).first().click();
+  await p.getByRole("alertdialog").or(p.getByRole("dialog")).getByRole("button", { name: "Empty Trash" }).click();
+  check(await until(() => p.getByText("One file could not be deleted, it stays in the Trash").count()), "Empty Trash says that one stayed");
+  check(await until(async () => (await doc()).trash.map((t) => t.track.tags.title).join() === "Kept"), "and only that one is still in the Trash");
+  await p.evaluate(() => localStorage.removeItem("test.kept"));
   // The Music Folder's Size card, without and beside a server, is what Settings says.
   const card = () => p.evaluate(() => [...document.querySelectorAll("header[data-pane=header] *")].filter((e) => !e.children.length).map((e) => e.textContent.trim()).join("|"));
   await put([file("Rock/a.mp3", "Moves", 30 * 1024 ** 2, t0 + 1), file("e.mp3", "Stays", 12 * 1024 ** 2, t0 + 2)]);

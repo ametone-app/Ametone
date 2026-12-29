@@ -70,8 +70,9 @@ interface Plugin {
   copyInto(o: { folder: string; from: string; name: string; tags?: FileTags }): Promise<ScannedFile & { tagsWritten?: boolean }>;
   /** Save to Music Folder: download a server file into the folder under a free name; described like scan(). */
   downloadInto(o: { folder: string; url: string; name: string; headers?: Record<string, string>; tags?: FileTags }): Promise<ScannedFile>;
-  /** Delete originals after an import (the phone's media: one system dialog for the batch). */
-  deleteFiles(o: { uris: string[] }): Promise<{ deleted: boolean }>;
+  /** Delete files for good (the phone's media: one system dialog for the batch). `uris`: really deleted now; `gone`: were
+   *  not there any more; `cancelled`: the user said no; `deleted`: none is left. */
+  deleteFiles(o: { uris: string[] }): Promise<{ deleted: boolean; uris: string[]; gone: string[]; failed: string[]; cancelled: boolean }>;
   /** The phone's Trash: move a Music Folder file into its hidden .trash, and back to `rel` (newer apps only). */
   trashFile?(o: { folder: string; uri: string }): Promise<{ uri: string }>;
   restoreFile?(o: { folder: string; uri: string; rel: string }): Promise<{ uri: string }>;
