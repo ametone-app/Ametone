@@ -49,3 +49,4 @@ The Android app (Capacitor; private repo), the phone library without a server, f
 - **PHN-46** Headphones unplugged or out of reach: everything the app plays goes quiet and stays so until it is played again; Study's timer runs on.
 - **PHN-47** A new Font Size of the phone applies at once, with the app open and music playing.
 - **PHN-48** The app is in an Android TV's launcher with a banner of its own, and needs neither a touch screen nor a TV.
+- **PHN-49** The phone's own library (playlists, Favorites, plays, stats, edits) is never replaced by an empty one. When its data cannot be read it is read again; if that fails the app says so and changes nothing. If the next start cannot read it either, the app goes on from the copy kept before the first change of each day, says from which day, and leaves the unreadable data where it is. Guard: `phone-data-check.mjs`.

@@ -3,6 +3,7 @@
 import type { PlaylistDetail } from "../playlists";
 import type { PhoneTrashed } from "./trash";
 import type { Pin } from "../pins";
+import { readDoc, writeDoc } from "./docStore";
 
 export interface PhoneTrack {
   id: number;
@@ -78,37 +79,21 @@ let doc: PhoneDoc | null = null;
 let loading: Promise<PhoneDoc> | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-function open(): Promise<IDBDatabase> {
-  return new Promise((ok, bad) => {
-    const r = indexedDB.open("ametone-phone", 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("kv");
-    r.onsuccess = () => ok(r.result);
-    r.onerror = () => bad(r.error);
-  });
-}
-
 export function phoneDoc(): Promise<PhoneDoc> {
   if (doc) return Promise.resolve(doc);
-  loading ??= open().then((db) => new Promise<PhoneDoc>((ok) => {
-    const g = db.transaction("kv").objectStore("kv").get("doc");
-    g.onsuccess = () => ok((doc = { ...empty(), ...((g.result as PhoneDoc | undefined) ?? {}) }));
-    g.onerror = () => ok((doc = empty()));
-  }));
+  loading ??= readDoc<PhoneDoc>().then((d) => (doc ??= { ...empty(), ...(d ?? {}) }), (e: unknown) => {
+    loading = null; // asked for again: read again
+    throw e;
+  });
   return loading;
 }
 
 /** Put a whole document in place (a backup being restored) and write it at once. */
 export async function replaceDoc(next: PhoneDoc) {
-  await phoneDoc();
-  doc = { ...empty(), ...next };
+  const beside = await phoneDoc().then(() => false, () => true);
   clearTimeout(timer);
-  const db = await open();
-  await new Promise<void>((ok, bad) => {
-    const tx = db.transaction("kv", "readwrite");
-    tx.objectStore("kv").put(doc, "doc");
-    tx.oncomplete = () => ok();
-    tx.onerror = () => bad(tx.error);
-  });
+  doc = { ...empty(), ...next };
+  await writeDoc(doc, beside);
   return doc;
 }
 
@@ -119,8 +104,6 @@ export const loadedDoc = () => doc;
 export function saveSoon() {
   clearTimeout(timer);
   timer = setTimeout(() => {
-    if (!doc) return;
-    const snapshot = doc;
-    void open().then((db) => db.transaction("kv", "readwrite").objectStore("kv").put(snapshot, "doc"));
+    if (doc) void writeDoc(doc).catch((e: unknown) => console.warn("The phone's library could not be stored", e));
   }, 300);
 }

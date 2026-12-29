@@ -19,15 +19,15 @@ const stamp = () => new Date().toISOString().slice(0, 19);
 export async function phoneFetch(method: string, pathAndQuery: string, body: unknown): Promise<Response> {
   const url = new URL(pathAndQuery, "http://phone");
   const parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
-  const d = await phoneDoc();
-  const items = () => d.tracks.map(asItem);
-  const track = (id: string) => d.tracks.find((t) => t.id === Number(id));
   const [a, b, c] = parts;
   const key = `${method} /${a ?? ""}`;
 
   if (key === "GET /config") {
     return json({ version: __AMETONE_VERSION__, browser_download_mode: false, save_directory: null, library: { mode: "phone" }, sources: [], auth: { enabled: false, user: null } });
   }
+  const d = await phoneDoc();
+  const items = () => d.tracks.map(asItem);
+  const track = (id: string) => d.tracks.find((t) => t.id === Number(id));
   if (a === "library") {
     if (method === "GET" && !b) return json({ items: items() });
     if (method === "POST" && b === "resolve") return json({ resolved: await resolveTracks(((body as { ids?: number[] }).ids ?? []).map(Number)) });

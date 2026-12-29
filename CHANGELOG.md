@@ -13,6 +13,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Settings: the text under Reaction is one line; its (i) says what it moves.
 
 ### Fixed
+- Phone: when the app could not read its own library once, the next change replaced it with an empty one: playlists, Favorites, plays and stats were gone. It is read again now, never written over, and a copy is kept every day.
 - Find a Setting with Tinted or Clear surfaces: its list opened behind the cards, so a click on a result did nothing.
 - Find a Setting: going to a section no longer draws a thick line around it.
 
