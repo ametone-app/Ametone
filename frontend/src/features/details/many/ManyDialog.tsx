@@ -1,4 +1,5 @@
 // Several songs looked up: what fits, what to check, what was not found; each in the list until Save or Discard.
+import { RowWindow } from "@/app/RowWindow";
 import { useState } from "react";
 import { ArrowLeft, Check, ChevronRight, ListX } from "lucide-react";
 import { Badge, Button, Checkbox, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, EmptyState, ProgressRing, Tabs, TabsList, TabsTrigger } from "my-you-eye";
@@ -77,7 +78,7 @@ function List({ songs, onOpen }: { songs: Song[]; onOpen: (song: Song) => void }
             <ModeList mode={mode} disabled={tab === "none"} onChange={(m) => void choosePending({ mode: m })} />
           </div>
           {list.length
-            ? <ul className="m-0 min-h-0 flex-1 list-none overflow-y-auto overscroll-contain p-0">{list.map((x) => <SongRow key={x.key} song={x} onOpen={() => onOpen(x)} />)}</ul>
+            ? <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain"><RowWindow as="ul" className="m-0 list-none p-0" items={list} row={(x) => <SongRow key={x.key} song={x} onOpen={() => onOpen(x)} />} /></div>
             : <div className="grid min-h-0 flex-1 place-items-center"><EmptyState icon={<ListX aria-hidden />} title={waiting ? "Nothing Here Yet" : "Nothing Here"} /></div>}
         </div>
       </div>

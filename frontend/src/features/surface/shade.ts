@@ -14,3 +14,6 @@ export function opacityFor(behind: number): number {
 
 /** With Glass Darkness on top: 0 leaves it, 1 is nearly solid. */
 export const darker = (opacity: number, dark: number) => opacity + (0.96 - opacity) * dark;
+
+/** Behind bent glass: how much of its light the page's background keeps, so small text on the glass reads at 4.5:1. */
+export const calm = (behind: number) => Math.min(1, 0.44 / srgb(Math.max(0.001, Math.min(1, behind))));

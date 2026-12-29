@@ -21,7 +21,7 @@ await srv.api("POST", "/playlists", { name: "Evening" });
 const browser = await chromium.launch({ args: ["--mute-audio", "--autoplay-policy=no-user-gesture-required"] });
 
 /** Where the capitals' ink of a field or a button is, against its middle, in CSS pixels. */
-async function inkOff(page, el, k) {
+async function inkOff(page, el, k, tries = 3) {
   await el.evaluate((e) => {
     if (e.matches("input")) { e.dataset.was = e.value; e.dataset.type = e.type; if (e.type !== "text") e.type = "text"; e.value = "HHHHH"; e.style.caretColor = "transparent"; return; }
     const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
@@ -34,13 +34,15 @@ async function inkOff(page, el, k) {
   const shot = async () => (await page.screenshot({ clip, animations: "disabled" })).toString("base64");
   const a = await shot();
   await el.evaluate((e) => { e.style.webkitTextFillColor = "transparent"; });
-  const b = await shot();
+  const b = await shot(), after = await el.boundingBox();
   await el.evaluate((e) => {
     e.style.webkitTextFillColor = "";
     if (!e.matches("input")) return void (window.__was[0].data = window.__was[1]);
     e.value = e.dataset.was;
     if (e.dataset.type !== "text") e.type = e.dataset.type;
   });
+  // What loads late can move the page between the pictures: measured again then.
+  if (tries && Math.abs(after.y - box.y) > 0.1) { await sleep(400); return inkOff(page, el, k, tries - 1); }
   return page.evaluate(async ([a, b, h, k, y]) => {
     const read = async (s) => { const i = new Image(); i.src = `data:image/png;base64,${s}`; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d"); g.drawImage(i, 0, 0); return g.getImageData(0, 0, i.width, i.height); };
     const [p, q] = [await read(a), await read(b)], rows = [];

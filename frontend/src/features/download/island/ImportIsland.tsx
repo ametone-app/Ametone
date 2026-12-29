@@ -27,8 +27,8 @@ function ProgressLine() {
   const at = Math.round(saving ? savePct : got);
   return (
     <div role="progressbar" aria-label="Export progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={at} className="absolute inset-x-0 top-0 h-0.5">
-      <span className="absolute inset-y-0 left-0 bg-success transition-[width]" style={{ width: `${got}%` }} />
-      {saving && <span className="absolute inset-y-0 left-0 bg-primary transition-[width]" style={{ width: `${savePct}%` }} />}
+      <span className="absolute inset-0 origin-left bg-success transition-transform" style={{ transform: `scaleX(${got / 100})` }} />
+      {saving && <span className="absolute inset-0 origin-left bg-primary transition-transform" style={{ transform: `scaleX(${savePct / 100})` }} />}
     </div>
   );
 }

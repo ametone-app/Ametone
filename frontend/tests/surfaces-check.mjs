@@ -1,5 +1,5 @@
 // VIS-34 to VIS-37: Settings › Display › Surfaces. Over a bright picture small text reads at 4.5:1 on every glass, each
-// surface draws one line, buttons go down and come back without passing their size, phones bend with Clear only, and text without a
+// surface draws one line, bent glass none, buttons go down and come back without passing their size, phones bend with Clear only, and text without a
 // ground has its shadow whole.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/surfaces-check.mjs
 import { execFileSync } from "node:child_process";
@@ -111,8 +111,10 @@ async function run(phone) {
     const lines = await p.evaluate(() => [...document.querySelectorAll("[data-pane], main .bg-secondary, main [data-active]")].filter((e) => e.checkVisibility()).filter((e) => { const c = getComputedStyle(e), border = parseFloat(c.borderBottomWidth) > 0 && !/, 0\)$|\/ 0\)$|transparent/.test(c.borderBottomColor), ring = /inset [^,]*0px 0px 0px 1px|0px 0px 0px 1px[^,]*inset/.test(c.boxShadow); return border + ring > 1; }).map((e) => e.dataset.pane ?? e.className.slice(0, 40)));
     check(!lines.length, `${tag}: one line around every surface ${lines.join(", ")}`);
     if (at.bent) {
-      const wrong = await p.evaluate(() => [...document.querySelectorAll('[data-pane]:not([data-pane="bar"], [data-pane="queue"])')].filter((e) => { const c = getComputedStyle(e), a = getComputedStyle(e, "::after"); return a.boxShadow !== "none" || !/135deg/.test(a.backgroundImage) || parseFloat(a.top) !== -parseFloat(c.borderTopWidth) || !/, 0\)$|\/ 0\)$|transparent/.test(c.borderRightColor); }).map((e) => e.dataset.pane));
-      check(!wrong.length, `${tag}: a pane ends in one line on its outer edge, lit from a corner ${wrong.join(", ")}`);
+      const wrong = await p.evaluate(() => [...document.querySelectorAll("[data-bend]")].filter((e) => e.checkVisibility()).filter((e) => { const c = getComputedStyle(e), a = getComputedStyle(e, "::after"); return !["none", "normal"].includes(a.content) || c.boxShadow.includes("inset") || ["Top", "Right", "Bottom", "Left"].some((k) => parseFloat(c[`border${k}Width`]) > 0 && !/, 0\)$|\/ 0\)$|transparent/.test(c[`border${k}Color`])); }).map((e) => e.dataset.pane ?? e.className.slice(0, 40)));
+      check(!wrong.length, `${tag}: bent glass draws no line ${wrong.join(", ")}`);
+      const own = await p.evaluate(() => { const ids = [...document.querySelectorAll("[data-rim]")].map((e) => getComputedStyle(e).backdropFilter.match(/#(bend\d+)/)?.[1]); return { ids: ids.length, once: new Set(ids).size, there: ids.every((i) => i && document.getElementById(i)), bare: [...document.querySelectorAll("[data-bend]")].filter((e) => !e.querySelector("[data-rim]")).length }; });
+      check(own.ids >= 3 && own.once === own.ids && own.there && !own.bare, `${tag}: each surface bends along its edge, each strip with a filter of its own ${JSON.stringify(own)}`);
       check(await p.evaluate(() => [...document.querySelectorAll(".island-light")].every((e) => /, 0\)$|\/ 0\)$|transparent/.test(getComputedStyle(e).borderTopColor))), `${tag}: the island's light draws no line of its own`);
     }
     // The cards: the list header's tint and blur, and everything on them reads.
@@ -238,7 +240,7 @@ async function tinted() {
     await q.ctx.close();
   }
 }
-// A pane draws its glass on a layer: a filter of its own would hide the page from it. Only strips at the rim bend.
+// A pane draws its glass on a layer: a filter of its own would hide the page from it.
 async function layers() {
   const t = await open(false);
   for (const surface of ["frosted", "clear", "tint"]) {
@@ -248,15 +250,14 @@ async function layers() {
     await t.p.locator("[data-pane=player]").waitFor();
     await sleep(500);
     const panes = await t.p.evaluate(() => [...document.querySelectorAll("[data-pane]")].map((e) => ({
-      name: e.dataset.pane, own: getComputedStyle(e).backdropFilter, layer: getComputedStyle(e, "::before").backdropFilter,
-      rim: [...e.querySelectorAll(":scope > [data-rim]")].map((r) => Math.min(r.offsetWidth, r.offsetHeight)),
+      name: e.dataset.pane, own: getComputedStyle(e).backdropFilter, strips: e.querySelectorAll(":scope > [data-rim]").length, layer: getComputedStyle(e, "::before").backdropFilter,
     })));
     check(panes.length > 1 && panes.every((q) => q.own === "none" && /^blur\([^)]+\) saturate/.test(q.layer)), `${surface}: every pane blurs the page on its layer alone`);
-    check(panes.every((q) => (surface === "frosted" ? !q.rim.length : q.rim.length === (q.name === "bar" ? 1 : 4) && q.rim.every((n) => n < 30))), `${surface}: ${surface === "frosted" ? "nothing bends" : "only thin strips at the rim bend"}`);
+    check(panes.filter((q) => q.name !== "queue").every((q) => (q.strips > 0) === (surface !== "frosted")), `${surface}: ${surface === "frosted" ? "nothing bends" : "every pane bends along its edge"}`);
   }
   await t.ctx.close();
 }
-// Menus, sheets and windows have the panes' glass on a layer of their own, which stays while they scroll, and one line.
+// Menus, sheets and windows have the panes' glass on a layer of their own, which stays while they scroll, and no line.
 async function floats(phone) {
   const t = await open(phone), name = phone ? "phone" : "computer";
   for (const surface of phone ? ["clear"] : ["clear", "tint"]) {
@@ -264,14 +265,14 @@ async function floats(phone) {
     await go(t.p);
     const read = () => t.p.evaluate(() => [...document.querySelectorAll('[role=menu], [role=dialog]')].filter((e) => e.checkVisibility()).map((e) => {
       const l = e.querySelector("[data-float-glass]"), a = e.getBoundingClientRect(), b = l?.getBoundingClientRect(), s = getComputedStyle(e);
-      return { fits: !!b && [b.x - a.x, b.y - a.y, b.width - a.width, b.height - a.height].every((v) => Math.abs(v) < 1), lines: [parseFloat(s.borderTopWidth) > 0, s.boxShadow.includes("inset"), !!l && getComputedStyle(l, "::after").backgroundImage !== "none"].filter(Boolean).length,
-        blur: l && getComputedStyle(l, "::before").backdropFilter.match(/blur\(([^)]+)\)/)?.[1], own: s.backdropFilter, ground: s.backgroundColor, strips: l?.querySelectorAll("[data-rim]").length };
+      return { fits: !!b && [b.x - a.x, b.y - a.y, b.width - a.width, b.height - a.height].every((v) => Math.abs(v) < 1), lines: [parseFloat(s.borderTopWidth) > 0, s.boxShadow.includes("inset"), !!l && !["none", "normal"].includes(getComputedStyle(l, "::after").content)].filter(Boolean).length,
+        blur: l && getComputedStyle(l, "::before").backdropFilter.match(/blur\(([^)]+)\)/)?.[1], own: s.backdropFilter, ground: s.backgroundColor, bends: !!l?.querySelector("[data-rim]") };
     }));
-    const want = surface === "clear" ? "1px" : "5px", good = (all) => all.length > 0 && all.every((q) => q.fits && q.lines === 1 && q.blur === want && q.own === "none" && q.ground === "rgba(0, 0, 0, 0)" && q.strips === 4);
+    const want = surface === "clear" ? "2px" : "5px", good = (all) => all.length > 0 && all.every((q) => q.fits && q.lines === 0 && q.blur === want && q.own === "none" && q.ground === "rgba(0, 0, 0, 0)" && q.bends);
     await t.p.locator("main [role=list] button[aria-haspopup]").nth(1).click();
     await sleep(700);
     let got = await read();
-    check(good(got), `${name}, ${surface}: the track menu is the panes' glass with one line`, JSON.stringify(got));
+    check(good(got), `${name}, ${surface}: the track menu is the panes' glass without a line`, JSON.stringify(got));
     await t.p.getByText("Share", { exact: true }).last().click();
     await sleep(700);
     const size = t.p.viewportSize();
@@ -287,7 +288,7 @@ async function floats(phone) {
     await t.p.goto(`${srv.base}/#/settings`);
     await t.p.getByRole("radiogroup", { name: "Surfaces" }).locator("label", { hasText: "Frosted" }).click();
     await sleep(400);
-    check(await t.p.evaluate(() => !document.querySelector("[data-float], [data-float-glass], [data-rim]")), `${name}, ${surface}: Frosted takes it all away`);
+    check(await t.p.evaluate(() => !document.querySelector("[data-float], [data-float-glass], [data-bend]")), `${name}, ${surface}: Frosted takes it all away`);
   }
   await t.ctx.close();
 }

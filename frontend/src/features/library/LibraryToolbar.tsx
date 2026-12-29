@@ -51,7 +51,7 @@ export function LibraryToolbar({ items, v, playlistOrder, orderLabel = "Playlist
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <div data-search-count={found ?? undefined} style={found ? ({ "--count-w": `${found.length}ch` } as CSSProperties) : undefined} className="relative w-full min-w-0 sm:w-auto sm:min-w-48 sm:flex-1">
+        <div data-search-field="" data-search-count={found ?? undefined} style={found ? ({ "--count-w": `${found.length}ch` } as CSSProperties) : undefined} className="relative w-full min-w-0 sm:w-auto sm:min-w-48 sm:flex-1">
           <Input
             size="sm"
             type="search" enterKeyHint="search"

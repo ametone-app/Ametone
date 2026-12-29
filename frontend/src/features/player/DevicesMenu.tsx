@@ -19,7 +19,7 @@ export function DeviceIcon({ kind, className }: { kind: string; className?: stri
 
 /** D1: the speaker button beside Sleep and Up Next; pink while another device plays. Its list moves the music. */
 export function DevicesMenu() {
-  const { state, connected } = useShared();
+  const state = useShared((s) => s.state), connected = useShared((s) => s.connected);
   const target = useControlling((s) => s.device);
   const targetPlays = usePlayer((s) => s.playing);
   const onlyHere = usePlayer((s) => !!s.track && !onOthersToo(s.track));

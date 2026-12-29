@@ -124,6 +124,7 @@ export function SourcesSidebar({ screen, items, unresolvedCount, playlists, play
       {/* The phone's one Music Folder, a built-in, in the
           phone's library and beside a server. */}
       {APP_BUILD && folders.slice(-1).map((f) => (
+        // eslint-disable-next-line no-restricted-syntax -- one
         <MediaRow
           key={f.key} size="sm" title="Music Folder" actions={ACTION_SLOT} fallbackIcon={<Smartphone aria-hidden />} meta={f.count}
           active={screen.kind === "list" && screen.source.type === "folder" && screen.source.id === f.key} onSelect={() => open(paths.folder(f.key))}

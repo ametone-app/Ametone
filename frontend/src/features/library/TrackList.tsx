@@ -1,3 +1,4 @@
+import { moved, showNow } from "@/app/showNow";
 import { APP_BUILD } from "@/app/appBuild";
 import type { SelectionKind } from "@/stores/selection";
 import { isPhoneLibrary } from "@/api/server";
@@ -5,7 +6,6 @@ import { chooseMusicFolder } from "@/api/local/library";
 import { NO_FOLDER_PICKER, usePickers } from "@/api/local/pickers";
 import { openConnect } from "@/app/connect";
 import { useLayoutEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button, EmptyState, Skeleton, SortableHandle } from "my-you-eye";
 import { ReorderList } from "@/app/ReorderList";
@@ -120,7 +120,6 @@ function Zero({ v, libraryCount }: Pick<Props, "v" | "libraryCount">) {
 
 /** The track rows. The page itself scrolls; of a long list only the rows near the screen are drawn (RowWindow). */
 export function TrackList({ v, libraryCount, contextLabel, manualPlaylists, selectKind, reordering }: Props) {
-  const qc = useQueryClient();
   // Always the same function: the rows are drawn anew only for what they show themselves.
   const now = useRef(v.visible);
   useLayoutEffect(() => { now.current = v.visible; });
@@ -140,23 +139,14 @@ export function TrackList({ v, libraryCount, contextLabel, manualPlaylists, sele
 
   const playlist = v.playlist;
   const reorder = async (from: number, to: number) => {
-    const ids = v.visible.map(trackKey);
-    const [moved] = ids.splice(from, 1);
-    if (moved === undefined) return;
-    ids.splice(to, 0, moved);
+    const ids = moved(v.visible.map(trackKey), from, to);
     // Ids of tracks missing from the library keep their relative place after the visible ones.
     const shown = new Set(ids), hidden = playlist.track_ids.filter((id) => !shown.has(id));
     const next = [...ids, ...hidden];
-    // Drawn in the same task as the drop: the list clears its drag offsets at once, so a later render would show
-    // the old order for a moment (the old track flashing in the drop spot).
-    flushSync(() => qc.setQueryData<PlaylistDetail>(playlistKey(playlist.id), { ...playlist, track_ids: next }));
-    try {
-      await reorderPlaylistTracks(playlist.id, next);
-    } catch {
-      // Refused: the order before the drag comes back (VIS-25), with an error.
-      qc.setQueryData<PlaylistDetail>(playlistKey(playlist.id), playlist);
-      toastError("Could not change the order");
-    }
+    await showNow<PlaylistDetail>(
+      playlistKey(playlist.id), () => ({ ...playlist, track_ids: next }),
+      async () => void (await reorderPlaylistTracks(playlist.id, next)), () => toastError("Could not change the order"),
+    );
   };
 
   return (

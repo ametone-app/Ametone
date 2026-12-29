@@ -1,3 +1,4 @@
+import { RowWindow } from "@/app/RowWindow";
 import { useMemo, useState } from "react";
 import { Checkbox, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input, SegmentedControl, Button } from "my-you-eye";
 import { SearchMark } from "@/app/SearchMark";
@@ -42,7 +43,7 @@ export function KeptPicker({ open, onOpenChange }: { open: boolean; onOpenChange
           <Input size="sm" type="search" aria-label="Find" placeholder="Find a track" value={q} onChange={(e) => setQ(e.target.value)} leading={<SearchMark text={q} onClear={() => setQ("")} />} />
           <div className="flex h-[min(22rem,55dvh)] min-w-0 flex-col overflow-y-auto">
             {shown.length === 0 && <p className="m-0 py-3 text-sm text-muted">Nothing here.</p>}
-            {shown.map((o) => {
+            <RowWindow className="flex shrink-0 flex-col" items={shown} row={(o) => {
               const on = kept.some((k) => sameKept(k, o));
               return (
                 <label key={o.key} className="flex min-h-10 min-w-0 cursor-pointer items-center gap-3 rounded-ui px-2 hover:bg-surface-hover">
@@ -50,7 +51,7 @@ export function KeptPicker({ open, onOpenChange }: { open: boolean; onOpenChange
                   <span className="min-w-0 flex-1 truncate text-sm">{o.name}</span>
                 </label>
               );
-            })}
+            }} />
           </div>
         </div>
         <DialogFooter>

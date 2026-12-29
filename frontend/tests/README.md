@@ -36,8 +36,9 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `find-setting-check.mjs [folder]`: SET-57, Find a Setting by names and other words, keys, Back, roles, phone and computer. Own backend, Chromium.
 - `library-changes-check.mjs [folder]`: SRV-46, the row Library Changes in its five states, phone and computer. Own backend, Chromium.
 - `row-targets-check.mjs <demo url>`: VIS-16, real points around every row's buttons in three lists at two phone widths and four sizes on a tablet; LIB-56, the order of the big buttons.
-- `press-speed-check.mjs [computer|phone]`: VIS-51, the main presses of every screen timed with 1500 made-up tracks (`ONLY=<words>` for some, `SKIP_LIMIT=1` only prints). Nothing else may run beside it. Own backend, ffmpeg, Chromium.
-- `long-list-check.mjs`: VIS-51, a list of 1500 of which only the rows near the screen are drawn: length, jumps, coming back, ranges, Select All, search. Own backend, ffmpeg, Chromium.
+- `press-speed-check.mjs [computer|phone]`: VIS-51, the main presses of every screen timed with 1500 made-up tracks: within the limit and near the kept times in `press-times.json` (`KEEP=1` stores them; `ONLY=<words>` for some, `SKIP_LIMIT=1` only prints). Nothing else may run beside it. Own backend, ffmpeg, Chromium.
+- `style-speed-check.mjs`: VIS-50, VIS-51, slow style rules in the style files. Part of `npm run validate`.
+- `long-list-check.mjs`: VIS-51, a list of 1500 of which only the rows near the screen are drawn: length, jumps, coming back, ranges, Select All, search; the long lists in Keep Offline and Up Next. Own backend, ffmpeg, Chromium.
 - `performance-check.mjs <demo url>`: SET-51, what Performance Mode turns off, greys and brings back.
 - `play-separately-check.mjs`: PLY-46, the switch on and off while playing: own player, in no device list, nobody stopped, then back in the shared player. Own backend, Chromium.
 - `deleted-edit-check.mjs`: NAV-6, a track moved to the Trash here or on another device leaves the editor without a question. Own backend, Chromium.
@@ -67,8 +68,8 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `offline-start-check.mjs <client build>`: PHN-35, a start while the server is away: the tracks on this device are known at once, marked and playable.
 - `offline-truth-check.mjs <client build> [delete|here|marks|sizes|pictures|cover|bar|budget|room]`: LIB-32, LIB-71, PHN-35, SET-16, copies go only when confirmed, no row with a file is grey, marks, the budget, pictures and the full bar.
 - `hiccup-check.mjs <client build> [stream|press|control|late|left]`: PHN-34, PLY-52, PLY-57, PLY-59, PLY-62, a connection cut or silent for 1 to 25 s, a stored track pressed with a slow server, a request heard too late, a device that is left. Own backend; the parts can run side by side, `press` measures time and runs alone.
-- `player-menu-phone-check.mjs <app build>`: PLY-60, Go to Album for a file on this phone.
-- `player-menu-check.mjs [phone|computer] [folder]`: PLY-60, LIB-31, the player's ⋮, what Keep Offline says, the pictures of kept tracks counted and shown without the server.
+- `player-menu-phone-check.mjs <app build>`: PLY-60, Go to Album in the menu of a file on this phone.
+- `player-menu-check.mjs [phone|computer] [folder]`: PLY-60, LIB-31, the players without a ⋮, Go to Album and Edit in a song's menu, what Keep Offline says, the pictures of kept tracks counted and shown without the server.
 - `waiting-changes-check.mjs <client build>`: SRV-40, changes made while the server is away arrive once: the app closed, signed out and in, an ended sign-in, a lost answer, a long queue, an older server, the desktop app. Own backends. Build the client first: `VITE_CLIENT=1 npx vite build --outDir <dir> --emptyOutDir`.
 - `change-server-check.mjs <app build>`: PHN-33, Change Server in the Android app's page: the same server at another address keeps everything, another one says what goes and clears it, waiting changes stay for the old one. Own backends. Build the app's page first: `VITE_APP=1 npx vite build --outDir <dir> --emptyOutDir`.
 - `missing-files-check.mjs`: LIB-62 and LIB-63, a track without its file (mark, menu, filter, Stats, playing past it) and the folder away, at computer and phone width. Own backend.

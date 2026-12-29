@@ -19,6 +19,8 @@ export async function longLibrary(browser, label, { phone = false, n = 1500 } = 
   await ctx.addInitScript(() => localStorage.setItem("ametone.stories.seen", new Date().toLocaleDateString("en-CA")));
   const p = await ctx.newPage();
   await p.route(/\/library(\?|$)/, (r) => r.fulfill({ json: { items: tracks, rev: "x.1" } }));
+  // The made-up tracks are not on the server: it would refuse the heart, and the page would put it back.
+  await p.route(/\/library\/\d+\/favorite/, (r) => r.fulfill({ json: { ...tracks[Number(r.request().url().match(/library\/(\d+)/)[1]) - 1], ...r.request().postDataJSON() } }));
   await p.route(/\/covers\//, (r) => r.fulfill({ body: pic, contentType: "image/jpeg", headers: { "cache-control": "max-age=9999" } }));
   await p.route(/\/library\/\d+\/audio/, (r) => r.fulfill({ body: sound, contentType: "audio/mpeg" }));
   return { srv, ctx, p, tracks };

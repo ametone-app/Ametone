@@ -8,7 +8,8 @@ import { PlayerFrame } from "./PlayerFrame";
 import { smallCover } from "./PlayerCover";
 import { QueuePanel } from "./QueuePanel";
 import { SeekBar } from "./SeekBar";
-import { TransportLeft, TransportRight, TransportRow } from "./Transport";
+import { SleepMenu } from "./SleepMenu";
+import { TransportRight, TransportRow } from "./Transport";
 
 /** Desktop Now Playing over the whole window, the phone's sheet with a sharp cover: it slides up over a backdrop of the
  *  cover and back down (⌄, Esc, Back, a drag down). Up Next opens over the right side; Esc or Back closes it first. */
@@ -75,7 +76,7 @@ export function FullPlayer() {
               info={<NowPlayingInfo track={track} large onLeave={close} />}
               line={<SeekBar />}
               row={<TransportRow />}
-              left={<TransportLeft onLeave={close} />}
+              left={<SleepMenu />}
               right={<TransportRight queue={{ open: queueOpen, toggle: () => setQueueOpen((v) => !v) }} />}
             />
           </AmbientBackdrop>

@@ -2,21 +2,21 @@ import { useRef, type PointerEvent as RPointerEvent, type MouseEvent as RMouseEv
 
 const SLOP = 8; // px before a press counts as a drag
 
-/** Swipe a bar off to either side: past a third of its width `onAway` runs, else it springs back; a quick flick counts
- *  only to the right. Never starts on `[data-no-swipe]`, and the click that ends a swipe is swallowed. */
+/** Swipe a bar off to either side, fading as it goes (`--away` 0 to 1, drawn in glass.css): past a third of its width
+ *  `onAway` runs, else it springs back; a quick flick counts only to the right. Never starts on `[data-no-swipe]`, and the click that ends a swipe is swallowed. */
 export function useSwipeAway<T extends HTMLElement>(onAway: () => void) {
   const ref = useRef<T>(null);
   const drag = useRef<{ x: number; y: number; t: number; w: number; moved: boolean } | null>(null);
   const swallow = useRef(false);
   const settle = (el: T, to: "back" | -1 | 1) => {
-    el.style.transition = "transform var(--duration-normal) var(--ease-out), opacity var(--duration-normal) var(--ease-out)";
+    el.style.transition = "transform var(--duration-normal) var(--ease-out), --away var(--duration-normal) var(--ease-out)";
     if (to === "back") {
       el.style.transform = "";
-      el.style.opacity = "";
+      el.style.setProperty("--away", "0");
       return;
     }
     el.style.transform = `translateX(${to * (el.getBoundingClientRect().width + 16)}px)`;
-    el.style.opacity = "0";
+    el.style.setProperty("--away", "1.43");
     let done = false;
     const finish = () => { if (!done) { done = true; onAway(); } };
     el.addEventListener("transitionend", finish, { once: true });
@@ -45,7 +45,7 @@ export function useSwipeAway<T extends HTMLElement>(onAway: () => void) {
         el.style.transition = "none";
       }
       el.style.transform = `translateX(${dx}px)`;
-      el.style.opacity = String(1 - Math.min(1, Math.abs(dx) / d.w) * 0.7);
+      el.style.setProperty("--away", (Math.min(1, Math.abs(dx) / d.w)).toFixed(3));
     },
     onPointerUp(e: RPointerEvent<T>) {
       const d = drag.current, el = ref.current;

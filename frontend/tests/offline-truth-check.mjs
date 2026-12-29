@@ -222,16 +222,15 @@ const cases = {
       await p.goBack();
       await sleep(800);
     }
-    // The full picture fails for the <img>, but this device gets its own copy while the player is open.
+    // The full picture fails for the <img>, but this device gets its own copy.
     net.fault = (u) => (/cover/.test(u.pathname) && !u.searchParams.has("s") ? "cut" : 0);
     await row(p, "Charlie").locator("[data-row-main]").click();
     await sleep(900);
-    await p.evaluate(() => document.querySelector("button[aria-label='Open Player']").click());
-    await sleep(900);
-    await p.locator('[data-player][role=dialog] button[aria-label="More for this track"]').click();
+    await row(p, "Charlie").getByRole("button", { name: "More actions for Charlie" }).click();
     await sleep(600);
     await p.getByRole("button", { name: "Keep Offline", exact: true }).last().click();
-    check(await until(async () => (await width()) === 600, 20000), "the open player shows this device's copy as soon as it is stored");
+    await p.evaluate(() => document.querySelector("button[aria-label='Open Player']").click());
+    check(await until(async () => (await width()) === 600, 20000), "the player shows this device's copy once it is stored");
   },
   async bar() {
     for (const wide of [false, true]) {

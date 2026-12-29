@@ -77,7 +77,7 @@ html[data-stretch], html[data-stretch] body, html[data-stretch] #app-main { over
 @media (prefers-reduced-motion: reduce) { .offline-pulse { animation: none; } }
 
 /* Header tabs whose widths glide (app/topbarGlide.ts). */
-[data-topbar] [data-nav-list-item] { transition: width var(--duration-slow) var(--ease-standard), color var(--duration-slow) var(--ease-standard); }
+[data-topbar] [data-nav-list-item] { transition: width var(--duration-slow) var(--ease-standard), color var(--duration-slow) var(--ease-standard); } /* costly: the bar alone */
 /* Names under the icons (a phone): equal tabs over the room beside the logo, never narrower than their name. */
 [data-topbar]:is([data-fit="under"], [data-fit="bare"]) {
   & nav { flex: 1; max-width: 34rem; }
@@ -104,7 +104,7 @@ html[data-stretch], html[data-stretch] body, html[data-stretch] #app-main { over
 }
 
 /* The part of Import's Save that is still to do: the button's colour, darker. */
-.save-rest { position: absolute; inset-block: 0; right: 0; background: color-mix(in oklab, var(--color-bg) 45%, transparent); transition: left var(--duration-normal) linear; }
+.save-rest { position: absolute; inset-block: 0; right: 0; background: color-mix(in oklab, var(--color-bg) 45%, transparent); transition: left var(--duration-normal) linear; } /* costly: one button */
 
 /* A field whose text glides (app/GlideText.tsx): the drawn text lies where the field's own is, which shows while it is typed in. */
 .glide-field { --glide-end: 5.25rem; }

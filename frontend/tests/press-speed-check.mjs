@@ -2,7 +2,7 @@
 // 1500 made-up tracks: from the press to the first frame with its answer, several times each, the middle one counts. At the
 // phone's size the browser is slowed down, a rough stand-in for a phone, so the limit there is 0.2 s.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/press-speed-check.mjs [computer|phone]   (N=<tracks>, TIMES=<runs>,
-// SLOW=<how many times slower the phone's processor is, 4>, SKIP_LIMIT=1 only prints; run it with nothing else going on)
+// KEEP=1 stores the times as the ones to stay near, tests/press-times.json, SLOW=<how many times slower the phone's processor is, 4>, SKIP_LIMIT=1 only prints; run it with nothing else going on)
 import fs from "node:fs";
 import { loadPlaywright, reporter, sleep } from "./guard-lib.mjs";
 import { longLibrary } from "./long-library.mjs";
@@ -11,6 +11,7 @@ const { chromium } = await loadPlaywright();
 const { check, finish } = reporter();
 const size = process.argv[2] ?? "computer", phone = size === "phone";
 const N = Number(process.env.N ?? 1500), TIMES = Number(process.env.TIMES ?? 3), LIMIT = phone ? 200 : 100, SLOW = phone ? Number(process.env.SLOW ?? 4) : 1;
+const KEPT = new URL("./press-times.json", import.meta.url);
 const browser = await chromium.launch({ args: ["--mute-audio", "--autoplay-policy=no-user-gesture-required"] });
 const { srv, ctx, p } = await longLibrary(browser, "press-speed", { phone, n: N });
 process.on("uncaughtException", async (e) => { console.error(e); await srv.stop(); process.exit(1); });
@@ -40,8 +41,9 @@ await p.addInitScript(() => {
 });
 
 const times = {}, trouble = {};
-/** `before` brings the page into place, `press` is timed until `done` holds, `after` puts it back. */
-async function press(name, how, done, { before, after, wait = 250 } = {}) {
+/** The pause between presses is longer than the one in which the app drops a second press (VIS-52).
+ *  `before` brings the page into place, `press` is timed until `done` holds, `after` puts it back. */
+async function press(name, how, done, { before, after, wait = 450 } = {}) {
   if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) { if (process.env.ONLY && !after) await p.evaluate(`T.time(${JSON.stringify(String(how))}, ${JSON.stringify(String(done))})`).catch(() => {}); return; }
   for (let i = 0; i < (after || before ? TIMES : 1); i++) {
     try {
@@ -94,8 +96,14 @@ const mid = (a) => [...a].sort((x, y) => x - y)[Math.floor((a.length - 1) / 2)];
 console.log(`\n${N} tracks, ${size}${phone ? ` (${SLOW} times slower)` : ""}; the middle of ${TIMES}`);
 for (const [name, why] of Object.entries(trouble)) console.log(`  ${name.padEnd(30)} not timed: ${why}`);
 if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify(Object.fromEntries(Object.entries(times).map(([k, t]) => [k, Math.round(mid(t))])), null, 1));
+if (process.env.KEEP) fs.writeFileSync(KEPT, `${JSON.stringify({ ...(fs.existsSync(KEPT) ? JSON.parse(fs.readFileSync(KEPT, "utf8")) : {}), [size]: Object.fromEntries(Object.entries(times).map(([k, t]) => [k, Math.round(mid(t))])) }, null, 1)}\n`);
 if (!process.env.SKIP_LIMIT) {
   check(!Object.keys(trouble).length, "every press was found and answered");
-  for (const [name, t] of Object.entries(times)) check(mid(t) <= LIMIT, `${name}: ${Math.round(mid(t))} ms`);
+  // Not slower than it was either: twice the kept time, or a little more where that is short, is a step back.
+  const kept = fs.existsSync(KEPT) ? (JSON.parse(fs.readFileSync(KEPT, "utf8"))[size] ?? {}) : {}, most = (k) => Math.min(LIMIT, Math.max(k * 2, k + (phone ? 60 : 30)));
+  for (const [name, t] of Object.entries(times)) {
+    const at = Math.round(mid(t)), was = kept[name];
+    check(at <= (was === undefined ? LIMIT : most(was)), `${name}: ${at} ms${was === undefined ? ", no kept time (KEEP=1)" : ` (kept: ${was})`}`);
+  }
 }
 finish(async () => { await browser.close(); await srv.stop(); });

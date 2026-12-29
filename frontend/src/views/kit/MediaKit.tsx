@@ -19,6 +19,7 @@ export function MediaKit() {
       <Case label="Rows: active + playing (t2), index, broken cover, no cover, 220-char title, actions do not select">
         <div className="flex min-w-0 flex-col gap-1">
           {TRACKS.map((t, i) => (
+            // eslint-disable-next-line no-restricted-syntax -- the examples
             <MediaRow
               key={t.id}
               index={i + 1}

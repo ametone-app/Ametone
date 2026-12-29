@@ -43,9 +43,33 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [x] **Clarify the choices on Import and Stats.** For file picking, try “One file opens in the editor. For several, choose Add, Review or Review Later.” Match the actual choices in each setup. Use “More Stories” for the next set of stories. Check narrow layouts and large text (IMP-06, STA-10).
 - [x] **Clear on phones.** Settings › Display › Surfaces offers Clear on touch screens with Chromium, as a normal choice; not on a TV or a device with little memory (VIS-34).
 - [x] **Clear for the drawer, menus and the search field.** The same glass as the panes, also in windows, and one line on the outer edge lit from a corner, for Clear and for Tinted on computers (VIS-34, VIS-36).
-- [ ] **Check how people find round duration in Study.** Test finding the duration control before starting a first session. Keep the shared player layout. If the control is hard to find, compare clearer cues before changing it.
-  - Checked before a first session, phone and computer: no word on the timer names focus, break or minutes; the control is a pencil without a visible name, 320 px (phone) and 668 px (computer) from the time; a press on the time opens the big view, not the lengths. So it is hard to find.
-  - Three cues are drawn, phone and computer: A, a line under the time ("25 min focus · 5 min break · 4 rounds") that opens the lengths; B, the pencil beside the time; C, the lengths in words beside the pencil at its place in the footer (recommended: nothing moves, and it reads the same during a session). Nothing is built until one is picked.
+- [x] **Fast by default: shared parts.** Every list that can grow long is drawn with `RowWindow` or `useRowWindow`; "show now, save behind" has one shared way. Find the places that do it by hand and move them over (VIS-25, VIS-51).
+- [x] **Fast by default: the code checker.** `npm run lint` refuses, with the line and the part to use instead: a track list drawn whole, a component that listens to a whole store, a style rule that looks at the whole page from its root, and motion of anything but place and opacity (VIS-50, VIS-51).
+- [x] **Fast by default: Keep It Fast in `AGENTS.md`.** A few lines: which shared part to use for what.
+- [x] **Fast by default: the safety net.** `press-speed-check.mjs` also fails when a press is clearly slower than the kept times; a new screen or action adds its press in the same commit; before a release it runs, and the presses are timed on a real phone.
+- [x] **Clear and Tinted: the edge.** Every surface is one piece, bent towards its edge by the same amount, without a line (VIS-34 to VIS-36). The buttons lose their light upper edge.
+- [x] **The players without their ⋮.** Go to Album is in the track's ⋮ in the lists (PLY-60).
+- [x] **The island keeps its glass while it is swiped away** and fades gradually with the finger (PLY-16).
+- [x] **Study's lengths are easier to find:** the pencil stands beside the time (STY-01).
+
+**Desktop and Android compatibility.** Each finding is confirmed in the code or by reproducing it before it is changed, fixed for its kind, and gets a guard.
+
+- [ ] **The server starts on every supported Python.** `app.py` names `Optional` without importing it. Check 3.11 and 3.13, the AppImage, the Flatpak and the Docker image; a guard for the start.
+- [ ] **Android: a music file survives an interrupted write.** `AmetoneLibraryPlugin.java` writes tags into a temporary file, empties the original and deletes the temporary file even after a failure. Recoverable writes: interruption, no space, permission taken away, SD card removed; also the other places that copy files.
+- [ ] **Desktop: a port taken by another program does not lose what the app keeps** (`desktop/main.js`, DSK-05): offline music and settings of the page are there again.
+- [ ] **Desktop: the small window** has its size, theme, seeking and scrolling title from the start (`features/mini/`); guard `desktop-tray-check.mjs`.
+- [ ] **Older Android WebViews:** no crash without `checkVisibility`; the other newer browser functions the page uses are checked the same way.
+- [ ] **Android: the page's process ended by the system** (memory) comes back with its state, and playback, Study and the notification agree with it again.
+- [ ] **Android TV:** launcher entry, banner, optional touch screen; remote control, start, Back, typing, media keys, devices without a file picker. Phones stay as they are.
+- [ ] **Android: text size, TV and low memory reach the page on older WebViews too;** Clear only where it is fast.
+- [ ] **Android: deleting reports what was really deleted:** partial failures, a cancelled question, missing files, several storages.
+- [ ] **Both shells reviewed for the rest:** headphones, calls and other players, screen off, the service and its notification, sleep and network changes, removable storage, little memory, Wayland, X11, tray, display scaling, the cost of Clear.
+
+**Security.** Changes to how signing in works need the owner's OK first; missing protections found on the way are listed here for review.
+
+- [ ] **A security specification,** `docs/spec/security.md` (SEC-01 on), in the index and in `AGENTS.md`: only what the code does today, with references to the SRV, ROL, SHR, PHN and DSK rules.
+- [ ] **Dependency checks in CI,** here and in the Android repository: npm, Python, Gradle, Actions, Docker; weekly, by hand and when a dependency file changes; readable summaries; nothing merged, released or installed by itself.
+- [ ] **Security review** of password hashing, where the apps keep their sign-in, extra headers, signing out without the server, keys in addresses and logs, CORS and proxies: a report with recommendations, no change of behaviour.
 
 - [x] **Import: the button to a source's own site always has its place.** A source without an address (`home`, IMP-93) shows the button disabled, where today there is none (`SourceSearchCard.tsx`). With it: IMP-03 and IMP-93, the guide's Plugins page and the guard `frontend/tests/link-list-check.mjs`.
   - Its icon is a globe.

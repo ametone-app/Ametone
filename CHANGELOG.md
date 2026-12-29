@@ -16,6 +16,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Settings › Server Storage shows admins how many changes still wait for the library drive, which could not be written, and when all were last written.
 
 ### Changed
+- Long lists in windows open faster too: Up Next, Keep Offline, Add Tracks, the import review and search results.
 - For the server's safety, a request nobody gave a role is now an admin's only, instead of everybody's.
 - The first visit, and the first one after an update, loads three times less over the network: on a mobile connection of 10 Mbit/s the Library showed after 0.8 s instead of 1.8 s.
 - A press on a track or a player button shows at once, also while another device plays, however far the server is: under 0.1 s instead of 0.3 to 0.7 s with a server 150 ms away. The sound follows as soon as the server agrees.
@@ -30,9 +31,14 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Import says what happens with one file and with several, by the names of the choices: Add, Review, Review Later.
 - The button under the stories in Stats is called More Stories.
 - Surfaces: Clear, the glass that bends what is behind it, can be chosen on phones too.
-- Surfaces, Clear and Tinted where light bends: the edge is one fine line lit from a corner, in place of a white glow, and no surface shows two lines. Menus, sheets, windows and the search field have the same glass as the player.
+- Surfaces, Clear and Tinted where light bends: every surface is one piece of clearer glass that bends what is behind it towards its edge, without an outline. Menus, sheets, windows, the search field and the messages at the top have the same glass as the player.
+- The players have no ⋮ any more, so the buttons at their foot are easier to hit. Go to Album is in a song's ⋮ in the lists.
+- Study: the pencil for the lengths is beside the time.
+- The small player fades gradually while it is swiped away, and keeps its glass.
+- The small player's progress colours it to its very edge.
 
 ### Fixed
+- Surfaces, Clear and Tinted on a computer: the glass of a menu reaches its right and lower edge.
 - After a sudden stop of the server, a playlist, Browse or share picture replaced meanwhile is no longer put back to an older one.
 - Edited details that could not be written into a music file (a busy or full disk) are tried again until they are, instead of once.
 - A save whose record could not be written (a full or failing disk) was still called saved, and the song was missing from the library. It now says so, keeps the audio, and Retry at the top finishes it. Needs the server updated too.

@@ -1,3 +1,4 @@
+import { RowWindow } from "@/app/RowWindow";
 import { listCover } from "@/features/offline/pictureStore";
 import { ListStart, ListX, X } from "lucide-react";
 import { Button, Tooltip, MediaRow } from "my-you-eye";
@@ -22,9 +23,10 @@ export function QueuePanel({ fill }: { fill?: boolean }) {
       )} />
       <div className={`min-w-0 overflow-y-auto ${fill ? "min-h-0 flex-1" : "max-h-48"}`}>
         {queue.length ? (
-          <ul aria-label="Up next queue" className="m-0 flex list-none flex-col gap-1 p-0">
-            {queue.map((e, i) => <li key={e.qid}><QueueRowView e={e} index={i} /></li>)}
-          </ul>
+          <RowWindow
+            as="ul" aria-label="Up next queue" className="m-0 flex list-none flex-col gap-1 p-0" items={queue}
+            row={(e, i) => <li key={e.qid}><QueueRowView e={e} index={i} /></li>}
+          />
         ) : <p className={EMPTY_LINE}>Nothing up next.</p>}
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { RowWindow } from "@/app/RowWindow";
 import { useMemo, useState } from "react";
 import { ArrowLeft, Check } from "lucide-react";
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, MediaRow } from "my-you-eye";
@@ -73,8 +74,8 @@ export function AddTracksDialog({ title, heading = `Add Tracks to “${title}”
         </DialogHeader>
         <div className="flex min-w-0 flex-col gap-3">
           <Input aria-label="Find a track" placeholder="Find a track" leading={<SearchMark text={q} onClear={() => setQ("")} />} value={q} onChange={(e) => setQ(e.target.value)} />
-          <div className="flex h-[min(26rem,55vh)] min-h-0 min-w-0 flex-col gap-0.5 overflow-y-auto">
-            {shown.map((it) => {
+          <div className="flex h-[min(26rem,55vh)] min-h-0 min-w-0 flex-col overflow-y-auto">
+            <RowWindow className="flex shrink-0 flex-col gap-0.5" items={shown} row={(it) => {
               const id = trackKey(it);
               const there = inList.has(id);
               const on = there || picked.includes(id);
@@ -86,7 +87,7 @@ export function AddTracksDialog({ title, heading = `Add Tracks to “${title}”
                   meta={on ? <Check aria-hidden className="size-4 text-primary" /> : undefined}
                 />
               );
-            })}
+            }} />
           </div>
         </div>
         <DialogFooter>

@@ -16,6 +16,8 @@ export const PlayerFoot = ({ left, right }: { left: ReactNode; right: ReactNode 
 interface Props {
   /** The cover or the time; it takes the height the rest leaves. */
   top: ReactNode;
+  /** A button at the right of the top, which stays in the middle. */
+  beside?: ReactNode;
   info: ReactNode;
   line: ReactNode;
   row: ReactNode;
@@ -33,10 +35,12 @@ interface Props {
 
 /** The layout of the full player and of Study. Its own width decides the shape (styles/player-frame.css): a column, or
  *  with room the line over the full width and the footer's groups in the corners. */
-export function PlayerFrame({ top, info, line, row, left, right, over, onTop, close, picture }: Props) {
+export function PlayerFrame({ top, beside, info, line, row, left, right, over, onTop, close, picture }: Props) {
   return (
     <div className="player-frame" data-picture={picture ? "" : undefined} data-big={close ? "" : undefined}>
-      <div className="player-top" data-press={onTop ? "" : undefined} onClick={onTop}>{top}{over}</div>
+      <div className="player-top" data-press={onTop ? "" : undefined} onClick={onTop}>
+        {beside ? <div className="player-beside">{top}<span onClick={(e) => e.stopPropagation()}>{beside}</span></div> : top}{over}
+      </div>
       <div className="player-low">
         <div className="player-info">{info}</div>
         <div className="player-line">{line}</div>

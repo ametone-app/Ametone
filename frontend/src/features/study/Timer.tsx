@@ -25,6 +25,7 @@ export function Timer({ full = false }: { full?: boolean }) {
       close={full ? { label: "Minimize Study", run: () => setFull(false) } : undefined}
       onTop={full ? undefined : () => setFull(true)}
       top={<span role="timer" aria-label={pause ? "Break time left" : "Focus time left"} className="player-time">{clock(s ? leftOf(s, now) : focus * 60_000)}</span>}
+      beside={<Lengths />}
       info={
         <div className="flex min-w-0 flex-col gap-0.5" data-study-song="">
           <TitleMarquee className={`font-bold ${full ? "text-xl" : "text-lg"}`}>{title}</TitleMarquee>
@@ -41,7 +42,7 @@ export function Timer({ full = false }: { full?: boolean }) {
           <PlayerButton label={pause ? "Start Next Round" : "Go to Break"} disabled={!s || last} onClick={skipPhase}>{pause ? <BookOpen aria-hidden /> : <Coffee aria-hidden />}</PlayerButton>
         </>
       }
-      left={<><Lengths /><PicturePanel /></>}
+      left={<PicturePanel />}
       right={<PlayerButton label={size} onClick={() => setFull(!full)}>{full ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}</PlayerButton>}
     />
   );

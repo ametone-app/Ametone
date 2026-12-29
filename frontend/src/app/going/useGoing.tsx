@@ -70,7 +70,7 @@ const FOR: Record<Why, string> = { wifi: "Wi-Fi", server: "the Server", space: "
 
 /** What is kept offline and still to come; automatic copies are not named. */
 function useDownloads(): Going | null {
-  const { byTrack, kept } = useOffline();
+  const byTrack = useOffline((s) => s.byTrack), kept = useOffline((s) => s.kept);
   const order = useOfflinePrefs((s) => s.kept);
   const away = useAway((s) => s.away);
   return useMemo(() => {

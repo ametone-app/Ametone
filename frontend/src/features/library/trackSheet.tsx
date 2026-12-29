@@ -11,8 +11,8 @@ import type { AddToModel, MenuAction, useTrackMenu } from "./trackMenuModel";
 /** The rarest first; without a rank between the two halves. */
 export const rarestFirst = (a: MenuAction, b: MenuAction) => (a.rank ?? 45) - (b.rank ?? 45);
 
-export const trackHead = (item: LibraryItem, name: string) => ({ title: name, sub: artistText(item) || "No Artist", cover: listCover(item), icon: <Music aria-hidden /> });
-export const openAdd = (addTo: AddToModel) => afterSheet(() => openAddTo(addTo));
+const trackHead = (item: LibraryItem, name: string) => ({ title: name, sub: artistText(item) || "No Artist", cover: listCover(item), icon: <Music aria-hidden /> });
+const openAdd = (addTo: AddToModel) => afterSheet(() => openAddTo(addTo));
 
 /** A song's menu as a sheet (LIB-56). */
 export function trackSheet(item: LibraryItem, m: ReturnType<typeof useTrackMenu>, onPick?: () => void): SheetModel {

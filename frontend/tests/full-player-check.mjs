@@ -81,7 +81,7 @@ await p.locator("[data-queue-toggle]").last().click();
 await sleep(500);
 if (SHOTS) { await sleep(700); await p.screenshot({ path: path.join(SHOTS, "up-next.png") }); }
 const q = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), a = r(".full-player-queue"), c = r(".full-player .player-cover > *"); return [a.bottom - c.bottom, a.top, innerWidth - a.right].map((v) => Math.round(v * 10) / 10); });
-check(q.every((v) => Math.abs(v) <= 1), "Up Next is attached to the top and the right edge and ends level with the cover", String(q));
+check(q.every((v) => Math.abs(v) <= 1), `Up Next is attached to the top and the right edge and ends level with the cover (${q})`);
 await p.keyboard.press("Escape");
 check(await p.locator(".full-player").isVisible() && await p.locator(".full-player-queue").evaluate((e) => !e.hasAttribute("data-open")), "Escape closes Up Next first");
 await p.keyboard.press("Escape");

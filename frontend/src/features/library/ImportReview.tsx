@@ -1,3 +1,4 @@
+import { RowWindow } from "@/app/RowWindow";
 import { useMemo, useState } from "react";
 import { Folder } from "lucide-react";
 import { Badge, Button, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "my-you-eye";
@@ -50,14 +51,14 @@ function Review({ items, choices }: { items: ReviewItem[]; choices: ReviewChoice
                   <Checkbox size="sm" checked={all} onCheckedChange={() => flip(keys, !all)} aria-label={`All in ${dir || "this folder"}`} />
                   <Folder aria-hidden className="size-4 text-muted" /> <span className="truncate">{dir || "Loose Files"}</span>
                 </label>
-                {files.map((f) => (
+                <RowWindow className="flex shrink-0 flex-col gap-1" items={files} row={(f) => (
                   <label key={f.key} className="flex min-w-0 items-center gap-2 pl-6 text-sm">
                     <Checkbox size="sm" checked={ticked.has(f.key)} onCheckedChange={() => flip([f.key], !ticked.has(f.key))} aria-label={f.path} />
                     <span className="min-w-0 flex-1 truncate">{f.path.slice(dir ? dir.length + 1 : 0)}</span>
                     {f.state && <Badge size="sm" tone="soft" variant={f.state === "ready" ? "primary" : f.state === "needs" ? "warning" : undefined}>{STATE[f.state]}</Badge>}
                     <span className="w-16 shrink-0 text-right text-xs text-muted tabular-nums">{mb(f.size)}</span>
                   </label>
-                ))}
+                )} />
               </div>
             );
           })}

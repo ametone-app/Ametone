@@ -10,6 +10,8 @@
 /* Clicks and drags go through to the sheet; a picture's own drag would eat them. */
 .player-cover { height: 100%; max-height: 100cqw; max-width: 100%; aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 12px 28px oklch(0 0 0 / 0.45)); }
 .player-time { font-size: clamp(4rem, 18vw, 6rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; text-shadow: 0 2px 24px oklch(0 0 0 / 0.55); }
+.player-beside { position: relative; }
+.player-beside > :last-child { position: absolute; left: 100%; top: 50%; translate: 0 -50%; margin-left: 0.25rem; }
 .player-frame[data-big] .player-time { font-size: clamp(4rem, min(22vw, 30cqh), 15rem); }
 .player-frame[data-picture] .player-low { --color-fg: oklch(1 0 0); --color-muted: oklch(1 0 0 / 0.8); }
 .player-frame[data-picture] .player-info { text-shadow: 0 1px 8px oklch(0 0 0 / 0.65); }

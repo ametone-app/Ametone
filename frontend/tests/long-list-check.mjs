@@ -8,9 +8,45 @@ const { chromium } = await loadPlaywright();
 const { check, finish } = reporter();
 const browser = await chromium.launch({ args: ["--mute-audio"] });
 const N = 1500;
+/** Lists in windows and panels: few rows drawn, the length of all, and no empty room at the end. */
+async function windows(p, tag) {
+  await p.evaluate(() => { location.hash = "#/library/all"; });
+  const list = async (name, sel, n) => {
+    const box = p.locator(sel);
+    await box.waitFor();
+    await sleep(400);
+    const at = () => box.evaluate((el) => {
+      let s = el; while (s && !/auto|scroll/.test(getComputedStyle(s).overflowY)) s = s.parentElement;
+      const r = s.getBoundingClientRect(), last = el.lastElementChild.getBoundingClientRect(), first = el.firstElementChild.getBoundingClientRect();
+      return { drawn: el.children.length, all: Number(el.dataset.rowWindow), high: el.offsetHeight / first.height, empty: Math.max(first.top - r.top, r.bottom - last.bottom, 0), scroll: s.scrollTop, room: s.scrollHeight - s.clientHeight };
+    });
+    const top = await at();
+    await box.evaluate((el) => { let s = el; while (!/auto|scroll/.test(getComputedStyle(s).overflowY)) s = s.parentElement; s.scrollTop = 1e6; });
+    await sleep(250);
+    const end = await at();
+    check(top.drawn < 90 && top.all === n && top.high >= n && end.scroll > 1000 && end.empty < 40, `${tag}: ${name}: ${top.drawn} of ${top.all} rows drawn, as long as all of them, ${Math.round(end.empty)} px empty at its end`);
+  };
+  await p.evaluate(() => { location.hash = "#/settings/storage"; });
+  await p.getByRole("button", { name: "Keep More Offline" }).click();
+  await p.getByRole("dialog").getByText("Tracks", { exact: true }).click();
+  await list("Keep Offline", "[role=dialog] [data-row-window]", N);
+  if (tag === "phone") return; // Up Next is the same part there
+  await p.keyboard.press("Escape");
+  await p.evaluate(() => { location.hash = "#/library/all"; });
+  await p.locator('[data-pick-index="1"] [data-row-main]').first().click({ button: "right" });
+  await p.getByRole("menuitem", { name: "Select" }).click();
+  await p.getByRole("button", { name: "Actions" }).click();
+  await p.getByRole("menuitem", { name: "Select All" }).click();
+  await p.getByRole("button", { name: "Actions" }).click();
+  await p.getByRole("menuitem", { name: "Play Next" }).click();
+  await p.locator('[data-pick-index="0"] [data-row-main]').first().click();
+  await p.getByRole("button", { name: "Up Next" }).first().click();
+  await list("Up Next", '[aria-label="Up next queue"]', N);
+}
 for (const phone of [false, true]) {
   const { srv, p } = await longLibrary(browser, "long-list", { phone, n: N });
   const tag = phone ? "phone" : "computer";
+  p.setDefaultTimeout(8000);
   await p.goto(`${srv.base}/#/library/all`);
   await p.locator("[data-pick-index]").first().waitFor();
   await sleep(700);
@@ -62,6 +98,7 @@ for (const phone of [false, true]) {
     await sleep(400);
     check((await look()).n > 11, "cleared: the long list again");
   }
+  await windows(p, tag);
   await srv.stop();
 }
 finish(() => browser.close());

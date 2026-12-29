@@ -1,3 +1,4 @@
+import { RowWindow } from "@/app/RowWindow";
 import { useMemo } from "react";
 import { ScrollArea } from "my-you-eye";
 import { useSource } from "@/stores/downloadSource";
@@ -21,15 +22,16 @@ export function SearchResults() {
   const ctx: SelectionContext | null = canImportLinks() ? { kind: "results", list: rows, inPlaylistId: null, manualPlaylists: [] } : null;
   return (
     <ScrollArea className="max-h-[60vh] min-w-0">
-      <div role="list" aria-label="Search results" className="flex min-w-0 flex-col">
-        {rows.map((r, i) => (
+      <RowWindow
+        aria-label="Search results" className="flex min-w-0 flex-col" items={rows}
+        row={(r, i) => (
           <ResultRow
             key={r.id} item={r} index={i} ctx={ctx} cover={r.thumbnail || null}
             title={r.title || r.video_id} subtitle={r.author} length={formatResultDuration(r.duration)}
             onOpen={() => void runSearch(r.url)}
           />
-        ))}
-      </div>
+        )}
+      />
     </ScrollArea>
   );
 }

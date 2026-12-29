@@ -233,9 +233,12 @@ async function walk(p, hash, name) {
   check(ms < 100, `480 tracks: a press takes ${ms.toFixed(0)} ms`);
   await p.evaluate(async () => { // only the rows near the screen are in the page: go there first
     const list = document.querySelector("[data-pick-index]").parentElement, main = document.getElementById("app-main"), box = getComputedStyle(main).overflowY === "auto" ? main : document.scrollingElement;
-    box.scrollTop += list.getBoundingClientRect().top + list.offsetHeight * 470 / 480 - innerHeight / 2;
-    await new Promise((r) => setTimeout(r, 200));
-    document.querySelector("[data-pick-index='470'] [data-row-main]").focus();
+    let row;
+    for (let i = 0; i < 10 && !(row = document.querySelector("[data-pick-index='470'] [data-row-main]")); i++) {
+      box.scrollTop += list.getBoundingClientRect().top + list.offsetHeight * 470 / 480 - innerHeight / 2;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    row.focus();
   });
   check((await press(p, "ArrowDown", "ArrowDown")).index === 472, "far down a long list: Down goes on row by row");
   await press(p, "ArrowLeft");

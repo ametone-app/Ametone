@@ -1,5 +1,5 @@
-// The glass of menus, lists, sheets and windows where light bends: a layer behind the content that holds the blur, the bent
-// strips and the line. In a part that scrolls by itself the layer stays in place.
+// The glass of menus, lists, sheets and windows where light bends: a layer behind the content that holds the blur and the
+// bent strips. In a part that scrolls by itself the layer stays in place.
 export const FLOATS = '.backdrop-blur-ui.bg-surface-elevated:not([data-player]), [role="menu"], [role="listbox"].backdrop-blur-ui, [data-slot="select-content"]';
 
 const SIDES = ["Top", "Right", "Bottom", "Left"] as const;
@@ -38,9 +38,16 @@ export function dress(part: HTMLElement) {
   layers.set(part, layer);
 }
 
+/** Its size inside its border, with the fractions of a pixel, whatever scales it at the moment. */
+export function sizeOf(part: HTMLElement) {
+  const s = getComputedStyle(part), n = (v: string) => parseFloat(v) || 0;
+  return { w: n(s.width) - n(s.borderLeftWidth) - n(s.borderRightWidth), h: n(s.height) - n(s.borderTopWidth) - n(s.borderBottomWidth) };
+}
+
 function fit(part: HTMLElement, layer: HTMLElement) {
-  layer.style.width = `${part.clientWidth}px`;
-  layer.style.height = `${part.clientHeight}px`;
+  const { width, height } = getComputedStyle(part); // the whole box: its border is gone, though it may still fade
+  layer.style.width = width;
+  layer.style.height = height;
 }
 
 /** A part that scrolls changed its size. */

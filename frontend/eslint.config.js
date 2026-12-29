@@ -3,6 +3,26 @@ import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
+const SOUND = {
+  selector: "NewExpression[callee.name=/^(Audio|AudioContext)$/]",
+  message: "Sound goes through src/app/sounds.ts: report it there, then add the file to the list in eslint.config.js.",
+};
+// Every press answers within 0.1 s, also with a large library (docs/spec/visual-language.md VIS-51).
+const FAST = [
+  {
+    selector: 'CallExpression[callee.property.name="map"] JSXOpeningElement[name.name=/^(MediaRow|TrackRow|ResultRow|PhoneAudioRow|SongRow)$/]',
+    message: "This draws every row of a list that may be long: use app/RowWindow.tsx on a page, VirtualList (my-you-eye) in a window. A list that is always short says so: eslint-disable-next-line no-restricted-syntax -- <at most how many>.",
+  },
+  {
+    selector: "CallExpression[callee.name=/^(usePlayer|usePlayerTime|useSelection|useOffline|useLibraryUi|useShared|useKept)$/][arguments.length=0]",
+    message: "This draws again on every change of the store: ask for the one value, usePlayer((s) => s.playing).",
+  },
+  {
+    selector: "Literal[value=/\\btransition-(all|\\[(width|height|top|left|right|bottom|margin|padding|filter|box-shadow))/]",
+    message: "Motion changes place (transform) and opacity only (VIS-50).",
+  },
+];
+
 export default tseslint.config(
   { ignores: ["dist", "node_modules"] },
   {
@@ -11,10 +31,7 @@ export default tseslint.config(
     languageOptions: { ecmaVersion: 2023, globals: globals.browser },
     // Whatever sounds reports to src/app/sounds.ts, or it plays on through a phone call (docs/spec/player.md PLY-67).
     rules: {
-      "no-restricted-syntax": ["error", {
-        selector: "NewExpression[callee.name=/^(Audio|AudioContext)$/]",
-        message: "Sound goes through src/app/sounds.ts: report it there, then add the file to the list in eslint.config.js.",
-      }],
+      "no-restricted-syntax": ["error", SOUND, ...FAST],
     },
   },
   {
@@ -23,6 +40,6 @@ export default tseslint.config(
       "src/features/ambient/voice.ts", "src/features/study/sound.ts", "src/features/study/silence.ts",
       "src/features/download/preview/player.ts", "src/features/download/phone/phonePlay.ts", "src/features/download/phone/meter.ts",
     ],
-    rules: { "no-restricted-syntax": "off" },
+    rules: { "no-restricted-syntax": ["error", ...FAST] },
   },
 );

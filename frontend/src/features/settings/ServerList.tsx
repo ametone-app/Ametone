@@ -1,3 +1,4 @@
+import { moved } from "@/app/showNow";
 import { usePageShown } from "@/app/pageShown";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -49,9 +50,7 @@ export function ServerList() {
     }
   };
   const move = (from: number, to: number) => {
-    const next = [...list];
-    const [m] = next.splice(from, 1);
-    next.splice(to, 0, m!);
+    const next = moved(list, from, to);
     qc.setQueryData<typeof data>(serversKey, (d) => d && { ...d, servers: next }); // the new order shows with the drop
     void save(keepSecrets(next)).then((ok) => { if (!ok) qc.setQueryData<typeof data>(serversKey, (d) => d && { ...d, servers: list }); });
   };

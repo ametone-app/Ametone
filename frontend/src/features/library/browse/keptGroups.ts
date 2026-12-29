@@ -3,8 +3,8 @@ import { getKeptGroups, putKeptGroup, type GroupRef } from "@/api";
 import { isPhoneLibrary } from "@/api/server";
 import { useCanEdit, useFeature } from "@/app/configStore";
 import { confirm } from "@/app/confirm";
-import { queryClient } from "@/app/queryClient";
 import { replaceWith } from "@/app/router";
+import { showNow } from "@/app/showNow";
 import { toastFail } from "@/app/toastFail";
 import { togglePin, isPinned } from "../pins";
 import { paths } from "../route";
@@ -39,17 +39,15 @@ export function withKept(groups: Facet[], field: string, kept: GroupRef[]): Face
 
 /** Shown at once, put back if the server refuses. */
 export async function setKept(g: GroupRef, keep: boolean): Promise<boolean> {
-  const before = queryClient.getQueryData<{ items: GroupRef[] }>(keptKey);
-  const others = (before?.items ?? []).filter((k) => k.field !== g.field || k.value !== g.value);
-  queryClient.setQueryData(keptKey, { items: keep ? [...others, g] : others });
-  try {
-    queryClient.setQueryData(keptKey, await putKeptGroup(g, keep));
-    return true;
-  } catch (e) {
-    queryClient.setQueryData(keptKey, before);
-    toastFail(keep ? "Could not add it to Browse" : "Could not remove it from Browse", "Browse group failed", e);
-    return false;
-  }
+  return showNow<{ items: GroupRef[] }>(
+    keptKey,
+    (now) => {
+      const others = (now?.items ?? []).filter((k) => k.field !== g.field || k.value !== g.value);
+      return { items: keep ? [...others, g] : others };
+    },
+    () => putKeptGroup(g, keep),
+    (e) => toastFail(keep ? "Could not add it to Browse" : "Could not remove it from Browse", "Browse group failed", e),
+  );
 }
 
 /** Remove from Browse: only for a group without songs. */

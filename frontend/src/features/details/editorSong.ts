@@ -32,6 +32,6 @@ export function useEditorSearch(): { id: number | null; search: SongSearch | nul
   const id = useEditTrack((s) => s.editing?.detail.id ?? null);
   useSource((s) => s.sourceId || s.videoId || s.url);
   usePhoneImport((s) => s.file?.uri);
-  const kept = useKept();
-  return { id, search: kept[editorSong()] ?? null };
+  const search = useKept((s) => s[editorSong()] ?? null);
+  return { id, search };
 }

@@ -1,12 +1,15 @@
 import type { ReactNode } from "react";
-import { ArrowDownToLine, CheckCheck, CloudUpload, FileDown, FolderDown, ListChecks, ListMinus, Pencil, Search, Share2, Trash2, TriangleAlert } from "lucide-react";
+import { ArrowDownToLine, CheckCheck, CloudUpload, Disc3, FileDown, FolderDown, ListChecks, ListMinus, Pencil, Search, Share2, Trash2, TriangleAlert } from "lucide-react";
 import { canSaveToFolder, notInFolder, saveToFolder } from "./saveToFolder";
+import { isPhoneLibrary } from "@/api/server";
 import { usePickers } from "@/api/local/pickers";
 import { openShare } from "@/features/share/ShareDialog";
 import { useShareAvailable } from "@/features/share/available";
 import { trackTitle, createPlaylist, editShare, type LibraryItem, type PlaylistSummary } from "@/api";
 import { onServer, serverCopy, uploadPhone } from "./uploadPhone";
+import { queryClient } from "@/app/queryClient";
 import { useRoute } from "@/app/router";
+import { libraryKey } from "./data";
 import { useCanEdit, useFeature } from "@/app/configStore";
 import { openTrackDetails } from "@/features/details/window";
 import { toggleKeep, useIsKept, useKeepAvailable, useKeptWith } from "@/features/offline/keep";
@@ -48,6 +51,10 @@ export interface AddToModel {
   /** The track's id on the server, to ask which playlists hold it; none for a phone track not uploaded. */
   holdKey?: string;
 }
+
+/** A file on this phone beside a server: its album page is the server's, when the server has that album. */
+const serverHasAlbum = (album: string) =>
+  !!queryClient.getQueryData<{ items: LibraryItem[] }>(libraryKey)?.items.some((t) => t.id > 0 && (t.albums?.length ? t.albums : [t.album]).includes(album));
 
 const short = (name: string) => (name.length > 22 ? `${name.slice(0, 21).trimEnd()}…` : name);
 
@@ -94,7 +101,7 @@ export function useTrackMenu(item: LibraryItem, manualPlaylists: PlaylistSummary
   if (item.missing) {
     const look: MenuAction = { label: "Look Again", icon: <Search aria-hidden />, onSelect: () => void lookAgain(item) };
     return {
-      name, addTo: null, missing: true, keep: null,
+      name, addTo: null, missing: true,
       rest: canEdit || item.id < 0 ? [look] : [],
       danger: canEdit || item.id < 0 ? { label: "Remove", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void removeMissing(item) } : null,
     };
@@ -107,6 +114,8 @@ export function useTrackMenu(item: LibraryItem, manualPlaylists: PlaylistSummary
     { label: "Review", big: true, icon: <ListChecks aria-hidden />, onSelect: () => review([item]) },
   );
   else if (canEdit || phoneRow) rest.push({ label: "Edit", icon: <Pencil aria-hidden />, rank: 70, onSelect: () => go(paths.edit(item.id)) });
+  const album = item.albums?.[0] || item.album;
+  if (!item.unresolved) rest.push({ label: "Go to Album", icon: <Disc3 aria-hidden />, rank: 55, disabled: !album || (phoneRow && !isPhoneLibrary() && !serverHasAlbum(album)), onSelect: () => go(paths.facet("album", album ?? "")) });
   if (canSearch && !phoneRow && !item.unresolved) rest.push({ label: "Search Details", rank: 50, icon: <Search aria-hidden />, onSelect: () => openTrackDetails(item) });
   if (phoneRow && canEdit) rest.push({ label: uploaded ? "On the Server" : "Upload to Server", icon: <CloudUpload aria-hidden />, disabled: uploaded, onSelect: () => void uploadPhone([-item.id]) });
   const keep: MenuAction | null = canKeep && !phoneRow && !item.unresolved ? {
@@ -122,5 +131,5 @@ export function useTrackMenu(item: LibraryItem, manualPlaylists: PlaylistSummary
   if (phoneRow) danger = { label: "Delete from Phone", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void deleteItem(item) };
   else if (inPlaylistId) danger = { label: "Remove", icon: <ListMinus aria-hidden />, destructive: true, onSelect: () => void removeItemFromPlaylist(inPlaylistId, item) };
   else if (canEdit) danger = { label: "Delete", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void deleteItem(item) };
-  return { name, addTo, rest, danger, keep, missing: false };
+  return { name, addTo, rest, danger, missing: false };
 }

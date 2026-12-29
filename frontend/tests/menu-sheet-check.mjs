@@ -62,7 +62,7 @@ async function run(phone) {
     await p.getByRole("button", { name: "Clear Selection" }).click();
   } else {
     const l = await list();
-    check((await sheet.count()) === 0 && l[0] === "Select" && same(l.slice(-5), ["Share", "Edit", "Search Details", "More", "Delete"]), `${tag}: a song keeps its list`);
+    check((await sheet.count()) === 0 && l[0] === "Select" && same(l.slice(-5), ["Edit", "Go to Album", "Search Details", "More", "Delete"]), `${tag}: a song keeps its list`);
     await shut();
   }
 

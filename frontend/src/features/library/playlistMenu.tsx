@@ -75,7 +75,7 @@ export function usePlaylistMenu(p: PlaylistSummary, count = p.count) {
 
 /** Add Tracks for whichever playlist's menu asked, mounted once beside the Library. */
 export function PlaylistAddTracks() {
-  const { addToPlaylistId: id, patch } = useLibraryUi();
+  const id = useLibraryUi((s) => s.addToPlaylistId), patch = useLibraryUi((s) => s.patch);
   const p = usePlaylistDetail(id).data;
   if (!id || !p) return null;
   return (

@@ -60,6 +60,7 @@ export function SharedSummary({ range, items }: { range: StatsRange; items: Libr
           <div className="flex min-w-0 flex-col">
             <b className="mb-1 text-sm text-muted">Most Listened Lists</b>
             {data.top_lists.length ? data.top_lists.map((s) => (
+              // eslint-disable-next-line no-restricted-syntax -- the first 3
               <MediaRow key={s.token} className={ROW} title={s.title || "Shared"} cover={shareImageUrl(s, 96)}
                 fallbackIcon={s.kind === "favorites" ? <Heart aria-hidden className="fill-current" /> : <Link2 aria-hidden />}
                 subtitle={`${s.state === "ended" ? "Ended · " : ""}${s.listeners} listener${s.listeners === 1 ? "" : "s"}${s.show_hearts ? ` · ${s.list_hearts ?? 0} ♥` : ""}`}
@@ -69,6 +70,7 @@ export function SharedSummary({ range, items }: { range: StatsRange; items: Libr
           <div className="flex min-w-0 flex-col">
             <b className="mb-1 text-sm text-muted">Guests' Top Tracks</b>
             {tracks.length ? tracks.map((t, i) => (
+              // eslint-disable-next-line no-restricted-syntax -- a top list, a few
               <MediaRow key={t.key} className={ROW} active={t.it.id === current} playing={t.it.id === current && (playing || "paused")} title={trackTitle(t.it)} titleSuffix={t.it.subtitle || undefined} cover={trackPicture(t.it, 96)}
                 subtitle={`${artistText(t.it)}${t.hearts ? ` · ${shortCount(t.hearts)} ♥` : ""}`}
                 meta={`${t.plays} play${t.plays === 1 ? "" : "s"}`} onSelect={() => playList(tracks.map((x) => x.it), i, "Guests' Top Tracks")} />

@@ -1,3 +1,4 @@
+import { RowWindow } from "@/app/RowWindow";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { SearchMark } from "@/app/SearchMark";
 import type { SelectionContext } from "@/stores/selection";
@@ -126,9 +127,10 @@ export function usePhoneSearch(active: boolean): PhoneSearch {
         {results && results.length > 0 && <ResultCount>{`${results.length}${results.length >= MOST ? "+" : ""} ${all ? "file" : "song"}${results.length === 1 ? "" : "s"}`}</ResultCount>}
         {results && results.length === 0 && <EmptyState icon={<Music aria-hidden />} title="No music found" description={query ? "Nothing matches those words." : all ? "No audio files on this phone." : "No music on this phone. Without Music Only, recordings and other sounds are listed too."} />}
         {results && results.length > 0 && (
-          <div role="list" aria-label="This phone's music" className="flex min-w-0 flex-col">
-            {rows.map((r, i) => <PhoneAudioRow key={r.id} r={r} index={i} ctx={ctx} onSelect={() => void run(() => openPhoneFile(r))} />)}
-          </div>
+          <RowWindow
+            aria-label="This phone's music" className="flex min-w-0 flex-col" items={rows}
+            row={(r, i) => <PhoneAudioRow key={r.id} r={r} index={i} ctx={ctx} onSelect={() => void run(() => openPhoneFile(r))} />}
+          />
         )}
       </>
     ),

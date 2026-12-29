@@ -9,7 +9,6 @@ import { usePlayer } from "@/stores/playerStore";
 import { DevicesMenu } from "./DevicesMenu";
 import { importOpenedFile } from "./openedFile";
 import { PlayerButton, PlayerFoot, PlayerRow } from "./PlayerFrame";
-import { PlayerMenu } from "./PlayerMenu";
 import { SleepMenu } from "./SleepMenu";
 import { RepeatButton, ShuffleButton } from "./ModeButtons";
 import { previousOrRestart, step, toggleFavorite, togglePlay } from "./playback";
@@ -103,9 +102,6 @@ export const TransportRow = () => (
   </>
 );
 
-/** The footer's left group. `onLeave` closes a player that covers the page. */
-export const TransportLeft = ({ onLeave }: { onLeave?: () => void }) => <><PlayerMenu onLeave={onLeave} /><SleepMenu /></>;
-
 /** The footer's right group. `queue`: the full player's own Up Next panel; without it the button shows the queue under the
  *  controls. */
 export function TransportRight({ queue }: { queue?: { open: boolean; toggle: () => void } }) {
@@ -127,11 +123,11 @@ export function TransportRight({ queue }: { queue?: { open: boolean; toggle: () 
 }
 
 /** The row and the footer of the small players. */
-export function Transport({ onLeave }: { onLeave?: () => void }) {
+export function Transport() {
   return (
     <div className="flex flex-col gap-1">
       <PlayerRow><TransportRow /></PlayerRow>
-      <PlayerFoot left={<TransportLeft onLeave={onLeave} />} right={<TransportRight />} />
+      <PlayerFoot left={<SleepMenu />} right={<TransportRight />} />
     </div>
   );
 }

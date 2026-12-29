@@ -71,7 +71,7 @@ export function FindSetting({ page, sections, onSection }: Props) {
     }
   };
   return (
-    <div ref={wrap} className="relative -my-1 w-48 min-w-0 sm:w-72">
+    <div ref={wrap} data-search-field="" className="relative -my-1 w-48 min-w-0 sm:w-72">
       <Input
         type="search" enterKeyHint="search" autoComplete="off" className="h-9 text-sm" role="combobox" aria-label="Find a setting" placeholder="Find a setting"
         aria-expanded={shown} aria-controls={shown ? id : undefined} aria-activedescendant={shown && found[at] ? `${id}-${at}` : undefined} aria-autocomplete="list"
