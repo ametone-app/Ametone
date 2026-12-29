@@ -297,7 +297,7 @@ _LISTENER = [(set(m.split()), re.compile(p)) for m, p in (
 )]
 
 
-def decided(method: str, path: str) -> Optional[str]:
+def decided(method: str, path: str) -> str | None:
     """The least role written down for a request: listener, editor or admin. None: nobody decided."""
     if method not in ("GET", "HEAD") and path.startswith(_ADMIN_WRITES):
         return "admin"
