@@ -109,7 +109,16 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 - [ ] Build it from `.dev/astra-library/` (start with `BRIEF.md`; its mockups are beside it). Read it together with the readability design above: both may change the same parts.
 
-**Later, not decided.**
+**Study: the pencil.** Waits for a pick: at the time's upper corner, under the time with the lengths, or in the bottom row. The time stays in the middle; not bigger.
+
+**my-you-eye 2026.12.9, the last item before a release.** After everything above, since those changes touch the same parts.
+
+- [ ] The workarounds go and the library's own parts take over: the grown fade (#231), a quick swipe (#238), the broken picture (#239), opening again while closing (#240), lists and tooltips in the small window (#241), the sheet's outline and full width (#227, #228), the empty line in tag fields (#226), text that does not fit (#232), Save with progress (#233), the ring, the number stepper, tiles and bare bars in Study (#234 to #237), Meter's warning colour and columns (#229, #230).
+- [ ] Nothing looks different: old against new in pictures, computer and phone, all four surfaces. Where the library's part looks or behaves differently, ours stays and is written down.
+- [ ] Known to differ, each to be tried first: the undone part of Save is lighter, not darker (#233, a token gives ours); a field's text does not glide on focus (#232); the full width is a prop of its own (#228); a swiped sheet tells the app only once it is off the screen, and comes back when the app takes longer than about 0.1 s (#238: PLY-68, press times, on a real phone); windows, sheets and dragging stay with the main window (#241).
+- [ ] What these builds miss in the library is noted meanwhile and offered as issues at the end.
+
+**After the next release, to be talked about.**
 
 - [ ] Devices that find each other on the home network and play without the server (a mesh). It does not make playing together more exact, and opens every device to the network.
 - [ ] Speakers as places to play, beside devices with Ametone: the server or an app tells a speaker (Google Cast; DLNA and Sonos) what to play, and the speaker fetches the audio from the server itself. Needs an address the speaker reaches and a key for that music alone, never the account's. Echo: only through a skill of Amazon's, with the server on the internet.
@@ -327,7 +336,10 @@ The Android app on Google Play, without ads. Start on the owner's word.
 - [ ] **App bundle:** the release script in ametone-android also makes a signed `.aab`, with the existing signing key. The APK stays as it is.
 - [ ] **Play version:** a build switch that leaves out Settings › Plugins and the sources that come from a server's plugins, apart from the Internet Archive. The APK keeps everything. To settle first: what Import shows there beside a server that has other plugins.
 - [ ] **Privacy policy:** a short public page (GitHub Pages), linked in the app's Settings. The app sends nothing to us; say what goes to the user's own server.
-- [ ] **Check the rules on accounts and encryption:** whether deleting an account has to be possible in the app (accounts live on the user's own server), and how to answer the form's question about encryption (plain `http` is allowed for home servers).
+- [ ] **Deleting an account:** Google asks for it when an account can be made in the app, which the first start and Users do on one's own server. To check: whether a person can delete their own account and its data in the app, and a public page that says how.
+- [ ] **The form's question about encryption:** how to answer it (plain `http` is allowed for home servers).
+- [ ] **The app's name and signing key registered with Google,** also for the APK outside Google Play: Android begins to refuse apps of unknown developers, country by country. With it: the Play version and the APK signed with the same key, so one updates over the other.
+- [ ] **What Google Play asks about permissions:** music files on the phone, playing in the background, notifications.
 - [ ] **Store listing:** texts, screenshots (phone, from the demo library), banner and icon.
 - [ ] **Answers for the console's forms:** data safety, content rating, audience, background playback with a short video.
 - [ ] **Test server for reviewers:** openly licensed music and only the Internet Archive plugin.
