@@ -109,6 +109,11 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 - [ ] Build it from `.dev/astra-library/` (start with `BRIEF.md`; its mockups are beside it). Read it together with the readability design above: both may change the same parts.
 
+**Pictures and menus in Settings, agreed.**
+
+- [ ] Every account picture (Account, Users) has the pencil on it; its menu is Choose Photo, Adjust Photo, Remove Photo. The ⋮ of a person keeps Change Username, New Password and, set apart, Remove Account. SET-41, SET-47, SET-55, the guide.
+- [ ] Every menu and every (i) hint starts at its button and opens towards the middle, inside its card and never at the screen's edge: the account picture's menu, the cover's menu in Import, all hints on a phone and a computer, Import's Advanced and Study's pictures on a phone. One guard opens them all and measures.
+
 **Study, agreed.**
 
 - [ ] The pencil stands at the time's upper right corner, like a small mark on it, its distance growing with the digits, in the tab and full screen, phone and computer. The time stays in the middle, the pencil keeps its size. With it: STY-01.
@@ -338,8 +343,9 @@ The Android app on Google Play, without ads. Start on the owner's word.
 
 - [ ] **App bundle:** the release script in ametone-android also makes a signed `.aab`, with the existing signing key. The APK stays as it is.
 - [ ] **Play version:** a build switch that leaves out Settings › Plugins and the sources that come from a server's plugins, apart from the Internet Archive. Beside a server that has others, Import shows only that one and says nothing of the rest. The APK keeps everything.
+- [ ] **First start of the Android app,** once, on a fresh install; the web page and the desktop app keep what they have. One screen (music on this phone, or on a server) or three pages before it: waits for the owner's pick. PHN-02.
 - [ ] **The website, ametone.com:** GitHub Pages from this repository, put there by GitHub Actions, the domain's DNS at Cloudflare. A front page (mockups first), the privacy policy, linked in the app's Settings, how to delete an account, a link to the guide. The app sends nothing to us; say what goes to the user's own server. The DNS points to GitHub only once the site is there and the domain is confirmed at GitHub.
-- [ ] **Delete My Account, waits for the owner's yes:** in Settings › Account, with a question before it: a person's own account and its data (playlists, Favorites, stats, links) go, the music stays. The last admin cannot. Google asks for it where an account can be made in the app, and the first start makes one. With it: ROL, SEC, `roles_check.py`, the guide.
+- [ ] **Remove Account** for everyone, with a question and the password before it: the account goes with its playlists, Shared lists, Favorites, stats and links; the music stays. The last admin cannot. An admin who removes somebody else removes the same (today the playlists stay in the files). Its place waits for the owner's pick: a ⋮ beside Sign Out, or the Users part for everyone with only themselves in it. Change Username is there too. The website says how to ask for it. ROL-06, SEC, `roles_check.py`, the guide.
 - [ ] **Uploads by GitHub Actions:** a release in ametone-android builds the bundle and hands it to a test track, with a service account that cannot release to the public; the public release stays a press in the console. The first bundle is uploaded by hand.
 - [ ] **Names of other services in the texts of the repository** looked through once more before the first bundle: README, docs, comments, the changelog. The seed in `fx_chain.py` stays.
 - [ ] **The form's question about encryption:** how to answer it (plain `http` is allowed for home servers).
