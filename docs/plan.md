@@ -122,6 +122,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 **After the next release, to be talked about.**
 
+- [ ] Other music servers in place of one's own (Navidrome and others through the Subsonic API, then Jellyfin): an answerer beside `api/local/`, which gives the page the same answers from there. Would work: browsing, search, playing, offline copies, playlists, Favorites, play counts. Would not: tag edits, effects, Import, sharing, devices together. First a list of what each feature needs. Google Drive is not planned: reading a whole folder needs a yearly security assessment by Google.
 - [ ] Devices that find each other on the home network and play without the server (a mesh). It does not make playing together more exact, and opens every device to the network.
 - [ ] Speakers as places to play, beside devices with Ametone: the server or an app tells a speaker (Google Cast; DLNA and Sonos) what to play, and the speaker fetches the audio from the server itself. Needs an address the speaker reaches and a key for that music alone, never the account's. Echo: only through a skill of Amazon's, with the server on the internet.
 
@@ -336,9 +337,11 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 The Android app on Google Play, without ads. Start on the owner's word.
 
 - [ ] **App bundle:** the release script in ametone-android also makes a signed `.aab`, with the existing signing key. The APK stays as it is.
-- [ ] **Play version:** a build switch that leaves out Settings › Plugins and the sources that come from a server's plugins, apart from the Internet Archive. The APK keeps everything. To settle first: what Import shows there beside a server that has other plugins.
-- [ ] **Privacy policy:** a short public page (GitHub Pages), linked in the app's Settings. The app sends nothing to us; say what goes to the user's own server.
-- [ ] **Deleting an account:** Google asks for it when an account can be made in the app, which the first start and Users do on one's own server. To check: whether a person can delete their own account and its data in the app, and a public page that says how.
+- [ ] **Play version:** a build switch that leaves out Settings › Plugins and the sources that come from a server's plugins, apart from the Internet Archive. Beside a server that has others, Import shows only that one and says nothing of the rest. The APK keeps everything.
+- [ ] **A small website** (GitHub Pages, on a domain of its own if there is one): the privacy policy, linked in the app's Settings, and how to delete an account. The app sends nothing to us; say what goes to the user's own server.
+- [ ] **Delete My Account** in Settings › Account, with a question before it: a person's own account and its data (playlists, Favorites, stats, links) go, the music stays. The last admin cannot. Google asks for it where an account can be made in the app, and the first start makes one. With it: ROL, SEC, `roles_check.py`, the guide.
+- [ ] **Uploads by GitHub Actions:** a release in ametone-android builds the bundle and hands it to a test track, with a service account that cannot release to the public; the public release stays a press in the console. The first bundle is uploaded by hand.
+- [ ] **Names of other services in the texts of the repository** looked through once more before the first bundle: README, docs, comments, the changelog. The seed in `fx_chain.py` stays.
 - [ ] **The form's question about encryption:** how to answer it (plain `http` is allowed for home servers).
 - [ ] **The app's name and signing key registered with Google,** also for the APK outside Google Play: Android begins to refuse apps of unknown developers, country by country. With it: the Play version and the APK signed with the same key, so one updates over the other.
 - [ ] **What Google Play asks about permissions:** music files on the phone, playing in the background, notifications.
