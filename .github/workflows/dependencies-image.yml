@@ -29,9 +29,9 @@ jobs:
           persist-credentials: false
       - name: osv-scanner
         run: |
-          curl -sSfL -o osv-scanner https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64
-          echo "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f  osv-scanner" | sha256sum -c
-          chmod +x osv-scanner && echo "OSV_SCANNER=$PWD/osv-scanner" >> "$GITHUB_ENV"
+          curl -sSfL -o "$RUNNER_TEMP/osv-scanner" https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64
+          echo "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f  $RUNNER_TEMP/osv-scanner" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/osv-scanner" && echo "OSV_SCANNER=$RUNNER_TEMP/osv-scanner" >> "$GITHUB_ENV"
       - run: docker build --pull -t ametone-check:ci .
       - name: Check
         run: python3 .github/scripts/dependency_audit.py .github/dependency-audit.json --only image
