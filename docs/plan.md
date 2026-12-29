@@ -100,10 +100,19 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 - [ ] Build the approved design, with tests and documentation. The description, the prototype and its pictures are in `.dev/astra-readability/` (start with its `CLAUDE.md`). Read it against the section list on a card, above, before either is built.
 
-**Waiting for the owner's pick.**
+**Colour and Browse, agreed.**
 
 - [ ] The Colour "Native" renamed to "Blue".
 - [ ] Browse: no blink on a switch between groups. The tiles are made anew each time, and the browser lets go of pictures that are not on the page, so they are read from the disk again (`BrowseGrid.tsx`). The pictures of the groups seen are held in memory (tried: no frame without a picture), and the first 12 of the other groups are loaded when the app is idle, not in data saver mode. Guard: frames with missing pictures through repeated switches, also after a memory cleanup.
+
+**Library, a redesign with small additions, queued.** Not begun; starts on the owner's word.
+
+- [ ] Build it from `.dev/astra-library/` (start with `BRIEF.md`; its mockups are beside it). Read it together with the readability design above: both may change the same parts.
+
+**Later, not decided.**
+
+- [ ] Devices that find each other on the home network and play without the server (a mesh). It does not make playing together more exact, and opens every device to the network.
+- [ ] Speakers as places to play, beside devices with Ametone: the server or an app tells a speaker (Google Cast; DLNA and Sonos) what to play, and the speaker fetches the audio from the server itself. Needs an address the speaker reaches and a key for that music alone, never the account's. Echo: only through a skill of Amazon's, with the server on the internet.
 
 **Security, agreed.**
 
