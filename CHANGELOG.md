@@ -9,6 +9,10 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+## [2026.12.39] - 2026-12-29
+
+Restart the server after updating. Several fixes need it, the security ones among them.
+
 ### Added
 - Browse: **New Year** adds a year without tracks, like New Genre and New Album.
 - Add to Queue and Play Next say that they worked; several tracks get one message with their number.
