@@ -128,6 +128,12 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] Waits for a pick: the box on glass, the pictures of Colour, Surfaces and Island Light (moving), Crossfade, Add Plugin with "or", Tag Separator with the risk.
 - [ ] Your own picture on a phone: its own words and lines compete with the list (Sections); options as mockups.
 
+**Crossfade with the screen off, agreed.**
+- [ ] The fade no longer asks whether the page is on screen (`fadeWindow` in `features/player/crossfade.ts`) but whether the shared output runs and the next song is ready; else the next song starts at the end of this one, as today. First in the Android app; a browser gets it only after its own test.
+- [ ] The output stopping in the middle of a fade never leaves silence: the next song is heard at full volume.
+- [ ] Measured on a real phone with the screen off over many song changes: how late the second song starts, no gap, no stop. Waydroid before that.
+- [ ] With it: PLY-41, the guide, `crossfade-check.mjs`, and the hint under Crossfade loses its line about the screen where the fade works.
+
 **Study, agreed.**
 
 - [x] The pencil stands at the time's upper right corner, like a small mark on it, its distance growing with the digits, in the tab and full screen, phone and computer. The time stays in the middle, the pencil keeps its size. With it: STY-01.
