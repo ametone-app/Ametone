@@ -126,7 +126,8 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] Agreed as drawn: Performance Mode, Reaction, Stop When Idle For, Smart Downloads, Usage with its legend, Admin Account, the sizes, Download Budget, Look for New Files, the sound cards with small signs.
 - [ ] Agreed too: the box of a hint follows the surface, lighter and denser than the cards (B); Colour, Surfaces and Island Light with their pictures, the last one moving; Crossfade with its drawing; Add Plugin with "or".
 - [x] Clear is the last of the surfaces: Solid, Frosted, Tinted, Clear; the same order in the hint.
-- [ ] Waits for a pick: the end of the Tag Separator's hint, Music Folder, Metadata in Privacy, the note of a plugin from the environment, text over a busy picture, how the environment variables work.
+- [ ] Agreed too: the Tag Separator's hint ends with two examples (a sign that splits well, one that splits a name) and "Pick a sign that no name contains."; Music Folder says "Your music on this phone", the rest in its (i).
+- [ ] Waits for a pick: Metadata in Privacy, the note of a plugin from the environment, text over a busy picture (today, softened, or softened only behind the lists; no Highlights, no boxes), how the environment variables work.
 
 **Crossfade with the screen off, agreed.**
 - [ ] The fade no longer asks whether the page is on screen (`fadeWindow` in `features/player/crossfade.ts`) but whether the shared output runs and the next song is ready; else the next song starts at the end of this one, as today. First in the Android app; a browser gets it only after its own test.
