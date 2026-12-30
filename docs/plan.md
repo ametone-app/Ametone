@@ -144,7 +144,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] Delete After Import never deletes a file inside the Music Folder: not after Save Again, not in a batch, not for a file that was in the library already, on the phone and in the desktop app (IMP-07 says so already).
 - [ ] Settings › Privacy names the search for a radio station and who is asked, and links to the full policy.
 - [ ] Save in Import on a phone without a Music Folder asks for one: "Choose a Music Folder", "Your song is saved there.", Not Now, Choose Folder. Once chosen, the song is saved by itself; Not Now keeps what was typed. The Save button stays as it is.
-- [ ] A server address: an IP address on the internet typed without a scheme uses https, home addresses keep http. With http to a place outside the home one amber line stands under the field: "Your password won't be encrypted". Everywhere an address is typed, phone and computer.
+- [ ] A server address: an IP address on the internet typed without a scheme uses https, home addresses keep http. With http to a place outside the home one amber line stands under the field: "Use https to protect your password". Everywhere an address is typed, phone and computer.
 - [ ] Removing an account remembers what could not be removed, tries again until it is gone, and never says it is done before.
 
 **After the next release, to be talked about.**
