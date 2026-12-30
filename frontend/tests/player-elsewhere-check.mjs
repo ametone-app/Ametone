@@ -145,7 +145,7 @@ await there("the computer plays again", () => shows(phone, "Bravo"));
 await press(phone, "Pause");
 await until(async () => !(await sounds(pc)), 3000);
 await pc.context().close();
-check(await until(async () => { await sleep(2000); return (await srv.api("GET", "/playback/list")) && (await phone.evaluate(async () => !(document.querySelector("[data-np-panel]").innerText.includes("Playing on Computer")))); }, 45_000), "the computer is gone");
+check(await until(async () => { await sleep(2000); return (await srv.api("GET", "/playback/list")) && (await phone.evaluate(async () => !(document.querySelector("[data-np-panel]").textContent.includes("Playing on Computer")))); }, 45_000), "the computer is gone");
 await press(phone, "Play");
 check(await until(async () => (await sounds(phone)) && await shows(phone, "Bravo"), 4000), "then Play sounds on the phone, with the same song");
 await phone.context().close();

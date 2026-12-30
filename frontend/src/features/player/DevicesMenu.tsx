@@ -3,7 +3,6 @@ import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMe
 import { postShared, type SharedDevice } from "@/api";
 import { control } from "./handover";
 import { usePlayer } from "@/stores/playerStore";
-import { ControlLine } from "./ControlLine";
 import { onOthersToo, useControlling } from "./controlState";
 import { controlDevice, endControl } from "./controlling";
 import { me, sharedPlaying, useShared } from "./shared";
@@ -88,26 +87,6 @@ function Bars({ moving }: { moving: boolean }) {
   return (
     <span aria-hidden className="flex h-3 shrink-0 items-end gap-0.5">
       {[6, 12, 8].map((h, i) => <i key={i} className={`block w-[3px] origin-bottom rounded-[1px] bg-primary ${moving ? "animate-eq-bar motion-reduce:animate-none motion-reduce:odd:scale-y-50" : ""}`} style={{ height: moving ? 12 : h, animationDelay: moving ? `${i * -0.35}s` : undefined }} />)}
-    </span>
-  );
-}
-
-/** D1: one pink line under the artist while another device plays (or does not answer). While shared playback is on,
- *  the line keeps its height when empty, so the controls below never move when it comes and goes. */
-export function PlayingElsewhere() {
-  const state = useShared((s) => (s.connected ? s.state : null));
-  const target = useControlling((s) => s.device);
-  if (target) return <ControlLine className="col-span-2 h-4" />;
-  if (!state) return null;
-  const d = state.active && state.active !== me ? state.devices.find((x) => x.id === state.active) : undefined;
-  return (
-    <span className="col-span-2 flex h-4 min-w-0 items-center gap-1.5 text-xs font-semibold text-primary" aria-hidden={!d}>
-      {d && (
-        <>
-          <DeviceIcon kind={d.kind} className="size-3.5 shrink-0" />
-          <span className="truncate">{d.online ? `Playing on ${d.name}` : `${d.name} is not answering`}</span>
-        </>
-      )}
     </span>
   );
 }

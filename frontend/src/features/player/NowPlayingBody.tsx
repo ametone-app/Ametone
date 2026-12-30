@@ -1,10 +1,10 @@
 import { trackTitle, type LibraryItem } from "@/api";
 import { ArtistLine } from "./ArtistLine";
 import { cn } from "my-you-eye";
-import { PlayingElsewhere } from "./DevicesMenu";
 import { TitleMarquee } from "./TitleMarquee";
 import { usePlayer } from "@/stores/playerStore";
 import { PlayerCover } from "./PlayerCover";
+import { PlayerHeading } from "./PlayerHeading";
 import { QueuePanel } from "./QueuePanel";
 import { SeekBar } from "./SeekBar";
 import { FavoriteButton, ImportFileButton, Transport } from "./Transport";
@@ -26,17 +26,12 @@ export function NowPlayingCover({ track, fade = true, tall, className }: { track
   );
 }
 
-/** Where playback comes from, then the title and artists (left-aligned, marquee when long) with the heart beside them;
+/** Where playback comes from or sounds, then the title and artists (left-aligned, marquee when long) with the heart beside them;
  *  an artist opens their Browse page (`onLeave` closes a player that covers it). */
 export function NowPlayingInfo({ track, large, onLeave }: { track: LibraryItem; large?: boolean; onLeave?: () => void }) {
-  const contextLabel = usePlayer((s) => s.contextLabel);
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      {contextLabel && (
-        <p className="m-0 truncate text-[0.6875rem] font-medium uppercase tracking-wider text-muted" title={contextLabel}>
-          Playing from {contextLabel}
-        </p>
-      )}
+      <PlayerHeading />
       {/* The heart is centred on the title's line, not on title + artist; its negative margin keeps its larger hit area
           from changing the title's line height. */}
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5">
@@ -45,7 +40,6 @@ export function NowPlayingInfo({ track, large, onLeave }: { track: LibraryItem; 
           {track.file ? <ImportFileButton track={track} /> : !track.unresolved && <FavoriteButton />}
         </span>
         <ArtistLine track={track} onLeave={onLeave} />
-        <PlayingElsewhere />
       </div>
     </div>
   );

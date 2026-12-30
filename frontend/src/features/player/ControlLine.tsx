@@ -11,15 +11,22 @@ export function ControlLine({ className = "" }: { className?: string }) {
     <span className={`flex min-w-0 items-center gap-1.5 text-xs font-semibold text-primary ${className}`}>
       <Cast aria-hidden className="size-3.5 shrink-0" />
       <span className="truncate">Controlling {device.name}</span>
-      <Tooltip content="Disconnect">
-        <button
-          type="button" aria-label="Disconnect" onClick={() => endControl()}
-          className="relative grid size-4 shrink-0 cursor-pointer place-items-center rounded-full after:absolute after:-inset-3 after:content-[''] hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          <X aria-hidden className="size-3.5" strokeWidth={2.5} />
-        </button>
-      </Tooltip>
+      <DisconnectX />
     </span>
+  );
+}
+
+/** The × beside the name of the controlled device. */
+export function DisconnectX() {
+  return (
+    <Tooltip content="Disconnect">
+      <button
+        type="button" aria-label="Disconnect" onClick={() => endControl()}
+        className="relative grid size-4 shrink-0 cursor-pointer place-items-center rounded-full after:absolute after:-inset-3 after:content-[''] hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        <X aria-hidden className="size-3.5" strokeWidth={2.5} />
+      </button>
+    </Tooltip>
   );
 }
 

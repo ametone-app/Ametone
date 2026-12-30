@@ -155,7 +155,8 @@ hours without a touch. The first touch only wakes the page.
 
 ## Several Devices, One Player
 
-Devices signed in to the same account share one player. The music sounds on one of them, and the others show it.
+Devices signed in to the same account share one player. The music sounds on one of them, and the others show
+it: the line over the title says "Playing on" and its name.
 
 - Play, pause, skip, seek, a song, Up Next, Shuffle, Repeat and the sleep timer act on the device that has the music,
   from any of your devices.
