@@ -15,13 +15,13 @@ export function QueuePanel({ fill }: { fill?: boolean }) {
   const queue = usePlayer((s) => s.queue);
   if (!queue.length && !fill) return null;
   return (
-    <section aria-label="Up next" className={`flex min-w-0 flex-col gap-2 text-left ${fill ? "min-h-0 flex-1" : "border-t border-border pt-3"}`}>
+    <section aria-label="Up next" className={`flex min-w-0 flex-col gap-2 text-left ${fill ? "min-h-0 flex-1" : "pt-1"}`}>
       <GroupHeading title="Up Next" level={3} className={`min-h-8 ${ROW_INSET}`} action={queue.length > 0 && (
         <Tooltip content="Clear Up Next">
           <Button type="button" variant="ghost" size="icon-sm" aria-label="Clear Up Next" onClick={clearQueue}><ListX aria-hidden /></Button>
         </Tooltip>
       )} />
-      <div className={`min-w-0 overflow-y-auto ${fill ? "min-h-0 flex-1" : "max-h-48"}`}>
+      <div className={`min-w-0 ${fill ? "min-h-0 flex-1 overflow-y-auto" : ""}`}>
         {queue.length ? (
           <RowWindow
             as="ul" aria-label="Up next queue" className="m-0 flex list-none flex-col gap-1 p-0" items={queue}

@@ -21,6 +21,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Library: a list's actions have words under their icons, the same on a phone and a computer; what has no room is behind More.
 - Library: one line under a list's name says its tracks and length. Press it for Stats: size, plays, listening time and a graph of the last 30 days. Restart the server for the graph.
 - Library: search, filters, sort and the heart are one bar.
+- Up Next rises from below the player's controls, and the cover and the buttons keep their size: the player scrolls to the list.
 - Library on a phone: your lists slide in from the left, from the icon beside Library.
 - Phone: choosing another Music Folder asks whether your songs move along. Songs you leave behind keep their plays, Favorite and playlist places and get them back when their files are found again; before, all of that was lost.
 - Phone beside a server: the two libraries stay apart. An upload takes the song alone, no playlists or Favorites. A song the server has counts there, also when played from the Music Folder; one only on the phone counts on the phone. Restart the server for this.

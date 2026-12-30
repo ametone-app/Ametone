@@ -2,10 +2,8 @@ import { trackTitle, type LibraryItem } from "@/api";
 import { ArtistLine } from "./ArtistLine";
 import { cn } from "my-you-eye";
 import { TitleMarquee } from "./TitleMarquee";
-import { usePlayer } from "@/stores/playerStore";
 import { PlayerCover } from "./PlayerCover";
 import { PlayerHeading } from "./PlayerHeading";
-import { QueuePanel } from "./QueuePanel";
 import { SeekBar } from "./SeekBar";
 import { FavoriteButton, ImportFileButton, Transport } from "./Transport";
 
@@ -47,12 +45,10 @@ export function NowPlayingInfo({ track, large, onLeave }: { track: LibraryItem; 
 
 /** Seek bar, the row of five and the queue. */
 export function NowPlayingControls() {
-  const showQueue = usePlayer((s) => s.showQueue);
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <SeekBar />
       <Transport />
-      {showQueue && <QueuePanel />}
     </div>
   );
 }

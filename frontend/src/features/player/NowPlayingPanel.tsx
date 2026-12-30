@@ -5,16 +5,23 @@ import { closePlayer } from "./playback";
 import { usePlayer } from "@/stores/playerStore";
 import { NowPlayingControls, NowPlayingCover, NowPlayingInfo } from "./NowPlayingBody";
 import { smallCover } from "./PlayerCover";
+import { QueuePanel } from "./QueuePanel";
+import { useQueueRise } from "./useQueueRise";
+
+/** The room beside the Library, less the card's two lines. */
+const most = (box: HTMLElement) => parseFloat(getComputedStyle(box.closest("[data-np-panel]")!).maxHeight) - 2;
 
 /** Desktop now-playing card beside the library. In a short window the cover is cropped and the controls stay. The cover
  *  opens the full player (`onOpen`); the × on its corner closes the player. */
 export function NowPlayingPanel({ onOpen }: { onOpen?: () => void }) {
   const track = usePlayer((s) => s.track);
+  const { there, box, page, low, list } = useQueueRise({ gap: 14, most });
   return (
     <Card data-pane="player" role="region" aria-label="Now playing" className="group relative isolate flex min-h-0 flex-col overflow-hidden">
       <AmbientBackdrop src={track ? smallCover(track) : null} className="flex min-h-0 flex-col">
         {track ? (
-          <>
+          <div ref={box} className="flex min-h-0 flex-col overflow-hidden overscroll-contain [scrollbar-width:none]">
+            <div ref={page} className="flex min-h-0 flex-col">
             <div className="relative flex min-h-24 shrink flex-col">
               <NowPlayingCover track={track} className="min-h-0 shrink" />
               {/* See-through hit area, as on the bar (a library Button's hover would paint over the cover). */}
@@ -37,11 +44,13 @@ export function NowPlayingPanel({ onOpen }: { onOpen?: () => void }) {
                 </button>
               )}</CloseTip>
             </div>
-            <CardContent className="relative -mt-12 flex shrink-0 flex-col gap-4">
+            <CardContent ref={low} className="relative -mt-12 flex shrink-0 flex-col gap-4">
               <NowPlayingInfo track={track} />
               <NowPlayingControls />
             </CardContent>
-          </>
+            </div>
+            {there && <div ref={list} className="shrink-0 overflow-hidden px-panel"><QueuePanel /></div>}
+          </div>
         ) : (
           // As tall as the Library's list header (headerEdge.ts), on Browse too (the last header's height).
           <CardContent className="relative flex flex-col justify-center pt-panel" style={{ minHeight: "calc(var(--list-header-bottom, 0px) - var(--topbar-h) - var(--spacing-safe-top) - 1.5rem - 2px)" }}>
