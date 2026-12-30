@@ -1,20 +1,19 @@
 import { useRef, useState } from "react";
 import { ImagePlus, Move, Trash2 } from "lucide-react";
-import { Button, SegmentedControl, SettingsRow, Slider } from "my-you-eye";
+import { Button, SegmentedControl, SettingsRow, Slider, Switch } from "my-you-eye";
 import { toastFail } from "@/app/toastFail";
 import { removeDeviceImage, setDeviceImage, useImageInfo } from "@/features/backdrop/deviceImage";
-import { setImagePrefs, useBackdrop, type ImageFit, type Reading } from "@/features/backdrop/prefs";
+import { setImagePrefs, useBackdrop, type ImageFit } from "@/features/backdrop/prefs";
 import { AdjustImage } from "./AdjustImage";
 import { Desc } from "./Desc";
 import { InfoLabel } from "./InfoLabel";
 
 const FIT_OPTIONS = [{ value: "fill", label: "Fill" }, { value: "fit", label: "Whole Image" }] as const satisfies readonly { value: ImageFit; label: string }[];
-const READ_OPTIONS = [{ value: "sections", label: "Sections" }, { value: "highlights", label: "Highlights" }] as const satisfies readonly { value: Reading; label: string }[];
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
 const FIT_INFO = "• Fill: covers the whole screen. Adjust picks which part you see.\n• Whole Image: shows all of the picture.";
-const READ_INFO =
-  "Keeps text easy to read on your picture.\n• Sections: text is dark on light parts and light on dark parts. The picture keeps its brightness.\n• Highlights: text is always light. Bright parts of the picture get darker.";
+const ADAPT_INFO = "Switches text and icons between light and dark to suit the picture behind them.";
+const SOFT_INFO = "Gently softens the picture behind text and buttons and keeps empty areas sharp.";
 
 /** Settings › Display, when Your Image is the background. */
 export function ImageRows() {
@@ -63,8 +62,11 @@ export function ImageRows() {
           <SettingsRow label="Dim" description={<Desc>Darkens the whole picture</Desc>}>
             <Slider size="sm" snap="release" aria-label="Dim" min={0} max={0.9} step={0.05} value={p.shade} formatValue={pct} onValueChange={(shade) => setImagePrefs({ shade })} />
           </SettingsRow>
-          <SettingsRow label={<InfoLabel info={READ_INFO}>Readability</InfoLabel>} description={<Desc>How text stands out from the picture</Desc>}>
-            <SegmentedControl<Reading> fullWidth size="sm" aria-label="Readability" options={READ_OPTIONS} value={p.reading} onValueChange={(reading) => setImagePrefs({ reading })} />
+          <SettingsRow label={<InfoLabel info={ADAPT_INFO}>Adaptive Text</InfoLabel>} controlWidth="auto" description={<Desc>Light or dark, to suit the picture</Desc>}>
+            <Switch aria-label="Adaptive Text" size="sm" checked={p.adaptive} onCheckedChange={(adaptive) => setImagePrefs({ adaptive })} />
+          </SettingsRow>
+          <SettingsRow label={<InfoLabel info={SOFT_INFO}>Soften Behind Text</InfoLabel>} controlWidth="auto" description={<Desc>Empty areas stay sharp</Desc>}>
+            <Switch aria-label="Soften Behind Text" size="sm" checked={p.soften} onCheckedChange={(soften) => setImagePrefs({ soften })} />
           </SettingsRow>
         </>
       )}

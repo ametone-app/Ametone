@@ -11,7 +11,7 @@ import { KeptPages } from "./KeptPages";
 import { useCanEdit, useConfig, useServerSaveMode, useSettingsAvailable } from "./configStore";
 import { Topbar } from "./Topbar";
 import { Backdrop } from "@/features/backdrop/Backdrop";
-import { InkOver } from "@/features/backdrop/ImageLayer";
+import { SoftCopy } from "@/features/backdrop/ImageLayer";
 import { inkMain } from "@/features/backdrop/ink";
 import { startAmbient } from "@/features/ambient/engine";
 import { KitView } from "@/views/KitView";
@@ -147,8 +147,8 @@ function Shell() {
       <Backdrop />
       <Topbar view={view} />
       <DailyStories />
-      <main id="app-main" className="mx-auto max-w-[var(--shell-max-w)] px-3 pb-[var(--page-end)] pt-[calc(var(--topbar-h)+var(--spacing-safe-top)+1.5rem)] sm:px-6" ref={inkMain} data-cards={view === "import" || view === "study" || undefined}>
-        <InkOver />
+      <main id="app-main" className="mx-auto max-w-[var(--shell-max-w)] px-3 pb-[var(--page-end)] pt-[calc(var(--topbar-h)+var(--spacing-safe-top)+1.5rem)] sm:px-6" ref={inkMain}>
+        <SoftCopy />
         <CompatBanner />
         <FolderAccessBanner />
         <FolderQuestion />

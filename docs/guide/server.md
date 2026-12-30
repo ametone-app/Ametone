@@ -225,9 +225,9 @@ and **Surfaces**, how the bars, menus, cards, player and buttons look. **Solid**
 **Clear** is glass that bends what is behind towards its edges, without an outline (in the Android and desktop apps, Chrome and Edge; it needs a fast phone, and is not there on a TV; menus and windows show the page behind them too, and **Glass Darkness** makes them calmer). Rain and Ripples are off until you turn them on, and **Rain Angle** sets which way the rain falls. The glass is always dark enough to read; **Glass Darkness** makes it darker. **Island Light** is the light around the small player at the bottom: off, still,
 breathing, or brighter on the beats of the song. **Reaction** sets how strongly the background and this light move with the music.
 
-With your own picture, **Readability** keeps text easy to read. **Sections** gives each part of a page dark or light text, whichever suits
-the picture there, and leaves the picture as bright as it can. **Highlights** always uses light text and makes the bright parts of the picture
-darker. **Dim** darkens the whole picture, **Blur** softens it, and **Adjust** picks the part you see.
+With your own picture, two switches keep text easy to read. **Adaptive Text** (on at first) makes text and icons dark or light, whichever suits
+the part of the picture behind them. **Soften Behind Text** gently softens the picture behind text and buttons and keeps empty areas sharp; turn it
+on for a busy picture. **Dim** darkens the whole picture, **Blur** softens it, and **Adjust** picks the part you see.
 
 ## Keyboard
 

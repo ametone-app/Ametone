@@ -35,51 +35,54 @@ export const givePicture = (p, painter, prefs = {}) => p.evaluate(async ([painte
 /** Waits until the picture's versions are on the page. */
 export const pictureShown = (p) => p.waitForFunction(() => [...document.querySelectorAll(".backdrop canvas")].some((c) => c.width > 1), null, { timeout: 15000 });
 
-/** Every text and icon in view on the page itself with its colour, then a picture without them: the lowest contrast of each
- *  over all points of its box. Returns those under `least`, the lowest of all, and how many were measured. */
-export async function contrast(p, tool, least = 4.5) {
+/** How each bare text and icon reads as it is drawn, its edge counted, but not what fades out at the end of a sideways list: two pictures of the page (with the letters, and with only
+ *  their edges) give the letters' own points, and each is held against what lies within 2 px of it, in patches of 10 px. */
+export async function legible(p, tool, least = 4.5) {
   const items = await p.evaluate(() => {
-    const out = [], cv = document.createElement("canvas"); cv.width = cv.height = 1;
-    const g = cv.getContext("2d", { willReadFrequently: true });
-    const rgb = (css) => { g.clearRect(0, 0, 1, 1); g.fillStyle = css; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data]; };
-    const main = document.getElementById("app-main"), walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
-    const s0 = getComputedStyle;
-    const add = (el, rects, what) => {
+    const out = [], main = document.getElementById("app-main"), adaptive = main.hasAttribute("data-adaptive"), OWN = ":is(.bg-surface, .bg-surface-opaque, .bg-surface-elevated, .bg-bg, .bg-secondary:not(span.overflow-hidden), .bg-primary, .bg-primary-soft, .story-field, .study-picture, input, textarea, span:has(> input), [data-pane], [data-active], [data-toolbar], [data-cover-badge], [class*='bg-bg/'], [data-away], .sr-only)";
+    const add = (el, r, what) => {
+      const g = el.closest(OWN); if (g && g !== main && main.contains(g)) return;
       let o = 1; for (let e = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity);
-      if (o < 0.99 || el.closest("[data-away], :disabled, [aria-disabled=true], [data-disabled], .sr-only") || (el.clientWidth === 1 && s0(el).position === "absolute")) return;
-      const s = getComputedStyle(el); if (s.visibility !== "visible") return;
-      if (el.closest(".study-picture")) return; // its own scene
-      const own = el.closest("[data-ink]"), cut = [];
-      for (let e = el.parentElement; e && e !== main; e = e.parentElement) if (getComputedStyle(e).overflowX !== "visible") { const b = e.getBoundingClientRect(), f = e.className.includes?.("edge-fade") ? 40 : 0; cut.push([b.left, b.top, b.right - f, b.bottom]); }
-      for (const r of rects) {
-        const x = Math.max(0, r.left, ...cut.map((c) => c[0])), y = Math.max(0, r.top, ...cut.map((c) => c[1])), x2 = Math.min(innerWidth, r.right, ...cut.map((c) => c[2])), y2 = Math.min(innerHeight, r.bottom, ...cut.map((c) => c[3]));
-        if (x2 - x < 3 || y2 - y < 5) continue;
-        const top = document.elementFromPoint((x + x2) / 2, (y + y2) / 2); // covered by a bar, or cut by a scrolling row
-        if (!top || !(el.contains(top) || top.contains(el))) continue;
-        out.push({ what, x, y, w: x2 - x, h: y2 - y, c: rgb(s.color), ink: own?.dataset.ink ?? "" });
-      }
+      let x = Math.max(0, r.left), y = Math.max(0, r.top), x2 = Math.min(innerWidth, r.right), y2 = Math.min(innerHeight, r.bottom);
+      for (let e = el.parentElement; e && e !== main; e = e.parentElement) if (getComputedStyle(e).overflowX !== "visible") { const c = e.getBoundingClientRect(); if (e.scrollWidth > e.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(e).overflowX) && (r.right > c.right - 48 && e.scrollLeft + e.clientWidth < e.scrollWidth - 2 || r.left < c.left + 48 && e.scrollLeft > 2)) return; x = Math.max(x, c.left); x2 = Math.min(x2, c.right); y = Math.max(y, c.top); y2 = Math.min(y2, c.bottom); }
+      if (o < 0.99 || !el.checkVisibility() || x2 - x < 3 || y2 - y < 5 || el.closest(":disabled, [aria-disabled=true]")) return;
+      const top = document.elementFromPoint((x + x2) / 2, (y + y2) / 2);
+      if (!top || !(el.contains(top) || top.contains(el))) return;
+      out.push({ what, x, y, w: x2 - x, h: y2 - y, ink: adaptive ? el.closest("[data-ink]")?.dataset.ink : "light", small: !what.startsWith("icon") && parseFloat(getComputedStyle(el).fontSize) < 13 });
     };
-    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-      if (n.nodeType === 3) { if (n.data.trim()) { const r = document.createRange(); r.selectNodeContents(n); add(n.parentElement, r.getClientRects(), n.data.trim().slice(0, 30)); } }
-      else if (n.tagName === "svg") add(n, [n.getBoundingClientRect()], `icon ${n.getAttribute("class")?.match(/lucide-[a-z-]+/)?.[0] ?? ""} of ${(n.closest("button, a, [data-row-main]")?.getAttribute("aria-label") ?? n.parentElement?.textContent ?? "").slice(0, 24)}`);
+    const w = document.createTreeWalker(main, 5), range = document.createRange();
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (n.nodeType === 3) { if (n.data.trim()) { range.selectNodeContents(n); for (const r of range.getClientRects()) { const b = n.parentElement.getBoundingClientRect(); add(n.parentElement, { left: r.left, top: r.top, right: Math.min(r.right, b.right || r.right), bottom: r.bottom }, n.data.trim().slice(0, 30)); } } }
+      else if (n.tagName === "svg") add(n, n.getBoundingClientRect(), `icon ${n.getAttribute("class")?.match(/lucide-[a-z-]+/)?.[0] ?? ""}`);
     }
     return out;
   });
-  const hide = await p.addStyleTag({ content: "*{transition:none!important} #app-main *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important} #app-main svg{visibility:hidden!important}" });
-  await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  await sleep(p.viewportSize().width > 1500 ? 500 : 120); // a large window is drawn slowly without a graphics chip
-  const shot = (await p.screenshot()).toString("base64");
-  await hide.evaluate((e) => e.remove());
-  const found = await tool.evaluate(async ({ shot, items, wide }) => {
-    const i = new Image(); i.src = "data:image/png;base64," + shot; await i.decode();
-    const c = document.createElement("canvas"); c.width = i.width; c.height = i.height;
-    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(i, 0, 0);
-    const k = i.width / wide, lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), Y = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  const shot = async () => { await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await sleep(120); return (await p.screenshot()).toString("base64"); };
+  const still = await p.addStyleTag({ content: "*{transition:none!important;animation-play-state:paused!important}" }), a = await shot();
+  const hide = await p.addStyleTag({ content: "#app-main *{color:transparent!important;-webkit-text-fill-color:transparent!important} #app-main svg{visibility:hidden!important}" }), b = await shot();
+  await hide.evaluate((e) => e.remove()); await still.evaluate((e) => e.remove());
+  const found = await tool.evaluate(async ({ a, b, items, wide }) => {
+    const load = async (s) => { const i = new Image(); i.src = "data:image/png;base64," + s; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(i, 0, 0); return [g, i.width / wide]; };
+    const [A, k] = await load(a), [B] = await load(b), lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
     return items.map((t) => {
-      const w = Math.max(1, Math.floor(t.w * k)), h = Math.max(1, Math.floor(t.h * k)), d = g.getImageData(Math.ceil(t.x * k), Math.ceil(t.y * k), w, h).data, ink = Y(t.c[0], t.c[1], t.c[2]);
-      let low = 99; for (let j = 0; j < d.length; j += 4) { const y = Y(d[j], d[j + 1], d[j + 2]), r = (Math.max(y, ink) + 0.05) / (Math.min(y, ink) + 0.05); if (r < low) low = r; }
-      return { ...t, low };
-    });
-  }, { shot, items, wide: p.viewportSize().width });
-  return { n: found.length, low: Math.min(99, ...found.map((f) => f.low)), bad: found.filter((f) => f.low < least).map((f) => `${f.low.toFixed(2)} "${f.what}" ${f.ink} at ${Math.round(f.x)},${Math.round(f.y)}`) };
+      const m = 3, x = Math.max(0, Math.round(t.x * k) - m), y = Math.max(0, Math.round(t.y * k) - m), w = Math.round(t.w * k) + 2 * m, h = Math.round(t.h * k) + 2 * m;
+      const p = A.getImageData(x, y, w, h).data, q = B.getImageData(x, y, w, h).data, Y = new Float32Array(w * h), Z = new Float32Array(w * h);
+      for (let i = 0; i < Y.length; i++) { const j = i * 4; Y[i] = 0.2126 * lin(p[j]) + 0.7152 * lin(p[j + 1]) + 0.0722 * lin(p[j + 2]); Z[i] = 0.2126 * lin(q[j]) + 0.7152 * lin(q[j + 1]) + 0.0722 * lin(q[j + 2]); }
+      const light = t.ink !== "dark", tone = [...Y].sort((s, u) => (light ? u - s : s - u))[Math.max(1, (Y.length * 0.012) | 0)];
+      const on = Y.map((v, i) => (Math.abs(v - Z[i]) > 0.004 && Math.abs(Math.sqrt(v) - Math.sqrt(tone)) < 0.13 ? 1 : 0)), n = Math.round(10 * k), R = Math.max(1, Math.round(1.5 * k));
+      const lows = [], icon = t.what.startsWith("icon"); // an icon's edge goes with it, so it is taken from the first picture
+      for (let cy = 0; cy < h; cy += n) for (let cx = 0; cx < w; cx += n) {
+        let ink = 0, inks = 0, ring = 0, rings = 0;
+        for (let yy = cy; yy < Math.min(h, cy + n); yy++) for (let xx = cx; xx < Math.min(w, cx + n); xx++) {
+          const i = yy * w + xx; if (on[i]) { ink += Y[i]; inks++; continue; }
+          let near = 0; for (let dy = -R; dy <= R && !near; dy++) for (let dx = -R; dx <= R; dx++) if (on[(yy + dy) * w + xx + dx] && xx + dx >= 0 && xx + dx < w) { near = 1; break; }
+          if (near) { ring += icon ? Y[i] : Z[i]; rings++; }
+        }
+        if (inks < 4 * k || rings < 4 * k) continue;
+        const u = ink / inks, v = ring / rings; lows.push((Math.max(u, v) + 0.05) / (Math.min(u, v) + 0.05));
+      }
+      return { ...t, low: lows.length ? Math.min(...lows) : 99 };
+    }).filter((t) => t.low < 99);
+  }, { a, b, items, wide: p.viewportSize().width });
+  return { n: found.length, low: Math.min(99, ...found.map((f) => f.low)), under: found.filter((f) => f.low < least), list: found };
 }

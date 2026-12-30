@@ -21,8 +21,6 @@ export const AMOUNT: Record<MusicLook, { name: string; min: number; max: number;
   bars: { name: "Bars", min: 16, max: 96, step: 2, v: 48 },
 };
 export type ImageFit = "fill" | "fit";
-/** Sections: each part of the page gets dark or light lettering, and the picture a version for it. Highlights: always light. */
-export type Reading = "sections" | "highlights";
 
 /** Your own image (the image itself is kept per account on the server). */
 export interface ImagePrefs {
@@ -35,9 +33,12 @@ export interface ImagePrefs {
   zoom: number;
   /** Pixels at 1920 wide; 0 = sharp. The server makes each strength once. */
   blur: number;
-  /** Darkening over the whole image, 0-0.9. `dim` and `readability` in older settings stay saved and do nothing. */
+  /** Darkening over the whole image, 0-0.9. `dim`, `readability` and `reading` in older settings stay saved and do nothing. */
   shade: number;
-  reading: Reading;
+  /** Text and icons light or dark by what is behind them. */
+  adaptive: boolean;
+  /** A soft copy of the picture behind content. */
+  soften: boolean;
 }
 
 export interface BackdropPrefs {
@@ -67,7 +68,7 @@ export interface BackdropPrefs {
 
 const KEY = "ametone.backdrop";
 const IMAGE_DEFAULTS: ImagePrefs = {
-  fit: "fill", focusX: 50, focusY: 50, zoom: 1, blur: 0, shade: 0, reading: "sections",
+  fit: "fill", focusX: 50, focusY: 50, zoom: 1, blur: 0, shade: 0, adaptive: true, soften: false,
 };
 export const RAIN_ANGLE = -8;
 const each = <T,>(f: (k: MusicLook) => T) => Object.fromEntries(MUSIC_LOOKS.map((k) => [k, f(k)])) as Record<MusicLook, T>;
@@ -111,7 +112,7 @@ function read(): BackdropPrefs {
       image: (() => {
         const im = { ...IMAGE_DEFAULTS, ...(typeof v.image === "object" && v.image ? (v.image as Partial<ImagePrefs>) : {}) };
         // Centre is gone.
-        return { ...im, fit: im.fit === "fit" ? "fit" : "fill", shade: num(im.shade, 0, 0.9, 0), reading: im.reading === "highlights" ? "highlights" : "sections" } as const;
+        return { ...im, fit: im.fit === "fit" ? "fit" : "fill", shade: num(im.shade, 0, 0.9, 0), adaptive: im.adaptive !== false, soften: im.soften === true } as const;
       })(),
       // Older settings: `colours` "cover" wins unless the accent was Custom; an "image" accent reads as Rain Blue.
       accent: v.colours === "cover" && v.accent !== "custom" ? "cover"

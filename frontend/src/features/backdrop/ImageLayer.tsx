@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { LOW_MEMORY } from "@/app/lowMemory";
 import { imageBlob, useImageInfo, useImageUrl } from "./deviceImage";
 import { toRgb } from "./colours";
-import { inkOver, inkUnder, setPicture, useInk } from "./ink";
+import { inkUnder, setPicture, useInk } from "./ink";
+import { softHost } from "./soft";
 import { makePicture, type PictureDone, type PictureJob } from "./inkPicture";
 import { placeImage } from "./placement";
 import { onTallest, tallest } from "./tallest";
@@ -15,12 +16,12 @@ function useViewport() {
   return size;
 }
 
-/** The most pixels a version has; the picture is a photo, so a larger screen draws it larger. */
+/** The most pixels it has; the picture is a photo, so a larger screen draws it larger. */
 const MOST = LOW_MEMORY ? 1.2e6 : 6e6;
-const drop = (d: PictureDone) => [d.plain, d.light, d.dark].forEach((b) => b?.close());
+const drop = (d: PictureDone) => [d.plain, d.soft].forEach((b) => b?.close());
 
-/** Your own image behind the page, in the versions its parts need (ink.ts): placed, blurred and dimmed, then made readable.
- *  They are made once for a picture, a setting or a size, and shown together. */
+/** Your own image behind the page: placed, blurred and dimmed, with a soft copy when that is on (soft.ts). Made once for a
+ *  picture, a setting or a size. */
 export function ImageLayer() {
   const p = useBackdrop((s) => s.image);
   const data = useImageInfo();
@@ -30,24 +31,24 @@ export function ImageLayer() {
   const place = p.fit === "fill" && data.width && data.height ? placeImage(W, H, data.width, data.height, p.zoom, p.focusX, p.focusY) : null;
   const at = place && `${place.x},${place.y},${place.w},${place.h}`;
 
-  useEffect(() => () => { worker.current?.terminate(); worker.current = null; setPicture(null, false); }, []);
-  useEffect(() => { if (!data.has) setPicture(null, false); }, [data.has]);
+  useEffect(() => () => { worker.current?.terminate(); worker.current = null; setPicture(null); }, []);
+  useEffect(() => { if (!data.has) setPicture(null); }, [data.has]);
   const wanted = useRef(0);
   useEffect(() => {
     if (!data.has || adjusting) return;
-    const id = ++wanted.current, sections = p.reading === "sections";
-    const show = (d: PictureDone) => { if (d.id === wanted.current) setPicture(d, sections); else drop(d); };
+    const id = ++wanted.current, adaptive = p.adaptive;
+    const show = (d: PictureDone) => { if (d.id === wanted.current) setPicture(d, adaptive); else drop(d); };
     void imageBlob(p.blur).then(async (blob) => {
       if (!blob || id !== wanted.current) return;
       const bg = `rgb(${toRgb(getComputedStyle(document.documentElement).getPropertyValue("--color-bg").trim() || "#111").join(" ")})`;
-      const job: PictureJob = { id, blob, W, H, k: Math.min(devicePixelRatio, Math.sqrt(MOST / (W * H))), fit: p.fit, at: place, dim: p.shade, bg, dark: sections };
+      const job: PictureJob = { id, blob, W, H, k: Math.min(devicePixelRatio, Math.sqrt(MOST / (W * H))), fit: p.fit, at: place, dim: p.shade, bg, soft: p.soften };
       if (typeof OffscreenCanvas === "undefined" || typeof Worker === "undefined") return show(await makePicture(job));
       worker.current ??= new Worker(new URL("./inkWorker.ts", import.meta.url), { type: "module" });
       worker.current.onmessage = (e: MessageEvent<PictureDone | { id: number; failed: true }>) => { if (!("failed" in e.data)) show(e.data); };
       worker.current.postMessage(job);
     }).catch(() => undefined); // a picture that cannot be read: the plain ground stays
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `at` stands for the place
-  }, [data.has, data.v, W, H, at, adjusting, p.blur, p.fit, p.shade, p.reading]);
+  }, [data.has, data.v, W, H, at, adjusting, p.blur, p.fit, p.shade, p.adaptive, p.soften]);
   // Leaving counts as a newer wish: an answer still on its way is thrown away.
   useEffect(() => () => { wanted.current++; }, []);
 
@@ -76,5 +77,5 @@ function LivePicture({ W, H }: { W: number; H: number }) {
   );
 }
 
-/** In the page: the window through which its upper part's version is seen, above the picture and under the rain. */
-export const InkOver = () => <div aria-hidden className="ink-over" style={{ display: "none" }}><div ref={inkOver} /></div>;
+/** In the page: the windows through which the soft copy is seen, above the picture and under the rain. */
+export const SoftCopy = () => <div aria-hidden className="soft-copy" ref={softHost} />;

@@ -117,10 +117,10 @@ async function size([label, width, height, k]) {
     const nav = document.querySelector('nav[aria-label="Library sources"]')?.parentElement;
     if (!nav) return null;
     const mid = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; };
-    const words = [...nav.querySelectorAll("[data-readable] h2")].map((h) => { const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().left; });
+    const words = [...nav.querySelectorAll("[data-group-heading] h2")].map((h) => { const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().left; });
     const pics = [...nav.querySelectorAll("[data-row-main] > :first-child")].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.getBoundingClientRect().left);
     const dots = [...nav.querySelectorAll("button[aria-haspopup=menu] svg, button[aria-haspopup=dialog] svg")].filter((e) => e.getBoundingClientRect().width > 0).map(mid);
-    const plus = [...nav.querySelectorAll("[data-readable] button svg")].map(mid);
+    const plus = [...nav.querySelectorAll("[data-group-heading] button svg")].map(mid);
     return { words, pics, dots, plus };
   });
   const near = (xs, ys) => xs.length > 0 && ys.length > 0 && xs.every((x) => ys.every((y) => Math.abs(x - y) <= 0.5));

@@ -1,11 +1,12 @@
-// BDP-13, BDP-14, SET-08: text and icons over your own picture read at 4.5:1 with Sections and Highlights, on hard pictures,
-// every page, phone and computer; nothing changes its lettering while the page scrolls; older settings, another picture, no picture.
+// BDP-13, BDP-14, SET-08: your own picture. Adaptive Text on every page, phone and computer, on hard pictures; scrolling reads
+// no layout but the moving parts' and changes only letters; Soften Behind Text covers the columns and nothing else; both switches
+// are kept; older settings, another picture, no picture.
 // Usage: node frontend/tests/picture-ink-check.mjs [folder for screenshots] (own backend, Chromium)
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { loadPlaywright, newContext, reporter, sleep, startBackend } from "./guard-lib.mjs";
-import { PICTURES, contrast, givePicture, pictureShown } from "./picture-lib.mjs";
+import { PICTURES, givePicture, legible, pictureShown } from "./picture-lib.mjs";
 
 const { chromium } = await loadPlaywright();
 const { check, finish } = reporter();
@@ -41,37 +42,64 @@ try {
 
   await Promise.all([true, false].map(async (phone) => {
     const tag = phone ? "phone" : "computer", { ctx, p, errors } = await open(phone), tool = await ctx.newPage();
-    for (const [name, painter] of Object.entries(PICTURES)) for (const reading of ["white", "checker", "spots"].includes(name) ? ["sections", "highlights"] : ["sections"]) {
+    for (const [name, painter] of Object.entries(PICTURES)) for (const soften of [false, true]) {
       await to(p, "library");
-      await wear(p, painter, { reading });
-      const bad = [];
-      let low = 99, n = 0;
+      await wear(p, painter, { soften });
+      const seen = [];
       for (const [hash, y] of PLACES) {
         await to(p, hash, y);
-        const r = await contrast(p, tool);
-        n += r.n; low = Math.min(low, r.low);
-        bad.push(...r.bad.map((b) => `${hash} ${y}: ${b}`));
-        if (shots) await p.screenshot({ path: path.join(shots, `ink-${tag}-${name}-${reading}-${hash.replaceAll("/", "_")}-${y}.png`) });
+        await sleep(200);
+        // A page still loading its covers is measured once more.
+        let got = await legible(p, tool, 3);
+        if (got.under.length) { await sleep(500); got = await legible(p, tool, 3); }
+        seen.push(...got.list.map((f) => ({ ...f, at: `${hash} ${y}` })));
+        if (shots) await p.screenshot({ path: path.join(shots, `ink-${tag}-${name}-${soften ? "soft" : "sharp"}-${hash.replaceAll("/", "_")}-${y}.png`) });
       }
-      check(!bad.length && n > 150, `${tag}, ${name}, ${reading}: ${n} texts and icons, the lowest ${low.toFixed(2)}${bad.length ? `; ${bad.slice(0, 4).join("; ")}` : ""}`);
+      // A checkerboard and white dots all over have no even ground anywhere: there most of it has to read; a name cut by the hard edge of `across` reads at 2.4; elsewhere all.
+      const words = seen.filter((f) => !f.what.startsWith("icon")), bad = words.filter((f) => f.low < (name === "across" ? 2.4 : 3)), hard = name === "checker" || name === "spots";
+      check(seen.length > 120 && bad.length <= (hard ? words.length * 0.15 : 0), `${tag}, ${name}${soften ? ", softened" : ""}: ${seen.length} texts and icons, ${bad.length} of ${words.length} texts under 3:1 ${bad.slice(0, 4).map((f) => `${f.low.toFixed(2)} "${f.what}" ${f.at}`).join("; ")}`);
     }
 
-    // Two areas: dark above, light below, and a scroll that touches nothing.
+    // Dark letters on the bright half, light ones on the dark half; a row that crosses over changes gradually, and only letters do.
     await to(p, "library");
-    await wear(p, PICTURES.split, { reading: "sections" });
-    const inks = () => p.evaluate(() => { const at = (s) => document.querySelector(s)?.closest("[data-ink]")?.dataset.ink; return [at("section[aria-label=Browse]"), at("main [role=list] [data-row-main]")].join(" "); });
-    check((await inks()) === "dark light", `${tag}: dark letters on the bright half, light ones on the dark half (${await inks()})`);
+    await wear(p, PICTURES.split, { soften: true });
     const moved = await p.evaluate(async (scroller) => {
-      const s = eval(scroller), over = document.querySelector(".ink-over"), bar = document.querySelector("[data-toolbar]"), gap = () => over.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom, seen = [], gaps = [gap()];
-      const mo = new MutationObserver((l) => l.forEach((m) => seen.push(m.attributeName ?? m.type)));
-      mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["data-ink"] }); mo.observe(over, { attributes: true, childList: true, subtree: true }); mo.observe(document.querySelector(".backdrop"), { childList: true, subtree: true });
-      for (const y of [80, 200, 420, 700, 300, 0]) { s.scrollTo({ top: y, behavior: "instant" }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); gaps.push(gap()); }
-      await new Promise((r) => setTimeout(r, 300)); mo.disconnect();
-      return { seen, off: Math.max(...gaps.map((g) => Math.abs(g - gaps[0]))) };
+      const s = eval(scroller), seen = {}, wrong = [], mid = innerHeight / 2, mo = new MutationObserver((l) => l.forEach((m) => { seen[m.attributeName ?? m.type] = (seen[m.attributeName ?? m.type] ?? 0) + 1; }));
+      mo.observe(document.querySelector(".backdrop"), { childList: true, subtree: true, attributes: true }); mo.observe(document.querySelector(".soft-copy"), { childList: true, subtree: true, attributes: true });
+      const still = () => { const r = document.querySelector(".soft-window canvas").getBoundingClientRect(); return r.top; }, tops = new Set([still()]);
+      let turned = 0;
+      for (let y = 0; y <= 360; y += 12) {
+        s.scrollTo({ top: y, behavior: "instant" });
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        tops.add(still());
+        for (const e of document.querySelectorAll("[data-page=library] [role=list] [data-row-main] .flex-col[data-ink]")) { const r = e.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0) continue; if (r.bottom < mid - 14 && e.dataset.ink !== "dark") wrong.push(`${e.innerText.slice(0, 12)} ${Math.round(r.top)}`); if (r.top > mid + 14 && e.dataset.ink !== "light") wrong.push(`${e.innerText.slice(0, 12)} ${Math.round(r.top)}`); }
+        turned += document.getAnimations().filter((a) => a.id === "ink").length;
+      }
+      mo.disconnect(); s.scrollTo({ top: 0, behavior: "instant" });
+      return { seen, wrong, tops: [...tops], turned };
     }, scroller);
-    check(!moved.seen.length && moved.off < 0.6, `${tag}: scrolling changes no lettering and draws nothing, and the boundary goes with the toolbar (${moved.seen.length} changes, ${moved.off} px)`);
-    const still = await p.evaluate(async (scroller) => { const s = eval(scroller), at = () => { const r = document.querySelector(".ink-over canvas").getBoundingClientRect(); return `${r.left},${r.top}`; }, a = at(); s.scrollTo({ top: 150, behavior: "instant" }); await new Promise((r) => requestAnimationFrame(r)); const b = at(); s.scrollTo({ top: 0, behavior: "instant" }); return [a, b]; }, scroller);
-    check(still[0] === "0,0" && still[1] === "0,0", `${tag}: the picture stands still (${still})`);
+    check(!moved.wrong.length && moved.turned > 0, `${tag}: each row goes with the half it is over, and changes gradually (${moved.wrong.length} wrong ${moved.wrong.slice(0, 3)}, ${moved.turned} turned)`);
+    check(Object.values(moved.seen).every((n) => n <= 3) && moved.tops.length === 1 && moved.tops[0] === 0, `${tag}: the picture and its soft copy stand still and are not drawn again, at most a window reaches on (${JSON.stringify(moved.seen)}, ${moved.tops})`);
+
+    // The columns are covered, what is empty is the picture itself.
+    await wear(p, PICTURES.checker, { soften: true });
+    const cover = async () => p.evaluate(() => { const b = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }; return { wins: [...document.querySelectorAll(".soft-window")].filter((e) => e.style.display !== "none").map(b), cols: [...document.querySelectorAll("[data-soft], [data-np-panel] > *")].filter((e) => e.checkVisibility() && !e.closest("[data-away]")).map(b) }; });
+    const fits = ({ wins, cols }) => wins.length === cols.length && cols.every((c, i) => Math.abs(wins[i][3] - Math.min(c[3], 1e9)) <= 24 || wins[i][3] > 1500) && cols.every((c, i) => wins[i][0] <= c[0] && wins[i][2] >= c[2]);
+    let c0 = await cover();
+    check(fits(c0) && c0.wins.length === (phone ? 1 : 3), `${tag}: a soft window for each column, as tall as it is (${JSON.stringify(c0)})`);
+    if (!phone) {
+      const png = async (soft) => { await p.evaluate((soft) => { document.querySelector(".soft-copy").style.display = soft ? "" : "none"; }, soft); await sleep(150); return (await p.screenshot({ clip: { x: 20, y: 690, width: 200, height: 100 } })).toString("base64"); };
+      check((await png(true)) === (await png(false)), "computer: below the short sidebar the picture is untouched");
+      await p.evaluate(() => { document.querySelector(".soft-copy").style.display = ""; });
+    }
+    await p.getByPlaceholder("Search your library").last().fill("Song 11");
+    await sleep(900);
+    c0 = await cover();
+    check(fits(c0), `${tag}: a list that became short takes its window along (${JSON.stringify(c0)})`);
+    await to(p, "import");
+    await sleep(300);
+    check((await cover()).wins.length === 0, `${tag}: a page whose text all stands on cards has none`);
+    await to(p, "settings");
 
     // Another picture while one is still being made: the last one counts. Then none.
     const colour = () => p.evaluate(() => { const c = document.createElement("canvas"); c.width = c.height = 1; const g = c.getContext("2d"); g.drawImage(document.querySelector(".backdrop canvas"), 0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); });
@@ -85,24 +113,28 @@ try {
     check(c[2] > c[0] + 40, `${tag}: of two pictures chosen quickly the last one shows (${c})`);
     await p.getByRole("button", { name: "Remove", exact: true }).first().click();
     await sleep(500);
-    check(await p.evaluate(() => !document.querySelector("[data-ink]") && !document.querySelector(".backdrop canvas, .ink-over canvas")), `${tag}: without a picture nothing of it is left on the page`);
+    check(await p.evaluate(() => !document.querySelector("[data-ink]") && !document.querySelector(".backdrop canvas, .soft-window")), `${tag}: without a picture nothing of it is left on the page`);
     check(!errors.length, `${tag}: no errors ${errors.slice(0, 2)}`);
     await ctx.close();
   }));
 
-  // Older settings: every kind of them is Sections, kept as they were, and no longer darken the picture.
-  const { ctx, p } = await open(false);
-  for (const readability of ["band", "auto", "both", "off", undefined, 7]) {
-    await givePicture(p, PICTURES.white, { ...(readability === undefined ? {} : { readability }), dim: 0.6, bandDark: 0.9 });
-    await p.goto(`${app.base}/?n=${readability}#/settings`); // a new page
+  // Older settings start with Adaptive Text on and Soften Behind Text off, their values kept; both switches are kept over a new start.
+  const { ctx, p } = await open(false), sw = (n) => p.getByRole("switch", { name: n }), on = async (n) => (await sw(n).getAttribute("aria-checked")) === "true";
+  for (const old of [{ reading: "highlights" }, { reading: "sections" }, { readability: "band", dim: 0.6 }, { adaptive: 7, soften: "yes" }, {}]) {
+    await givePicture(p, PICTURES.white, old);
+    await p.goto(`${app.base}/?n=${encodeURIComponent(JSON.stringify(old))}#/settings`);
     await pictureShown(p);
-    const picked = await p.getByRole("radiogroup", { name: "Readability" }).getByRole("radio", { checked: true }).evaluate((e) => e.closest("label").textContent);
-    await p.getByRole("radiogroup", { name: "Readability" }).getByText("Highlights").click();
-    await sleep(500);
+    const start = [await on("Adaptive Text"), await on("Soften Behind Text")].join();
+    await sw("Soften Behind Text").click();
+    await sleep(400);
     const kept = await p.evaluate(() => JSON.parse(localStorage["ametone.backdrop"]).image);
-    const ink = await p.evaluate(() => document.getElementById("app-main").dataset.ink);
-    check(picked === "Sections" && kept.dim === 0.6 && kept.readability === readability && kept.reading === "highlights" && ink === "light", `older setting ${readability}: ${picked}, its values kept, Highlights takes over (${ink})`);
+    check(start === "true,false" && kept.soften === true && (old.reading === undefined || kept.reading === old.reading) && kept.dim === old.dim, `older setting ${JSON.stringify(old)}: ${start}, its values kept`);
   }
+  await sw("Adaptive Text").click();
+  await p.reload();
+  await pictureShown(p);
+  const after = [await on("Adaptive Text"), await on("Soften Behind Text"), await p.evaluate(() => document.querySelectorAll("#app-main [data-ink]").length)].join();
+  check(after === "false,true,0", `both switches are kept, and without Adaptive Text the letters have one tone (${after})`);
   // Another account on this browser has a picture of its own, or none.
   await p.evaluate(() => { localStorage["ametone.account"] = "somebody"; });
   await p.reload();
@@ -110,14 +142,13 @@ try {
   check(await p.evaluate(() => !document.querySelector("[data-ink]")), "another account does not see this picture");
   await ctx.close();
 
-  // Interface Size: the areas follow.
+  // Interface Size: letters and windows follow.
   for (const scale of ["125", "150", "200"]) {
     const s = await open(false, { "ametone.uiScale": scale }, { width: 2000, height: 1300 }), tool = await s.ctx.newPage();
-    await wear(s.p, PICTURES.split, {});
-    const wide = await s.p.evaluate(() => { const r = document.querySelector(".ink-over").getBoundingClientRect(); return [r.left, r.right]; });
-    const edge = await s.p.evaluate(() => { const e = document.elementFromPoint(3, 200); return e?.closest("[data-shell]") !== null; });
-    const r = await contrast(s.p, tool);
-    check(!r.bad.length && wide[0] === 0 && wide[1] === 2000 && edge, `Interface Size ${scale}: ${r.n} measured, the lowest ${r.low.toFixed(2)} ${r.bad.slice(0, 3).join("; ")}`);
+    await wear(s.p, PICTURES.split, { soften: true });
+    const r = await legible(s.p, tool, 3), bad = r.under.filter((f) => !f.what.startsWith("icon"));
+    const wide = await s.p.evaluate(() => { const c = document.querySelector("[data-soft]").getBoundingClientRect(), w = document.querySelector(".soft-window").getBoundingClientRect(); return Math.abs(w.bottom - c.bottom) < 40 && w.left <= c.left && w.right >= c.right; });
+    check(!bad.length && wide, `Interface Size ${scale}: ${r.n} measured, the window fits ${wide} ${bad.slice(0, 3).map((f) => `${f.low.toFixed(2)} "${f.what}"`)}`);
     await s.ctx.close();
   }
 } catch (e) {

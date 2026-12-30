@@ -1,6 +1,6 @@
-// Makes the versions of your own picture that the screen shows (BDP-13, BDP-14): placed, blurred, dimmed, as it is and treated
-// for light and for dark lettering. In a worker; on the page where a browser has none.
-import { gridOf, treat, type Grid } from "./inkMath";
+// Makes your own picture as the screen shows it (BDP-13, BDP-14): placed, blurred, dimmed, and a soft copy for behind content.
+// In a worker; on the page where a browser has none.
+import { calmLights, gridOf, type Grid } from "./inkMath";
 
 export interface PictureJob {
   id: number;
@@ -15,9 +15,9 @@ export interface PictureJob {
   dim: number;
   /** The page's ground, which Dim mixes in. */
   bg: string;
-  dark: boolean;
+  soft: boolean;
 }
-export interface PictureDone { id: number; plain: ImageBitmap; light: ImageBitmap; dark: ImageBitmap | null; grid: Grid }
+export interface PictureDone { id: number; plain: ImageBitmap; soft: ImageBitmap | null; grid: Grid }
 
 const canvas = (w: number, h: number): OffscreenCanvas | HTMLCanvasElement =>
   typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h });
@@ -49,7 +49,26 @@ export async function makePicture(j: PictureJob): Promise<PictureDone> {
     x.fillRect(0, 0, w, h);
     x.globalAlpha = 1;
   }
-  const px = x.getImageData(0, 0, w, h), grid = gridOf(px.data, w, h), out = new ImageData(w, h);
-  const version = (ink: "light" | "dark") => { treat(px.data, out.data, ink); return createImageBitmap(out); };
-  return { id: j.id, plain: await createImageBitmap(px), light: await version("light"), dark: j.dark ? await version("dark") : null, grid };
+  const soft = j.soft ? softened(c, j, w, h) : null, seen = soft ? ctx(soft) : x;
+  const px = seen.getImageData(0, 0, seen.canvas.width, seen.canvas.height);
+  if (soft) { calmLights(px.data); seen.putImageData(px, 0, 0); }
+  return { id: j.id, plain: await createImageBitmap(c), soft: soft && (await createImageBitmap(soft)), grid: gridOf(px.data, px.width, px.height) };
+}
+
+/** Three CSS pixels soft, at one pixel for each; where a canvas has no blur, drawn small and large again. */
+const SOFT = 3;
+function softened(from: OffscreenCanvas | HTMLCanvasElement, j: PictureJob, w: number, h: number) {
+  const k = Math.min(1, w / j.W), sw = Math.max(1, Math.round(j.W * k)), sh = Math.max(1, Math.round(j.H * k)), c = canvas(sw, sh), x = ctx(c), over = SOFT * 3 * k;
+  x.imageSmoothingQuality = "high";
+  if (typeof x.filter === "string") {
+    x.filter = `blur(${SOFT * k}px)`;
+    x.drawImage(from, 0, 0, w, h, -over, -over, sw + 2 * over, sh + 2 * over);
+    x.filter = "none";
+    return c;
+  }
+  const small = canvas(Math.max(1, Math.round(sw / SOFT)), Math.max(1, Math.round(sh / SOFT))), s = ctx(small);
+  s.imageSmoothingQuality = "high";
+  s.drawImage(from, 0, 0, small.width, small.height);
+  x.drawImage(small, 0, 0, sw, sh);
+  return c;
 }

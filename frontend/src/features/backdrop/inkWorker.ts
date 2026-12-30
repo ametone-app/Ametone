@@ -1,4 +1,4 @@
-// Your picture's versions, off the page (inkPicture.ts). Only the newest job counts.
+// Your picture and its soft copy, made off the page (inkPicture.ts). Only the newest job counts.
 import { makePicture, type PictureJob } from "./inkPicture";
 
 let newest = 0;
@@ -9,7 +9,7 @@ self.onmessage = (e: MessageEvent<PictureJob>) => {
   setTimeout(() => {
     if (job.id !== newest) return;
     makePicture(job).then(
-      (d) => (self as unknown as Worker).postMessage(d, [d.plain, d.light, ...(d.dark ? [d.dark] : [])]),
+      (d) => (self as unknown as Worker).postMessage(d, [d.plain, ...(d.soft ? [d.soft] : [])]),
       () => (self as unknown as Worker).postMessage({ id: job.id, failed: true }),
     );
   });

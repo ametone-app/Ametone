@@ -86,24 +86,24 @@ await drag(190, 600, 40);
 check((await look()).by === 1, "a sheet over the page does not stretch the page");
 await touch("touchEnd");
 await ctx.close();
-// Over your own picture the boundary between its two parts goes with the toolbar, and the picture stands still.
+// Over your own picture the page gives way, while the picture and its soft copy stand still.
 {
   const s = await open("no-preference");
   await s.p.goto(`${srv.base}/#/library`);
   await sleep(700);
   await givePicture(s.p, PICTURES.split);
-  await s.p.addInitScript(() => { localStorage.setItem("ametone.backdrop", '{"look":"image"}'); });
+  await s.p.addInitScript(() => { localStorage.setItem("ametone.backdrop", '{"look":"image","image":{"soften":true}}'); });
   await s.p.reload();
   await pictureShown(s.p);
   await sleep(900);
-  const at = () => s.p.evaluate(() => { const o = document.querySelector(".ink-over"), c = o.querySelector("canvas")?.getBoundingClientRect(); return { gap: o.getBoundingClientRect().bottom - document.querySelector("[data-toolbar]").getBoundingClientRect().bottom, top: c?.top, left: c?.left, bar: document.querySelector("[data-toolbar]").getBoundingClientRect().bottom }; });
+  const at = () => s.p.evaluate(() => { const o = document.querySelector(".soft-window"), c = o.querySelector("canvas").getBoundingClientRect(), w = o.getBoundingClientRect(); return { window: w.top, top: c.top, bar: document.querySelector("[data-toolbar]").getBoundingClientRect().bottom }; });
   const rest = await at();
   await s.drag(8, 400, 260);
   const held = await at();
-  check(held.bar > rest.bar + 5 && Math.abs(held.gap - rest.gap) < 2 && held.top === 0 && held.left === 0, `over your own picture: the boundary goes with the toolbar, the picture stands still (${JSON.stringify([rest, held])})`);
+  check(held.bar > rest.bar + 5 && held.window === rest.window && held.top === 0, `over your own picture: the page gives way, the soft copy stands still (${JSON.stringify([rest, held])})`);
   await s.touch("touchEnd");
   await sleep(700);
-  check(Math.abs((await at()).gap - rest.gap) < 0.6, "and is back in its place after it");
+  check(Math.abs((await at()).bar - rest.bar) < 0.6, "and is back in its place after it");
   await s.ctx.close();
 }
 const r = await open("reduce");

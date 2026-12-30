@@ -73,7 +73,7 @@ async function run(phone) {
     const at = await look(p), solid = style === "solid", tag = `${name}, ${label}`;
     check(at.glass === (solid ? null : style) && (solid || style === "frosted" || (phone && style === "tint") ? at.bent === 0 : at.bent >= 3), `${tag}: drawn as ${at.glass ?? "solid"}, ${at.bent} panes bent`);
     if (solid) {
-      const s = await p.evaluate(() => { document.getElementById("app-main").dataset.ink = "light"; const t = [...document.querySelectorAll("main [role=list] .truncate")].filter((e) => /Song|Tester/.test(e.textContent)), c = t.map((e) => getComputedStyle(e)); return { shadow: c.length > 10 && c.every((x) => x.textShadow !== "none"), room: c.every((x) => x.overflow === "clip" && parseFloat(x.overflowClipMargin) >= 8), cards: [...document.querySelectorAll("main .bg-secondary")].every((e) => getComputedStyle(e).textShadow === "none") }; });
+      const s = await p.evaluate(() => { document.querySelectorAll("#app-main, #app-main [data-ink]").forEach((e) => { e.dataset.ink = "light"; }); const t = [...document.querySelectorAll("main [role=list] .truncate")].filter((e) => /Song|Tester/.test(e.textContent)), c = t.map((e) => getComputedStyle(e)); return { shadow: c.length > 10 && c.every((x) => x.textShadow !== "none"), room: c.every((x) => x.overflow === "clip" && parseFloat(x.overflowClipMargin) >= 8), cards: [...document.querySelectorAll("main .bg-secondary:not(span.overflow-hidden)")].every((e) => getComputedStyle(e).textShadow === "none") }; });
       check(s.shadow && s.room && s.cards, `${tag}: bare text has its shadow whole, text on a ground has none`);
       await p.evaluate(() => (document.getElementById("app-main").dataset.ink = "dark"));
       continue;
@@ -127,7 +127,7 @@ async function run(phone) {
     await sleep(300);
     const card = await row.evaluate((e) => { const c = e.closest(".bg-surface"), b = getComputedStyle(c, "::before"); return { tint: b.backgroundColor, blur: b.backdropFilter, own: getComputedStyle(c).backdropFilter, wide: document.scrollingElement.scrollWidth - innerWidth }; });
     check(card.tint === tint && /blur\([1-9]/.test(card.blur) && card.own === "none" && card.wide <= 0, `${tag}: a card has the list header's tint and blur ${JSON.stringify(card)}`);
-    const on = [["a description", p.getByText("How bars, menus and buttons look.")], ["a choice", row.getByText("Solid")], ["the chosen one", row.getByText(label)]], read = [];
+    const on = [["a description", p.getByText("How bars, menus and buttons look")], ["a choice", row.getByText("Solid")], ["the chosen one", row.getByText(label)]], read = [];
     for (const [w, l] of on) read.push([w, await contrast(p, l.first())]);
     const sound = p.getByRole("switch", { name: "Background Sound" });
     if ((await sound.getAttribute("data-state")) !== "checked") await sound.evaluate((e) => e.click());

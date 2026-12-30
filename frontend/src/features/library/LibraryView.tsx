@@ -192,7 +192,7 @@ function LibraryScreens() {
         onPick={(path) => setPicked(`#/${path}`)}
       />
       <SpareListsButton />
-      <div className="min-w-0 flex-1"><PageScope.Provider value={scope}><ScreenBody /></PageScope.Provider></div>
+      <div data-soft="" className="min-w-0 flex-1"><PageScope.Provider value={scope}><ScreenBody /></PageScope.Provider></div>
       {canEdit && <BatchDialog open={batchOpen} onOpenChange={(o) => patchUi({ batchOpen: o })} />}
       <PlaylistAddTracks />
       <GroupDialog />

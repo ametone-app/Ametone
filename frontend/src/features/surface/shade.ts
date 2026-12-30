@@ -6,7 +6,7 @@ const TINT = 0.09;
 const TEXT = 0.52;
 /** Switch rows and fields on the glass are a film of light (glass-parts.css), which their text has to bear too. */
 const FILM = 0.07;
-const DARKEST = (srgb((TEXT + 0.05) / 4.6 - 0.05) - FILM) / (1 - FILM);
+const DARKEST = (srgb((TEXT + 0.05) / 4.8 - 0.05) - FILM) / (1 - FILM);
 
 /** The tint's opacity over something as bright as `behind` (luminance, 0-1). */
 export function opacityFor(behind: number): number {

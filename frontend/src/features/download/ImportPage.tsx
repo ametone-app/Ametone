@@ -7,7 +7,6 @@ import { EditSkeleton } from "@/features/library/edit/EditSkeleton";
 import { paths } from "@/features/library/route";
 import { useEditTrack } from "@/stores/editTrack";
 import { DownloadView } from "./DownloadView";
-import { inkBare } from "@/features/backdrop/ink";
 import { editChanged, enterEdit, leaveEdit } from "./edit/editMode";
 
 /** Import's two pages: its own (`#/import`) and a library track in its editor (`#/library/edit/<id>`, IMP-40). */
@@ -28,7 +27,7 @@ function OwnPage() {
     else leaveEdit();
   }, [editing]);
   // A listener on a server without a library: there is nothing here for them (with one, App sends them to it).
-  if (!canEdit) return <div ref={inkBare}><EmptyState title="This server has no music library to listen to." /></div>;
+  if (!canEdit) return <EmptyState title="This server has no music library to listen to." />;
   return editing ? null : <DownloadView />;
 }
 
@@ -50,7 +49,7 @@ function EditPage({ id }: { id: number }) {
   }, [open]);
   if (failed) {
     return (
-      <div ref={inkBare}>
+      <div>
         <EmptyState icon={<CircleAlert aria-hidden />} title="Track not found" description="It may have been deleted."
           action={<Button variant="secondary" onClick={() => void closeTo(openedFrom() ?? "library")}>Back to the library</Button>} />
       </div>

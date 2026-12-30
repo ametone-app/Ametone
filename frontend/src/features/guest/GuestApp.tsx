@@ -7,7 +7,7 @@ import { useAccent } from "@/features/backdrop/accent";
 import { useSurfaceLook } from "@/features/surface/useSurfaceLook";
 import { useLogoIcons } from "@/app/Logo";
 import { Backdrop } from "@/features/backdrop/Backdrop";
-import { InkOver } from "@/features/backdrop/ImageLayer";
+import { SoftCopy } from "@/features/backdrop/ImageLayer";
 import { inkMain } from "@/features/backdrop/ink";
 import { PlayerChrome } from "@/features/player";
 import { GuestView } from "./GuestView";
@@ -34,7 +34,7 @@ export function GuestApp() {
               </div>
             </header>
             <main id="app-main" className="mx-auto max-w-[var(--shell-max-w)] px-3 pb-[var(--page-end)] pt-[calc(var(--topbar-h)+var(--spacing-safe-top)+1.5rem)] sm:px-6" ref={inkMain}>
-              <InkOver />
+              <SoftCopy />
               <GuestView />
             </main>
             <PlayerChrome />

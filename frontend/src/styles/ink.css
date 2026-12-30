@@ -1,24 +1,30 @@
-/* Lettering straight on your own picture (features/backdrop/ink.ts): dark or light, with a touch of the picture's hue. Every
-   colour here reads at 4.5:1 up to LIGHT_CAP and down to DARK_FLOOR (inkMath.ts). What has a ground of its own takes the
-   theme's colours back. */
+/* Lettering straight on your own picture (BDP-14): dark or light, with a touch of the picture's hue. With Adaptive Text each
+   group has its own (features/backdrop/inkText.ts). What has a ground of its own takes the theme's colours back. */
 .dark {
   --own-fg: var(--color-fg); --own-muted: var(--color-muted); --own-primary: var(--color-primary); --own-border: var(--color-border); --own-subtle: var(--color-border-subtle);
   --own-danger: var(--color-danger); --own-warning: var(--color-warning); --own-success: var(--color-success); --own-hover: var(--color-surface-hover); --own-active: var(--color-surface-active);
 }
 #app-main[data-ink="light"], #app-main [data-ink="light"] {
-  --color-fg: oklch(0.975 calc(0.012 * var(--ink-c)) var(--ink-h)); --color-muted: oklch(0.89 calc(0.022 * var(--ink-c)) var(--ink-h));
+  --color-fg: oklch(0.975 calc(0.012 * var(--ink-c)) var(--ink-h)); --color-muted: oklch(0.925 calc(0.018 * var(--ink-c)) var(--ink-h));
   --color-primary: oklch(0.88 0.08 var(--accent-h, 233)); --color-danger: oklch(0.88 0.07 20); --color-warning: oklch(0.88 0.12 85); --color-success: oklch(0.87 0.16 152);
   --color-border: rgb(255 255 255 / 0.4); --color-border-subtle: rgb(255 255 255 / 0.22); --color-surface-hover: rgb(8 11 18 / 0.35); --color-surface-active: rgb(8 11 18 / 0.45);
   --tile: rgb(255 255 255 / 0.065); --tile-fg: oklch(0.94 0.01 257);
-  color: var(--color-fg);
+  --rim: rgb(6 9 15 / 0.95);
 }
 #app-main[data-ink="dark"], #app-main [data-ink="dark"] {
-  --color-fg: oklch(0.2 calc(0.022 * var(--ink-c)) var(--ink-h)); --color-muted: oklch(0.265 calc(0.028 * var(--ink-c)) var(--ink-h));
+  --color-fg: oklch(0.15 calc(0.02 * var(--ink-c)) var(--ink-h)); --color-muted: oklch(0.21 calc(0.024 * var(--ink-c)) var(--ink-h));
   --color-primary: oklch(0.265 0.1 var(--accent-h, 233)); --color-danger: oklch(0.3 0.12 27); --color-warning: oklch(0.285 0.065 70); --color-success: oklch(0.275 0.075 152);
   --color-border: rgb(12 16 26 / 0.45); --color-border-subtle: rgb(12 16 26 / 0.25); --color-surface-hover: rgb(255 255 255 / 0.3); --color-surface-active: rgb(255 255 255 / 0.4);
   --tile: rgb(255 255 255 / 0.28); --tile-fg: var(--color-muted);
-  color: var(--color-fg); text-shadow: none;
+  --rim: rgb(255 255 255 / 0.95); text-shadow: none;
 }
+@layer base { #app-main[data-ink], #app-main [data-ink] { color: var(--color-fg); } }
+/* Where the ground behind it is mixed, a close edge in the other tone; light letters keep the page's shadow. */
+#app-main [data-ink="light"] { text-shadow: 0 1px 1px rgb(10 12 20 / 0.55), 0 0 3px rgb(10 12 20 / 0.5), 0 0 8px rgb(10 12 20 / 0.4); }
+#app-main [data-ink][data-rim] { text-shadow: 0 0 1px var(--rim), 0 0 1px var(--rim), 0 0 2px var(--rim), 0 0 2px var(--rim), 0 0 3px var(--rim); }
+#app-main [data-ink][data-rim] svg, #app-main svg[data-ink][data-rim] { filter: drop-shadow(0 0 0.75px var(--rim)) drop-shadow(0 0 1.5px var(--rim)); }
+/* A pointed row's tint stands under both. */
+#app-main[data-adaptive] { --color-surface-hover: rgb(128 132 142 / 0.2); --color-surface-active: rgb(128 132 142 / 0.28); }
 #app-main[data-ink] :is(.bg-surface, .bg-surface-opaque, .bg-surface-elevated, .bg-bg, .bg-secondary:not(span.overflow-hidden), .bg-primary, .bg-primary-soft, .story-field, .study-picture, input, textarea, span:has(> input), [data-pane], [data-active], [data-toolbar]) {
   --color-fg: var(--own-fg); --color-primary: var(--own-primary); --color-border: var(--own-border); --color-border-subtle: var(--own-subtle);
   --color-danger: var(--own-danger); --color-warning: var(--own-warning); --color-success: var(--own-success); --color-surface-hover: var(--own-hover); --color-surface-active: var(--own-active);
