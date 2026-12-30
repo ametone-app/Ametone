@@ -1,4 +1,4 @@
-// BDP-03 and VIS-27: Colour has the same four options with every background, a stored "image" shows as Native, and an
+// BDP-03 and VIS-27: Colour has the same four options with every background, a stored "image" shows as Blue, and an
 // (i) text with options puts each on its own line.
 // Usage (own backend; ffmpeg, npm run build): node frontend/tests/display-colour-check.mjs [screenshot dir]
 import path from "node:path";
@@ -29,24 +29,18 @@ try {
       const b = r.closest("label") ?? r, text = [...b.querySelectorAll("span")].filter((e) => e.innerText?.trim());
       return { t: b.innerText.trim(), cut: text.some((e) => e.scrollWidth > e.clientWidth + 1), on: String(r.checked ?? r.getAttribute("aria-checked")) };
     }));
-    check(`${name}: four options with a picture behind the page`, labels.map((l) => l.t).join() === "Native,Cover,RGB,Custom", JSON.stringify(labels));
+    check(`${name}: four options with a picture behind the page`, labels.map((l) => l.t).join() === "Blue,Cover,RGB,Custom", JSON.stringify(labels));
     check(`${name}: none is cut short`, labels.length > 0 && labels.every((l) => !l.cut));
-    check(`${name}: a stored "image" colour is Native`, labels.find((l) => l.on === "true")?.t === "Native", JSON.stringify(labels));
+    check(`${name}: a stored "image" colour is Blue`, labels.find((l) => l.on === "true")?.t === "Blue", JSON.stringify(labels));
 
     const tip = page.getByRole("button", { name: /The colour of buttons/ });
     if (phone) await tip.tap(); else await tip.hover();
     await sleep(900);
     const lines = await page.evaluate(() => {
-      const box = document.querySelector("[data-radix-popper-content-wrapper]");
-      const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), texts = []; // one text or one per line
-      for (let n; (n = walk.nextNode());) texts.push(n);
-      return ["• Native", "• Cover", "• RGB", "• Custom"].flatMap((o) => {
-        const n = texts.find((t) => t.data.includes(o));
-        if (!n) return [];
-        const r = document.createRange(), i = n.data.indexOf(o);
-        r.setStart(n, i); r.setEnd(n, i + 1);
-        const b = r.getBoundingClientRect();
-        return [[Math.round(b.left), Math.round(b.top)]];
+      const box = document.querySelector("[data-info-text]");
+      return ["Blue", "Cover", "RGB", "Custom"].flatMap((o) => {
+        const e = [...box.querySelectorAll("dt")].find((d) => d.textContent.trim() === o), b = e?.getBoundingClientRect();
+        return b ? [[Math.round(b.left), Math.round(b.top)]] : [];
       });
     });
     check(`${name}: each option starts its own line`, lines.length === 4 && lines.every((l, i) => l[0] === lines[0][0] && (!i || l[1] > lines[i - 1][1])), JSON.stringify(lines));

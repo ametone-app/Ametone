@@ -137,14 +137,14 @@ try {
   await p.evaluate(() => { localStorage.setItem("test.kept", "x2.mp3"); location.hash = "#/library"; });
   for (const n of ["Leaves", "Kept"]) {
     await row(n).click();
-    await p.getByRole("button", { name: /^(Delete|Move to Trash)/ }).last().click();
-    await p.getByRole("button", { name: "Move to Trash", exact: true }).last().click();
+    await p.getByRole("button", { name: /^Delete/ }).last().click();
+    await p.getByRole("button", { name: "Delete", exact: true }).last().click();
     await until(async () => !(await doc()).tracks.some((t) => t.tags.title === n));
   }
   await p.evaluate(() => { location.hash = "#/library/trash"; });
   await p.getByRole("button", { name: "Empty Trash" }).first().click();
   await p.getByRole("alertdialog").or(p.getByRole("dialog")).getByRole("button", { name: "Empty Trash" }).click();
-  check(await until(() => p.getByText("One file could not be deleted, it stays in the Trash").count()), "Empty Trash says that one stayed");
+  check(await until(() => p.getByText("One file could not be deleted").count()), "Empty Trash says that one stayed");
   check(await until(async () => (await doc()).trash.map((t) => t.track.tags.title).join() === "Kept"), "and only that one is still in the Trash");
   await p.evaluate(() => localStorage.removeItem("test.kept"));
   // The Music Folder's Size card, without and beside a server, is what Settings says.

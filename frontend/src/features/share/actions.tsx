@@ -21,7 +21,7 @@ export const EXTEND = DURATIONS.filter((d) => d.value !== "once").map((d) => ({
   label: d.value === "forever" ? "No end" : `${d.label} from now`,
 }));
 
-/** The Shared actions as one set (header, sidebar ⋮, right-click): Copy Link, Share Link (where a share sheet exists), Add Tracks, Extend, Edit, End Now;
+/** The Shared actions as one set (header, sidebar ⋮, right-click): Copy Link, Share (where a share sheet exists), Add Tracks, Extend, Edit, End Now;
  *  an ended one offers Reopen and Remove instead of Copy Link and End Now. */
 export function useSharedActions(s: ShareLink | undefined) {
   const run = useLinkAction();
@@ -55,7 +55,7 @@ export const sharedSheet = (s: ShareLink, a: Actions): SheetModel => ({
   ...head(s, a),
   big: [
     { label: "Copy Link", short: "Copy", icon: <Link2 aria-hidden />, disabled: !a.live, onSelect: a.copy },
-    { label: "Share Link", short: "Share", icon: <Share2 aria-hidden />, disabled: !a.live || !a.share, onSelect: () => a.share?.() },
+    { label: "Share", icon: <Share2 aria-hidden />, disabled: !a.live || !a.share, onSelect: () => a.share?.() },
     { label: "Add Tracks", short: "Add", icon: <Plus aria-hidden />, disabled: !a.add, onSelect: () => a.add?.() },
     { label: "Edit", icon: <Pencil aria-hidden />, onSelect: a.edit },
   ],
@@ -70,12 +70,12 @@ export function SharedMenuItems({ s }: { s: ShareLink }) {
   return (
     <>
       {a.live && <DropdownMenuItem onSelect={a.copy}><Link2 aria-hidden /> Copy Link</DropdownMenuItem>}
-      {a.live && a.share && <DropdownMenuItem onSelect={a.share}><Share2 aria-hidden /> Share Link</DropdownMenuItem>}
+      {a.live && a.share && <DropdownMenuItem onSelect={a.share}><Share2 aria-hidden /> Share</DropdownMenuItem>}
       {a.add && <DropdownMenuItem onSelect={a.add}><Plus aria-hidden /> Add Tracks</DropdownMenuItem>}
       <DropdownSubmenu>
         <DropdownSubmenuTrigger><Clock aria-hidden /> {a.live ? "Extend" : "Reopen"}</DropdownSubmenuTrigger>
         <DropdownSubmenuContent>
-          {EXTEND.map((d) => <DropdownMenuItem key={d.value} onSelect={() => a.extend(d.value)}>{d.label}</DropdownMenuItem>)}
+          {EXTEND.map((d) => <DropdownMenuItem key={d.value} onSelect={() => a.extend(d.value)}><Clock aria-hidden /> {d.label}</DropdownMenuItem>)}
         </DropdownSubmenuContent>
       </DropdownSubmenu>
       <DropdownMenuItem onSelect={a.edit}><Pencil aria-hidden /> Edit</DropdownMenuItem>

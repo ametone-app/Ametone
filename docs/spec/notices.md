@@ -12,7 +12,7 @@ Code: `app/toast.ts`, `app/going/` (`messages.ts` which toast shows, `CapsuleMes
   | 2 Songs Not in the Library Yet | their audio is saved, but not their record (SRV-44); editors and admins | Retry | that the audio is safe |
   | Importing 4 of 10, then "2 Tracks Not Imported" | the import queue works, or tracks could not be imported (IMP-81) | Stop, then Clear | a press opens the list: Now, Waiting, Not Imported with Try Again |
   | Searching 3 of 6, then "6 Songs Searched" | songs are looked up, one or several, or their details wait for Save or Discard (LIB-75) | Show, which opens the list | "In Import" when it is the editor's song alone; nothing once the editor took it over |
-  | Downloading 5 Tracks, or "5 Tracks Waiting for Wi-Fi" | what is kept offline is on its way or waits (for Wi-Fi, the server or space); automatic copies are not named | Show, when it waits for space | the kept item, 3 of 8 |
+  | Downloading 5 Tracks, or "5 Tracks Waiting for Wi-Fi" | what is downloaded is on its way or waits (for Wi-Fi, the server or space); Smart Downloads are not named | Show, when it waits for space | the kept item, 3 of 8 |
   | Uploading 2 of 5 | tracks of the phone go to the server | | |
   | Looking for New Files, Rebuilding the Index, Installing a Plugin | the server works on something this page started | | |
   | 3 Changes Waiting | the library is away, or it is there and has not taken changes for 3 minutes (SRV-40) | | that they are safe and go by themselves |
@@ -24,4 +24,4 @@ Code: `app/toast.ts`, `app/going/` (`messages.ts` which toast shows, `CapsuleMes
 - **NTC-07** The desktop app started without its music folder has an empty page with a card: Try Again and Choose Another Folder (DSK, LIB-63). No capsule beside it.
 - **NTC-08** A toast has no place of its own: the capsule grows into it (its look and time: VIS-23) and then shrinks back to the mark, or to nothing when nothing goes on. The message stands alone, without the progress. The next one takes its place without shrinking in between; at most two wait, errors first. With the list open the message is a line at the list's lower end instead, which goes away with it, and the list stays open. A Shared list's page for guests shows its toasts the same way.
 
-Guards: `frontend/tests/messages-check.mjs` (toasts), `frontend/tests/import-pill-check.mjs` (place, size, times, the library away, an import that loses its server), `missing-files-check.mjs` (the folder), `waiting-changes-check.mjs` (changes), `slow-answer-check.mjs` (slow is not away), `offline-truth-check.mjs` (kept offline waits).
+Guards: `frontend/tests/messages-check.mjs` (toasts), `frontend/tests/import-pill-check.mjs` (place, size, times, the library away, an import that loses its server), `missing-files-check.mjs` (the folder), `waiting-changes-check.mjs` (changes), `slow-answer-check.mjs` (slow is not away), `offline-truth-check.mjs` (downloaded waits).

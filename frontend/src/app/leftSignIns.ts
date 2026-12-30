@@ -37,7 +37,7 @@ export function endLeftSignIns(): Promise<boolean> {
   return running;
 }
 
-export const sayToldLater = () => toastInfo("Signed out here. The server is told as soon as it answers.");
+export const sayToldLater = () => toastInfo("Signed out here", "The server is told as soon as it answers.");
 
 export function startLeftSignIns() {
   onLeave(() => void endLeftSignIns());

@@ -73,7 +73,7 @@ const cases = {
     check((await files(p)).n === 0, "with 0.9 GB free on the phone nothing downloads");
     check(await grey(p) === 0 && /space/i.test(await hint(p, "Alpha")), "a track says that it waits for space", await hint(p, "Alpha"));
     await go(p, "#/settings/storage");
-    check(await p.getByText(/3 waiting for space/).first().waitFor({ timeout: 4000 }).then(() => true, () => false), "Kept Offline says so too");
+    check(await p.getByText(/3 waiting for space/).first().waitFor({ timeout: 4000 }).then(() => true, () => false), "Downloads says so too");
     check(await p.locator(".going[data-going~=offline][data-needs]").count() === 1, "and the capsule, in amber");
     await p.evaluate(() => { localStorage["test.free"] = "1.05"; });
     await sleep(11500);
@@ -143,14 +143,14 @@ const cases = {
       net.fault = () => fault;
       if (fault) net.cut();
       const ms = await q.evaluate(async () => {
-        const b = [...document.querySelectorAll("button")].find((x) => /^Keep offline$/.test(x.getAttribute("aria-label") ?? "")), t0 = performance.now();
-        const marks = () => [...document.querySelectorAll("[data-pick-index]")].filter((e) => /Waiting for|Downloading for|Kept offline/.test([e, ...e.querySelectorAll("[title]")].map((x) => x.title).join(" "))).length;
+        const b = [...document.querySelectorAll("button")].find((x) => /^Download$/.test(x.getAttribute("aria-label") ?? "")), t0 = performance.now();
+        const marks = () => [...document.querySelectorAll("[data-pick-index]")].filter((e) => /Waiting for|Downloading|Downloaded/.test([e, ...e.querySelectorAll("[title]")].map((x) => x.title).join(" "))).length;
         b.click();
         while (marks() < 3 && performance.now() - t0 < 5000) await new Promise((r) => requestAnimationFrame(r));
         return Math.round(performance.now() - t0);
       });
       check(ms <= 150, `the marks follow a press with the server ${how} (${ms} ms)`);
-      await q.getByRole("button", { name: /Kept offline\. Click|Waiting for|Downloading for offline/ }).first().click();
+      await q.getByRole("button", { name: /Downloaded\. Click|Waiting for|Downloading/ }).first().click();
       net.fault = () => 0;
       await sleep(1500);
     }
@@ -228,7 +228,7 @@ const cases = {
     await sleep(900);
     await row(p, "Charlie").getByRole("button", { name: "More actions for Charlie" }).click();
     await sleep(600);
-    await p.getByRole("button", { name: "Keep Offline", exact: true }).last().click();
+    await p.getByRole("button", { name: "Download", exact: true }).last().click();
     await p.evaluate(() => document.querySelector("button[aria-label='Open Player']").click());
     check(await until(async () => (await width()) === 600, 20000), "the player shows this device's copy once it is stored");
   },

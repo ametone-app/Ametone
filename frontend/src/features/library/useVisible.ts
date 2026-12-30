@@ -32,8 +32,6 @@ export interface Visible {
   /** Tracks of the open source before search, chips and the favorites toggle ("3 of <baseCount>"). */
   baseCount: number;
   favOnly: boolean;
-  /** The open source is On This Device. */
-  offlineSource: boolean;
   /** The list holds Music Folder files beside a server (On This Phone): "Not on the server" applies. */
   phoneList: boolean;
   /** Only tracks whose file is not found are shown. */
@@ -46,7 +44,7 @@ export function useVisible(source: ListSource, items: LibraryItem[], opts?: { or
   const sort = useListSort();
   const stored = useStoredIds();
   const statsList = useStatsList((s) => s.list);
-  const offlineOnly = source.type === "offline" || ui.offlineOnly;
+  const offlineOnly = ui.offlineOnly;
   // "Not on Server" only means something in On This Phone beside a server; elsewhere it rests until that list.
   const phoneList = hasPhoneRows(items);
   const phoneFilter = ui.notOnServer && phoneList;
@@ -66,7 +64,6 @@ export function useVisible(source: ListSource, items: LibraryItem[], opts?: { or
   const sortField = requested === PLAYLIST_ORDER && !ordered ? DEFAULT_SORT : requested;
 
   const sourceItems = useMemo(() => {
-    if (source.type === "offline") return items.filter((it) => stored.has(it.id));
     if (folderId) return items.filter((it) => it.folder === folderId);
     if (source.type === "stats") {
       const byId = new Map(items.map((it) => [it.id, it]));
@@ -80,7 +77,7 @@ export function useVisible(source: ListSource, items: LibraryItem[], opts?: { or
       const it = byKey.get(id);
       return it ? [it] : [];
     });
-  }, [source.type, folderId, items, playlist, stored, statsList]);
+  }, [source.type, folderId, items, playlist, statsList]);
 
   const visible = useMemo(() => {
     const filtered = applyFilters(sourceItems, { search: ui.search, favOnly, filters: ui.filters }).filter(
@@ -103,10 +100,9 @@ export function useVisible(source: ListSource, items: LibraryItem[], opts?: { or
     manualOrder: manual === true && sortField === PLAYLIST_ORDER,
     narrowed: ui.search !== "" || ui.filters.length > 0 || favOnly || offlineOnly || phoneFilter || missingOnly,
     hiding:
-      ui.search !== "" || ui.filters.length > 0 || (ui.favOnly && source.type !== "favorites") || (ui.offlineOnly && source.type !== "offline") || phoneFilter || missingOnly,
+      ui.search !== "" || ui.filters.length > 0 || (ui.favOnly && source.type !== "favorites") || ui.offlineOnly || phoneFilter || missingOnly,
     baseCount: all.length,
     favOnly,
-    offlineSource: source.type === "offline",
     phoneList,
     missingOnly,
   };

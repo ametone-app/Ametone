@@ -4,6 +4,7 @@ import { Crop, Music, Pencil, RotateCcw, Upload } from "lucide-react";
 import { toastFail } from "@/app/toastFail";
 import { adjustPicture } from "@/features/picture/AdjustPicture";
 import { choosePicture, type Shown } from "@/features/picture/whole";
+import { useOpensFrom } from "@/app/towardsMiddle";
 
 const COVER_MAX = 800;
 
@@ -32,6 +33,7 @@ export function CoverUploader({ src, shown, onPick, onReset }: CoverProps) {
     }
   };
 
+  const { from, press } = useOpensFrom();
   const adjust = async () => {
     const r = await adjustPicture({ ...shown, src }, COVER_MAX);
     if (r) onPick(r.dataUrl, r.base64);
@@ -54,15 +56,15 @@ export function CoverUploader({ src, shown, onPick, onReset }: CoverProps) {
       <DropdownMenu>
         <Tooltip content="Change cover">
           <DropdownMenuTrigger asChild>
-            <Button type="button" variant="secondary" size="icon-sm" shape="round" aria-label="Change cover" className="absolute bottom-1.5 right-1.5">
+            <Button type="button" variant="secondary" size="icon-sm" shape="round" {...press} aria-label="Change cover" className="absolute bottom-1.5 right-1.5">
               <Pencil aria-hidden />
             </Button>
           </DropdownMenuTrigger>
         </Tooltip>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => input.current?.click()}><Upload aria-hidden /> Upload Image</DropdownMenuItem>
+        <DropdownMenuContent {...from}>
+          <DropdownMenuItem onSelect={() => input.current?.click()}><Upload aria-hidden /> Upload</DropdownMenuItem>
           {src && src !== "data:," && <DropdownMenuItem onSelect={() => void adjust()}><Crop aria-hidden /> Adjust</DropdownMenuItem>}
-          <DropdownMenuItem onSelect={onReset}><RotateCcw aria-hidden /> Back to Original</DropdownMenuItem>
+          <DropdownMenuItem onSelect={onReset}><RotateCcw aria-hidden /> Restore</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

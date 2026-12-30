@@ -67,7 +67,7 @@ for (const how of ["gone", "silent"]) {
   for (let i = 0; i < 60; i++) { if ((await rows(p)).some((ok) => !ok)) grey++; await sleep(100); }
   check((await rows(p)).every(Boolean), `server ${how}, a new start: the tracks on this device are not greyed`);
   check(grey === 0, `and never were (${grey} of 60 looks)`);
-  const marks = await p.evaluate(() => [...document.querySelectorAll("[data-pick-index] [data-row-main]")].map((e) => e.getAttribute("title") ?? "").filter((t) => /Kept offline/.test(t)).length);
+  const marks = await p.evaluate(() => [...document.querySelectorAll("[data-pick-index] [data-row-main]")].map((e) => e.getAttribute("title") ?? "").filter((t) => /Downloaded/.test(t)).length);
   check(marks === 3, `they carry the mark of a copy (${marks} of 3)`);
   await p.locator("[data-row-main]").filter({ hasText: "Bravo" }).first().click();
   check((await until(() => p.evaluate(() => /Pause/.test([...document.querySelectorAll("button")].map((b) => b.getAttribute("aria-label")).join())), 500)) >= 0, "and one plays within half a second");

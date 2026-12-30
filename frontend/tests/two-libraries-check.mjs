@@ -126,13 +126,13 @@ try {
   const cut = (r) => r.abort("connectionreset");
   await ctx.route("**/library/import", cut);
   await p.getByRole("button", { name: "More actions for Only" }).click();
-  await p.getByText("Upload to Server", { exact: true }).last().click();
+  await p.getByText("Upload", { exact: true }).last().click();
   await sleep(2500);
   check(!notes(await doc()).some((c) => Object.values(c).some((x) => x.phone === song(d, "Only").track_id)), "an upload that was cut off leaves no note");
   await ctx.unroute("**/library/import", cut);
   await open(go, 2500);
   await p.getByRole("button", { name: "More actions for Only" }).click();
-  await p.getByText("Upload to Server", { exact: true }).last().click();
+  await p.getByText("Upload", { exact: true }).last().click();
   check(await until(async () => (await A.items()).some((t) => t.title === "only"), 10000), "a phone song is uploaded");
   await sleep(2500);
   const up = (await A.items()).find((t) => t.title === "only");

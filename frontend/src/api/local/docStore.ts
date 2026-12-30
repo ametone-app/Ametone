@@ -53,7 +53,7 @@ export async function readDoc<T>(): Promise<T | undefined> {
     const copy = await get<{ day: string; doc: T }>("copy").catch(() => undefined);
     if (copy) {
       await writeDoc(copy.doc, true);
-      toastError(`This phone's library could not be read, so it is back as it was on ${copy.day}`);
+      toastError("This phone's library could not be read", `It is back as it was on ${copy.day}.`);
       return copy.doc;
     }
   }

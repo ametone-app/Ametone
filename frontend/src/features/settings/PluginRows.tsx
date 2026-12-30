@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Spinner, Switch } from "my-you-eye";
+import { MenuLines } from "@/app/MenuLines";
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, Spinner, Switch } from "my-you-eye";
 import { GroupHeading } from "@/app/GroupHeading";
 import { ArrowUpCircle, FileText, Info, MoreVertical, Trash2, X } from "lucide-react";
 import type { PluginsStatus } from "@/api";
@@ -50,9 +51,7 @@ function Row({ name, version, source, state, tone = "calm", note, actions, slot,
             <Button variant="ghost" size="icon-sm" aria-label={`${name}: actions`}><MoreVertical aria-hidden /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {shown.map((a) => (
-              <DropdownMenuItem key={a.label} disabled={a.disabled} destructive={a.destructive} onSelect={a.onSelect}>{a.icon} {a.label}</DropdownMenuItem>
-            ))}
+            <MenuLines lines={shown} />
           </DropdownMenuContent>
         </DropdownMenu>
       )}

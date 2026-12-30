@@ -18,7 +18,7 @@ import { PublicAddressRow } from "./PublicAddressRow";
 import { ServerRow } from "./ServerRow";
 import { fmtSize } from "@/util/format";
 
-const BACKUP_INFO = "Saves a file you can restore here or on another phone. Your music is not in it: it stays in its folder. Android also keeps its own copy with your phone's backup.";
+const BACKUP_INFO = "Saves a file you can restore here or on another phone.\nYour music is not in it: it stays in its folder. Android also keeps its own copy with your phone's backup.";
 
 /** Refresh every list after the phone library changed. */
 function useRefresh() {
@@ -62,7 +62,7 @@ export function PhoneLibrarySection() {
           onClick={() => void run("add", async () => {
             const n = await chooseMusicFolder();
             if (n === null) return;
-            if (!n) toastInfo("Music Folder chosen, it has no music yet");
+            if (!n) toastInfo("Music Folder chosen", "It has no music yet.");
             else if (folder) toastInfo("Music Folder changed");
             else toastInfo(`Added ${n} track${n === 1 ? "" : "s"}`);
           })}>
@@ -109,7 +109,7 @@ export function PhoneLibrarySection() {
               void confirm({ title: "Restore this backup?", description: "This phone's playlists, Favorites, plays and tag edits are replaced by the backup's.", confirmLabel: "Restore", destructive: true })
                 .then((ok) => { if (ok) void run("import", async () => {
                   const r = await importBackup(file);
-                  toastInfo(r.unreadable.length ? "Restored. Some folders need to be picked again" : `Restored ${r.tracks} tracks`);
+                  toastInfo(`Restored ${r.tracks} tracks`, r.unreadable.length ? "Some folders need to be picked again." : undefined);
                 }); });
             }} />
         </div>

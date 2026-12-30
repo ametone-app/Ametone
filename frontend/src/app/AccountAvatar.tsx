@@ -27,7 +27,7 @@ export async function signOutHere() {
   try {
     await signOut();
   } catch {
-    return toastError("Could not sign out, this browser is still signed in. Try again later.");
+    return toastError("Could not sign out", "This browser is still signed in. Try again later.");
   }
   await load();
 }

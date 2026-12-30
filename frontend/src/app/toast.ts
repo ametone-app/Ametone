@@ -11,17 +11,17 @@ function fresh(key: string, ms: number): boolean {
   return true;
 }
 
-/** Error toast. Never cut with an ellipsis: texts are written to fit three lines. */
-export function toastError(message: string) {
+/** Error toast; `more` is a second thing it says, on a quiet line of its own. Never cut with an ellipsis: texts are written to fit three lines. */
+export function toastError(message: string, more?: string) {
   const text = friendlyError(message);
   if (import.meta.env.DEV && text.length > 90) console.warn(`Toast longer than 90 characters (${text.length}): ${text}`);
   if (!fresh(`e:${text}`, SHOW_MS)) return;
-  say(text, true);
+  say(text, true, more);
 }
 
-/** Info/success toast: one sentence of at most 90 characters (docs/spec VIS-22). */
-export function toastInfo(title: string) {
+/** Info/success toast: one sentence, and at most one more under it (docs/spec VIS-22). */
+export function toastInfo(title: string, more?: string) {
   if (import.meta.env.DEV && title.length > 90) console.warn(`Toast longer than 90 characters (${title.length}): ${title}`);
   if (!fresh(`i:${title}`, SHOW_MS)) return;
-  say(title, false);
+  say(title, false, more);
 }

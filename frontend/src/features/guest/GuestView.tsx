@@ -1,7 +1,7 @@
 import { RowWindow } from "@/app/RowWindow";
 import { useLinkEnd, watchLinkEnd } from "./ending";
 import { useEffect, useMemo, useState } from "react";
-import { Clock, Heart, MoreVertical, Music } from "lucide-react";
+import { Clock, Heart, FileDown, ListEnd, ListStart, MoreVertical, Music } from "lucide-react";
 import { Alert, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, EmptyState, MediaRow, Spinner } from "my-you-eye";
 import { trackPicture, artistText, trackTitle, type LibraryItem, type ShareBg } from "@/api";
 import { serverFetch } from "@/api/server";
@@ -149,10 +149,10 @@ function GuestRow({ t, list, index, info }: { t: LibraryItem; list: LibraryItem[
                 <Button size="icon-sm" variant="ghost" aria-label={`More for ${trackTitle(t)}`}><MoreVertical aria-hidden /></Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => playNext(t)}>Play Next</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => enqueue(t)}>Add to Queue</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => playNext(t)}><ListStart aria-hidden /> Play Next</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => enqueue(t)}><ListEnd aria-hidden /> Add to Queue</DropdownMenuItem>
                 {info.allow_save && (
-                  <DropdownMenuItem onSelect={() => window.open(guestPath(`/api/file/${t.id}`), "_blank")}>Save File</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => window.open(guestPath(`/api/file/${t.id}`), "_blank")}><FileDown aria-hidden /> Save File</DropdownMenuItem>
                 )}
               </DropdownMenuContent>
             </DropdownMenu>

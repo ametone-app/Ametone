@@ -53,7 +53,7 @@ export function SettingRow({ settingKey, onSaved, label: labelOverride, help: he
     if (draft.trim() === "" || !Number.isFinite(v) || v === s.value)
       return setDraft(null);
     if ((s.min != null && v < s.min) || (s.max != null && v > s.max)) {
-      toastError(`${s.label}: between ${s.min ?? 0} and ${s.max} ${s.unit}`);
+      toastError(`${s.label} was not changed`, `It goes from ${s.min ?? 0} to ${s.max} ${s.unit}.`);
       return setDraft(null);
     }
     void save(v);

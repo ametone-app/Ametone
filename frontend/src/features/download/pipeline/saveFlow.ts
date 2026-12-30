@@ -68,9 +68,10 @@ export async function startSave() {
       if (peek.exists) {
         const name = peek.title || peek.filename || "this track";
         const ok = await confirm({
-          title: "Overwrite existing track?",
-          description: `"${name}" is already in the library. Saving will overwrite it (play stats and favorite are kept).`,
+          title: `Overwrite "${name}"?`,
+          description: "It is already in the library. Its audio and details are replaced, its plays and Favorite stay.",
           confirmLabel: "Overwrite",
+          destructive: true,
         });
         if (!ok) {
           pl.patch({ saving: false });
@@ -134,7 +135,7 @@ export async function startSave() {
           } else if (data.browser_download && data.path) {
             const name = data.filename ?? "";
             triggerBrowserDownload(data.path, name);
-            toastInfo("File saved, downloading it now");
+            toastInfo("File saved", "Your browser downloads it now.");
             afterSaved();
           } else {
             p.patch({ success: true });

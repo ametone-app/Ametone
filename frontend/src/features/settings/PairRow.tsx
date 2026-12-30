@@ -28,7 +28,7 @@ export function PairRow() {
       toastFail("Could not make a code", "Pair code failed", e);
     }
   };
-  const copy = (c: string) => copyText(c).then(() => toastInfo("Code copied"), () => toastError("Could not copy, select the code instead"));
+  const copy = (c: string) => copyText(c).then(() => toastInfo("Code copied"), () => toastError("Could not copy", "Select the code instead."));
   return (
     <SettingsRow
       label={<InfoLabel info="On the other device choose Use a Code when it asks to sign in, type this server's address and the code. It works once, for 5 minutes.">Connect a Device</InfoLabel>}

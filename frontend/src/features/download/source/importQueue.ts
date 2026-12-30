@@ -50,7 +50,7 @@ export async function sendToQueue(rows: SourceSearchResult[], later: boolean, qu
   const items = rows.map((r) => ({ url: r.url, title: r.title, author: r.author, duration: r.duration, thumbnail: r.thumbnail }));
   const st = await apiPost<QueueStatus & { added: number }>("/import-queue", { items, later });
   useImportQueue.setState({ quiet: quiet && !useImportQueue.getState().active });
-  if (!quiet && !st.added) toastInfo("Nothing new to add, all are in the library"); // the capsule says the rest
+  if (!quiet && !st.added) toastInfo("Nothing new to add", "All are in the library."); // the capsule says the rest
   apply(st);
 }
 

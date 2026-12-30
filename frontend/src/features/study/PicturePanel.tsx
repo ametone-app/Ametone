@@ -6,6 +6,7 @@ import { PlayerButton } from "@/features/player/PlayerFrame";
 import { loadOwnPicture, setOwnPicture, useOwnPicture } from "./ownPicture";
 import { PICTURES } from "./pictures";
 import { setStudyPrefs, useStudyPrefs } from "./prefs";
+import { useOpensFrom } from "@/app/towardsMiddle";
 
 /** The address of the chosen picture. */
 export function usePicture(): string {
@@ -25,6 +26,7 @@ function PictureCard({ name, small, on, onPick }: { name: string; small: string 
 
 /** The footer's picture button: the five pictures and your own. */
 export function PicturePanel() {
+  const { from, press } = useOpensFrom();
   const id = useStudyPrefs((s) => s.picture), own = useOwnPicture((s) => s.url);
   const input = useRef<HTMLInputElement>(null);
   const choose = async (file: File | undefined) => {
@@ -39,10 +41,10 @@ export function PicturePanel() {
   const pickOwn = () => (own && id !== "own" ? setStudyPrefs({ picture: "own" }) : input.current?.click());
   return (
     <Popover>
-      <PopoverTrigger asChild>
+      <PopoverTrigger asChild {...press}>
         <PlayerButton label="Choose Picture"><ImageIcon aria-hidden /></PlayerButton>
       </PopoverTrigger>
-      <PopoverContent side="top" align="start" className="w-96 max-w-[calc(100vw-2rem)]">
+      <PopoverContent side="top" {...from} className="w-96 max-w-[calc(100vw-3rem)]">
         <div role="group" aria-label="Picture" className="grid grid-cols-3 gap-2.5">
           {PICTURES.map((p) => <PictureCard key={p.id} name={p.name} small={p.small} on={id === p.id} onPick={() => setStudyPrefs({ picture: p.id })} />)}
           <PictureCard name="Your Own" small={own} on={id === "own"} onPick={pickOwn} />

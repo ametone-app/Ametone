@@ -27,7 +27,7 @@ export async function selRestore() {
 export async function selDeleteForever() {
   const list = trashPicked();
   const ok = await confirm({
-    title: `Delete ${n(list.length)} for good?`, description: "The tracks and their files are deleted for good.", confirmLabel: "Delete for Good", destructive: true,
+    title: `Delete ${n(list.length)} for good?`, description: "Their files go too and cannot be restored.", confirmLabel: "Delete for Good", destructive: true,
   });
   if (!ok) return;
   clearSelection();

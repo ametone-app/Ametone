@@ -7,9 +7,9 @@ import { useKeepAvailable } from "./keep";
 import { useOffline, type TrackStatus, type Why } from "./store";
 
 const LABEL: Record<string, string> = {
-  kept: "Kept offline",
-  auto: "Kept offline automatically",
-  downloading: "Downloading for offline",
+  kept: "Downloaded",
+  auto: "Downloaded by itself (Smart Downloads)",
+  downloading: "Downloading",
   stream: "Streams from the server",
   folder: "In your Music Folder",
   phone: "Only in your Music Folder, not on the server",

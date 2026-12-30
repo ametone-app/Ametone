@@ -49,7 +49,7 @@ async function writeIntoFile(t: PhoneTrack, cover?: string) {
     sameAfterEdit(await phoneDoc(), t);
     saveSoon();
   } catch (e) {
-    toastFail("Saved in the app, but the file could not be changed", "Writing tags failed", e);
+    toastFail("The file could not be changed", "Writing tags failed", e, "Your edit is saved in the app.");
   } finally {
     release();
   }

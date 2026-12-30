@@ -41,7 +41,7 @@ async function run(phone, calm) {
   const press = (l) => (phone ? l.tap() : l.click());
   await field.fill("space");
   const space = await names();
-  check(space.some((x) => x.startsWith("Storage & Offline")) && space.some((x) => x.startsWith("Offline Budget")) && space.some((x) => /^Hot Copies/.test(x)), `${tag}: "space" finds Storage (${space.join(", ")})`);
+  check(space.some((x) => x.startsWith("Storage & Offline")) && space.some((x) => x.startsWith("Download Budget")) && space.some((x) => /^Hot Copies/.test(x)), `${tag}: "space" finds Storage (${space.join(", ")})`);
   const box = await list.boundingBox();
   check(box.x >= 0 && box.x + box.width <= (phone ? 390 : 1366) && box.y + box.height <= (phone ? 844 : 850), `${tag}: the list is on the screen`);
   if (shots) await p.screenshot({ path: path.join(shots, `find-${phone ? "phone" : "computer"}.png`) });

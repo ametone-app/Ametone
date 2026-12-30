@@ -10,7 +10,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button, EmptyState, Skeleton, SortableHandle } from "my-you-eye";
 import { ReorderList } from "@/app/ReorderList";
 import { RowWindow } from "@/app/RowWindow";
-import { ArrowDownToLine, ListMusic, Music, SearchX } from "lucide-react";
+import { ListMusic, Music, SearchX } from "lucide-react";
 import { reorderPlaylistTracks, type LibraryItem, type PlaylistDetail, type PlaylistSummary } from "@/api";
 import { toastError, toastInfo } from "@/app/toast";
 import { toastFail } from "@/app/toastFail";
@@ -66,7 +66,7 @@ function Zero({ v, libraryCount }: Pick<Props, "v" | "libraryCount">) {
         action={
           <span className="flex flex-wrap justify-center gap-2">
             {/* The phone's one Music Folder, the same as Settings › Library: picking another replaces it. */}
-            <Button variant="primary" disabled={!canChoose} onClick={() => void chooseMusicFolder().then((n) => { if (n !== null) toastInfo(n ? `Added ${n} track${n === 1 ? "" : "s"}` : "Music Folder chosen, it has no music yet"); return qc.invalidateQueries(); }).catch((e: unknown) => toastFail("Could not use that folder", "Choose Music Folder failed", e))}>Choose Music Folder</Button>
+            <Button variant="primary" disabled={!canChoose} onClick={() => void chooseMusicFolder().then((n) => { if (n !== null) toastInfo(n ? `Added ${n} track${n === 1 ? "" : "s"}` : "Music Folder chosen", n ? undefined : "It has no music yet."); return qc.invalidateQueries(); }).catch((e: unknown) => toastFail("Could not use that folder", "Choose Music Folder failed", e))}>Choose Music Folder</Button>
             <Button variant="secondary" onClick={openConnect}>Connect to a Server</Button>
           </span>
         }
@@ -82,15 +82,6 @@ function Zero({ v, libraryCount }: Pick<Props, "v" | "libraryCount">) {
         action={APP_BUILD
           ? <Button variant="primary" onClick={() => go("import")}>Import Files</Button>
           : <Button variant="primary" onClick={() => go("import")}>Go to Import</Button>}
-      />
-    );
-  }
-  if (v.offlineSource && v.sourceCount === 0) {
-    return (
-      <EmptyState
-        icon={<ArrowDownToLine aria-hidden />}
-        title="Nothing kept offline yet"
-        description="Keep a track or playlist offline from its menu, or turn on Automatic Copies in Settings."
       />
     );
   }

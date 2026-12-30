@@ -12,6 +12,13 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 ### Changed
 - Phone: choosing another Music Folder asks whether your songs move along. Songs you leave behind keep their plays, Favorite and playlist places and get them back when their files are found again; before, all of that was lost.
 - Phone beside a server: the two libraries stay apart. An upload takes the song alone, no playlists or Favorites. A song the server has counts there, also when played from the Music Folder; one only on the phone counts on the phone. Restart the server for this.
+- One word for one thing: **Download** keeps music in the app for listening without the server (was Keep Offline), **Save File** gives you a file of your own (was Save to Music Folder). Smart Downloads was Automatic Copies.
+- The list Kept Offline is gone from the sidebar. The filter **Downloaded** shows the same in every list, and Settings › Storage & Offline lists the downloads with their sizes.
+- Menus: short, the same words everywhere, an icon on each line, and what removes something last and red. They open from their button towards the middle and never touch the screen's edge.
+- The (i) texts are easier to read: what it does first, then each option on its own line.
+- Every person's picture in Settings › Users has a pencil, like your own.
+- Messages that say two things have the second on a quiet line, and all questions before something is deleted are worded alike.
+- The Colour Native is called Blue.
 - Settings: the text under Reaction is one line; its (i) says what it moves.
 
 ### Fixed

@@ -38,8 +38,8 @@ export function MaintenanceRows() {
   async function rebuild() {
     const ok = await confirm({
       title: "Rebuild the index?",
-      description: "Re-derives the database from the metadata sidecars and purges stale entries. Audio files are not touched.",
-      confirmLabel: "Rebuild index",
+      description: "Every track's details are read again from their files. The music is not touched.",
+      confirmLabel: "Rebuild Index",
     });
     if (!ok) return;
     await run("rebuild", async () => `Re-indexed ${plural((await rebuildIndex()).indexed, "track")}`, "Rebuild failed");

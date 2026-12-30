@@ -41,10 +41,10 @@ export async function agreeToLeave(): Promise<boolean> {
   const host = was.addresses[0]!.replace(/^https?:\/\//, "");
   const device = APP_BUILD ? "phone" : "device";
   const says = [
-    bytes ? `Offline copies from ${host} are removed from this ${device} (${fmtBytes(bytes)}).` : "",
+    bytes ? `Downloads from ${host} are removed from this ${device} (${fmtBytes(bytes)}).` : "",
     waiting ? `${plural(waiting, "change")} could not be sent to ${host}. ${waiting === 1 ? "It waits" : "They wait"} on this ${device} and ${waiting === 1 ? "goes" : "go"} there when you connect to it again.` : "",
   ];
-  return confirm({ title: "Change server?", description: says.filter(Boolean).join(" "), confirmLabel: "Change Server" });
+  return confirm({ title: "Change server?", description: says.filter(Boolean).join(" "), confirmLabel: "Change Server", destructive: bytes > 0 });
 }
 
 /** Remove what was kept from the server used until now. Before the link changes: its lists are named by its address. */

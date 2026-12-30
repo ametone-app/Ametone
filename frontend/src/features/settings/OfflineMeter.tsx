@@ -6,7 +6,7 @@ import { fmtBytes } from "./format";
 interface Props {
   kept: number;
   auto: number;
-  /** What the kept tracks need beyond the budget. */
+  /** What the downloads need beyond the budget. */
   waiting: number;
   budget: number;
   /** The phone's free space, from the Android app; null where it is not known. */
@@ -14,10 +14,10 @@ interface Props {
 }
 
 const USAGE = [
-  "Kept: music you chose to keep offline.",
-  "Automatic: copies Ametone makes by itself.",
-  "Budget Left: what is left of your Offline Budget, not of the device's space.",
-  "Waiting: kept music that does not fit in the budget.",
+  "Downloads: music you chose to download.",
+  "Smart Downloads: music Ametone downloads by itself.",
+  "Budget Left: what is left of your Download Budget, not of the device's space.",
+  "Waiting: downloads that do not fit in the budget.",
 ];
 const PHONE = "Phone: the free space of the whole phone. Downloads pause at 1 GB.";
 
@@ -26,8 +26,8 @@ const PHONE = "Phone: the free space of the whole phone. Downloads pause at 1 GB
 export function OfflineMeter({ kept, auto, waiting, budget, phoneFree }: Props) {
   const used = kept + auto, left = Math.max(0, budget - used), full = waiting > 0;
   const numbers = [
-    { label: "Kept", value: kept, dot: "bg-primary" },
-    { label: "Automatic", value: auto, dot: "bg-muted" },
+    { label: "Downloads", value: kept, dot: "bg-primary" },
+    { label: "Smart Downloads", value: auto, dot: "bg-muted" },
     { label: "Budget Left", value: left, dot: "border border-muted" },
     { label: "Waiting", value: waiting, dot: full ? "bg-warning" : "border border-muted", tone: full ? "text-warning" : "" },
   ];
@@ -41,8 +41,8 @@ export function OfflineMeter({ kept, auto, waiting, budget, phoneFree }: Props) 
       {/* The library's Meter has no warning tone: its first chart colour is that here. */}
       <Meter
         style={{ "--color-chart-1": "var(--color-warning)" } as CSSProperties}
-        label="Offline Storage Used" max={Math.max(budget, used)} valueFormat={fmtBytes} remainderLabel="Budget Left" segmentShape="round"
-        items={[{ label: "Kept", value: kept, tone: "primary" }, { label: "Automatic", value: auto, tone: "muted" }, { label: "Waiting", value: full ? left : 0, tone: "chart-1" }]}
+        label="Download Space Used" max={Math.max(budget, used)} valueFormat={fmtBytes} remainderLabel="Budget Left" segmentShape="round"
+        items={[{ label: "Downloads", value: kept, tone: "primary" }, { label: "Smart Downloads", value: auto, tone: "muted" }, { label: "Waiting", value: full ? left : 0, tone: "chart-1" }]}
       />
       <dl className="relative m-0 grid grid-cols-2 gap-x-6 gap-y-1.5 pt-1 text-xs text-muted sm:gap-x-10">
         <i aria-hidden className="absolute bottom-0 left-1/2 top-1 w-px bg-border" />

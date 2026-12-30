@@ -58,9 +58,9 @@ export async function savePhoneFile(): Promise<boolean> {
   // The same file already in the Music Folder (picked from it, or saved before): a second copy only when asked for.
   const same = (await phoneDoc()).tracks.find((t) => t.name.replace(/ \(\d+\)(\.[^.]+)$/, "$1") === f.name && t.size === f.size);
   if (same && !(await confirm({
-    title: "Already in your library",
-    description: `"${same.tags?.title || same.name}" is this same file. Save a second copy anyway?`,
-    confirmLabel: "Save a Copy", cancelLabel: "Cancel",
+    title: `Save "${same.tags?.title || same.name}" again?`,
+    description: "The same file is in your library already. This saves a second copy.",
+    confirmLabel: "Save Again", cancelLabel: "Cancel",
   }))) return false;
   usePhoneImport.setState({ saving: true });
   try {
@@ -127,7 +127,7 @@ export async function importPhoneFiles(files: Pick<ScannedFile, "uri" | "name">[
   const n = done.length - same;
   if (!quiet) {
     if (n) toastInfo(later ? `Sent ${n} file${n === 1 ? "" : "s"} to Unresolved` : `Imported ${n} file${n === 1 ? "" : "s"}`);
-    else if (!failed.length) toastInfo(same ? "Nothing new to import, all are in the library" : "Nothing new to import");
+    else if (!failed.length) toastInfo("Nothing new to import", same ? "All are in the library." : undefined);
     if (failed.length) toastError(`${failed.length} file${failed.length === 1 ? "" : "s"} not imported`);
   }
   await deleteOriginals(done); // only files whose copy is in the library

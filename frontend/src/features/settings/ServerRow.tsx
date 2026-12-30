@@ -1,5 +1,6 @@
-import { EllipsisVertical } from "lucide-react";
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, SettingsRow, Tooltip } from "my-you-eye";
+import { ArrowLeftRight, EllipsisVertical, Unplug } from "lucide-react";
+import { MenuLines } from "@/app/MenuLines";
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, SettingsRow, Tooltip } from "my-you-eye";
 import { useAway } from "@/api/away";
 import { isPhoneLibrary, isProcessing } from "@/api/server";
 import { confirm } from "@/app/confirm";
@@ -17,6 +18,7 @@ export function ServerRow() {
       title: "Disconnect from the server?",
       description: only ? "Import goes back to this phone's files only. Your library stays as it is." : "The app plays your Music Folder then. The server keeps its library, and you can connect again any time.",
       confirmLabel: "Disconnect",
+      destructive: true,
     }).then((ok) => { if (ok) switchToPhoneLibrary(); });
   if (none) {
     return (
@@ -37,8 +39,10 @@ export function ServerRow() {
             </DropdownMenuTrigger>
           </Tooltip>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={openConnect}>Change Server</DropdownMenuItem>
-            <DropdownMenuItem destructive onSelect={leave}>Disconnect</DropdownMenuItem>
+            <MenuLines lines={[
+              { label: "Change Server", icon: <ArrowLeftRight aria-hidden />, onSelect: openConnect },
+              { label: "Disconnect", icon: <Unplug aria-hidden />, destructive: true, onSelect: leave },
+            ]} />
           </DropdownMenuContent>
         </DropdownMenu>
       }

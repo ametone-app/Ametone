@@ -1,4 +1,4 @@
-import { MoreVertical } from "lucide-react";
+import { ListEnd, ListStart, MoreVertical } from "lucide-react";
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, MediaRow } from "my-you-eye";
 import { trackPicture, artistText, trackTitle, type LibraryItem } from "@/api";
 import { HeartIcon } from "@/features/player/Transport";
@@ -37,8 +37,8 @@ export function LinkRow({ t, list, index, title, showHearts, counts }: { t: Libr
                 <Button size="icon-sm" variant="ghost" aria-label={`More for ${trackTitle(t)}`}><MoreVertical aria-hidden /></Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => playNext(t)}>Play Next</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => enqueue(t)}>Add to Queue</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => playNext(t)}><ListStart aria-hidden /> Play Next</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => enqueue(t)}><ListEnd aria-hidden /> Add to Queue</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </>

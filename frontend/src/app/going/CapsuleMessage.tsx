@@ -9,7 +9,10 @@ export function MessageText({ m }: { m: Message }) {
       <span aria-hidden className={`grid size-[1.125rem] shrink-0 place-items-center rounded-full text-xs font-bold ${m.bad ? "bg-danger text-danger-fg" : "bg-success text-success-fg"}`}>
         {m.bad ? "!" : <Check className="size-3" strokeWidth={3.5} />}
       </span>
-      <span className="min-w-0">{m.text}</span>
+      <span className="min-w-0">
+        {m.text}
+        {m.more && <span className="block text-xs font-normal text-muted">{m.more}</span>}
+      </span>
     </div>
   );
 }

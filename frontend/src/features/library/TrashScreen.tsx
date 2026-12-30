@@ -48,17 +48,17 @@ export function TrashScreen() {
   // At once (VIS-25): the row leaves the Trash now; a refusal puts it back with an error.
   const restore = (t: TrashItem) => void restoreNow([t]).then((no) => no.length ? toastError("Could not restore the track") : toastInfo("Restored to the library"));
   const forever = async (t: TrashItem) => {
-    const ok = await confirm({ title: `Delete "${t.title}" for good?`, description: "The track and its files are deleted for good.", confirmLabel: "Delete for Good", destructive: true });
+    const ok = await confirm({ title: `Delete "${t.title}" for good?`, description: "Its file goes too and cannot be restored.", confirmLabel: "Delete for Good", destructive: true });
     if (ok) void forgetNow([t]).then((no) => { if (no.length) toastError("Could not delete the track for good"); });
   };
   // Beside a server, only an admin empties its Trash; the phone's own is always its owner's (PHN-27).
   const beside = besideServer(), phone = items.filter((t) => t.where === "phone").length;
   const goes = admin ? items.length : phone;
   const empty = async () => {
-    const ok = await confirm({ title: "Empty the Trash?", description: beside ? whatGoes(goes - phone, phone) : "These tracks and their files are deleted for good.", confirmLabel: "Empty Trash", destructive: true });
+    const ok = await confirm({ title: "Empty the Trash?", description: beside ? whatGoes(goes - phone, phone) : "These tracks and their files go and cannot be restored.", confirmLabel: "Empty Trash", destructive: true });
     if (ok) void run(async () => {
       const left = goes - (await emptyTrash(admin)).deleted;
-      if (left > 0) toastError(left === 1 ? "One file could not be deleted, it stays in the Trash" : "Some files could not be deleted, they stay in the Trash");
+      if (left > 0) toastError(left === 1 ? "One file could not be deleted" : "Some files could not be deleted", left === 1 ? "It stays in the Trash." : "They stay in the Trash.");
     });
   };
 

@@ -1,5 +1,5 @@
 import { ArrowDownToLine, ArrowUpDown, ListMusic, ListPlus, Pencil, Play, Share2, Shuffle, Trash2 } from "lucide-react";
-import { DropdownMenuItem } from "my-you-eye";
+import { MenuLines } from "@/app/MenuLines";
 import { getPlaylist, playlistCoverUrl, type LibraryItem, type PlaylistSummary } from "@/api";
 import { useRoute } from "@/app/router";
 import { queryClient } from "@/app/queryClient";
@@ -43,9 +43,9 @@ export function usePlaylistMenu(p: PlaylistSummary, count = p.count) {
   const list = useLibraryUi((s) => s.lists[path]);
   const narrowed = !!list && (list.search !== "" || list.filters.length > 0 || list.favOnly || list.offlineOnly || list.missingOnly);
   const manual = p.kind !== "dynamic";
-  const keep: MenuAction = { label: kept ? "Don't Keep" : "Keep Offline", short: kept ? "Don't Keep" : "Keep", icon: <ArrowDownToLine aria-hidden />, disabled: !canKeep, onSelect: () => void toggleKeep({ kind: "playlist", key: p.id, name: p.name }) };
+  const keep: MenuAction = { label: kept ? "Remove Download" : "Download", short: kept ? "Remove" : undefined, icon: <ArrowDownToLine aria-hidden />, disabled: !canKeep, onSelect: () => void toggleKeep({ kind: "playlist", key: p.id, name: p.name }) };
   const edit: MenuAction = { label: "Edit", icon: <Pencil aria-hidden />, onSelect: () => patch({ editPlaylistId: p.id }) };
-  const danger: MenuAction = { label: "Delete Playlist", icon: <Trash2 aria-hidden />, onSelect: () => void deletePlaylistHere(p) };
+  const danger: MenuAction = { label: "Delete", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void deletePlaylistHere(p) };
   const sheet = (): SheetModel => ({
     title: p.name, sub: `${manual ? "Playlist" : "Dynamic playlist"} · ${count} track${count === 1 ? "" : "s"}`,
     cover: p.has_cover ? playlistCoverUrl(p.id, p.updated_at, 96) : null, icon: <ListMusic aria-hidden />,
@@ -63,13 +63,7 @@ export function usePlaylistMenu(p: PlaylistSummary, count = p.count) {
     ],
     danger,
   });
-  const items = (
-    <>
-      <DropdownMenuItem onSelect={edit.onSelect}>{edit.icon} Edit Playlist</DropdownMenuItem>
-      {canKeep && <DropdownMenuItem onSelect={keep.onSelect}>{keep.icon} {keep.label}</DropdownMenuItem>}
-      <DropdownMenuItem destructive onSelect={danger.onSelect}>{danger.icon} {danger.label}</DropdownMenuItem>
-    </>
-  );
+  const items = <MenuLines lines={[edit, canKeep && keep, danger]} />;
   return { sheet, items };
 }
 

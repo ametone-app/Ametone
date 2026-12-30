@@ -68,7 +68,7 @@ function broke() {
   tries = 0;
   silence(0);
   set({ playing: false, loading: false, wanted: false });
-  toastError(kind === "radio" ? "This station does not answer. Try another one." : "Could not play this playlist");
+  toastError(kind === "radio" ? "This station does not answer" : "Could not play this playlist", kind === "radio" ? "Try another one." : undefined);
 }
 
 /** Everything of Study's that sounds fades out. */

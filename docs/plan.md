@@ -102,7 +102,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 **Colour and Browse, agreed.**
 
-- [ ] The Colour "Native" renamed to "Blue".
+- [x] The Colour "Native" renamed to "Blue".
 - [ ] Browse: no blink on a switch between groups. The tiles are made anew each time, and the browser lets go of pictures that are not on the page, so they are read from the disk again (`BrowseGrid.tsx`). The pictures of the groups seen are held in memory (tried: no frame without a picture), and the first 12 of the other groups are loaded when the app is idle, not in data saver mode. Guard: frames with missing pictures through repeated switches, also after a memory cleanup.
 
 **Library, a redesign with small additions, queued.** Not begun; starts on the owner's word.
@@ -111,13 +111,13 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 **Pictures and menus in Settings, agreed.**
 
-- [ ] Every account picture (Account, Users) has the pencil on it; its menu is Upload, Adjust, Remove. The ⋮ of a person keeps Rename, New Password and, set apart, Remove. SET-41, SET-47, SET-55, the guide.
-- [ ] Every menu and every (i) hint starts at its button and opens towards the middle, inside its card and never at the screen's edge: the account picture's menu, the cover's menu in Import, all hints on a phone and a computer, Import's Advanced and Study's pictures on a phone. A new VIS rule and one guard that opens them all and measures.
-- [ ] The lines of a menu, a rule for all: each has an icon, one that takes away or ends something is the last, red, and set apart by a line; never two red ones. Not so yet: a playlist's menu on a computer, a Look's menu (Delete not set apart), the server's ⋮ (no icons, Disconnect not set apart), a Shared link's track menus (no icons).
-- [ ] The names in menus, a rule for all: a menu of one thing says only the action; the object stays where the action goes somewhere else or one word could mean two things; the same action has the same word everywhere. A playlist: Edit, Delete. The cover: Upload, Adjust, Restore. A Music Folder song: Upload, Delete. Selected songs: Delete (was Move to Trash). A Shared list: Share (was Share Link). A Browse group: Remove (was Remove from Browse).
-- [ ] Short messages (toasts) that say two things: a short title and one quiet line under it. Done together with the next item.
-- [ ] The texts of the (i) hints and of longer lines under settings are laid out to be read at a glance, by one short rule for all after the look and the rules in `.dev/astra-library/` (`BRIEF.md`, `info-phone.jpg`, the version Unified).
-- [ ] Questions before something goes, all alike: the title names the thing, one line says what goes, the button repeats the action, red when it takes something away. Red is missing for removing a user, overwriting a song, Disconnect and removing a plugin; Without a question, as today: Discard in the list of searches and one's own background picture, both easily done again.
+- [x] Every account picture (Account, Users) has the pencil on it; its menu is Upload, Adjust, Remove. The ⋮ of a person keeps Rename, New Password and, set apart, Remove. SET-41, SET-47, SET-55, the guide.
+- [x] Every menu and every (i) hint starts at its button and opens towards the middle, inside its card and never at the screen's edge: the account picture's menu, the cover's menu in Import, all hints on a phone and a computer, Import's Advanced and Study's pictures on a phone. A new VIS rule and one guard that opens them all and measures.
+- [x] The lines of a menu, a rule for all: each has an icon, one that takes away or ends something is the last, red, and set apart by a line; never two red ones. Not so yet: a playlist's menu on a computer, a Look's menu (Delete not set apart), the server's ⋮ (no icons, Disconnect not set apart), a Shared link's track menus (no icons).
+- [x] The names in menus, a rule for all: a menu of one thing says only the action; the object stays where the action goes somewhere else or one word could mean two things; the same action has the same word everywhere. A playlist: Edit, Delete. The cover: Upload, Adjust, Restore. A Music Folder song: Upload, Delete. Selected songs: Delete (was Move to Trash). A Shared list: Share (was Share Link). A Browse group: Remove (was Remove from Browse).
+- [x] Short messages (toasts) that say two things: a short title and one quiet line under it. Done together with the next item.
+- [x] The texts of the (i) hints and of longer lines under settings are laid out to be read at a glance, by one short rule for all after the look and the rules in `.dev/astra-library/` (`BRIEF.md`, `info-phone.jpg`, the version Unified).
+- [x] Questions before something goes, all alike: the title names the thing, one line says what goes, the button repeats the action, red when it takes something away. Red is missing for removing a user, overwriting a song, Disconnect and removing a plugin; Without a question, as today: Discard in the list of searches and one's own background picture, both easily done again.
 
 **Study, agreed.**
 

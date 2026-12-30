@@ -6,7 +6,7 @@ export const SHOW_MS = 3000;
 /** With the one shown at most three; the oldest plain one waiting makes room. */
 const MOST = 3;
 
-export interface Message { id: number; text: string; bad: boolean }
+export interface Message { id: number; text: string; bad: boolean; more?: string }
 
 export const useMessages = create<{ now: Message | null; next: Message[] }>(() => ({ now: null, next: [] }));
 
@@ -21,8 +21,8 @@ export function nextMessage() {
   if (now) timer = setTimeout(nextMessage, SHOW_MS);
 }
 
-export function say(text: string, bad: boolean) {
-  const m = { id: ++last, text, bad }, { now, next } = useMessages.getState();
+export function say(text: string, bad: boolean, more?: string) {
+  const m = { id: ++last, text, bad, more }, { now, next } = useMessages.getState();
   // Errors stand before the plain ones that wait.
   const line = bad ? [...next.filter((x) => x.bad), m, ...next.filter((x) => !x.bad)] : [...next, m];
   while (line.length > MOST - 1) line.splice(Math.max(0, line.findIndex((x) => !x.bad)), 1);

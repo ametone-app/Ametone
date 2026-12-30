@@ -10,7 +10,7 @@ const SOURCES = [
   { id: "compact", label: "Compact (Cache)", tone: "chart-3", dot: "bg-chart-3" },
 ] as const;
 const SHORT = { device: "Device", ssd: "Hot", hdd: "Library", compact: "Compact" } as const;
-const SOURCE_INFO = "• Device: kept on this device.\n• Hot: the faster drive.\n• Library: the music drive.\n• Compact: a smaller copy.\n• Wake-ups: how often the music drive had to start up.";
+const SOURCE_INFO = "• Device: downloaded to this device.\n• Hot: the faster drive.\n• Library: the music drive.\n• Compact: a smaller copy.\n• Wake-ups: how often the music drive had to start up.";
 const fmtMs = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`);
 
 /** Storage and speed, all time: where plays came from, how fast they started, data streamed. */

@@ -1,4 +1,4 @@
-// PLY-60, LIB-31: the players have no ⋮; a song's own menu leads to its album and the editor and back, and says what Keep Offline does.
+// PLY-60, LIB-31: the players have no ⋮; a song's own menu leads to its album and the editor and back, and says what Download does.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/player-menu-check.mjs [phone|computer] [folder for screenshots]   (ffmpeg, a fresh build)
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -35,7 +35,7 @@ for (const phone of [true, false].filter((x) => !only || only === (x ? "phone" :
   await p.goto(`${srv.base}/#/library/all`);
   const row = (t) => p.locator("[data-pick-index] [data-row-main]").filter({ hasText: t }).first();
   await row("Alpha").waitFor();
-  await until(() => p.evaluate(() => [...document.querySelectorAll("[data-pick-index] [data-row-main]")].some((e) => /Kept offline/.test(e.title))), 15000);
+  await until(() => p.evaluate(() => [...document.querySelectorAll("[data-pick-index] [data-row-main]")].some((e) => /Downloaded/.test(e.title))), 15000);
   let cur = "Alpha";
   const dots = () => p.locator("[data-pick-index]").filter({ hasText: cur }).first().getByRole("button", { name: `More actions for ${cur}` });
   const entries = () => p.evaluate((ph) => {
@@ -56,7 +56,7 @@ for (const phone of [true, false].filter((x) => !only || only === (x ? "phone" :
   await until(async () => (await player()) === 0);
   await open();
   let got = await entries();
-  check(want(got, [phone ? "Add" : "Add To", "Kept with Focus (off)", "Go to Album", "Edit"]), `${name}: in a kept playlist, ${got.join(", ")}`);
+  check(want(got, [phone ? "Add" : "Add To", "Downloaded with Focus (off)", "Go to Album", "Edit"]), `${name}: in a downloaded playlist, ${got.join(", ")}`);
   if (shots) await p.screenshot({ path: path.join(shots, `menu-${name}.png`) });
   await pick("Go to Album");
   check(await until(async () => /browse\/album\/First/.test(p.url()) && (await player()) === 0), `${name}: Go to Album opens the album`);
@@ -77,13 +77,13 @@ for (const phone of [true, false].filter((x) => !only || only === (x ? "phone" :
   cur = "Charlie";
   await open();
   got = await entries();
-  check(want(got, [phone ? "Add" : "Add To", "Keep Offline", "Go to Album (off)", "Edit"]), `${name}: not kept and without an album, ${got.join(", ")}`);
-  await pick("Keep Offline");
+  check(want(got, [phone ? "Add" : "Add To", "Download", "Go to Album (off)", "Edit"]), `${name}: not downloaded and without an album, ${got.join(", ")}`);
+  await pick("Download");
   await sleep(1200);
   await open();
   got = await entries();
-  check(got.includes("Don't Keep"), `${name}: kept itself, ${got.join(", ")}`);
-  await pick("Don't Keep");
+  check(got.includes("Remove Download"), `${name}: downloaded itself, ${got.join(", ")}`);
+  await pick("Remove Download");
   await sleep(900);
   if (!phone) {
     // The pictures of what is kept count in Storage & Offline, and the lists have them without the server.

@@ -1,4 +1,4 @@
-// Offline storage in the desktop app on a remote library: Keep Offline on Favorites stores the tracks, and they are still
+// Offline storage in the desktop app on a remote library: Download on Favorites stores the tracks, and they are still
 // there after a restart. <ownerUrl> needs a Favorite and no sign-in.
 // Env: AMETONE_PYTHON, PLAYWRIGHT=<index.mjs>, ELECTRON=<binary>.
 // Usage: xvfb-run -a node frontend/tests/desktop-offline.mjs <ownerUrl> [dataDir]
@@ -45,10 +45,10 @@ try {
   page = app.windows().at(-1);
   await page.goto(`${origin1}/#/library/favorites`); await page.reload(); await page.waitForTimeout(4000);
 
-  const keep = page.getByRole("button", { name: /^Keep offline$/i });
-  ok(await keep.count() === 1, "Keep Offline offered in the desktop app");
+  const keep = page.getByRole("button", { name: /^Download$/ });
+  ok(await keep.count() === 1, "Download offered in the desktop app");
   await keep.click();
-  await page.getByRole("button", { name: /^Kept offline\. / }).waitFor({ timeout: 90000 });
+  await page.getByRole("button", { name: /^Downloaded\. / }).waitFor({ timeout: 90000 });
   ok(true, "Favorites downloaded in the desktop app");
   const files1 = await stored(page);
   ok(files1.some((f) => f.endsWith(".ok")), `stored: ${files1.join(", ")}`);
@@ -61,7 +61,7 @@ try {
   ok(files1.every((f) => files2.includes(f)), `stored tracks survive the restart (${files2.filter((f) => f.endsWith(".ok")).length} of ${files1.filter((f) => f.endsWith(".ok")).length}, gone: ${files1.filter((f) => !files2.includes(f)).join(", ") || "none"})`);
   await page.goto(`${origin2}/#/library/favorites`); await page.waitForTimeout(4000);
   const marks = await page.getByRole("button", { name: /offline/i }).evaluateAll((all) => all.map((e) => e.getAttribute("aria-label") ?? e.textContent));
-  ok(marks.filter((m) => m.startsWith("Kept offline. ")).length === 1, `still marked kept after the restart (${marks.join(" | ")})`);
+  ok(marks.filter((m) => m.startsWith("Downloaded. ")).length === 1, `still marked downloaded after the restart (${marks.join(" | ")})`);
 } catch (e) {
   ok(false, `error: ${String(e.message ?? e).split("\n")[0]}`);
 } finally {

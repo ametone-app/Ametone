@@ -10,8 +10,8 @@ import { paths } from "./route";
 /** Confirm then delete; resolves true when the playlist is gone. Tracks themselves are kept. */
 export async function removePlaylist(p: PlaylistSummary): Promise<boolean> {
   const ok = await confirm({
-    title: `Delete playlist "${p.name}"?`,
-    description: "The tracks themselves are kept.",
+    title: `Delete "${p.name}"?`,
+    description: "The playlist goes. Its songs stay in your library.",
     confirmLabel: "Delete",
     destructive: true,
   });

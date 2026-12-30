@@ -1,5 +1,5 @@
-// Save to Music Folder: a server track's original becomes a file in this phone's Music Folder, with its current details
-// and a link to the track. It plays from there, is not kept offline twice and stays when the app leaves the server.
+// Save File in the Android app: a server track's original becomes a file in this phone's Music Folder, with its current details
+// and a link to the track. It plays from there, is not downloaded twice and stays when the app leaves the server.
 import { audioUrl, audioVersion, getLibrarySizes, type LibraryItem } from "@/api";
 import { phoneDoc, saveSoon } from "@/api/local/db";
 import { chooseMusicFolder } from "@/api/local/changeFolder";
@@ -16,7 +16,7 @@ import { scheduleSync } from "@/features/offline/sync";
 import { fmtSize } from "@/util/format";
 import { trackKey } from "@/util/trackKey";
 
-/** Save to Music Folder is offered: the Android app, on a server. */
+/** Save File goes into the Music Folder: the Android app, on a server. */
 export const canSaveToFolder = () => APP_BUILD && !isPhoneLibrary() && !!phonePlugin();
 
 /** Server tracks of `items` not in the Music Folder yet. */
@@ -50,7 +50,7 @@ export async function saveToFolder(items: LibraryItem[], what: string) {
   });
   if (!ok) return;
   running = true;
-  if (n > 1) toastInfo(`Saving ${n} tracks, you can keep using the app`);
+  if (n > 1) toastInfo(`Saving ${n} tracks`, "You can keep using the app.");
   let saved = 0;
   let failed = 0;
   try {
@@ -70,7 +70,7 @@ export async function saveToFolder(items: LibraryItem[], what: string) {
         saved++;
       } catch (e) {
         failed++;
-        console.warn("Save to Music Folder failed", e);
+        console.warn("Save File failed", e);
       }
     }
   } finally {

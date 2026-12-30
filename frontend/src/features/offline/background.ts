@@ -56,7 +56,7 @@ export async function backgroundBatch(fresh: { job: Job; size: number }[]): Prom
     const bytes = fresh.reduce((t, f) => t + f.size, 0);
     if (gaveUp || (!forced() && (!phone() || bytes < MIN_BYTES || fresh.length < 2))) return new Set();
     const urls = fresh.map((f) => abs(f.job.url));
-    await bg.fetch(BG_ID, urls, { title: `Downloading ${fresh.length} tracks for offline` });
+    await bg.fetch(BG_ID, urls, { title: `Downloading ${fresh.length} tracks` });
     seen = { downloaded: 0, at: performance.now() };
     return new Set(urls);
   } catch {

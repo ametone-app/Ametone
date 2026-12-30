@@ -68,7 +68,7 @@ function useSearched(): Going | null {
 
 const FOR: Record<Why, string> = { wifi: "Wi-Fi", server: "the Server", space: "Space" };
 
-/** What is kept offline and still to come; automatic copies are not named. */
+/** Downloads still to come; Smart Downloads are not named. */
 function useDownloads(): Going | null {
   const byTrack = useOffline((s) => s.byTrack), kept = useOffline((s) => s.kept);
   const order = useOfflinePrefs((s) => s.kept);

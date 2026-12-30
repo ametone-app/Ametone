@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Crop, ImageUp, Trash2 } from "lucide-react";
-import { DropdownMenuItem } from "my-you-eye";
+import { MenuLines } from "@/app/MenuLines";
 import type { PictureOf } from "@/api";
 import { confirm } from "@/app/confirm";
 import { toastFail } from "@/app/toastFail";
@@ -48,19 +48,18 @@ export function usePicture({ of, src, save, saved, name }: Options): { items: Re
   };
   const remove = async () => {
     const ok = await confirm({
-      title: name ? `Remove the picture of ${name}?` : "Remove your photo?", description: `${name ? "Their" : "Your"} initial shows in its place.`, confirmLabel: "Remove", destructive: true,
+      title: name ? `Remove the picture of ${name}?` : "Remove your picture?", description: `${name ? "Their" : "Your"} initial shows in its place.`, confirmLabel: "Remove", destructive: true,
     });
     if (ok) await set(null);
   };
-  const words = name ? ["Change Picture", "Adjust Picture", "Remove Picture"] : ["Choose Photo", "Adjust", "Remove Photo"];
   return {
     busy,
     items: (
-      <>
-        <DropdownMenuItem onSelect={() => file.current?.click()}><ImageUp aria-hidden /> {words[0]}</DropdownMenuItem>
-        {src && <DropdownMenuItem onSelect={() => void adjust()}><Crop aria-hidden /> {words[1]}</DropdownMenuItem>}
-        {src && <DropdownMenuItem destructive onSelect={() => void remove()}><Trash2 aria-hidden /> {words[2]}</DropdownMenuItem>}
-      </>
+      <MenuLines lines={[
+        { label: "Upload", icon: <ImageUp aria-hidden />, onSelect: () => file.current?.click() },
+        !!src && { label: "Adjust", icon: <Crop aria-hidden />, onSelect: () => void adjust() },
+        !!src && { label: "Remove", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void remove() },
+      ]} />
     ),
     input: <input ref={file} type="file" accept="image/*" className="hidden" aria-label={name ? `Picture file for ${name}` : "Picture file"} onChange={(e) => void pick(e.target.files?.[0]).then(() => { e.target.value = ""; })} />,
   };

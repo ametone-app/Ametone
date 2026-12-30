@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { MenuLines } from "@/app/MenuLines";
 import { Copy, EllipsisVertical, Link2, Trash2, X } from "lucide-react";
-import { Button, Separator, DropdownMenuItem, MediaRow, Tooltip } from "my-you-eye";
+import { Button, Separator, MediaRow, Tooltip } from "my-you-eye";
 import { confirm } from "@/app/confirm";
 import { MenuButton } from "@/features/library/MenuSheet";
 import { toastError, toastInfo } from "@/app/toast";
@@ -55,8 +56,10 @@ export function SharedWithMeEntry({ x, active, onOpen }: { x: SavedLink; active:
                 })}
                 trigger={<Button variant="ghost" size="icon-sm" aria-label={`Actions for ${x.title}`}><EllipsisVertical aria-hidden /></Button>}
               >
-                <DropdownMenuItem onSelect={() => void copy(x)}><Copy aria-hidden /> Copy Link</DropdownMenuItem>
-                <DropdownMenuItem destructive onSelect={remove}><Trash2 aria-hidden /> Remove</DropdownMenuItem>
+                <MenuLines lines={[
+                  { label: "Copy Link", icon: <Copy aria-hidden />, onSelect: () => void copy(x) },
+                  { label: "Remove", icon: <Trash2 aria-hidden />, destructive: true, onSelect: remove },
+                ]} />
               </MenuButton>
             )}
           </span>

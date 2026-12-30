@@ -6,7 +6,6 @@ import { usePhoneFolders } from "@/features/library/phoneFolders";
 import { usePins } from "@/features/library/pins";
 import { useCanEdit } from "@/app/configStore";
 import { setStartView } from "@/features/library/startView";
-import { useKeepAvailable } from "@/features/offline/keep";
 
 /** Library Opens On: the sidebar's places in their sections, without Shared lists. A place deleted since reads as Browse. */
 export function StartViewPicker({ value }: { value: string }) {
@@ -14,14 +13,12 @@ export function StartViewPicker({ value }: { value: string }) {
   const folders = usePhoneFolders();
   const pins = usePins();
   const canEdit = useCanEdit();
-  const canKeep = useKeepAvailable();
   const field = (f: string) => BROWSE_FIELDS.find((x) => x.field === f)?.label ?? f;
   const groups: ComboboxGroup[] = [
     {
       options: [
         { value: "all", label: "Browse" },
         { value: "favorites", label: "Favorites" },
-        ...(canKeep ? [{ value: "offline", label: "Kept Offline" }] : []),
         ...(canEdit ? [{ value: "unresolved", label: "Unresolved" }] : []),
       ],
     },

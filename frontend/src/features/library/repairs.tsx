@@ -19,7 +19,7 @@ const KEPT = "The song is saved, but not in your library yet. Press Retry at the
 export function toastSaveFailed(context: string, err: unknown) {
   if ((typeof err === "string" ? err : (err as Error | null)?.message) === KEPT) {
     void queryClient.invalidateQueries({ queryKey: key });
-    return toastFail("The song is saved, but not in your library yet. Press Retry at the top.", context, err);
+    return toastFail("The song is not in your library yet", context, err, "It is saved. Press Retry at the top.");
   }
   toastFail("The server could not save this track", context, err);
 }
@@ -33,7 +33,7 @@ export function useRepairs(): Going | null {
     setBusy(true);
     apiPost<Repairs & { done: number }>("/library/repairs/retry").then((r) => {
       queryClient.setQueryData(key, r);
-      if (r.items.length) toastFail("The library could not be written yet. The songs stay safe.", "Retry of unfinished saves", r);
+      if (r.items.length) toastFail("The library could not be written yet", "Retry of unfinished saves", r, "The songs stay safe.");
       else toastInfo("In your library now");
     }).catch((e) => toastFail("Could not finish these saves", "Retry of unfinished saves failed", e)).finally(() => setBusy(false));
   };

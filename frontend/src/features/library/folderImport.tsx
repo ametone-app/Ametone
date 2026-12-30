@@ -107,7 +107,7 @@ async function sendPicked(keep: Picked[], later = false, quiet = false): Promise
   if (quiet && done) return ids;
   if (!done) {
     if (failed) toastError(`${failed} file${failed === 1 ? "" : "s"} could not be read`);
-    else toastInfo(already ? "Nothing new to import, all are in the library" : "Nothing was imported");
+    else toastInfo(already ? "Nothing new to import" : "Nothing was imported", already ? "All are in the library." : undefined);
     return ids;
   }
   const s = done === 1 ? "" : "s";

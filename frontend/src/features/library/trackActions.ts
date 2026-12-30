@@ -17,9 +17,9 @@ export async function toggleFav(item: LibraryItem) {
 /** Confirm, then move the track to the Trash (a phone file into its Music Folder's .trash). Resolves true once done. */
 export async function deleteItem(item: Pick<LibraryItem, "id" | "title" | "filename">): Promise<boolean> {
   const ok = await confirm({
-    title: `Move "${trackTitle(item)}" to the Trash?`,
-    description: "You can restore it from the Trash for 30 days.",
-    confirmLabel: "Move to Trash",
+    title: `Delete "${trackTitle(item)}"?`,
+    description: "It goes to the Trash, where you can restore it for 30 days.",
+    confirmLabel: "Delete",
     destructive: true,
   });
   if (!ok) return false;

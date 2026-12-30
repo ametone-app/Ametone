@@ -11,6 +11,7 @@ import { pickSound } from "./sound";
 import { allStations } from "./stations";
 import { chooseKind, closeList, openList } from "./study";
 import { KIND_ICON } from "./StudyIsland";
+import { useOpensFrom } from "@/app/towardsMiddle";
 
 const KINDS: { id: SoundKind; name: string }[] = [{ id: "radio", name: "Radio" }, { id: "playlist", name: "Playlist" }, { id: "ambience", name: "Ambience" }, { id: "none", name: "None" }];
 
@@ -27,6 +28,7 @@ function Playlists() {
 
 /** What sounds while you study, and the bell. The same two rows for all four kinds. */
 export function SoundCard() {
+  const { from, press } = useOpensFrom();
   const p = useStudyPrefs();
   const [open, setOpen] = useState(false);
   const Icon = KIND_ICON[p.sound], none = p.sound === "none";
@@ -53,14 +55,14 @@ export function SoundCard() {
         })}
       </div>
       <Popover open={open} onOpenChange={change}>
-        <PopoverTrigger asChild>
+        <PopoverTrigger asChild {...press}>
           <button type="button" disabled={none} aria-label={`Change ${none ? "sound" : name}`} className="mt-2 flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-3 border-b border-border text-left text-sm focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-50">
             <Icon aria-hidden className="size-4 shrink-0" />
             <span className="min-w-0 flex-1 truncate">{name}</span>
             <ChevronDown aria-hidden className="size-4 shrink-0" />
           </button>
         </PopoverTrigger>
-        <PopoverContent side="top" align="center" className="w-88 max-w-[calc(100vw-2rem)]">
+        <PopoverContent side="top" {...from} className="max-h-(--radix-popover-content-available-height) w-88 max-w-[calc(100vw-2rem)] overflow-y-auto">
           {p.sound === "radio" ? <RadioList /> : p.sound === "playlist" ? <Playlists /> : <MixList />}
         </PopoverContent>
       </Popover>

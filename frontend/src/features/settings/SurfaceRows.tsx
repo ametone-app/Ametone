@@ -4,7 +4,7 @@ import { Desc } from "./Desc";
 import { InfoLabel } from "./InfoLabel";
 
 const INFO =
-  "How the bars, menus, buttons and the player look.\n• Solid: plain.\n• Frosted: blurs what is behind.\n• Clear: thick glass that bends what is behind. In the Android and desktop apps, Chrome and Edge. It needs a fast phone; not for TVs.\n• Tinted: glass in the Colour chosen above, and the page takes a little of it.";
+  "How the bars, menus, buttons and the player look.\n• Solid: plain.\n• Frosted: blurs what is behind.\n• Clear: thick glass that bends what is behind.\n• Tinted: glass in the Colour chosen above, and the page takes a little of it.\nClear needs a fast device: the Android or desktop app, Chrome or Edge. TVs do not have it.";
 const OPTIONS = [
   { value: "solid", label: "Solid" }, { value: "frosted", label: "Frosted" },
   { value: "clear", label: "Clear", disabled: !canBend }, { value: "tint", label: "Tinted" },

@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { MenuLines } from "@/app/MenuLines";
 import { Eye, EyeOff, EllipsisVertical, Pencil, Trash2 } from "lucide-react";
 import {
   Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent,
-  DropdownMenuItem, DropdownMenuTrigger, Input, SortableHandle, Tooltip,
+  DropdownMenuTrigger, Input, SortableHandle, Tooltip,
 } from "my-you-eye";
 import { ReorderList } from "@/app/ReorderList";
 import type { FxPresetsDoc } from "@/api";
@@ -68,8 +69,10 @@ export function ManageLooks({ open, onOpenChange }: { open: boolean; onOpenChang
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onSelect={() => setRenaming(l.name)}><Pencil aria-hidden /> Rename</DropdownMenuItem>
-                      <DropdownMenuItem destructive onSelect={() => void remove(l)}><Trash2 aria-hidden /> Delete</DropdownMenuItem>
+                      <MenuLines lines={[
+                        { label: "Rename", icon: <Pencil aria-hidden />, onSelect: () => setRenaming(l.name) },
+                        { label: "Delete", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void remove(l) },
+                      ]} />
                     </DropdownMenuContent>
                   </DropdownMenu>
                 ) : (

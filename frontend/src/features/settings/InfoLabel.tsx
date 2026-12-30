@@ -1,9 +1,11 @@
-import { useEffect, useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, type PointerEvent, type ReactNode } from "react";
 import { create } from "zustand";
 import { Info } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger, Tooltip } from "my-you-eye";
+import { Popover, PopoverContent, PopoverTrigger } from "my-you-eye";
+import { HintText } from "@/app/HintText";
+import { useOpensFrom } from "@/app/towardsMiddle";
 
-/** Touch screens have no hover: there the (i) opens on a tap instead of showing a tooltip. */
+/** Touch screens have no hover: there the (i) opens and closes on a tap. */
 const touch = () => typeof matchMedia !== "undefined" && matchMedia("(hover: none)").matches;
 
 /** The one (i) popup that is open: opening another closes it. */
@@ -21,33 +23,43 @@ export function InfoLabel({ children, info }: { children: ReactNode; info: strin
   );
 }
 
-/** The (i) alone: a tooltip on hover, a small popup on a tap (touch screens). `children` replaces the (i) (a role badge);
- *  a line break in `info` shows as one (options of a list each on their own line, VIS-27). `popup`: what the popup shows instead of the plain text. */
+/** The (i) alone: opens on hover, on focus and on a tap, laid out by `HintText`. `children` replaces the (i) (a role badge).
+ *  `popup`: what it shows instead of the text; that one opens by a press only, since it has something to press. */
 export function InfoTip({ info, children, popup }: { info: string; children?: ReactNode; popup?: ReactNode }) {
   // Shared, not each its own: the trigger keeps its tap to itself (the row must not react), so an open popup never
   // hears a tap on another (i) and stayed open beside it.
   const id = useId();
   const open = useOpenInfo((s) => s.id === id);
-  useEffect(() => () => closeInfo(id), [id]);
-  // Each point of a list is its own block, so its lines come out even (VIS-38).
-  const text = info.includes("\n") ? info.split("\n").map((line, i) => <span key={i} className="block">{line}</span>) : info;
-  const trigger = (
-    <button
-      type="button" aria-label={info} data-hit className={children ? "relative inline-flex shrink-0" : "relative -m-1 inline-flex shrink-0 p-1 text-muted"}
-      onClick={(e) => e.stopPropagation()}
-    >
-      {children ?? <Info aria-hidden className="size-3.5" />}
-    </button>
-  );
-  return touch() ? (
-    <Popover open={open} onOpenChange={(on) => (on ? useOpenInfo.setState({ id }) : closeInfo(id))}>
-      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      {/* No focus back to the (i) on closing: the popup opening in its place would take that for leaving it, and close. */}
-      <PopoverContent side="top" className="w-64 max-w-[calc(100vw-2rem)]" onCloseAutoFocus={(e) => e.preventDefault()}>
-        {popup ?? <p className="m-0 text-sm">{text}</p>}
+  const wait = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const { from, press } = useOpensFrom();
+  useEffect(() => () => { clearTimeout(wait.current); closeInfo(id); }, [id]);
+  const show = () => useOpenInfo.setState({ id });
+  const later = (fn: () => void, ms: number) => { clearTimeout(wait.current); wait.current = setTimeout(fn, ms); };
+  const leave = (e: PointerEvent) => { if (e.pointerType === "mouse" && !popup) later(() => closeInfo(id), 120); };
+  return (
+    <Popover open={open} onOpenChange={(on) => (on ? show() : closeInfo(id))}>
+      <PopoverTrigger asChild>
+        <button
+          type="button" aria-label={info} data-hit data-info className={children ? "relative inline-flex shrink-0" : "relative -m-1 inline-flex shrink-0 p-1 text-muted"}
+          // A mouse has it open already: the click that follows leaves it so.
+          onClick={(e) => { e.stopPropagation(); if (open && !popup && !touch()) e.preventDefault(); }}
+          onPointerDown={press.onPointerDown}
+          onPointerEnter={(e) => { if (e.pointerType !== "mouse" || popup) return; press.onPointerDown(e); later(show, 200); }}
+          onPointerLeave={leave}
+          onFocus={(e) => { press.onFocus(e); if (!popup && e.currentTarget.matches(":focus-visible")) show(); }}
+          onBlur={() => { if (!popup) closeInfo(id); }}
+        >
+          {children ?? <Info aria-hidden className="size-3.5" />}
+        </button>
+      </PopoverTrigger>
+      {/* The focus stays on the (i), and does not come back to it on closing: a popup opening in its place would close. */}
+      <PopoverContent
+        side="top" {...from} className={`max-h-(--radix-popover-content-available-height) w-max max-w-[min(20rem,calc(100vw-2rem))] overflow-y-auto ${popup ? "" : "px-3.5 py-3"}`} data-info-text=""
+        onOpenAutoFocus={(e) => { if (!popup) e.preventDefault(); }} onCloseAutoFocus={(e) => e.preventDefault()}
+        onPointerEnter={() => clearTimeout(wait.current)} onPointerLeave={leave}
+      >
+        {popup ?? <HintText text={info} />}
       </PopoverContent>
     </Popover>
-  ) : (
-    <Tooltip content={info}>{trigger}</Tooltip>
   );
 }

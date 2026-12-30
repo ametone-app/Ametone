@@ -1,4 +1,4 @@
-// Settings › Display › Colour: Native, Cover, RGB or Custom, for the accent, the logo and the backdrop together. Only
+// Settings › Display › Colour: Blue, Cover, RGB or Custom, for the accent, the logo and the backdrop together. Only
 // the hue changes for the accent and logo, so text on them keeps its contrast.
 import { usePerformance } from "@/app/performance";
 import { useEffect } from "react";

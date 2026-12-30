@@ -3,7 +3,7 @@ import type { HotCacheStatus } from "@/api/cache";
 import { Desc } from "./Desc";
 import { InfoLabel } from "./InfoLabel";
 
-const INFO = "Changes such as new titles, playlists and plays wait on the cache's drive and reach the library drive together. A backup made while some wait misses them. Stopping the server writes them all first.";
+const INFO = "New titles, playlists and plays wait on the cache's drive and reach the library drive together.\nA backup made while some wait misses them. Stopping the server writes them all first.";
 
 /** Today's time, or the day and time. */
 function when(seconds: number): string {

@@ -68,7 +68,7 @@ export function ShareBackground({ value, onChange, pictureUrl }: { value: BgDraf
   const local = useMemo(() => (value.picture ? URL.createObjectURL(value.picture) : ""), [value.picture]);
   useEffect(() => () => { if (local) URL.revokeObjectURL(local); }, [local]);
   const picture = value.picture === undefined ? pictureUrl ?? "" : local;
-  // An older link may say "image": shown as Native.
+  // An older link may say "image": shown as Blue.
   const s = { ...DEFAULTS, ...value.settings, accent: value.settings.accent && value.settings.accent !== "image" ? value.settings.accent : DEFAULTS.accent };
   const set = (patch: ShareDisplay) => onChange({ ...value, settings: { ...value.settings, ...patch } });
   const pic = value.look === "image";
@@ -104,8 +104,8 @@ export function ShareBackground({ value, onChange, pictureUrl }: { value: BgDraf
   const summary = [
     LOOK_OPTIONS.find((o) => o.value === value.look)?.label,
     { off: "No Rain", drizzle: "Drizzle", steady: "Steady Rain" }[s.rain],
-    // The app's Colour names (Settings › Display: Native, Cover, RGB, Custom).
-    { rain: "Native Colour", cover: "Cover Colour", rgb: "RGB Colour", custom: "Custom Colour" }[s.accent],
+    // The app's Colour names (Settings › Display: Blue, Cover, RGB, Custom).
+    { rain: "Blue Colour", cover: "Cover Colour", rgb: "RGB Colour", custom: "Custom Colour" }[s.accent],
   ].filter(Boolean).join(" · ");
 
   return (
@@ -143,7 +143,7 @@ export function ShareBackground({ value, onChange, pictureUrl }: { value: BgDraf
           {pic && <Stacked label="Dim"><Slider size="sm" snap="release" aria-label="Dim" min={0} max={0.9} step={0.05} value={s.dim} formatValue={(v) => `${Math.round(v * 100)}%`} onValueChange={(dim) => set({ dim })} /></Stacked>}
           <Stacked label="Colour">
             <SegmentedControl fullWidth size="sm" aria-label="Colour" value={s.accent} onValueChange={(accent) => set({ accent })}
-              options={opts<Colour>(["rain", "Native"], ["cover", "Cover"], ["rgb", "RGB"], ["custom", "Custom"])} />
+              options={opts<Colour>(["rain", "Blue"], ["cover", "Cover"], ["rgb", "RGB"], ["custom", "Custom"])} />
           </Stacked>
           {s.accent === "custom" && (
             <Stacked label="Hue" reveal>

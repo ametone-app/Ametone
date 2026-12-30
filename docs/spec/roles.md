@@ -28,8 +28,8 @@ Who may see and do what. The server enforces it (`need()` in `backend/ametone/ap
 | Study, with the time studied per account | Yes | Yes | Yes |
 | Your Looks and EQ profiles | Yes | Yes | Yes |
 | Share links: make (from a list or the + on Shared), edit, Keep Up to Date, end | Yes | Yes | Yes |
-| Keep Offline | Yes | Yes | Yes |
-| Save File, Save to Music Folder | Yes (1) | Yes | Yes |
+| Download | Yes | Yes | Yes |
+| Save File | Yes (1) | Yes | Yes |
 | Open with Ametone (Android): play a file | Yes | Yes | Yes |
 | Your devices: move playback between them, Standalone, control one from another | Yes | Yes | Yes |
 | Sending what was done while the server was away (`POST /changes`) | Yes, without edits of details | Yes | Yes |

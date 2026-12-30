@@ -13,7 +13,7 @@ const ICON: Record<KeptItem["kind"], typeof Music> = { track: Music, playlist: L
 
 const FOR: Record<Why, string> = { wifi: "Wi-Fi", server: "the server", space: "space" };
 
-/** Everything kept on this device: progress and unmark. Quality is one setting for all (Offline Quality). */
+/** Everything downloaded by choice: progress and Remove. Quality is one setting for all (Download Quality). */
 export function KeptList() {
   const kept = useOfflinePrefs((s) => s.kept);
   const [picking, setPicking] = useState(false);
@@ -21,14 +21,14 @@ export function KeptList() {
     <div className="flex min-w-0 flex-col py-2">
       {/* The + ends over the rows' ×. */}
       <GroupHeading
-        title="Kept Offline" level={3} className="pe-2" info="Press +, or choose Keep offline in the menu of a song, playlist, album or artist."
+        title="Downloads" level={3} className="pe-2" info="Press +, or choose Download in the menu of a song, playlist, album or artist."
         action={
-          <Tooltip content="Keep More Offline">
-            <Button variant="ghost" size="icon-sm" aria-label="Keep More Offline" onClick={() => setPicking(true)}><Plus aria-hidden /></Button>
+          <Tooltip content="Add Downloads">
+            <Button variant="ghost" size="icon-sm" aria-label="Add Downloads" onClick={() => setPicking(true)}><Plus aria-hidden /></Button>
           </Tooltip>
         }
       />
-      {!kept.length && <p className="m-0 py-2 text-xs text-muted">Nothing kept yet.</p>}
+      {!kept.length && <p className="m-0 py-2 text-xs text-muted">Nothing downloaded yet.</p>}
       {kept.map((k) => <KeptRow key={keptKey(k)} item={k} />)}
       <KeptPicker open={picking} onOpenChange={setPicking} />
     </div>
@@ -50,8 +50,8 @@ function KeptRow({ item: k }: { item: KeptItem }) {
           {st?.waiting ? <span className="text-warning"> · {st.waiting} waiting{why ? ` for ${FOR[why]}` : ""}</span> : null}
         </span>
       </span>
-      <Tooltip content="Stop keeping offline">
-        <Button variant="ghost" size="icon-sm" aria-label={`Stop keeping ${k.name} offline`} onClick={() => void toggleKeep(k)}>
+      <Tooltip content="Remove Download">
+        <Button variant="ghost" size="icon-sm" aria-label={`Remove the download of ${k.name}`} onClick={() => void toggleKeep(k)}>
           <X aria-hidden />
         </Button>
       </Tooltip>

@@ -19,7 +19,7 @@ export const filesHere = (mode: string | undefined) => isPhoneLibrary() || mode 
 
 export const useFilesHere = () => filesHere(useConfig((s) => s.config?.library?.mode));
 
-/** Keep Offline is offered where the page can store files: browsers on HTTPS or localhost, the desktop app, the Android
+/** Download is offered where the page can store files: browsers on HTTPS or localhost, the desktop app, the Android
  *  app (which plays its copies itself, appCopy.ts). */
 export const useKeepAvailable = () => {
   const supported = useOffline((s) => s.supported);
@@ -79,7 +79,7 @@ export async function setBudget(budgetGb: number): Promise<void> {
   if (bytes >= ASK_FROM_BYTES) {
     const ok = await confirm({
       title: `Lower the budget to ${budgetGb} GB?`,
-      description: `${fmtSize(bytes)} of offline music will be removed from this device.`,
+      description: `${fmtSize(bytes)} of downloads will be removed from this device.`,
       confirmLabel: "Lower",
       destructive: true,
     });
@@ -93,21 +93,21 @@ export async function toggleKeep(item: KeptItem): Promise<void> {
   const prefs = useOfflinePrefs.getState();
   if (!prefs.kept.some((k) => sameKept(k, item))) {
     prefs.set({ kept: [...prefs.kept, item] });
-    toastInfo(`${what(item)} will be kept offline`);
+    toastInfo(`${what(item)} will be downloaded`);
     return;
   }
   const bytes = useOffline.getState().kept[keptKey(item)]?.bytes ?? 0;
   if (bytes >= ASK_FROM_BYTES) {
     const ok = await confirm({
-      title: `Stop keeping "${item.name}" offline?`,
-      description: `Frees up to ${fmtSize(bytes)} on this device. Tracks that are also kept another way stay.`,
-      confirmLabel: "Stop keeping",
+      title: `Remove the download of "${item.name}"?`,
+      description: `Frees up to ${fmtSize(bytes)} on this device. The music stays in your library, and tracks also downloaded with something else stay here.`,
+      confirmLabel: "Remove Download",
       destructive: true,
     });
     if (!ok) return;
   }
   prefs.set({ kept: prefs.kept.filter((k) => !sameKept(k, item)) });
-  toastInfo(`${what(item)} is no longer kept offline`);
+  toastInfo(`${what(item)} is no longer downloaded`);
 }
 
 /** How a kept item is named in a toast: its kind only, never its name (toasts carry no names, VIS-22). */

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { ArrowDownToLine, CheckCheck, CloudUpload, Disc3, FileDown, FolderDown, ListChecks, ListMinus, Pencil, Search, Share2, Trash2, TriangleAlert } from "lucide-react";
+import { ArrowDownToLine, CheckCheck, CloudUpload, Disc3, FileDown, ListChecks, ListMinus, Pencil, Search, Share2, Trash2, TriangleAlert } from "lucide-react";
 import { canSaveToFolder, notInFolder, saveToFolder } from "./saveToFolder";
 import { isPhoneLibrary } from "@/api/server";
+import { APP_BUILD } from "@/app/appBuild";
 import { usePickers } from "@/api/local/pickers";
 import { openShare } from "@/features/share/ShareDialog";
 import { useShareAvailable } from "@/features/share/available";
@@ -117,18 +118,19 @@ export function useTrackMenu(item: LibraryItem, manualPlaylists: PlaylistSummary
   const album = item.albums?.[0] || item.album;
   if (!item.unresolved) rest.push({ label: "Go to Album", icon: <Disc3 aria-hidden />, rank: 55, disabled: !album || (phoneRow && !isPhoneLibrary() && !serverHasAlbum(album)), onSelect: () => go(paths.facet("album", album ?? "")) });
   if (canSearch && !phoneRow && !item.unresolved) rest.push({ label: "Search Details", rank: 50, icon: <Search aria-hidden />, onSelect: () => openTrackDetails(item) });
-  if (phoneRow && canEdit) rest.push({ label: uploaded ? "On the Server" : "Upload to Server", icon: <CloudUpload aria-hidden />, disabled: uploaded, onSelect: () => void uploadPhone([-item.id]) });
+  if (phoneRow && canEdit) rest.push({ label: uploaded ? "On the Server" : "Upload", icon: <CloudUpload aria-hidden />, disabled: uploaded, onSelect: () => void uploadPhone([-item.id]) });
   const keep: MenuAction | null = canKeep && !phoneRow && !item.unresolved ? {
-    label: kept ? "Don't Keep" : keptWith ? `Kept with ${short(keptWith)}` : "Keep Offline", disabled: !kept && !!keptWith,
-    ...(!kept && keptWith ? { short: "Kept with", under: keptWith } : {}),
+    label: kept ? "Remove Download" : keptWith ? `Downloaded with ${short(keptWith)}` : "Download", disabled: !kept && !!keptWith,
+    ...(!kept && keptWith ? { short: "Downloaded with", under: keptWith } : {}),
     rank: 40, more: true, icon: <ArrowDownToLine aria-hidden />, onSelect: () => void toggleKeep({ kind: "track", key, name }),
   } : null;
   if (keep) rest.push(keep);
-  if (!phoneRow) rest.push({ label: "Save File", rank: 30, more: true, icon: <FileDown aria-hidden />, onSelect: () => downloadItem(item) });
-  if (!phoneRow && canSaveToFolder()) rest.push({ label: inFolder ? "In Music Folder" : "Save to Music Folder", short: inFolder ? undefined : "To Music Folder", rank: 20, more: true, icon: <FolderDown aria-hidden />, disabled: inFolder || noFolder, onSelect: () => void saveToFolder([item], `"${name}"`) });
+  // The app saves into the phone's Music Folder, a browser into its download folder; the phone's own songs are files.
+  if (!phoneRow && !APP_BUILD) rest.push({ label: "Save File", rank: 30, more: true, icon: <FileDown aria-hidden />, onSelect: () => downloadItem(item) });
+  if (!phoneRow && canSaveToFolder()) rest.push({ label: inFolder ? "In Music Folder" : "Save File", rank: 30, more: true, icon: <FileDown aria-hidden />, disabled: inFolder || noFolder, onSelect: () => void saveToFolder([item], `"${name}"`) });
   if (canSetAside && !phoneRow && !item.unresolved) rest.push({ label: "Move to Unresolved", short: "To Unresolved", rank: 10, more: true, icon: <TriangleAlert aria-hidden />, onSelect: () => void moveToUnresolved([item]) });
   let danger: MenuAction | null = null;
-  if (phoneRow) danger = { label: "Delete from Phone", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void deleteItem(item) };
+  if (phoneRow) danger = { label: "Delete", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void deleteItem(item) };
   else if (inPlaylistId) danger = { label: "Remove", icon: <ListMinus aria-hidden />, destructive: true, onSelect: () => void removeItemFromPlaylist(inPlaylistId, item) };
   else if (canEdit) danger = { label: "Delete", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void deleteItem(item) };
   return { name, addTo, rest, danger, missing: false };

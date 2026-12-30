@@ -113,7 +113,7 @@ function fill(detail: LibraryItemDetail, src: Awaited<ReturnType<typeof editSour
   invalidateSilence();
   openRange(src.start_time ?? null, src.end_time ?? null, detail.effects?.trim_silence ? Number(detail.effects.silence_thresh ?? -40) : null);
   useEditTrack.setState({ editing: { detail, hasOriginal: src.has_original, baseFx: JSON.stringify(currentFx()), baseCut: cutOf(), baseMeta: metaKey(m), back } });
-  if (!src.has_original) toastInfo("This file has no original, so only its details can change");
+  if (!src.has_original) toastInfo("Only the details can change", "This file has no original.");
 }
 
 /** Load a library track into Import. With its library row the editor opens at once and the original loads behind it

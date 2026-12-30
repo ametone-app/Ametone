@@ -7,7 +7,7 @@ one of the three ways below.
 
 - **Reaching the server from outside your home.** Over plain HTTP your password and session cross the internet
   unencrypted. Anything reachable from outside should be HTTPS.
-- **A browser on a phone or computer** (not the apps) only gets these on an HTTPS address: offline copies, installing
+- **A browser on a phone or computer** (not the apps) only gets these on an HTTPS address: downloads, installing
   to the home screen, lock-screen controls and the share sheet. Browsers allow them only on secure addresses (HTTPS
   or `localhost`), so a page at `http://192.168.1.10:8000` plays music but keeps nothing offline.
 - **The Android and desktop apps** have all of it over plain HTTP too: at home, HTTP is enough for them.

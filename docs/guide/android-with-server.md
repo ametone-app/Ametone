@@ -1,6 +1,6 @@
 # Android App With a Server
 
-The app shows your server's library and keeps copies for offline listening. The phone's own Music Folder stays beside
+The app shows your server's library and downloads songs for listening without it. The phone's own Music Folder stays beside
 it in the sidebar.
 
 1. Install the app ([Android App](android.md)) and open Settings › Library › Server › **Connect** (or the sign-in screen at the first start).
@@ -24,9 +24,9 @@ on the phone counts on the phone. When both hold the same audio, the phone's fil
 **Trash:** songs deleted on the server and on the phone are listed together, each marked. Empty Trash says how many go
 where; who is no admin on the server empties only the phone's.
 
-**Offline:** Settings › Storage & Offline chooses what the phone keeps (Favorites, playlists, the most played). A blue arrow marks a track that is on the phone, an orange one a track that waits for space, Wi-Fi or the server. When the budget is full, the end of the bar turns orange and Waiting says how much is missing. Lowering the budget asks first when that removes 500 MB or more. Downloads pause while the phone has 1 GB free or less.
-A track kept with its playlist, album, artist or Favorites says so in
-its menu ("Kept with …"); to let it go, stop keeping that list or take the track out of it. While
+**Offline:** Settings › Storage & Offline lists what is downloaded. **Download** in the menu of a song, playlist, album or artist keeps it in the app; **Smart Downloads** adds Favorites, the most played and the newest by itself. The filter Downloaded shows what is on the phone in any list. A blue arrow marks a track that is on the phone, an orange one a track that waits for space, Wi-Fi or the server. When the budget is full, the end of the bar turns orange and Waiting says how much is missing. Lowering the budget asks first when that removes 500 MB or more. Downloads pause while the phone has 1 GB free or less.
+A track downloaded with its playlist, album, artist or Favorites says so in
+its menu ("Downloaded with …"); to remove it, remove the download of that list or take the track out of it. While
 the server is away the app plays what it keeps and sends your changes (Favorites, plays, edited details, playlists, pins, Looks, Shared lists, the Trash) by itself later, also when you close the app in between. When the same detail of a track was changed in two places, the last edit wins. The app does not wait for the server when it opens: it shows
 your library as last seen at once and checks the server behind it.
 

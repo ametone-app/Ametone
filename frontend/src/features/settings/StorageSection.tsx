@@ -58,7 +58,7 @@ export function StorageSection() {
   if (!available) {
     return (
       <SettingsSection align="center" controlSize="auto" title="Storage & Offline" description="This device only.">
-        <SettingsRow controlWidth="auto" label={<InfoLabel info="Your browser keeps music only for addresses that start with https. Playing at home works without it.">Offline Copies</InfoLabel>} description={<Desc>Music plays from the server as usual. Keeping copies on this device needs Ametone on HTTPS.</Desc>}>
+        <SettingsRow controlWidth="auto" label={<InfoLabel info="Your browser stores music only for addresses that start with https. Playing at home works without it.">Downloads</InfoLabel>} description={<Desc>Music plays from the server as usual. Downloading needs Ametone on HTTPS.</Desc>}>
           <span className="text-sm text-muted">Not Available Here</span>
         </SettingsRow>
       </SettingsSection>
@@ -69,13 +69,13 @@ export function StorageSection() {
   const removeAll = async () => {
     const ok = await confirm({
       title: "Clear this device?",
-      description: `Frees ${fmtBytes(used)}. Nothing stays kept and automatic copies turn off, so nothing downloads again until you keep something or turn automatic copies back on.`,
+      description: `Frees ${fmtBytes(used)}. All downloads go and Smart Downloads turns off. The music stays in your library.`,
       confirmLabel: "Clear",
       destructive: true,
     });
     if (!ok) return;
     await clearDeviceCache();
-    toastInfo("Cleared this device, automatic copies are off");
+    toastInfo("Cleared this device", "Smart Downloads is off.");
   };
 
   return (
@@ -86,11 +86,11 @@ export function StorageSection() {
       <div className="flex min-w-0 flex-col">
         <OfflineMeter kept={usage.kept} auto={usage.auto} waiting={missing} budget={prefs.budgetGb * 1024 ** 3} phoneFree={phoneFree.data ?? null} />
       </div>
-      <SettingsRow label="Offline Budget" controlWidth="auto" description={<Desc>Kept items first, then automatic copies.</Desc>}>
+      <SettingsRow label="Download Budget" controlWidth="auto" description={<Desc>Your downloads first, then Smart Downloads.</Desc>}>
         <BudgetInput value={prefs.budgetGb} onChange={(gb) => void setBudget(gb)} />
       </SettingsRow>
-      <SettingsRow label="Offline Quality" controlWidth="auto" description={<Desc>{compact ? "For everything kept on this device." : "Compact needs ffmpeg with Opus on the server."}</Desc>}>
-        <Choice value={prefs.offlineQuality} options={QUALITY} label="Offline quality" disabled={!compact} onChange={(offlineQuality) => prefs.set({ offlineQuality })} />
+      <SettingsRow label="Download Quality" controlWidth="auto" description={<Desc>{compact ? "For everything downloaded to this device." : "Compact needs ffmpeg with Opus on the server."}</Desc>}>
+        <Choice value={prefs.offlineQuality} options={QUALITY} label="Download quality" disabled={!compact} onChange={(offlineQuality) => prefs.set({ offlineQuality })} />
       </SettingsRow>
       <SettingsRow label="Streaming Quality" controlWidth="auto" description={<Desc>For tracks not on this device.</Desc>}>
         <Choice value={prefs.streamingQuality} options={STREAMING} label="Streaming quality" disabled={!compact} onChange={(streamingQuality) => prefs.set({ streamingQuality })} />
@@ -98,8 +98,8 @@ export function StorageSection() {
       <SettingsRow label="Download On" controlWidth="auto" description={<Desc>Phones only.</Desc>}>
         <Choice value={prefs.downloadOn} options={NETWORK} label="Download on" onChange={(downloadOn) => prefs.set({ downloadOn })} />
       </SettingsRow>
-      <SettingsRow label="Automatic Copies" controlWidth="auto" description={<Desc>Favorites, then most played, then recent.</Desc>}>
-        <Switch aria-label="Automatic Copies" size="sm" checked={prefs.autoCopies} onCheckedChange={(autoCopies) => prefs.set({ autoCopies, autoCopiesChosen: true })} />
+      <SettingsRow label="Smart Downloads" controlWidth="auto" description={<Desc>Favorites, then most played, then recent.</Desc>}>
+        <Switch aria-label="Smart Downloads" size="sm" checked={prefs.autoCopies} onCheckedChange={(autoCopies) => prefs.set({ autoCopies, autoCopiesChosen: true })} />
       </SettingsRow>
       <KeptList />
     </SettingsSection>
@@ -122,7 +122,7 @@ function BudgetInput({ value, onChange }: { value: OfflinePrefs["budgetGb"]; onC
   };
   const field = (
     <Input
-      size="sm" type="number" inputMode="decimal" min={0} step={1} aria-label="Offline budget in GB"
+      size="sm" type="number" inputMode="decimal" min={0} step={1} aria-label="Download budget in GB"
       value={draft ?? String(value)} trailing={<span className="text-xs text-muted">GB</span>}
       onChange={(e) => setDraft(e.target.value)} onBlur={commit}
       // Kept from the question that may open: the same press would answer it.

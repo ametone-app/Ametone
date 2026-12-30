@@ -1,10 +1,8 @@
-import { ArrowDownToLine, ArrowUpDown, Heart, ListMusic, ListPlus, Pencil, Settings2, Trash2 } from "lucide-react";
-import { DropdownMenuItem } from "my-you-eye";
+import { ArrowUpDown, Heart, ListMusic, ListPlus, Pencil, Trash2 } from "lucide-react";
+import { MenuLines } from "@/app/MenuLines";
 import { playlistCoverUrl, type LibraryItem, type PlaylistDetail } from "@/api";
-import { useRoute } from "@/app/router";
-import { useOffline } from "@/features/offline/store";
 import { useLibraryUi } from "@/stores/libraryUi";
-import { BarButton, ListHeader, type Stat } from "./ListHeader";
+import { ListHeader, type Stat } from "./ListHeader";
 import { StatsHeader } from "./StatsHeader";
 import { FolderHeader } from "./FolderHeader";
 import { useCrumbs } from "./crumbs";
@@ -13,7 +11,6 @@ import { useListStats } from "./listMeta";
 import { deletePlaylistHere } from "./playlistActions";
 import { usePlaylistMenu } from "./playlistMenu";
 import type { ListSource } from "./route";
-import { fmtSize } from "@/util/format";
 
 interface Props {
   source: ListSource;
@@ -28,11 +25,9 @@ interface Props {
   loading?: boolean;
 }
 
-/** The shared list header for Favorites, On This Device and playlists (Browse has its cover row instead). */
+/** The shared list header for Favorites and playlists (Browse has its cover row instead). */
 export function SourceHeader({ source, tracks, all, playlist, onReorder, loading }: Props) {
-  const { go } = useRoute();
   const stats = useListStats(all, loading, playlist?.count);
-  const usage = useOffline((s) => s.usage);
   const canShare = useShareAvailable();
   const { library } = useCrumbs();
   if (source.type === "favorites") {
@@ -46,15 +41,6 @@ export function SourceHeader({ source, tracks, all, playlist, onReorder, loading
   }
   if (source.type === "stats") return <StatsHeader tracks={tracks} all={all} />;
   if (source.type === "folder") return <FolderHeader id={source.id} tracks={tracks} all={all} loading={loading} />;
-  if (source.type === "offline") {
-    return (
-      <ListHeader
-        crumbs={[library]} kind="Built-in" info="Tracks this device keeps for listening without a connection. Keep a track or a list from its menu. Settings › Storage & Offline sets the space." title="Kept Offline" cover={null} fallbackIcon={<ArrowDownToLine aria-hidden />} tracks={tracks}
-        stats={[stats[0]!, stats[1]!, { label: "Used", value: usage.kept + usage.auto ? fmtSize(usage.kept + usage.auto) : "" }]}
-        middle={<BarButton label="Storage settings" onClick={() => go("settings")}><Settings2 aria-hidden /></BarButton>}
-      />
-    );
-  }
   if (source.type !== "playlist") return null;
   // Opened before anything is known of it: the header's place is held.
   if (!playlist) return loading ? <ListHeader crumbs={[library, { label: "Playlists" }]} title={"\u00a0"} stats={stats} cover={null} fallbackIcon={<ListMusic aria-hidden />} tracks={[]} /> : null;
@@ -79,15 +65,13 @@ function PlaylistHeader({ playlist, tracks, all, stats, onReorder, loading }: Pi
       share={canShare ? { kind: "playlist", ref: playlist.id, title: playlist.name } : undefined}
       sheet={sheet}
       menu={
-        <>
-          <DropdownMenuItem onSelect={() => patch({ editPlaylistId: playlist.id })}><Pencil aria-hidden /> Edit Playlist</DropdownMenuItem>
-          {/* A manual playlist takes tracks picked from the whole library; a dynamic one fills itself. */}
-          {playlist.kind !== "dynamic" && <DropdownMenuItem onSelect={() => patch({ addToPlaylistId: playlist.id })}><ListPlus aria-hidden /> Add Tracks</DropdownMenuItem>}
-          {playlist.kind !== "dynamic" && <DropdownMenuItem disabled={!onReorder} onSelect={onReorder}><ArrowUpDown aria-hidden /> Reorder</DropdownMenuItem>}
-          <DropdownMenuItem destructive onSelect={() => void deletePlaylistHere(playlist)}>
-            <Trash2 aria-hidden /> Delete Playlist
-          </DropdownMenuItem>
-        </>
+        <MenuLines lines={[
+          { label: "Edit", icon: <Pencil aria-hidden />, onSelect: () => patch({ editPlaylistId: playlist.id }) },
+          // A manual playlist takes tracks picked from the whole library; a dynamic one fills itself.
+          playlist.kind !== "dynamic" && { label: "Add Tracks", icon: <ListPlus aria-hidden />, onSelect: () => patch({ addToPlaylistId: playlist.id }) },
+          playlist.kind !== "dynamic" && { label: "Reorder", icon: <ArrowUpDown aria-hidden />, disabled: !onReorder, onSelect: () => onReorder?.() },
+          { label: "Delete", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void deletePlaylistHere(playlist) },
+        ]} />
       }
     />
   );

@@ -91,9 +91,9 @@ async function moveSongs(d: PhoneDoc) {
   if (todo.length) await (ui ? ui.moving(todo.length, work) : work(() => {}));
   // No space, or none could be copied: they stay where they are and play from there; Rescan goes on.
   const wait = full || (failed > 0 && failed === todo.length);
-  if (full) toastError("Not enough space to move every song. Free some, then press Rescan");
-  else if (wait) toastError("Your songs could not be moved, they stay where they are. Rescan tries again");
-  else if (failed) toastError(failed === 1 ? "One song could not be moved, it stays in the old folder" : "Some songs could not be moved, they stay in the old folder");
+  if (full) toastError("Not enough space to move every song", "Free some, then press Rescan.");
+  else if (wait) toastError("Your songs could not be moved", "They stay where they are. Rescan tries again.");
+  else if (failed) toastError(failed === 1 ? "One song could not be moved" : "Some songs could not be moved", failed === 1 ? "It stays in the old folder." : "They stay in the old folder.");
   if (!wait) dropFolders(d, d.folders.filter((f) => f.moving));
 }
 
@@ -146,7 +146,7 @@ export async function chooseMusicFolder(initial?: string): Promise<number | null
   if (running) throw new Error(BUSY);
   const picked = await p.pickFolder(initial ? { initial } : undefined);
   if (!picked.uri) return null;
-  if (picked.kept === false) toastError("Android will forget this folder when the app closes, choose it again then");
+  if (picked.kept === false) toastError("Android forgets this folder when the app closes", "Choose it again then.");
   const d = await phoneDoc();
   const same = d.folders.find((f) => f.uri === picked.uri || f.copiedFrom === picked.uri);
   const folder: PhoneFolder = same ?? { uri: picked.uri, name: picked.name ?? "Folder" };

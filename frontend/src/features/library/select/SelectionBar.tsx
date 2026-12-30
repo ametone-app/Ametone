@@ -31,7 +31,7 @@ function TracksBar() {
   const canSetAside = useCanSetAside() && canEdit && items.every((t) => t.id > 0 && !t.unresolved);
   const canSearch = useFeature("details") && canEdit;
   const onServer = items.filter((t) => t.id > 0 && !t.missing).map((t) => t.id);
-  const aside = items.some((t) => t.unresolved); // no Favorite, Add To or Keep Offline for these
+  const aside = items.some((t) => t.unresolved); // no Favorite, Add To or Download for these
   const playlists = ctx?.manualPlaylists ?? [];
   const allFav = items.length > 0 && items.every((t) => t.favorite);
   const shares = useShareLinks();
@@ -51,7 +51,7 @@ function TracksBar() {
         { label: "Resolve", big: true, icon: <CheckCheck aria-hidden />, onSelect: () => void selResolve() },
         { label: "Review", big: true, icon: <ListChecks aria-hidden />, onSelect: selReview },
         "-",
-        canEdit && { label: "Move to Trash", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void selTrash() },
+        canEdit && { label: "Delete", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void selTrash() },
       ]} />
     );
   }
@@ -62,12 +62,12 @@ function TracksBar() {
       { label: "Add to Queue", short: "Queue", big: true, icon: <ListEnd aria-hidden />, onSelect: selEnqueue },
       { label: allFav ? "Unfavorite" : "Favorite", big: true, rank: 2, disabled: aside, icon: <Heart aria-hidden className={allFav ? "fill-current" : undefined} />, onSelect: () => void selFavorite() },
       canSearch && { label: "Search Details", rank: 50, disabled: aside || !onServer.length, icon: <Search aria-hidden />, onSelect: () => { void searchMany(onServer); clearSelection(); } },
-      canKeep && { label: "Keep Offline", rank: 40, disabled: aside, icon: <ArrowDownToLine aria-hidden />, onSelect: selKeepOffline },
+      canKeep && { label: "Download", rank: 40, disabled: aside, icon: <ArrowDownToLine aria-hidden />, onSelect: selKeepOffline },
       canSetAside && !ctx?.shareToken && { label: "Move to Unresolved", short: "To Unresolved", rank: 10, icon: <TriangleAlert aria-hidden />, onSelect: () => void selSetAside() },
       ctx?.shareFollows ? false : "-",
       ctx?.shareFollows ? false : ctx?.shareToken ? { label: "Remove", icon: <ListMinus aria-hidden />, destructive: true, onSelect: () => void selRemoveFromShare(ctx.shareToken!) }
         : ctx?.inPlaylistId ? { label: "Remove", icon: <ListMinus aria-hidden />, destructive: true, onSelect: () => void selRemoveFromPlaylist(ctx.inPlaylistId!) }
-          : canEdit && { label: "Move to Trash", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void selTrash() },
+          : canEdit && { label: "Delete", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void selTrash() },
     ]} />
   );
 }

@@ -85,7 +85,7 @@ export const TrackRow = memo(function TrackRow({ item, list, index, contextLabel
         active={!selecting && current}
         playing={playing ? true : current ? "paused" : false}
         hint={[statsTooltip(item), offline.label].filter(Boolean).join("  ·  ")}
-        onSelect={() => (lost ? undefined : unavailable ? toastInfo(folderAway ? "The music folder can't be reached" : "Not kept on this device, it plays when the server answers") : playRow(list(), index, contextLabel))}
+        onSelect={() => (lost ? undefined : unavailable ? toastInfo(folderAway ? "The music folder can't be reached" : "Not downloaded", folderAway ? undefined : "It plays when the server answers.") : playRow(list(), index, contextLabel))}
         actions={bare ? undefined : (
           <>
             {lost && <MissingMark item={item} />}

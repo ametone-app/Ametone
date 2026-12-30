@@ -9,7 +9,7 @@ npm ci && npm run build:client    # writes dist-client/
 ```
 
 Upload `dist-client/`. The page asks for your server's address on its sign-in page and signs in like the Android app.
-Offline copies belong to the static site's address.
+Downloads belong to the static site's address.
 
 The server must be on HTTPS (a page on HTTPS cannot reach a plain http address): see
 [Reaching the Server From Outside](cloudflare.md). Cloudflare Access in front of the server stops the client (it cannot

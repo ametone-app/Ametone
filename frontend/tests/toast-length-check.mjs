@@ -1,4 +1,5 @@
-// TST-01, VIS-24: every toast text is a literal sentence of at most 90 characters without a semicolon, unless marked
+// TST-01, VIS-22, VIS-24: every toast text is a literal sentence of at most 90 characters without a semicolon; what says two
+// things has the second as its own line (`more`); unless marked
 // `// toast-passthrough: <why>`.
 // Usage: node frontend/tests/toast-length-check.mjs
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -45,17 +46,18 @@ function skipString(src, i) {
   return i;
 }
 
-/** Split off the first argument (top level, up to a comma). */
-function firstArg(text) {
-  let depth = 0;
+/** The arguments (split at the top level's commas). */
+function split(text) {
+  const out = [];
+  let depth = 0, from = 0;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (c === '"' || c === "'" || c === "`") i = skipString(text, i);
     else if ("([{".includes(c)) depth++;
     else if (")]}".includes(c)) depth--;
-    else if (c === "," && depth === 0) return text.slice(0, i);
+    else if (c === "," && depth === 0) { out.push(text.slice(from, i)); from = i + 1; }
   }
-  return text;
+  return [...out, text.slice(from)];
 }
 
 /** Literals in the text, the length of each, and what is left once they are taken out. */
@@ -100,17 +102,21 @@ for (const file of files(root)) {
     if (/^\s*(export\s+)?(async\s+)?function\s/.test(text) || /^\s*import\s/.test(text)) continue; // the definition
     count++;
     const marked = /toast-passthrough:/.test(text) || /toast-passthrough:/.test(lines[line - 2] ?? "");
-    const arg = branches(firstArg(args(src, m.index + m[0].length - 1)));
-    const { out, rest } = literals(arg);
     const where = `${relative(root, file)}:${line}`;
     if (marked) continue;
-    if (out.length === 0 || rest.replace(/[\s:()]/g, "") !== "") {
-      bad.push(`${where}  not a literal text (use our own sentence, or mark it // toast-passthrough: <why>)`);
-      continue;
-    }
-    for (const t of out) {
-      if (t.length > MAX) bad.push(`${where}  ${t.length} characters (max ${MAX}): ${t}`);
-      if (t.includes(";")) bad.push(`${where}  semicolon (VIS-24): ${t}`);
+    const all = split(args(src, m.index + m[0].length - 1));
+    for (const [n, given] of [all[0], m[1] === "toastFail" ? all[3] : all[1]].entries()) {
+      if (!given?.trim()) continue;
+      const { out, rest: left } = literals(branches(given)), rest = n ? left.replace(/\bundefined\b/g, "") : left;
+      if (out.length === 0 || rest.replace(/[\s:()]/g, "") !== "") {
+        bad.push(`${where}  not a literal text (use our own sentence, or mark it // toast-passthrough: <why>)`);
+        continue;
+      }
+      for (const t of out) {
+        if (t.length > MAX) bad.push(`${where}  ${t.length} characters (max ${MAX}): ${t}`);
+        if (t.includes(";")) bad.push(`${where}  semicolon (VIS-24): ${t}`);
+        if (n === 0 && /[,.:] \w/.test(t)) bad.push(`${where}  says two things (VIS-22): the second goes on its own line: ${t}`);
+      }
     }
   }
 }

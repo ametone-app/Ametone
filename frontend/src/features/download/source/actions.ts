@@ -68,8 +68,8 @@ export async function runSearch(url: string) {
       const n = list.results.length;
       if (list.gone) toastError("This list is private or does not exist");
       else if (!n) toastError("This list has no tracks");
-      else if (list.total) toastInfo(`These are the first ${n} of ${list.total} tracks, pick the ones you want`);
-      else toastInfo(n === 1 ? "This link holds 1 track" : `This link holds ${n} tracks, pick the ones you want`);
+      else if (list.total) toastInfo(`The first ${n} of ${list.total} tracks are shown`, "Pick the ones you want.");
+      else toastInfo(n === 1 ? "This link holds 1 track" : `This link holds ${n} tracks`, n === 1 ? undefined : "Pick the ones you want.");
       return;
     }
     if (isList) openWaiting(url);

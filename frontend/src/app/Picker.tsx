@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { Combobox, type ComboboxGroup } from "my-you-eye";
 
-/** As wide as a field that fills its row; 18rem from a smaller button. */
-const WIDTH = "max(18rem, var(--radix-popover-trigger-width))";
+/** As wide as a field that fills its row; from a smaller button 18rem, less on a narrow phone (off the screen's edge). */
+const WIDTH = "max(min(18rem, 100vw - 4.5rem), var(--radix-popover-trigger-width))";
 const TALLEST = "min(26rem, 55dvh)";
 
 interface Props {

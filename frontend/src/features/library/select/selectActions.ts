@@ -36,7 +36,7 @@ export function selEnqueue() {
 const serverTracks = () => {
   const list = inListOrder();
   const ok = list.filter((t) => t.id > 0);
-  if (ok.length < list.length) toastInfo(`${n(list.length - ok.length)} on this phone left out, upload them first`);
+  if (ok.length < list.length) toastInfo(`${n(list.length - ok.length)} on this phone left out`, "Upload them first.");
   return ok;
 };
 
@@ -74,7 +74,7 @@ export function selKeepOffline() {
   const have = new Set(prefs.kept.filter((k) => k.kind === "track").map((k) => k.key));
   const add = picked().filter((t) => t.id > 0 && !have.has(trackKey(t))).map((t) => ({ kind: "track" as const, key: trackKey(t), name: trackTitle(t) }));
   if (add.length) prefs.set({ kept: [...prefs.kept, ...add] });
-  toastInfo(`Keeping ${n(picked().length)} offline`);
+  toastInfo(`Downloading ${n(picked().length)}`);
   clearSelection();
 }
 
@@ -94,9 +94,9 @@ export async function selTrash() {
     return;
   }
   const ok = await confirm({
-    title: list.length === 1 ? `Move "${trackTitle(list[0]!)}" to the Trash?` : `Move ${n(list.length)} to the Trash?`,
-    description: `You can restore them from the Trash for 30 days.${lost ? ` ${n(lost)} without a file ${lost === 1 ? "is" : "are"} removed for good.` : ""}`,
-    confirmLabel: "Move to Trash",
+    title: list.length === 1 ? `Delete "${trackTitle(list[0]!)}"?` : `Delete ${n(list.length)}?`,
+    description: `${list.length === 1 ? "It goes" : "They go"} to the Trash, where you can restore ${list.length === 1 ? "it" : "them"} for 30 days.${lost ? ` ${n(lost)} without a file ${lost === 1 ? "is" : "are"} removed for good.` : ""}`,
+    confirmLabel: "Delete",
     destructive: true,
   });
   if (!ok) return;

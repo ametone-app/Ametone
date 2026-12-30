@@ -1,6 +1,6 @@
 import { APP_BUILD } from "@/app/appBuild";
 import { useEffect, useState } from "react";
-import { ArrowDownToLine, Heart, LayoutGrid, ListMusic, Plus, Smartphone, Trash2, TriangleAlert } from "lucide-react";
+import { Heart, LayoutGrid, ListMusic, Plus, Smartphone, Trash2, TriangleAlert } from "lucide-react";
 import { usePhoneFolders } from "./phoneFolders";
 import { SharedGroup } from "@/features/share/SharedGroup";
 import { SharedWithMeGroup } from "@/features/guest/SharedWithMeEntry";
@@ -15,8 +15,6 @@ import { useQuery } from "@tanstack/react-query";
 import { listTrash, type LibraryItem, type PlaylistDetail, type PlaylistSummary } from "@/api";
 import { queryClient } from "@/app/queryClient";
 import { useRoute } from "@/app/router";
-import { useKeepAvailable } from "@/features/offline/keep";
-import { useStoredIds } from "@/features/offline/useStoredIds";
 import { useLibraryUi } from "@/stores/libraryUi";
 import { useIsMobile } from "@/util/useMediaQuery";
 import { playlistKey, playlistsKey } from "./data";
@@ -48,7 +46,6 @@ export function sourceLabel(screen: Screen, playlists: PlaylistSummary[], folder
   if (screen.kind === "link") return findSaved(screen.link)?.title ?? "Shared with You";
   if (screen.kind !== "list") return "Browse";
   if (screen.source.type === "favorites") return "Favorites";
-  if (screen.source.type === "offline") return "Kept Offline";
   if (screen.source.type === "folder") { const id = screen.source.id; return folders.find((f) => f.key === id)?.name ?? "Folder"; }
   if (screen.source.type === "playlist") {
     const id = screen.source.id;
@@ -77,9 +74,6 @@ export function SourcesSidebar({ screen, items, unresolvedCount, playlists, play
     if (editId) patchUi({ editPlaylistId: null });
   };
   const favCount = items.reduce((n, it) => n + (it.favorite ? 1 : 0), 0);
-  const canKeep = useKeepAvailable();
-  const stored = useStoredIds();
-  const storedCount = items.reduce((n, it) => n + (stored.has(it.id) ? 1 : 0), 0);
   const activePlaylist = screen.kind === "list" && screen.source.type === "playlist" ? screen.source.id : null;
   const folders = usePhoneFolders();
   const pins = usePins();
@@ -111,16 +105,6 @@ export function SourcesSidebar({ screen, items, unresolvedCount, playlists, play
           />
         )}
       </BuiltinEntry>
-      {canKeep && (
-        <BuiltinEntry title="Kept Offline" icon={<ArrowDownToLine aria-hidden />} tracks={items.filter((it) => stored.has(it.id))}>
-          {(slot) => (
-            <MediaRow
-              size="sm" title="Kept Offline" actions={slot} fallbackIcon={<ArrowDownToLine aria-hidden />} meta={storedCount}
-              active={isListSource(screen, "offline")} onSelect={() => open(paths.offline)}
-            />
-          )}
-        </BuiltinEntry>
-      )}
       {/* The phone's one Music Folder, a built-in, in the
           phone's library and beside a server. */}
       {APP_BUILD && folders.slice(-1).map((f) => (

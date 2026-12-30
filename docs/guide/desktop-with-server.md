@@ -1,7 +1,7 @@
 # Desktop App With a Server
 
 The desktop app shows your server's library. Imports and effects run on the computer and the finished track is sent
-to the server; offline copies are kept on the computer, so the library plays without the server too.
+to the server; downloads are kept on the computer, so the library plays without the server too.
 
 1. Install the app ([Desktop App](desktop.md)).
 2. At the first start choose **Ametone Server** (later: Settings › Library › Connect to Server, or Location when the app
@@ -21,9 +21,9 @@ server, remove the addresses, then connect to the new one.
 What you can do is what your account may do on that server. Extra headers can also come from a file:
 [Set Up From Files](setup-from-files.md).
 
-**Offline:** Settings › Storage & Offline chooses what this computer keeps.
-A track kept with its playlist, album, artist or Favorites says so in
-its menu ("Kept with …"); to let it go, stop keeping that list or take the track out of it. While the server is away the app says so,
+**Offline:** Settings › Storage & Offline lists what is downloaded; **Download** in the menu of a song, playlist, album or artist adds to it.
+A track downloaded with its playlist, album, artist or Favorites says so in
+its menu ("Downloaded with …"); to remove it, remove the download of that list or take the track out of it. While the server is away the app says so,
 plays what it keeps, and sends your changes (Favorites, plays, tag edits, playlists, pins, Looks, Shared lists, the Trash) when the server answers again. Every player button works on this computer alone
 meanwhile, and Play goes on from the position on screen. If two devices played meanwhile, the one where you pressed
 Play last goes on when the server is back.

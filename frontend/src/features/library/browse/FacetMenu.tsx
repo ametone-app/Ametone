@@ -43,14 +43,14 @@ export function FacetMenu({ field, value, trigger, tip, align, open, onOpenChang
     { label: "Shuffle", icon: <Shuffle aria-hidden />, disabled: none, onSelect: () => playShuffled(tracks, value) },
   ];
   const own: MenuAction[] = [
-    { label: kept ? "Don't Keep" : "Keep Offline", short: kept ? undefined : "Keep", icon: <ArrowDownToLine aria-hidden />, disabled: !canKeep || (none && !kept), onSelect: () => void toggleKeep(keep) },
+    { label: kept ? "Remove Download" : "Download", short: kept ? "Remove" : undefined, icon: <ArrowDownToLine aria-hidden />, disabled: !canKeep || (none && !kept), onSelect: () => void toggleKeep(keep) },
     { label: pinned ? "Unpin" : "Pin", icon: pinned ? <PinOff aria-hidden /> : <Pin aria-hidden />, onSelect: () => togglePin({ field, value }) },
   ];
   const rest: MenuAction[] = [
     ...(pictures ? [{ label: "Change Image", icon: <ImagePlus aria-hidden />, onSelect: () => openGroupImage(field, value) }] : []),
     { label: "Share", icon: <Share2 aria-hidden />, disabled: !canShare || none, onSelect: () => openShare({ kind: "group", ref: `${field}\u0000${value}`, title: value, trackIds: tracks.map(trackKey) }) },
   ];
-  const danger: MenuAction = { label: "Remove from Browse", icon: <Trash2 aria-hidden />, disabled: !none, onSelect: () => void removeGroup({ field, value }) };
+  const danger: MenuAction = { label: "Remove", icon: <Trash2 aria-hidden />, disabled: !none, onSelect: () => void removeGroup({ field, value }) };
   const sheet = (): SheetModel => ({
     title: value, sub: `${kindLabel(field)} · ${tracks.length} track${tracks.length === 1 ? "" : "s"}`, round: field === "artist",
     cover: cover(field, { value, first }), icon: field === "artist" ? <User aria-hidden /> : <Music aria-hidden />,

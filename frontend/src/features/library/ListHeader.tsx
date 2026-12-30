@@ -48,9 +48,9 @@ interface Props {
   fallbackIcon: ReactNode;
   /** What Play and Shuffle play (the list as shown, after search and filters). */
   tracks: LibraryItem[];
-  /** Keep Offline for this list; omitted where it makes no sense. */
+  /** Download for this list; omitted where it makes no sense. */
   keep?: KeptItem;
-  /** Replaces the Keep Offline segment (On This Device: a Storage button). */
+  /** Replaces the Download segment. */
   middle?: ReactNode;
   /** Items of the editing menu (behind a pencil); no pencil when absent. */
   menu?: ReactNode;
@@ -179,7 +179,7 @@ function StatCards({ stats, keep }: { stats: Stat[]; keep?: KeptItem }) {
   const progress = useKeptProgress(keep?.kind ?? "track", keep?.key ?? "");
   const kept = useIsKept(keep?.kind ?? "track", keep?.key ?? "");
   const busy = keep && kept && progress && progress.total > 0 && progress.stored < progress.total;
-  const all = [...stats.filter((s) => s.value), ...(busy ? [{ label: "Offline", value: `${progress.stored} of ${progress.total}`, hl: true }] : [])];
+  const all = [...stats.filter((s) => s.value), ...(busy ? [{ label: "Downloaded", value: `${progress.stored} of ${progress.total}`, hl: true }] : [])];
   if (!all.length) return null;
   return (
     <ScrollArea orientation="horizontal" fade className="relative col-span-2 -mb-1 min-w-0">
@@ -202,14 +202,14 @@ function SaveSegment({ tracks, title }: { tracks: LibraryItem[]; title: string }
   const all = tracks.length > 0 && left === 0;
   const noFolder = usePickers((p) => p.noFolder);
   return (
-    <BarButton label={all ? "In Your Music Folder" : `Save to Music Folder (${left})`} tip={noFolder ? NO_FOLDER_PICKER : undefined} disabled={noFolder} pressed={all} onClick={() => void saveToFolder(tracks, `"${title}"`)}>
+    <BarButton label={all ? "In Your Music Folder" : `Save Files (${left})`} tip={noFolder ? NO_FOLDER_PICKER : undefined} disabled={noFolder} pressed={all} onClick={() => void saveToFolder(tracks, `"${title}"`)}>
       <FolderDown aria-hidden className={all ? "text-primary" : undefined} />
     </BarButton>
   );
 }
 
-/** Keep Offline: a plain arrow; pink and softly pulsing while it downloads, pink once everything is
- *  stored. Progress is in the tooltip and the meta line ("182 of 230 offline"), never drawn on the button. */
+/** Download: a plain arrow; pink and softly pulsing while it downloads, pink once everything is
+ *  stored. Progress is in the tooltip and the meta line ("182 of 230 downloaded"), never drawn on the button. */
 function KeepSegment({ item }: { item: KeptItem }) {
   const available = useKeepAvailable();
   const kept = useIsKept(item.kind, item.key);
@@ -219,7 +219,7 @@ function KeepSegment({ item }: { item: KeptItem }) {
   if (!available) return null;
   const done = kept && !!p && p.total > 0 && p.stored >= p.total;
   const pct = kept ? Math.min(99, Math.floor(fraction * 100)) : 0;
-  const label = !kept ? "Keep offline" : done ? "Kept offline. Click to stop keeping it" : why ? WAITING[why] : `Downloading for offline (${pct}%)`;
+  const label = !kept ? "Download" : done ? "Downloaded. Click to remove it" : why ? WAITING[why] : `Downloading (${pct}%)`;
   return (
     <BarButton label={label} pressed={kept} onClick={() => void toggleKeep(item)}>
       <ArrowDownToLine aria-hidden className={!kept ? undefined : done ? "text-primary" : why ? "text-warning" : "text-primary offline-pulse"} />

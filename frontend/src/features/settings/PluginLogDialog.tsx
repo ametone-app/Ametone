@@ -14,7 +14,7 @@ export function PluginLogDialog({ pkg, onClose }: { pkg: string | null; onClose:
         <DialogHeader><DialogTitle>{pkg}</DialogTitle></DialogHeader>
         <pre className="m-0 max-h-[60vh] overflow-auto whitespace-pre-wrap break-words rounded-ui border border-border p-3 text-xs text-muted">{text}</pre>
         <DialogFooter>
-          <Button variant="secondary" onClick={() => void copyText(data?.log ?? "").then(() => toastInfo("Log copied"), () => toastError("Could not copy, select the log instead"))}>Copy</Button>
+          <Button variant="secondary" onClick={() => void copyText(data?.log ?? "").then(() => toastInfo("Log copied"), () => toastError("Could not copy", "Select the log instead."))}>Copy</Button>
           <Button variant="primary" onClick={onClose}>Close</Button>
         </DialogFooter>
       </DialogContent>

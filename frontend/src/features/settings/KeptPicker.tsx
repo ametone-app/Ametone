@@ -16,7 +16,7 @@ const KINDS = [
   { value: "track" as const, label: "Tracks" },
 ];
 
-/** Settings > Kept Offline > Add: pick playlists, albums, artists or tracks to keep on this device. */
+/** Settings › Downloads › +: pick playlists, albums, artists or tracks to download to this device. */
 export function KeptPicker({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { items } = useLibrary();
   const { playlists } = usePlaylists();
@@ -36,10 +36,10 @@ export function KeptPicker({ open, onOpenChange }: { open: boolean; onOpenChange
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="sm">
         <DialogHeader>
-          <DialogTitle>Keep Offline</DialogTitle>
+          <DialogTitle>Add Downloads</DialogTitle>
         </DialogHeader>
         <div className="flex min-w-0 flex-col gap-3">
-          <SegmentedControl<Kind> size="sm" aria-label="What to keep" options={KINDS} value={kind} onValueChange={setKind} />
+          <SegmentedControl<Kind> size="sm" aria-label="What to download" options={KINDS} value={kind} onValueChange={setKind} />
           <Input size="sm" type="search" aria-label="Find" placeholder="Find a track" value={q} onChange={(e) => setQ(e.target.value)} leading={<SearchMark text={q} onClear={() => setQ("")} />} />
           <div className="flex h-[min(22rem,55dvh)] min-w-0 flex-col overflow-y-auto">
             {shown.length === 0 && <p className="m-0 py-3 text-sm text-muted">Nothing here.</p>}
@@ -47,7 +47,7 @@ export function KeptPicker({ open, onOpenChange }: { open: boolean; onOpenChange
               const on = kept.some((k) => sameKept(k, o));
               return (
                 <label key={o.key} className="flex min-h-10 min-w-0 cursor-pointer items-center gap-3 rounded-ui px-2 hover:bg-surface-hover">
-                  <Checkbox size="sm" checked={on} onCheckedChange={() => void toggleKeep(o)} aria-label={`Keep ${o.name} offline`} />
+                  <Checkbox size="sm" checked={on} onCheckedChange={() => void toggleKeep(o)} aria-label={`Download ${o.name}`} />
                   <span className="min-w-0 flex-1 truncate text-sm">{o.name}</span>
                 </label>
               );

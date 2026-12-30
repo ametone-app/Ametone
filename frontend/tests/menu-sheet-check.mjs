@@ -53,7 +53,7 @@ async function run(phone) {
     await sheet.getByRole("button", { name: "Select" }).click();
     await p.getByRole("button", { name: "Actions", exact: true }).click();
     const a = await read();
-    check(a.red === "Move to Trash" && same(a.big, ["Add To", "Favorite", "Play Next", "Add to Queue"]) && a.boxes.at(-1) === "Select All", `${tag}: the selection has the same sheet (${a.boxes})`);
+    check(a.red === "Delete" && same(a.big, ["Add To", "Favorite", "Play Next", "Add to Queue"]) && a.boxes.at(-1) === "Select All", `${tag}: the selection has the same sheet (${a.boxes})`);
     await sheet.getByRole("button", { name: "Select All" }).click();
     await p.getByText("3 Selected").waitFor();
     await p.getByRole("button", { name: "Actions", exact: true }).click();
@@ -71,17 +71,17 @@ async function run(phone) {
   await p.getByRole("button", { name: "Actions for playlist Late Night" }).click();
   if (phone) {
     const s = await read();
-    check(s.red === "Delete Playlist" && same(s.big, ["Play", "Shuffle", "Keep Offline", "Add Tracks"]) && same(s.boxes, ["Reorder", "Share", "Edit"]), `${tag}: a playlist (${s.big}; ${s.boxes})`);
+    check(s.red === "Delete" && same(s.big, ["Play", "Shuffle", "Download", "Add Tracks"]) && same(s.boxes, ["Reorder", "Share", "Edit"]), `${tag}: a playlist (${s.big}; ${s.boxes})`);
     await sheet.getByRole("button", { name: "Reorder" }).click();
     check(await until(() => p.getByText("Drag tracks into the order you like.").isVisible()), `${tag}: Reorder opens it with its handles`);
     await p.getByRole("button", { name: "Done" }).click();
     await p.getByRole("button", { name: "Edit Late Night" }).click();
-    check((await read()).red === "Delete Playlist", `${tag}: its page's pencil opens the same sheet`);
+    check((await read()).red === "Delete", `${tag}: its page's pencil opens the same sheet`);
     await sheet.getByRole("button", { name: "Add Tracks" }).click();
     check(await until(() => p.getByText("Add Tracks to “Late Night”").isVisible()), `${tag}: Add Tracks`);
     await shut();
   } else {
-    check(same(await list(), ["Edit Playlist", "Keep Offline", "Delete Playlist"]), `${tag}: a playlist keeps its list`);
+    check(same(await list(), ["Edit", "Download", "Delete"]), `${tag}: a playlist keeps its list`);
     await shut();
   }
 
@@ -105,15 +105,15 @@ async function run(phone) {
   await p.getByText("Genres", { exact: true }).click();
   await tile.waitFor();
   await p.locator('[data-flip="Rock"]').click({ button: "right" });
-  if (phone) { const s = await read(); check(s.red === "Remove from Browse" && s.redOff && same(s.big, ["Play", "Shuffle", "Keep Offline", "Pin"]), `${tag}: a genre with tracks cannot go: the bin is greyed`); }
-  else check(await menu.getByRole("menuitem", { name: "Remove from Browse" }).getAttribute("aria-disabled") === "true", `${tag}: a genre with tracks cannot go: greyed`);
+  if (phone) { const s = await read(); check(s.red === "Remove" && s.redOff && same(s.big, ["Play", "Shuffle", "Download", "Pin"]), `${tag}: a genre with tracks cannot go: the bin is greyed`); }
+  else check(await menu.getByRole("menuitem", { name: "Remove" }).getAttribute("aria-disabled") === "true", `${tag}: a genre with tracks cannot go: greyed`);
   await shut();
   await tile.click();
   check(await until(() => p.getByText("No tracks yet").isVisible()), `${tag}: its page says it has no tracks yet`);
   await p.goBack();
   await tile.waitFor();
   await tile.click({ button: "right" });
-  const remove = phone ? sheet.getByRole("button", { name: "Remove from Browse" }) : menu.getByRole("menuitem", { name: "Remove from Browse" });
+  const remove = phone ? sheet.getByRole("button", { name: "Remove" }) : menu.getByRole("menuitem", { name: "Remove" });
   await remove.click();
   await ask.getByRole("button", { name: "Remove" }).click();
   check(await until(async () => !(await tiles()).includes(name)), `${tag}: it goes after a question`);
@@ -131,7 +131,7 @@ async function run(phone) {
   await year.click({ button: "right" });
   await remove.click();
   await ask.getByRole("button", { name: "Remove" }).click();
-  check(await until(async () => (await year.count()) === 0), `${tag}: and goes with Remove from Browse`);
+  check(await until(async () => (await year.count()) === 0), `${tag}: and goes with Remove`);
   await p.goto(`${srv.base}/#/library/browse/genre`);
   await p.locator('[data-flip="Rock"]').waitFor();
 

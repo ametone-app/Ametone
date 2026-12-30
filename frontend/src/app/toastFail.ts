@@ -1,10 +1,10 @@
 import { toastError } from "./toast";
 
 /** An error toast with our own sentence, chosen by what failed; the raw error goes to the console. */
-export function toastFail(sentence: string, context: string, err?: unknown) {
+export function toastFail(sentence: string, context: string, err?: unknown, more?: string) {
   console.warn(context, err);
   // toast-passthrough: the sentence is a literal at every toastFail call (checked there)
-  toastError(sentence);
+  toastError(sentence, more);
 }
 
 /** Sign-in, account, settings and preview answers only: a short 4xx sentence from the server may reach the toast, anything else

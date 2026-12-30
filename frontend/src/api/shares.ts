@@ -56,7 +56,7 @@ export interface ShareDisplay {
   rain?: "off" | "drizzle" | "steady";
   ripples?: boolean;
   rainAngle?: number;
-  /** "image" only on older links: shown as Native ("rain"). */
+  /** "image" only on older links: shown as Blue ("rain"). */
   accent?: "rain" | "image" | "cover" | "rgb" | "custom";
   accentHue?: number;
   fit?: "fill" | "fit";

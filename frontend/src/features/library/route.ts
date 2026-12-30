@@ -11,7 +11,7 @@ import { linkParam, parseShareLink, type GuestLink } from "@/features/guest/link
 //   #/library/trash                deleted tracks, kept 30 days
 //   #/library/unresolved | browse[/<field>[/<value>]] | edit/<id> | batch
 
-export type ListSource = { type: "all" } | { type: "favorites" } | { type: "offline" } | { type: "stats" } | { type: "playlist"; id: string } | { type: "folder"; id: string };
+export type ListSource = { type: "all" } | { type: "favorites" } | { type: "stats" } | { type: "playlist"; id: string } | { type: "folder"; id: string };
 
 export type Screen =
   | { kind: "list"; source: ListSource }
@@ -27,7 +27,6 @@ export function parseScreen(rest: string[]): Screen {
   const [head, a, b] = rest;
   switch (head) {
     case "favorites": return { kind: "list", source: { type: "favorites" } };
-    case "offline": return { kind: "list", source: { type: "offline" } };
     case "stats": return { kind: "list", source: { type: "stats" } };
     case "playlist": return a ? { kind: "list", source: { type: "playlist", id: a } } : { kind: "list", source: { type: "all" } };
     case "folder": return a ? { kind: "list", source: { type: "folder", id: a } } : { kind: "list", source: { type: "all" } };
@@ -50,7 +49,6 @@ export const sourcePath = (s: ListSource): string =>
 export const paths = {
   all: "library",
   favorites: "library/favorites",
-  offline: "library/offline",
   stats: "library/stats",
   unresolved: "library/unresolved",
   trash: "library/trash",

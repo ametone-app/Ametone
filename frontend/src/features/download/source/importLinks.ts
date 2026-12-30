@@ -56,7 +56,7 @@ async function saveLink(r: SourceSearchResult, later: boolean): Promise<"saved" 
 export async function importLinks(rows: SourceSearchResult[], later: boolean, quiet = false) {
   if (!rows.length) return;
   if (hasQueue()) return sendToQueue(rows, later, quiet).catch((e) => console.warn("Import queue failed", e));
-  if (!quiet) toastInfo(`Adding ${rows.length} track${rows.length === 1 ? "" : "s"}, this takes a while`);
+  if (!quiet) toastInfo(`Adding ${rows.length} track${rows.length === 1 ? "" : "s"}`, "This takes a while.");
   let saved = 0, already = 0;
   const failed: string[] = [];
   for (const r of rows) {
@@ -72,6 +72,6 @@ export async function importLinks(rows: SourceSearchResult[], later: boolean, qu
   if (saved) await queryClient.invalidateQueries();
   if (quiet) return;
   if (saved) toastInfo(later ? `Sent ${saved} track${saved === 1 ? "" : "s"} to Unresolved` : `Added ${saved} track${saved === 1 ? "" : "s"} to your library`);
-  else if (!failed.length) toastInfo(already ? "Nothing new to add, all are in the library" : "Nothing new to add");
+  else if (!failed.length) toastInfo("Nothing new to add", already ? "All are in the library." : undefined);
   if (failed.length) toastError(`${failed.length} track${failed.length === 1 ? "" : "s"} could not be added`);
 }

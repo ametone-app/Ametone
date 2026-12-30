@@ -187,7 +187,7 @@ async function tinted() {
   const colour = t.p.getByRole("radiogroup", { name: /Colour/ });
   const hues = () => t.p.evaluate(() => { const c = getComputedStyle(document.documentElement), n = (v) => Number(v.match(/([\d.]+)\)?$/)[1]); return [n(c.getPropertyValue("--glass-hue").trim()), n(c.getPropertyValue("--color-primary").trim())]; });
   const seen = [];
-  for (const name of ["Native", "RGB", "Custom"]) {
+  for (const name of ["Blue", "RGB", "Custom"]) {
     await colour.locator("label", { hasText: name }).click();
     await sleep(400);
     seen.push(await hues());

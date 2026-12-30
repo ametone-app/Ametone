@@ -54,7 +54,7 @@ export function PageDrop({ library }: { library: boolean }) {
       const entries = [...(e.dataTransfer?.items ?? [])].map((it) => it.webkitGetAsEntry?.()).filter((x): x is FileSystemEntry => !!x);
       const files = [...(e.dataTransfer?.files ?? [])];
       if (entries.some((x) => x.isDirectory)) {
-        if (!library) return toastError("Folders go into a library, and this server saves nothing");
+        if (!library) return toastError("A folder cannot be opened here", "This server keeps no library.");
         void walkAll(entries).then(importPicked).catch((err) => toastFail("The import did not work", "Folder import failed", err));
         return;
       }

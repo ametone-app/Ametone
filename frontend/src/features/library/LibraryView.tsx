@@ -60,7 +60,7 @@ function SourceList({ source, data, manual }: ListProps) {
     if (playlistId && useLibraryUi.getState().reorderPlaylistId === playlistId) useLibraryUi.setState({ reorderPlaylistId: null });
   }, [playlistId]);
   const label =
-    source.type === "all" ? "Browse" : source.type === "favorites" ? "Favorites" : source.type === "offline" ? "Kept Offline" : source.type === "stats" ? "From Your Stats" : source.type === "folder" ? (folders.find((f) => f.key === source.id)?.name ?? "Folder") : (v.playlist?.name ?? "Playlist");
+    source.type === "all" ? "Browse" : source.type === "favorites" ? "Favorites" : source.type === "stats" ? "From Your Stats" : source.type === "folder" ? (folders.find((f) => f.key === source.id)?.name ?? "Folder") : (v.playlist?.name ?? "Playlist");
   const gone = source.type === "playlist" && v.playlistStatus === "gone";
   useEffect(() => {
     // The Library opened on a playlist that is not there (deleted, or from another library at this address).

@@ -57,7 +57,7 @@ export async function nextReviewItem() {
   if (at + 1 >= items.length) {
     endReview();
     const n = items.length;
-    toastInfo(`Review finished, ${n} ${items.some((it) => "link" in it) ? "track" : "file"}${n === 1 ? "" : "s"} looked at`);
+    toastInfo("Review finished", `${n} ${items.some((it) => "link" in it) ? "track" : "file"}${n === 1 ? "" : "s"} looked at.`);
     return;
   }
   useReview.setState({ at: at + 1 });

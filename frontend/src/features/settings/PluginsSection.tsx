@@ -16,7 +16,7 @@ import { PluginLogDialog } from "./PluginLogDialog";
 import { PluginRows } from "./PluginRows";
 
 const ADD_INFO =
-  "A plugin is a Python package. Type its package name to install it from PyPI (the public Python package index), or paste a Git or zip link to install it from there. It is added to your plugins only when the install works. Ametone itself lists or recommends none.";
+  "Type a plugin's package name to install it from PyPI (the public Python package index), or paste a Git or zip link.\nIt joins your plugins only when the install works. Ametone lists or recommends none.";
 
 /** After Restart Now: wait for the server, then load its config and lists again in place, so the music plays on. */
 async function waitForServer() {
@@ -39,7 +39,7 @@ async function waitForServer() {
       down = true; // restarting
     }
   }
-  toastError("The server did not come back, check it and reload this page");
+  toastError("The server did not come back", "Check it and reload this page.");
 }
 
 /** Settings › Plugins: the server's source plugins, each with a switch, its newer release and Remove, and Add Plugin.
@@ -94,7 +94,7 @@ export function PluginsSection() {
     }
   };
   const remove = async (pkg: string) => {
-    if (await confirm({ title: `Remove ${pkg}?`, description: "Its sources leave the Import tab after the restart. Saved tracks stay.", confirmLabel: "Remove" }))
+    if (await confirm({ title: `Remove ${pkg}?`, description: "Its sources leave the Import tab after the restart. Saved tracks stay.", confirmLabel: "Remove", destructive: true }))
       await act(() => removePlugin(pkg));
   };
 

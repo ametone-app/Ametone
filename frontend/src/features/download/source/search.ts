@@ -59,7 +59,7 @@ export function submitSearch() {
   }
   const sources = useConfig.getState().config?.sources ?? [];
   if (!sources.some((s) => s.search)) {
-    toastError("No installed source can search, paste a link instead");
+    toastError("No installed source can search", "Paste a link instead.");
     return;
   }
   // The picked source takes links only (Spotify): search with one that can, instead of the server's bare "has no
@@ -68,7 +68,7 @@ export function submitSearch() {
   if (picked && !picked.search) {
     const other = sources.find((s) => s.search)!;
     useSource.getState().patch({ searchSource: other.id });
-    toastInfo("That source takes links only, searching another one");
+    toastInfo("Searching another source", "The one you picked takes links only.");
   }
   void keywordSearch(q);
 }

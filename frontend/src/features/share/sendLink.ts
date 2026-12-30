@@ -17,7 +17,7 @@ export async function copyLink(token: string) {
     await copyText(shareUrl(token));
     toastInfo("Link copied");
   } catch {
-    toastError("Could not copy, select the link instead");
+    toastError("Could not copy", "Select the link instead.");
   }
 }
 

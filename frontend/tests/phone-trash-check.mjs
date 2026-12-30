@@ -45,8 +45,8 @@ try {
   const remove = async (name) => {
     await go("library");
     await row(name).click();
-    await p.getByRole("button", { name: /^(Delete|Move to Trash)/ }).last().click();
-    await p.getByRole("alertdialog").or(p.getByRole("dialog")).getByRole("button", { name: /^(Delete|Move to Trash)$/ }).last().click();
+    await p.getByRole("button", { name: /^Delete/ }).last().click();
+    await p.getByRole("alertdialog").or(p.getByRole("dialog")).getByRole("button", { name: /^Delete$/ }).last().click();
     await until(async () => !(await kv()).tracks.some((t) => t.tags.title === name));
     await sleep(500);
   };

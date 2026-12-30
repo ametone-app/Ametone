@@ -4,7 +4,7 @@ import { desktop } from "@/app/desktop";
 import { Desc } from "./Desc";
 import { InfoLabel } from "./InfoLabel";
 
-const INFO = "Closing the window only hides it. Ametone's icon in your desktop's bar opens a small player (on GNOME with a double click, or from its menu). Quit in the icon's menu ends the app. Starting Ametone again brings the window back.";
+const INFO = "Closing the window only hides it. Ametone's icon in your desktop's bar opens a small player.\nOn GNOME, double-click the icon or use its menu. Quit in that menu ends the app. Starting Ametone again brings the window back.";
 
 /** Settings › Playback in the desktop app (DSK-25). */
 export function KeepPlayingRow() {

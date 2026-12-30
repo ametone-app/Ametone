@@ -67,7 +67,7 @@ export function SharedLinkView({ token, items, manualPlaylists }: { token: strin
         extra={
           <>
             {a.live && <BarButton label="Copy Link" tip={shareUrl(s.token).replace(/^https?:\/\//, "").replace(/\/$/, "")} onClick={a.copy}><Link2 aria-hidden /></BarButton>}
-            {a.live && a.share && <BarButton label="Share Link" onClick={a.share}><Share2 aria-hidden /></BarButton>}
+            {a.live && a.share && <BarButton label="Share" onClick={a.share}><Share2 aria-hidden /></BarButton>}
             {a.add && <BarButton label="Add Tracks" onClick={a.add}><Plus aria-hidden /></BarButton>}
             <MenuButton
               sheet={() => extendSheet(s, a)} tip={a.live ? "Extend" : "Reopen"} align="start"
@@ -77,7 +77,7 @@ export function SharedLinkView({ token, items, manualPlaylists }: { token: strin
                 </button>
               }
             >
-              {EXTEND.map((d) => <DropdownMenuItem key={d.value} onSelect={() => a.extend(d.value)}>{d.label}</DropdownMenuItem>)}
+              {EXTEND.map((d) => <DropdownMenuItem key={d.value} onSelect={() => a.extend(d.value)}><Clock aria-hidden /> {d.label}</DropdownMenuItem>)}
             </MenuButton>
             <BarButton label="Edit" onClick={a.edit}><Pencil aria-hidden /></BarButton>
             {a.live

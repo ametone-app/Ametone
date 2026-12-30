@@ -27,9 +27,9 @@ async function windows(p, tag) {
     check(top.drawn < 90 && top.all === n && top.high >= n && end.scroll > 1000 && end.empty < 40, `${tag}: ${name}: ${top.drawn} of ${top.all} rows drawn, as long as all of them, ${Math.round(end.empty)} px empty at its end`);
   };
   await p.evaluate(() => { location.hash = "#/settings/storage"; });
-  await p.getByRole("button", { name: "Keep More Offline" }).click();
+  await p.getByRole("button", { name: "Add Downloads" }).click();
   await p.getByRole("dialog").getByText("Tracks", { exact: true }).click();
-  await list("Keep Offline", "[role=dialog] [data-row-window]", N);
+  await list("Add Downloads", "[role=dialog] [data-row-window]", N);
   if (tag === "phone") return; // Up Next is the same part there
   await p.keyboard.press("Escape");
   await p.evaluate(() => { location.hash = "#/library/all"; });

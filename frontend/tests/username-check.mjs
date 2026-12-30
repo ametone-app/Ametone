@@ -1,4 +1,4 @@
-// SET-54 to SET-56 (an admin sets another picture and password): Change Username in Settings › Users, on a computer and a phone: nothing moves, Enter and the tick save, Esc and
+// SET-54 to SET-56 (an admin sets another picture and password): Rename in Settings › Users, on a computer and a phone: nothing moves, Enter and the tick save, Esc and
 // leaving the field do not, a taken name keeps it open.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/username-check.mjs [folder for screenshots]
 import path from "node:path";
@@ -22,7 +22,7 @@ for (const width of [1280, 390]) {
   await p.goto(`${srv.base}/#/settings`);
   const more = () => p.getByRole("button", { name: `${name}: actions` });
   const field = p.getByRole("textbox", { name: /^Username of / });
-  const open = async () => { await more().click(); await p.getByRole("menuitem", { name: "Change Username" }).click(); await field.waitFor(); await p.waitForTimeout(350); };
+  const open = async () => { await more().click(); await p.getByRole("menuitem", { name: "Rename" }).click(); await field.waitFor(); await p.waitForTimeout(350); };
   await more().waitFor({ timeout: 9000 });
   await more().scrollIntoViewIfNeeded();
   await p.waitForTimeout(500);
@@ -77,15 +77,16 @@ for (const width of [1280, 390]) {
   check(!!(await post("/auth/login", { name, password, app: true })).token, "  Enter saves it, and it signs in");
   // The picture
   const file = p.getByLabel(`Picture file for ${name}`), pic = () => p.evaluate((n) => document.querySelector(`[aria-label="${n}: actions"]`).parentElement.querySelector("img")?.src ?? "", name);
-  await more().click();
-  check(await p.getByRole("menuitem", { name: "Change Picture" }).count() === 1 && await p.getByRole("menuitem", { name: "Remove Picture" }).count() === 0, "Change Picture is in the menu, Remove Picture only with one");
+  const face = p.getByRole("button", { name: `Change the Picture of ${name}` }), items = async () => (await p.getByRole("menuitem").allTextContents()).map((x) => x.trim());
+  await face.click();
+  check((await items()).join() === "Upload", `the pencil on the picture opens its menu, without one only Upload (${await items()})`);
   if (out) await p.screenshot({ path: path.join(out, `person-menu-${width}.png`) });
   await p.keyboard.press("Escape");
   await file.setInputFiles({ name: "a.png", mimeType: "image/png", buffer: PNG });
   check(await until(async () => /\/users\/.+\/picture\?v=/.test(await pic()), 5000), "  a chosen picture shows in the row at once");
-  await more().click();
-  check(await p.getByRole("menuitem", { name: "Adjust Picture" }).count() === 1, "  it can be adjusted");
-  await p.getByRole("menuitem", { name: "Remove Picture" }).click();
+  await face.click();
+  check((await items()).join() === "Upload,Adjust,Remove", `  it can be adjusted (${await items()})`);
+  await p.getByRole("menuitem", { name: "Remove" }).click();
   await p.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
   check(await until(async () => (await pic()) === "", 5000), "  and removed");
   await ctx.close();

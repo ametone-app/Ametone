@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
+import { MenuLines } from "@/app/MenuLines";
 import { EllipsisVertical, SquareCheck } from "lucide-react";
 import {
-  Button, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger,
+  Button, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger,
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Tooltip,
 } from "my-you-eye";
 
@@ -38,9 +39,7 @@ export function RowContextMenu({ children, onPick, selecting, actions }: Props) 
       <ContextMenuTrigger asChild disabled={selecting}>{children}</ContextMenuTrigger>
       <ContextMenuContent>
         {onPick && <ContextMenuItem onSelect={onPick}><SquareCheck aria-hidden /> Select</ContextMenuItem>}
-        {shown(actions).map((a) => (
-          <ContextMenuItem key={a.label} destructive={a.destructive} disabled={a.disabled} onSelect={a.onSelect}>{a.icon} {a.label}</ContextMenuItem>
-        ))}
+        <MenuLines lines={shown(actions)} Item={ContextMenuItem} Line={ContextMenuSeparator} />
       </ContextMenuContent>
     </ContextMenu>
   );
@@ -57,9 +56,7 @@ export function RowMore({ name, onPick, actions }: { name: string; onPick?: () =
       </Tooltip>
       <DropdownMenuContent align="end">
         {onPick && <DropdownMenuItem onSelect={onPick}><SquareCheck aria-hidden /> Select</DropdownMenuItem>}
-        {shown(actions).map((a) => (
-          <DropdownMenuItem key={a.label} destructive={a.destructive} disabled={a.disabled} onSelect={a.onSelect}>{a.icon} {a.label}</DropdownMenuItem>
-        ))}
+        <MenuLines lines={shown(actions)} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -70,7 +70,7 @@ export function AccountSection() {
         <NewAccountForm
           // The (i) on the form's own heading, where it is seen (SettingsSection's title takes text only).
           heading={
-            <InfoLabel info="The first account you create turns sign-in on and is an admin: it changes the server, adds people and plugins. From then on every device signs in. The setup code is printed in the server's log each time it starts (docker logs, or the terminal running it).">
+            <InfoLabel info={"The first account turns sign-in on: from then on every device signs in. It is an admin, who changes the server and adds people and plugins.\nThe setup code is in the server's log, new at each start (docker logs, or the terminal running it)."}>
               Create the Admin Account
             </InfoLabel>
           }
@@ -79,7 +79,7 @@ export function AccountSection() {
             try {
               const s = await setupAuth(name, pw, isAppShell(), code);
               if (isAppShell()) setServerLink({ token: s.token, mediaKey: s.media_key });
-              toastInfo("Sign-in is on, you are signed in as the admin");
+              toastInfo("Sign-in is on", "You are signed in as the admin.");
               await load();
             } catch (e) {
               // toast-passthrough: the server says what to fix in a name, password or code
@@ -99,7 +99,7 @@ export function AccountSection() {
       if (isAppShell()) setServerLink({ token: s.token, mediaKey: s.media_key });
       setCur("");
       setNext("");
-      toastInfo("Password changed, other devices are signed out");
+      toastInfo("Password changed", "Your other devices are signed out.");
       await qc.invalidateQueries({ queryKey: ["auth-sessions"] });
     } catch (e) {
       // toast-passthrough: the server says what to fix in a password

@@ -33,14 +33,14 @@ async function commit(sep: string) {
   if (!tracks) return;
   const ok = await confirm({
     title: `Write ${tracks} track${tracks === 1 ? "" : "s"} with "${sep}"?`,
-    description: "They were saved with another separator. Their artists, genres and custom tags are joined with the new one, and their files are written again with the next batch of library writes, so the library drive is busy for a while.",
-    confirmLabel: "Rewrite All Files",
+    description: "They were saved with another separator. Their files are written again, so the library drive is busy for a while.",
+    confirmLabel: "Write Tracks",
     cancelLabel: "Not Now",
   });
   if (!ok) return;
   try {
     const r = await rewriteSeparator(false);
-    toastInfo(`${r.tracks} track${r.tracks === 1 ? "" : "s"} updated, their files follow soon`);
+    toastInfo(`${r.tracks} track${r.tracks === 1 ? "" : "s"} updated`, "The files follow soon.");
     // full-refetch: the Tag Separator rewrite changes every track saved with another one.
     await queryClient.invalidateQueries({ queryKey: libraryKey });
   } catch (e) {
