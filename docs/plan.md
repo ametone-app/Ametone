@@ -140,6 +140,10 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] On a real phone: the quick swipe of a sheet (PLY-68) and the press times.
 - [ ] The gaps found meanwhile are offered as issues.
 
+**Before the release, agreed.**
+- [ ] Delete After Import never deletes a file inside the Music Folder: not after Save Again, not in a batch, not for a file that was in the library already, on the phone and in the desktop app (IMP-07 says so already).
+- [ ] Settings › Privacy names the search for a radio station and who is asked, and links to the full policy.
+
 **After the next release, to be talked about.**
 
 - [ ] Other music servers in place of one's own (Navidrome and others through the Subsonic API, then Jellyfin): an answerer beside `api/local/`, which gives the page the same answers from there. Would work: browsing, search, playing, offline copies, playlists, Favorites, play counts. Would not: tag edits, effects, Import, sharing, devices together. First a list of what each feature needs. Google Drive is not planned: reading a whole folder needs a yearly security assessment by Google.
@@ -578,6 +582,9 @@ Left out, not decided: a line "What are you working on?" with subjects, and roun
 
 Ideas kept for later. Not started until the owner says so.
 
+- **Forgotten favourites:** a list of songs that were played a lot and not for a long time.
+- **Repeat the last Study session:** its lengths and sound with one press.
+- **Podcasts:** set aside; how they would fit beside songs is open.
 - **Sharing Stats:** a section (Listening, Study) as one picture for its range, with Save Image, Copy Image and on a phone Share (the Android app's own share sends only a title and a link today); and a link to the Stats page, without Storage. The drawn picture was turned down for its look: new mockups first.
 - **Recovery after a cut-off start on every device:** today only low-memory devices start without effects after a start that was cut off within 20 seconds (`app/lowMemory.ts`). Wanted only if Clear or another heavy look comes to phones.
 - **Edge Light**, a fourth glass style: dark smoked glass with a thin light along its rim in the accent colour. Open: what is lit and what is not (player, selected rows, search, menus); the header only along its lower edge, because the top of a screen may cut it off.
