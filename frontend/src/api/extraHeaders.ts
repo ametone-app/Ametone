@@ -1,6 +1,8 @@
 // Extra headers per server address (SET-39), kept on this device and sent with every request to that address. In the
 // Android app the AmetoneHeaders plugin adds them to the WebView's own requests (audio, covers, events).
 
+import { getKept, setKept } from "./kept";
+
 const KEY = "ametone.extraHeaders";
 
 type Store = Record<string, Record<string, string>>;
@@ -19,7 +21,7 @@ export function originOf(address: string): string {
 
 function read(): Store {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) || "{}") as Store;
+    const v = JSON.parse(getKept(KEY) || "{}") as Store;
     return v && typeof v === "object" ? v : {};
   } catch {
     return {};
@@ -40,7 +42,7 @@ export function setExtraHeaders(address: string, headers: Record<string, string>
   if (Object.keys(headers).length) all[origin] = headers;
   else delete all[origin];
   try {
-    localStorage.setItem(KEY, JSON.stringify(all));
+    setKept(KEY, Object.keys(all).length ? JSON.stringify(all) : "");
   } catch {
     /* storage refused: this session only */
   }

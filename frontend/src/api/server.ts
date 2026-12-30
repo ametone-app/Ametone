@@ -2,6 +2,7 @@ import { phoneFetch, phoneSide, phoneSideFetch } from "./local";
 import { phoneMedia } from "./local/media";
 import { remoteFetch } from "./away";
 import { extraHeadersFor } from "./extraHeaders";
+import { getKept, setKept } from "./kept";
 import { leaveSignIn } from "./leftSignIns";
 /** Which server this page talks to. A page the server serves uses its own origin and cookie. The Android app and the web
  *  client set a link: address, Bearer token, and a media key (`?key=`) for <audio>, <img> and EventSource. */
@@ -30,7 +31,7 @@ const trim = (u: string) => (u || "").replace(/\/+$/, "");
 function read(): ServerLink {
   const fromShell = (globalThis as { __AMETONE_SERVER__?: Partial<ServerLink> }).__AMETONE_SERVER__;
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || "null") as Partial<ServerLink> | null;
+    const saved = JSON.parse(getKept(KEY) || "null") as Partial<ServerLink> | null;
     const l = { ...NONE, ...(saved ?? {}), ...(fromShell ?? {}) };
     const base = trim(l.base);
     const addresses = (Array.isArray(l.addresses) ? l.addresses.map(trim) : []).filter(Boolean);
@@ -57,7 +58,7 @@ export function setServerLink(next: Partial<ServerLink>) {
   const processing = base !== PHONE && (next.processing ?? (known ? link.processing : false));
   link = { ...link, ...next, base, addresses: addresses.map(trim), serverId, processing };
   try {
-    localStorage.setItem(KEY, JSON.stringify(link));
+    setKept(KEY, JSON.stringify(link));
   } catch {
     /* storage refused: this session only */
   }

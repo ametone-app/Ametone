@@ -346,7 +346,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 The Android app on Google Play, without ads. Start on the owner's word.
 
-- [ ] **App bundle:** the release script in ametone-android also makes a signed `.aab`, with the existing signing key. The APK stays as it is.
+- [x] **App bundle:** the release script in ametone-android also makes a signed `.aab`, with the existing signing key. The APK stays as it is.
 - [ ] **Play version:** a build switch that leaves out Settings › Plugins and the sources that come from a server's plugins, apart from the Internet Archive. Beside a server that has others, Import shows only that one and says nothing of the rest. The APK keeps everything.
 - [x] **First start of the Android app,** one screen, once, on a fresh install: Welcome to Ametone, one sentence, On This Phone, On My Server, Look Around First. The web page and the desktop app keep what they have. PHN-02.
 - [ ] **The website, ametone.com (later, with the first upload to Google Play):** its own design, GitHub Pages from this repository, put there by GitHub Actions, the domain's DNS at Cloudflare. A front page (mockups first), the privacy policy, linked in the app's Settings, how to delete an account, a link to the guide. The app sends nothing to us; say what goes to the user's own server. The DNS points to GitHub only once the site is there and the domain is confirmed at GitHub.
@@ -376,7 +376,7 @@ The Android app on Google Play, without ads. Start on the owner's word.
 - [ ] **Store listing:** texts, screenshots (phone, from the demo library), banner and icon.
 - [ ] **Answers for the console's forms:** data safety, content rating, audience, background playback with a short video.
 - [ ] **Test server for reviewers:** openly licensed music and only the Internet Archive plugin.
-- [ ] **The Android app keeps its sign-in and extra headers encrypted** with a key of the phone's Keystore, not in the page's storage (`api/server.ts`, `api/extraHeaders.ts`).
+- [x] **The Android app keeps its sign-in and extra headers encrypted** with a key of the phone's Keystore, not in the page's storage (`api/server.ts`, `api/extraHeaders.ts`).
 - [ ] **Closed test:** at least 12 testers for 14 days in a row, then the request for the public release. The guide's Google Play link is checked when the page is live. A trademark check on "Ametone" before that.
 
 ## Performance Mode, Standalone and the phone as a remote

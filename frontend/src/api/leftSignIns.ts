@@ -1,5 +1,7 @@
 // Sign-ins this page has given up (signed out, another server) that their server has not ended yet. app/leftSignIns.ts
 // tells the servers.
+import { getKept, setKept } from "./kept";
+
 const KEY = "ametone.left";
 const KEEP_MS = 365 * 86_400_000; // an app's session has ended by itself then
 
@@ -17,7 +19,7 @@ export const onLeave = (fn: () => void) => void (heard = fn);
 
 export function readLeft(): LeftSignIn[] {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) || "[]") as LeftSignIn[];
+    const v = JSON.parse(getKept(KEY) || "[]") as LeftSignIn[];
     return Array.isArray(v) ? v.filter((l) => l?.token && Array.isArray(l.addresses) && l.at > Date.now() - KEEP_MS) : [];
   } catch {
     return [];
@@ -26,8 +28,7 @@ export function readLeft(): LeftSignIn[] {
 
 function write(rows: LeftSignIn[]) {
   try {
-    if (rows.length) localStorage.setItem(KEY, JSON.stringify(rows));
-    else localStorage.removeItem(KEY);
+    setKept(KEY, rows.length ? JSON.stringify(rows) : "");
   } catch {
     /* storage refused: the session ends by its age */
   }

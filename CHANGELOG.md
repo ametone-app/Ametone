@@ -12,6 +12,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 ### Added
 - Android app: the first start asks where your music is: On This Phone, On My Server, or Look Around First.
 - **Privacy**, at the end of Settings: what stays with you, and which features contact others. The guide has the long form.
+- Android app: your sign-in and extra headers are kept encrypted, with a key that never leaves the phone.
 
 ### Changed
 - Several devices on one account: the player's buttons and the songs you press act on the device that has the music, instead of bringing it to you. Play On › This device brings it here; when the other device is off or asleep, Play goes on here. The small line over the title says which device plays. The sleep timer shows on every device. Restart the server and update your apps for this.
