@@ -58,9 +58,21 @@ async function run(name, size) {
     say(new Set(g.h).size === 1, "the three cards are as high as each other", JSON.stringify(g));
   }
   await sleep(400); await shot("1-tab");
+  // The pencil at the time's upper right corner, further out the larger the digits; the time in the middle (STY-01).
+  const pencil = async (where) => {
+    const g = await p.evaluate(() => {
+      const time = [...document.querySelectorAll(".player-time")].filter((e) => e.checkVisibility()).at(-1), f = time.closest(".player-frame");
+      const [t, b, r] = [time, f.querySelector("[aria-label='Change Lengths']"), f].map((e) => e.getBoundingClientRect()), px = parseFloat(getComputedStyle(time).fontSize);
+      return { gap: (b.left - t.right) / px, top: b.top - time.parentElement.getBoundingClientRect().top, middle: (t.left + t.right - r.left - r.right) / 2, room: r.right - b.right, size: b.width };
+    });
+    say(Math.abs(g.gap - 0.1) < 0.02 && Math.abs(g.top) < 1 && Math.abs(g.middle) < 1 && g.room >= 0, `${where}: the pencil at the time's corner, the time in the middle`, JSON.stringify(g));
+    return g.size;
+  };
+  const small = await pencil("in the tab");
 
   await p.locator(".study-scene .player-top").click(); await sleep(700);
   say(await p.locator("[data-study-full]").count() === 1 && await btn("Start Session").isVisible() && (await Promise.all(["Stop Session", "Previous", "Next", "Go to Break"].map((n) => btn(n).isDisabled()))).every(Boolean) && (await sounding()).length === 1, "a press on the time opens the big view without a session too, and changes nothing");
+  say(await pencil("full screen") === small, "the pencil keeps its size"); await shot("1-big");
   await btn("Leave Full Screen").click(); await gone();
   await btn("Full Screen").click(); await sleep(700);
   await btn("Minimize Study").click(); await gone();
@@ -138,6 +150,7 @@ async function run(name, size) {
   await island.getByRole("button", { name: "Open Study" }).click(); await sleep(700);
   await p.mouse.move(size.width / 2, 120); await p.mouse.down(); await p.mouse.move(size.width / 2, 300, { steps: 6 }); await p.mouse.move(size.width / 2, size.height - 60, { steps: 6 }); await p.mouse.up();
   say(await gone() && /library/.test(p.url()), "and so does a drag down");
+  await sleep(300); // the swipe's own click is over
 
   // Other music asks first.
   const ask = p.getByRole("alertdialog").or(p.getByRole("dialog", { name: "End the session?" })).first();

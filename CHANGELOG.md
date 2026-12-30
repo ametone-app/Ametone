@@ -26,6 +26,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Every person's picture in Settings › Users has a pencil, like your own.
 - Messages that say two things have the second on a quiet line, and all questions before something is deleted are worded alike.
 - The Colour Native is called Blue.
+- Study: the pencil stands at the time's upper right corner.
 - Settings: the text under Reaction is one line; its (i) says what it moves.
 
 ### Fixed
