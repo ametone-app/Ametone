@@ -1,6 +1,6 @@
 // What is on this device: deleted only when confirmed (LIB-71), never greyed (PHN-35), marked as it is (LIB-32), within the
 // budget (SET-16), and it arrives as soon as the server answers.
-// Usage: AMETONE_PYTHON=<python> node frontend/tests/offline-truth-check.mjs <client build> [delete|here|marks|sizes|pictures|cover|bar|budget|room]
+// Usage: AMETONE_PYTHON=<python> node frontend/tests/offline-truth-check.mjs <client build, or with APP=1 the app's, for `room`> [delete|here|marks|sizes|pictures|cover|bar|budget|room]
 import { execFileSync, spawn } from "node:child_process";
 import path from "node:path";
 import { faultyProxy, loadPlaywright, reporter, serveDir, sleep, startBackend, until } from "./guard-lib.mjs";
@@ -68,6 +68,8 @@ const go = async (p, hash) => { await p.evaluate((h) => { location.hash = h; }, 
 
 const cases = {
   async room() {
+    // Only the app's build watches the phone's space.
+    if (process.env.APP !== "1") return console.log("SKIP  room needs the app's build (APP=1)");
     const p = await open({ kept: KEPT, budgetGb: 2 }, { free: 0.9 });
     await sleep(5000);
     check((await files(p)).n === 0, "with 0.9 GB free on the phone nothing downloads");
