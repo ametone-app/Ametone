@@ -74,12 +74,13 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
     const is = (m) => `${phone ? "phone" : "computer"}, ${role}: ${m}`;
     const { page, close } = await signedIn(lib, name, viewport);
     await page.evaluate(() => { location.hash = "#/library"; });
-    if (phone) { await page.locator(".sources-toggle button").first().click(); await sleep(400); }
+    await page.locator("[data-pick-index]").first().waitFor();
+    const t = await tabs(page);
+    if (phone) { await page.locator("[data-lists]").first().click(); await sleep(400); }
     const nav = page.locator("nav[aria-label='Library sources']");
     await nav.getByText("Browse").waitFor();
     await sleep(500);
     const edits = role !== "listener";
-    const t = await tabs(page);
     check(same(t, [...(edits ? ["Import"] : []), "Library", "Study", "Stats", "Settings"]), is(`tabs ${t}`));
     check((await nav.getByText("Trash").count()) === (edits ? 1 : 0), is(`Trash ${edits ? "is there" : "is not shown"}`));
     check((await nav.getByText("Unresolved").count()) === (edits ? 1 : 0), is(`Unresolved ${edits ? "is there" : "is not shown"}`));

@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, Image, Tooltip } from "my-you-eye";
 import { useBackToClose } from "@/util/useBackToClose";
 import { useMediaQuery } from "@/util/useMediaQuery";
+import { showLists } from "./lists";
 import type { MenuAction } from "./trackMenuModel";
 
 export interface SheetModel {
@@ -43,7 +44,8 @@ export const useSheetMenus = () => useMediaQuery("(max-width: 40rem)");
 export function MenuSheet() {
   const { open, n, s } = useSheet();
   useBackToClose(open, close);
-  const act = (a: MenuAction) => () => { close(); a.onSelect(); };
+  // The panel with the lists goes too: what opens now never lies over it.
+  const act = (a: MenuAction) => () => { close(); showLists(false); a.onSelect(); };
   return (
     // A new one each time: opened again while it slides away, its dark layer would lie over it.
     <Drawer key={n} open={open} onOpenChange={(o) => { if (!o && !opening) close(); }}>
@@ -80,7 +82,7 @@ export function MenuSheet() {
                 <div className="grid grid-cols-2 gap-2">
                   {s.rest.map((a, i) => (
                     <div key={a.label} className={`min-w-0 rounded-ui border border-border ${i === 0 && s.rest.length % 2 ? "col-span-2" : ""}`}>
-                      <Button type="button" variant="ghost" aria-label={a.short ? a.label : undefined} className="h-auto min-h-12 w-full justify-start gap-2.5 whitespace-normal px-3 text-left" disabled={a.disabled} onClick={act(a)}>
+                      <Button type="button" variant="ghost" aria-label={a.short ? a.label : undefined} className="h-auto min-h-12 w-full justify-start gap-2.5 whitespace-normal px-3 text-left max-[22rem]:gap-1.5 max-[22rem]:px-1.5 max-[22rem]:text-xs" disabled={a.disabled} onClick={act(a)}>
                         {a.icon}
                         {a.under ? (
                           <span className="min-w-0 leading-tight">

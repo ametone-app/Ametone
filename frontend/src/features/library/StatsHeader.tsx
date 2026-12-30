@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { ListPlus, ListEnd } from "lucide-react";
-import { DropdownMenuItem } from "my-you-eye";
+import { ListEnd, ListPlus } from "lucide-react";
 import { createPlaylist, type LibraryItem } from "@/api";
 import { useRoute } from "@/app/router";
 import { toastInfo } from "@/app/toast";
@@ -9,7 +8,7 @@ import { enqueue } from "@/features/player";
 import { StoryIcon } from "@/features/stats/stories/look";
 import { useStatsList } from "@/features/stats/statsList";
 import { addItemToPlaylist, rememberNewPlaylist } from "./trackActions";
-import { BarButton, ListHeader } from "./ListHeader";
+import { ListHeader } from "./ListHeader";
 import { useListStats } from "./listMeta";
 import { paths } from "./route";
 
@@ -37,9 +36,11 @@ export function StatsHeader({ tracks, all }: { tracks: LibraryItem[]; all: Libra
   return (
     <ListHeader
       crumbs={[{ label: "Stats", onClick: () => go("stats") }, { label: list.section }]} title={list.title} cover={null} fallbackIcon={<StoryIcon name={list.icon} />} tracks={tracks}
-      sub={list.detail} stats={stats.filter((x) => x.label !== "Size")}
-      middle={<BarButton label={saving ? "Saving…" : "Save as playlist"} onClick={saving ? undefined : () => void save()}><ListPlus aria-hidden /></BarButton>}
-      menu={<DropdownMenuItem onSelect={() => enqueue(...tracks)}><ListEnd aria-hidden /> Add to Queue</DropdownMenuItem>}
+      sub={list.detail} stats={stats.filter((x) => x.label !== "Size")} days={all}
+      actions={[
+        { label: "Save as Playlist", short: saving ? "Saving…" : "Save", icon: <ListPlus aria-hidden />, disabled: saving, onSelect: () => void save() },
+        { label: "Add to Queue", short: "Queue", icon: <ListEnd aria-hidden />, onSelect: () => enqueue(...tracks) },
+      ]}
     />
   );
 }

@@ -1,4 +1,4 @@
-// VIS-26: on a phone the sources picker closes smoothly while the list is built, and the right list shows at its top
+// VIS-26, LIB-10: on a phone the panel with the lists goes smoothly while the list is built, and the right list shows at its top
 // without the previous one flashing.
 // Usage: python3 backend/main.py --demo --host 127.0.0.1 --port 8743; node frontend/tests/pick-smooth-check.mjs [baseUrl]
 const PW = process.env.PLAYWRIGHT ?? "/home/sakhund/Personal/Projects/Portfolio/node_modules/playwright/index.mjs";
@@ -19,14 +19,14 @@ async function open(phone) {
   return p;
 }
 const title = (p) => p.evaluate(() => [...document.querySelectorAll("#app-main header h1")].find((h) => h.offsetParent)?.textContent ?? "Browse");
-const toggle = (p) => p.locator(".sources-toggle button[aria-expanded]").first();
-/** Press a source by its name; the picker's height at every frame until it is closed. */
+const toggle = (p) => p.locator("[data-lists]:visible").first();
+/** Press a source by its name; where the panel stands at every frame until it is gone. */
 const pick = (p, name) => p.evaluate(async (name) => {
-  const nav = document.querySelector('nav[aria-label="Library sources"]'), region = nav.closest("[role=region]");
+  const nav = document.querySelector('nav[aria-label="Library sources"]'), region = nav.closest("[data-lists-panel]");
   const el = [...nav.querySelectorAll("*")].find((e) => !e.children.length && e.textContent.trim() === name);
   const t0 = performance.now(), frames = [];
   (el.closest("button,[role=button]") ?? el).click();
-  await new Promise((done) => { const f = () => { const t = performance.now() - t0; frames.push([t, region?.getBoundingClientRect().height ?? 0]); if (t < 900) requestAnimationFrame(f); else done(); }; requestAnimationFrame(f); });
+  await new Promise((done) => { const f = () => { const t = performance.now() - t0; frames.push([t, region?.isConnected ? region.getBoundingClientRect().x : -999]); if (t < 900) requestAnimationFrame(f); else done(); }; requestAnimationFrame(f); });
   return { drawn: frames.filter((x, i) => i && x[1] !== frames[i - 1][1]).length, gap: Math.round(Math.max(...frames.slice(1).map((x, i) => x[0] - frames[i][0]))) };
 }, name);
 
@@ -38,7 +38,7 @@ const pick = (p, name) => p.evaluate(async (name) => {
     await toggle(p).click();
     await p.waitForTimeout(900);
     const r = await pick(p, name);
-    check(r.drawn >= 5 && (await title(p)) === name, `phone, 4x slower: ${name} opens, the picker closes in ${r.drawn} frames (longest wait ${r.gap} ms)`, r);
+    check(r.drawn >= 5 && (await title(p)) === name, `phone, 4x slower: ${name} opens, the panel goes in ${r.drawn} frames (longest wait ${r.gap} ms)`, r);
   }
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   await p.evaluate(() => document.getElementById("app-main").scrollTo(0, 900));
@@ -52,8 +52,8 @@ const pick = (p, name) => p.evaluate(async (name) => {
   const p = await open(false);
   await pick(p, "Favorites");
   check((await title(p)) === "Favorites", "computer: Favorites from the sidebar", await title(p));
-  await pick(p, "Unresolved");
-  check((await title(p)) === "Unresolved", "Unresolved from the sidebar", await title(p));
+  await pick(p, "Trash");
+  check((await title(p)) === "Trash", "the Trash from the sidebar", await title(p));
   await p.goBack();
   await p.waitForTimeout(500);
   check((await title(p)) === "Favorites", "Back shows the list before", await title(p));

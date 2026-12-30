@@ -32,6 +32,7 @@ FEATURES = [
     "rename-user",      # `name` on PATCH /auth/users/{id}: another username for the same account (SET-54)
     "repairs",          # GET /library/repairs, POST /library/repairs/retry: saves whose record could not be written (SRV-44)
     "same-audio",       # POST /library/same: which songs hold the same audio as a file on the phone (PHN-52)
+    "stats-recent",     # GET /stats/recent: the last 30 days per track, for a list's Stats window (LIB-84)
     "user-picture",     # PUT /auth/users/{id}/picture: an admin sets another account's picture (SET-55)
 ]
 

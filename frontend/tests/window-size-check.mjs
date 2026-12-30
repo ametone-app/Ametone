@@ -25,7 +25,7 @@ for (const [width, height, scale] of [[1600, 900, 1], [1280, 720, 1.25], [390, 8
   const box = async () => { await p.waitForTimeout(350); const b = await win.boundingBox(); return [b.y, b.height, b.x, b.width]; };
   const same = (a, b, what) => check(a.every((n, i) => Math.abs(n - b[i]) < 0.1), `${tag}: ${what} (${a.map((n) => n.toFixed(2))} / ${b.map((n) => n.toFixed(2))})`);
   const go = async (hash) => { await p.goto("about:blank"); await p.goto(`${srv.base}/#/${hash}`); await p.waitForTimeout(700); };
-  const sources = async () => { await go("library/all"); if (phone) await p.locator(".sources-toggle button").first().click(); };
+  const sources = async () => { await go("library/all"); if (phone) await p.locator("[data-lists]").first().click(); };
 
   await sources();
   await p.getByRole("button", { name: "New Playlist" }).first().click();

@@ -13,7 +13,7 @@ export { answersLive, SERVER_FRESH_EVENT, setRelay, takeFresh } from "./reach";
 /** Rows that cannot play now: the server is away, or (opening from memory) has not answered within 0.8 s. */
 export const useUnreachable = () => useAway((s) => s.away || s.slow);
 // Lists worth having while away (JSON reads); audio, covers and live streams are not.
-const KEEP = /^\/(config|library(\/\d+|\/sizes)?|playlists(\/[^/]+)?|pins|fx-presets|facets(\/.*)?|stats|shares|suggestions|auth\/me)(\?.*)?$/;
+const KEEP = /^\/(config|library(\/\d+|\/sizes)?|playlists(\/[^/]+)?|pins|fx-presets|facets(\/.*)?|stats(\/recent)?|shares|suggestions|auth\/me)(\?.*)?$/;
 /** Playback says at once that nothing answers: the player goes on by itself. */
 const AT_ONCE = /^\/playback\//;
 

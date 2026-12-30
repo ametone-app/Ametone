@@ -286,7 +286,7 @@ _LISTENER = [(set(m.split()), re.compile(p)) for m, p in (
     ("DELETE", r"^/playlists/[^/]+/tracks/[^/]+$"),
     ("GET HEAD", r"^/playlists/[^/]+/cover$"),
     ("GET HEAD PUT", r"^/(pins|fx-presets|pictures/full)$"),
-    ("GET HEAD", r"^/stats$"),
+    ("GET HEAD", r"^/stats(/recent)?$"),
     ("POST", r"^/stats/(listen|ambience|study)$"),
     ("GET HEAD", r"^/playback/(events|list)$"),
     ("POST", r"^/playback/(report|take|started|cancel|close|transfer|send|received|control|controlled)$"),

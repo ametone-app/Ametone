@@ -1,32 +1,33 @@
-import { InfoTip } from "@/features/settings/InfoLabel";
-import { useRef } from "react";
-import { useHeaderEdge } from "./headerEdge";
-import type { ReactNode } from "react";
-import { NO_FOLDER_PICKER, usePickers } from "@/api/local/pickers";
-import { canSaveToFolder, notInFolder, saveToFolder } from "./saveToFolder";
-import { ArrowDownToLine, ChevronRight, Pencil, Pin, Share2, Shuffle, FolderDown } from "lucide-react";
-import { RoundPlay } from "@/features/player/RoundPlay";
-import { FollowMark } from "@/features/share/follow";
-import { openShare, type ShareTarget } from "@/features/share/ShareDialog";
-import { AmbientBackdrop, ButtonGroup, Image, ScrollArea, Tooltip } from "my-you-eye";
+import { useRef, type ReactNode } from "react";
+import { ChevronRight, Shuffle } from "lucide-react";
+import { AmbientBackdrop, Image, Tooltip } from "my-you-eye";
 import type { LibraryItem } from "@/api";
-import { playList, playShuffled } from "@/features/player";
-import { toggleKeep, useIsKept, useKeepAvailable, useKeptFraction, useKeptProgress, useKeptWhy } from "@/features/offline/keep";
-import { WAITING } from "@/features/offline/useTrackOffline";
 import type { KeptItem } from "@/features/offline/prefs";
-import { MenuButton, type SheetModel } from "./MenuSheet";
+import { playList, playShuffled } from "@/features/player";
+import { RoundPlay } from "@/features/player/RoundPlay";
+import { InfoTip } from "@/features/settings/InfoLabel";
+import { FollowMark } from "@/features/share/follow";
+import { useIsMobile } from "@/util/useMediaQuery";
+import { HeaderActions, useDownloadAction, useSaveFilesAction, type HeaderAction } from "./HeaderActions";
+import { HeaderStats } from "./HeaderStats";
+import { useHeaderEdge } from "./headerEdge";
+import { ListsButton } from "./lists";
 
-/** One step of the header's breadcrumb; with `onClick` it is a link. */
+/** One step of the header's breadcrumb; with `onClick` it is a link. `lists`: on a phone it opens the lists instead. */
 export interface Crumb {
   label: string;
   onClick?: () => void;
+  lists?: boolean;
 }
 
 export interface Stat {
   label: string;
   value: string;
-  /** Shown in the accent colour (a link's time left, a download in progress). */
+  /** Shown in the accent colour (a link's time left). */
   hl?: boolean;
+  /** Also in the line under the name, in these words; Tracks and Length are there by themselves. */
+  inLine?: boolean;
+  words?: string;
 }
 
 interface Props {
@@ -39,9 +40,11 @@ interface Props {
   /** The list keeps up to date by itself (SHR-28): waves in the top right corner, which say this (place F). */
   live?: string;
   title: string;
-  /** Stat cards under the header: Tracks, Length, Size, Plays; a Shared list's Ends In, Opens... */
+  /** The numbers: Tracks and Length under the name, all of them in the Stats window. */
   stats: Stat[];
-  /** One muted line under the title (a Shared list's address, a Stats list's detail). */
+  /** The tracks whose last 30 days the Stats window draws. */
+  days?: LibraryItem[];
+  /** One muted line under the title (a Music Folder's name, a Stats list's detail). */
   sub?: ReactNode;
   cover: string | null;
   round?: boolean;
@@ -50,50 +53,28 @@ interface Props {
   tracks: LibraryItem[];
   /** Download for this list; omitted where it makes no sense. */
   keep?: KeptItem;
-  /** Replaces the Download segment. */
-  middle?: ReactNode;
-  /** Items of the editing menu (behind a pencil); no pencil when absent. */
-  menu?: ReactNode;
-  /** The same menu on a phone. */
-  sheet?: () => SheetModel;
-  /** What Share shares (third in the bar); no Share when absent. */
-  share?: ShareTarget;
-  /** A Browse group's pin to the Library sidebar: filled while pinned. */
-  pin?: { pinned: boolean; onToggle: () => void };
-  /** Extra segments at the end of the bar (a Shared list's Copy Link, Add Tracks, Extend...). */
-  extra?: ReactNode;
-  /** No Shuffle segment (a Shared list's bar is its own actions). */
+  /** The list's own actions after Shuffle and Download, the most used first. */
+  actions?: (HeaderAction | false | null | undefined)[];
+  /** Behind More: always there, after what found no room. */
+  more?: (HeaderAction | false | null | undefined)[];
+  /** The red one, last behind More. */
+  danger?: HeaderAction | null;
+  /** No Shuffle (a Shared list's row is its own actions). */
   noShuffle?: boolean;
   /** A list that does not play (the Trash): no Play button. */
   noPlay?: boolean;
 }
 
-/** A segment that opens a menu. */
-export const MENU_SEGMENT = "grid h-full w-10 cursor-pointer place-items-center hover:bg-fg/10 focus-visible:outline-2 focus-visible:outline-ring [&_svg]:size-[1.0625rem]";
-
-/** One segment of the action bar. `tip` replaces the tooltip text (the accessible name stays `label`). */
-export function BarButton({ label, tip, onClick, children, pressed, wide, badge, disabled }: { label: string; tip?: string; disabled?: boolean; onClick?: () => void; children: ReactNode; pressed?: boolean; wide?: boolean; badge?: ReactNode }) {
-  return (
-    <Tooltip content={tip ?? label}>
-      <button
-        type="button" aria-label={label} aria-pressed={pressed} aria-disabled={disabled || undefined} onClick={disabled ? undefined : onClick}
-        className={`relative grid h-full ${wide ? "px-3" : "w-10"} ${badge ? "rounded-r-[calc(var(--radius-ui)-1px)]" : ""} ${disabled ? "cursor-not-allowed text-fg/40" : "cursor-pointer text-fg hover:bg-fg/10"} place-items-center focus-visible:outline-2 focus-visible:outline-ring [&>svg]:size-[1.0625rem] [&>span>svg]:size-[1.0625rem]`}
-      >
-        {children}
-        {/* A count badge over the bar's top-right corner: the icon stays centred whatever the number. Only on the
-            bar's last button; the bar lets it show past its edge. */}
-        {badge && <span data-corner-badge className="pointer-events-none absolute -right-2 -top-2 z-10">{badge}</span>}
-      </button>
-    </Tooltip>
-  );
-}
-
-/** Header of every list (LIB-58): image, breadcrumb and name, the stat cards, then the actions with a round Play at the
- *  right end. Under 32rem of its own width the image shrinks and the cards scroll sideways. */
-export function ListHeader({ crumbs, kind, info, live, title, stats, sub, cover, round, fallbackIcon, tracks, keep, middle, menu, sheet, share, pin, extra, noShuffle, noPlay }: Props) {
+/** Header of every list (LIB-15, LIB-58): image, breadcrumb, name and the numbers, then the actions with a round Play at the
+ *  right end. */
+export function ListHeader({ crumbs, kind, info, live, title, stats, days, sub, cover, round, fallbackIcon, tracks, keep, actions = [], more = [], danger, noShuffle, noPlay }: Props) {
   const n = tracks.length;
   const edge = useRef<HTMLElement>(null);
   useHeaderEdge(edge);
+  const mobile = useIsMobile();
+  const download = useDownloadAction(keep), saveFiles = useSaveFilesAction(tracks, title, !!keep);
+  const shuffle: HeaderAction | false = !noShuffle && { label: "Shuffle", icon: <Shuffle aria-hidden />, onSelect: () => playShuffled(tracks, title) };
+  const count = stats.find((x) => x.label === "Tracks")?.value;
   const tail = (
     <>
       {kind && <span className="shrink-0 truncate"><span aria-hidden>· </span>{kind}</span>}
@@ -115,11 +96,13 @@ export function ListHeader({ crumbs, kind, info, live, title, stats, sub, cover,
         />
         {/* The text starts just under the picture's top, whatever its length (LIB-58). */}
         <div className={`relative mt-1.5 flex min-w-0 flex-col gap-1 @lg:mt-2 ${live ? "pr-9 @lg:pr-8" : ""}`}>
-          <nav aria-label="Breadcrumb" className={`flex min-w-0 items-center gap-1 text-xs font-semibold text-muted ${info ? "flex-wrap" : ""}`}>
+          <nav aria-label="Breadcrumb" className="flex min-w-0 flex-wrap items-center gap-1 text-xs font-semibold text-muted">
             {crumbs.map((c, i) => (
-              <span key={i} className="flex min-w-0 shrink items-center gap-1">
+              <span key={i} className={`flex items-center gap-1 ${i ? "min-w-0 shrink" : "shrink-0"}`}>
                 {i > 0 && <ChevronRight aria-hidden className="size-3 shrink-0" />}
-                {c.onClick ? (
+                {c.lists && mobile ? (
+                  <ListsButton label={c.label} className="-my-2.5 -ml-1 h-9 px-1" />
+                ) : c.onClick ? (
                   <button type="button" onClick={c.onClick} className="-mx-0.5 cursor-pointer truncate rounded-ui-sm px-0.5 text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring">{c.label}</button>
                 ) : (
                   <span className="truncate">{c.label}</span>
@@ -132,97 +115,21 @@ export function ListHeader({ crumbs, kind, info, live, title, stats, sub, cover,
           </nav>
           <h1 className="m-0 line-clamp-2 break-words font-display text-2xl font-extrabold @lg:text-4xl" title={title}>{title}</h1>
           {sub && <span className="truncate text-sm text-muted">{sub}</span>}
+          <HeaderStats stats={stats} days={days} keep={keep} />
         </div>
-        <StatCards stats={stats} keep={keep} />
         {/* As tall without Play (the Trash) as with it: every header ends at one height (PLY-43). */}
-        <div className="relative col-span-2 flex min-h-12 items-center gap-2">
-          <ButtonGroup aria-label="List actions" size="36" variant="tint" outline="group">
-            {!noShuffle && <BarButton label="Shuffle" onClick={() => playShuffled(tracks, title)}><Shuffle aria-hidden /></BarButton>}
-            {middle ?? (keep && <KeepSegment item={keep} />)}
-            {keep && !middle && canSaveToFolder() && <SaveSegment tracks={tracks} title={title} />}
-            {pin && (
-              <BarButton label={pin.pinned ? "Unpin from Sidebar" : "Pin to Sidebar"} pressed={pin.pinned} onClick={pin.onToggle}>
-                <Pin aria-hidden className={pin.pinned ? "fill-current" : undefined} />
-              </BarButton>
-            )}
-            {share && <BarButton label="Share" onClick={() => openShare(share)}><Share2 aria-hidden /></BarButton>}
-            {extra}
-            {menu && sheet && (
-              <MenuButton
-                sheet={sheet} tip="Edit" align="start"
-                trigger={
-                  <button type="button" aria-label={`Edit ${title}`} className={MENU_SEGMENT}>
-                    <Pencil aria-hidden />
-                  </button>
-                }
-              >
-                {menu}
-              </MenuButton>
-            )}
-          </ButtonGroup>
-          <div className="ml-auto flex items-center gap-2">
-            {!noPlay && (
-              <Tooltip content="Play">
-                <RoundPlay aria-label={`Play ${title}`} disabled={n === 0} onClick={() => playList(tracks, 0, title, { shuffle: false })} />
-              </Tooltip>
-            )}
-          </div>
+        <div className="relative col-span-2 flex min-h-13 items-center gap-2">
+          <HeaderActions
+            title={title} actions={[shuffle, download, ...actions]} more={[...more, saveFiles]} danger={danger}
+            head={{ title, sub: count ? `${count} track${count === "1" ? "" : "s"}` : undefined, cover, round, icon: fallbackIcon }}
+          />
+          {!noPlay && (
+            <Tooltip content="Play">
+              <RoundPlay aria-label={`Play ${title}`} disabled={n === 0} onClick={() => playList(tracks, 0, title, { shuffle: false })} />
+            </Tooltip>
+          )}
         </div>
       </AmbientBackdrop>
     </header>
-  );
-}
-
-/** The stat cards: fill the row on a wide header, scroll sideways in one row on a narrow one. A list kept
- *  offline that is still downloading gets an "Offline" card ("182 of 230"). */
-function StatCards({ stats, keep }: { stats: Stat[]; keep?: KeptItem }) {
-  const progress = useKeptProgress(keep?.kind ?? "track", keep?.key ?? "");
-  const kept = useIsKept(keep?.kind ?? "track", keep?.key ?? "");
-  const busy = keep && kept && progress && progress.total > 0 && progress.stored < progress.total;
-  const all = [...stats.filter((s) => s.value), ...(busy ? [{ label: "Downloaded", value: `${progress.stored} of ${progress.total}`, hl: true }] : [])];
-  if (!all.length) return null;
-  return (
-    <ScrollArea orientation="horizontal" fade className="relative col-span-2 -mb-1 min-w-0">
-      <div className="flex gap-2 pb-1">
-        {all.map((s) => (
-          <div key={s.label} className="flex min-w-[6.5rem] flex-1 flex-col rounded-ui-sm border border-fg/10 bg-fg/5 px-3 py-1.5">
-            <span className="whitespace-nowrap text-xs text-muted">{s.label}</span>
-            <span className={`whitespace-nowrap font-display text-base font-semibold tabular-nums ${s.hl ? "text-primary" : ""}`}>{s.value}</span>
-          </div>
-        ))}
-      </div>
-    </ScrollArea>
-  );
-}
-
-/** Save to Music Folder (the Android app on a server): the list as shown becomes files in the
- *  Music Folder. Pressed once every track of it is there. */
-function SaveSegment({ tracks, title }: { tracks: LibraryItem[]; title: string }) {
-  const left = notInFolder(tracks).length;
-  const all = tracks.length > 0 && left === 0;
-  const noFolder = usePickers((p) => p.noFolder);
-  return (
-    <BarButton label={all ? "In Your Music Folder" : `Save Files (${left})`} tip={noFolder ? NO_FOLDER_PICKER : undefined} disabled={noFolder} pressed={all} onClick={() => void saveToFolder(tracks, `"${title}"`)}>
-      <FolderDown aria-hidden className={all ? "text-primary" : undefined} />
-    </BarButton>
-  );
-}
-
-/** Download: a plain arrow; pink and softly pulsing while it downloads, pink once everything is
- *  stored. Progress is in the tooltip and the meta line ("182 of 230 downloaded"), never drawn on the button. */
-function KeepSegment({ item }: { item: KeptItem }) {
-  const available = useKeepAvailable();
-  const kept = useIsKept(item.kind, item.key);
-  const p = useKeptProgress(item.kind, item.key);
-  const fraction = useKeptFraction(item.kind, item.key);
-  const why = useKeptWhy(item.kind, item.key);
-  if (!available) return null;
-  const done = kept && !!p && p.total > 0 && p.stored >= p.total;
-  const pct = kept ? Math.min(99, Math.floor(fraction * 100)) : 0;
-  const label = !kept ? "Download" : done ? "Downloaded. Click to remove it" : why ? WAITING[why] : `Downloading (${pct}%)`;
-  return (
-    <BarButton label={label} pressed={kept} onClick={() => void toggleKeep(item)}>
-      <ArrowDownToLine aria-hidden className={!kept ? undefined : done ? "text-primary" : why ? "text-warning" : "text-primary offline-pulse"} />
-    </BarButton>
   );
 }

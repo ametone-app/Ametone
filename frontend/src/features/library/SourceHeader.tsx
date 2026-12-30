@@ -1,5 +1,4 @@
-import { ArrowUpDown, Heart, ListMusic, ListPlus, Pencil, Trash2 } from "lucide-react";
-import { MenuLines } from "@/app/MenuLines";
+import { ArrowUpDown, Heart, ListMusic, ListPlus, Pencil, Share2, Trash2 } from "lucide-react";
 import { playlistCoverUrl, type LibraryItem, type PlaylistDetail } from "@/api";
 import { useLibraryUi } from "@/stores/libraryUi";
 import { ListHeader, type Stat } from "./ListHeader";
@@ -7,9 +6,9 @@ import { StatsHeader } from "./StatsHeader";
 import { FolderHeader } from "./FolderHeader";
 import { useCrumbs } from "./crumbs";
 import { useShareAvailable } from "@/features/share/available";
+import { openShare } from "@/features/share/ShareDialog";
 import { useListStats } from "./listMeta";
 import { deletePlaylistHere } from "./playlistActions";
-import { usePlaylistMenu } from "./playlistMenu";
 import type { ListSource } from "./route";
 
 interface Props {
@@ -33,9 +32,9 @@ export function SourceHeader({ source, tracks, all, playlist, onReorder, loading
   if (source.type === "favorites") {
     return (
       <ListHeader
-        crumbs={[library]} kind="Built-in" info="Every track you have hearted." title="Favorites" stats={stats} cover={null} fallbackIcon={<Heart aria-hidden />} tracks={tracks}
+        crumbs={[library]} kind="Built-in" info="Every track you have hearted." title="Favorites" stats={stats} days={all} cover={null} fallbackIcon={<Heart aria-hidden />} tracks={tracks}
         keep={{ kind: "favorites", key: "favorites", name: "Favorites" }}
-        share={canShare ? { kind: "favorites", ref: "", title: "Favorites" } : undefined}
+        actions={[canShare && { label: "Share", icon: <Share2 aria-hidden />, onSelect: () => openShare({ kind: "favorites", ref: "", title: "Favorites" }) }]}
       />
     );
   }
@@ -44,35 +43,34 @@ export function SourceHeader({ source, tracks, all, playlist, onReorder, loading
   if (source.type !== "playlist") return null;
   // Opened before anything is known of it: the header's place is held.
   if (!playlist) return loading ? <ListHeader crumbs={[library, { label: "Playlists" }]} title={"\u00a0"} stats={stats} cover={null} fallbackIcon={<ListMusic aria-hidden />} tracks={[]} /> : null;
-  return <PlaylistHeader playlist={playlist} tracks={tracks} all={all} stats={stats} onReorder={onReorder} loading={loading} />;
+  return <PlaylistHeader playlist={playlist} tracks={tracks} all={all} stats={stats} onReorder={onReorder} />;
 }
 
-function PlaylistHeader({ playlist, tracks, all, stats, onReorder, loading }: Pick<Props, "tracks" | "all" | "onReorder" | "loading"> & { playlist: PlaylistDetail; stats: Stat[] }) {
+function PlaylistHeader({ playlist, tracks, all, stats, onReorder }: Pick<Props, "tracks" | "all" | "onReorder"> & { playlist: PlaylistDetail; stats: Stat[] }) {
   const canShare = useShareAvailable();
   const patch = useLibraryUi((s) => s.patch);
   const { library } = useCrumbs();
-  const { sheet } = usePlaylistMenu(playlist, loading ? playlist.count : all.length);
+  const manual = playlist.kind !== "dynamic";
   return (
     <ListHeader
       crumbs={[library, { label: "Playlists" }]}
       kind={playlist.kind === "dynamic" ? "Dynamic" : undefined}
       title={playlist.name}
-      stats={stats}
+      stats={stats} days={all}
       cover={playlist.has_cover ? playlistCoverUrl(playlist.id, playlist.updated_at, 300) : null}
       fallbackIcon={<ListMusic aria-hidden />}
       tracks={tracks}
       keep={{ kind: "playlist", key: playlist.id, name: playlist.name }}
-      share={canShare ? { kind: "playlist", ref: playlist.id, title: playlist.name } : undefined}
-      sheet={sheet}
-      menu={
-        <MenuLines lines={[
-          { label: "Edit", icon: <Pencil aria-hidden />, onSelect: () => patch({ editPlaylistId: playlist.id }) },
-          // A manual playlist takes tracks picked from the whole library; a dynamic one fills itself.
-          playlist.kind !== "dynamic" && { label: "Add Tracks", icon: <ListPlus aria-hidden />, onSelect: () => patch({ addToPlaylistId: playlist.id }) },
-          playlist.kind !== "dynamic" && { label: "Reorder", icon: <ArrowUpDown aria-hidden />, disabled: !onReorder, onSelect: () => onReorder?.() },
-          { label: "Delete", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void deletePlaylistHere(playlist) },
-        ]} />
-      }
+      actions={[
+        { label: "Edit", icon: <Pencil aria-hidden />, onSelect: () => patch({ editPlaylistId: playlist.id }) },
+        canShare && { label: "Share", icon: <Share2 aria-hidden />, onSelect: () => openShare({ kind: "playlist", ref: playlist.id, title: playlist.name }) },
+      ]}
+      // A manual playlist takes tracks picked from the whole library; a dynamic one fills itself.
+      more={[
+        manual && { label: "Add Tracks", icon: <ListPlus aria-hidden />, onSelect: () => patch({ addToPlaylistId: playlist.id }) },
+        manual && { label: "Reorder", icon: <ArrowUpDown aria-hidden />, disabled: !onReorder, onSelect: () => onReorder?.() },
+      ]}
+      danger={{ label: "Delete", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void deletePlaylistHere(playlist) }}
     />
   );
 }

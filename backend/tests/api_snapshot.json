@@ -241,6 +241,7 @@
   "GET /stats": {
    "query:range": false
   },
+  "GET /stats/recent": {},
   "GET /suggestions": {
    "query:field": false,
    "query:kind": false,

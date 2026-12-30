@@ -9,7 +9,7 @@ import { paths } from "./route";
 export function useCrumbs() {
   const { go } = useRoute();
   const patch = useLibraryUi((s) => s.patch);
-  const library: Crumb = { label: "Library", onClick: () => go(paths.all) };
+  const library: Crumb = { label: "Library", onClick: () => go(paths.all), lists: true };
   const browse: Crumb = { label: "Browse", onClick: () => { patch({ browseOpen: true }); go(paths.all); } };
   const field = (f: string): Crumb => ({
     label: BROWSE_FIELDS.find((x) => x.field === f)?.label ?? f,

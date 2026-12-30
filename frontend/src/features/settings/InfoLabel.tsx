@@ -54,7 +54,7 @@ export function InfoTip({ info, children, popup }: { info: string; children?: Re
       </PopoverTrigger>
       {/* The focus stays on the (i), and does not come back to it on closing: a popup opening in its place would close. */}
       <PopoverContent
-        side="top" {...from} className={`max-h-(--radix-popover-content-available-height) w-max max-w-[min(20rem,calc(100vw-2rem))] overflow-y-auto ${popup ? "" : "px-3.5 py-3"}`} data-info-text=""
+        side="top" {...from} className={`max-h-(--radix-popover-content-available-height) w-max max-w-[min(20rem,calc(100vw-2rem))] overflow-y-auto ${popup ? "" : "px-3.5 py-3"}`} data-info-text="" role={popup ? "dialog" : "tooltip"}
         onOpenAutoFocus={(e) => { if (!popup) e.preventDefault(); }} onCloseAutoFocus={(e) => e.preventDefault()}
         onPointerEnter={() => clearTimeout(wait.current)} onPointerLeave={leave}
       >

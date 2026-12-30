@@ -32,6 +32,7 @@ export function SortControls({ field, options, items }: Props) {
   return (
     <>
       <Picker
+        beside={7}
         groups={fieldGroups(options, items, true)}
         value={field}
         onValueChange={(f) => sort.set({ field: f })}

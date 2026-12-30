@@ -60,7 +60,7 @@ await p.goto(`${srv.base}/#/library/playlist/${pl.id}`);
 await sleep(1500);
 await drag(p, "Playlists", "Playlists");
 await drag(p, "Pinned Groups", "Pinned");
-await p.getByRole("button", { name: `Edit ${pl.name}` }).click(); // its handles show after Reorder (LIB-70)
+await p.getByRole("button", { name: `More for ${pl.name}` }).click(); // its handles show after Reorder (LIB-70)
 await p.getByRole("menuitem", { name: "Reorder" }).click();
 await drag(p, `Tracks in ${pl.name}`, "a playlist's tracks", 1);
 

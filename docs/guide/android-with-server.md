@@ -1,7 +1,7 @@
 # Android App With a Server
 
 The app shows your server's library and downloads songs for listening without it. The phone's own Music Folder stays beside
-it in the sidebar.
+it among your lists (the icon beside Library opens them).
 
 1. Install the app ([Android App](android.md)) and open Settings › Library › Server › **Connect** (or the sign-in screen at the first start).
 2. Enter the server's address. With sign-in on, sign in with your password, or **Use a Code**: on a signed-in device

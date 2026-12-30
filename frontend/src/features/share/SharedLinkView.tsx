@@ -2,19 +2,18 @@ import { useMemo } from "react";
 import { LibraryToolbar } from "@/features/library/LibraryToolbar";
 import { useVisible } from "@/features/library/useVisible";
 import { shortCount } from "@/util/count";
-import { CircleX, Clock, Heart, Link2, ListEnd, ListMinus, ListStart, Pencil, Play, Plus, Share2, X } from "lucide-react";
-import { Button, DropdownMenuItem, EmptyState, MediaRow } from "my-you-eye";
+import { CircleX, Clock, Heart, Link2, ListEnd, ListMinus, ListStart, Pencil, Play, Plus, Share2, Trash2 } from "lucide-react";
+import { Button, EmptyState, MediaRow } from "my-you-eye";
 import { RowWindow } from "@/app/RowWindow";
 import { trackPicture, rowTitle, artistText, trackTitle, shareImageUrl, shareUrl, type LibraryItem, type PlaylistSummary, type ShareLink } from "@/api";
 import type { SelectionContext } from "@/stores/selection";
 import { useRowSelect } from "@/features/library/select/useRowSelect";
 import { RowContextMenu, RowMore } from "@/features/library/select/RowContextMenu";
 import { enqueue, playNext, playRow, usePlayer } from "@/features/player";
-import { BarButton, ListHeader, MENU_SEGMENT, type Stat } from "@/features/library/ListHeader";
+import { ListHeader, type Stat } from "@/features/library/ListHeader";
 import { fmtTotal } from "@/features/library/listMeta";
 import { fmtListen } from "@/features/stats/parts";
 import { EXTEND, extendSheet, useSharedActions } from "./actions";
-import { MenuButton } from "@/features/library/MenuSheet";
 import { useCrumbs } from "@/features/library/crumbs";
 import { followText } from "./follow";
 import { editShare, timeLeft, useLinkAction, useShareLinks } from "./links";
@@ -23,13 +22,13 @@ import { trackKey } from "@/util/trackKey";
 
 const sum = (o: Record<string, number>) => Object.values(o).reduce((a, n) => a + n, 0);
 
-/** A Shared list's stat cards: Tracks, Length, Ends In, Opens, Listeners, Listened, Hearts. */
+/** A Shared list's numbers: Tracks, Length, Ends In, Opens, Listeners, Listened, Hearts. */
 export function sharedStats(s: ShareLink, tracks: LibraryItem[]): Stat[] {
   const left = timeLeft(s);
   return [
     { label: "Tracks", value: String(tracks.length) },
     { label: "Length", value: fmtTotal(tracks.reduce((t, it) => t + (it.duration || 0), 0)) },
-    { label: s.state === "ended" ? "State" : "Ends In", value: left === "∞" ? "No end" : left, hl: s.state === "live" },
+    { label: s.state === "ended" ? "State" : "Ends In", value: left === "∞" ? "No end" : left, hl: s.state === "live", inLine: left !== "∞", words: s.state === "live" ? `ends in ${left}` : left },
     { label: "Opens", value: String(s.opens) },
     { label: "Listeners", value: String(s.listeners) },
     { label: "Listened", value: fmtListen(s.seconds) },
@@ -64,27 +63,17 @@ export function SharedLinkView({ token, items, manualPlaylists }: { token: strin
       <ListHeader
         crumbs={[library, { label: "Shared" }]} title={s.title || "Shared"} cover={shareImageUrl(s, 300)} fallbackIcon={s.kind === "favorites" ? <Heart aria-hidden className="fill-current" /> : <Link2 aria-hidden />}
         tracks={shown} stats={sharedStats(s, tracks)} noShuffle info={follows} live={follows}
-        extra={
-          <>
-            {a.live && <BarButton label="Copy Link" tip={shareUrl(s.token).replace(/^https?:\/\//, "").replace(/\/$/, "")} onClick={a.copy}><Link2 aria-hidden /></BarButton>}
-            {a.live && a.share && <BarButton label="Share" onClick={a.share}><Share2 aria-hidden /></BarButton>}
-            {a.add && <BarButton label="Add Tracks" onClick={a.add}><Plus aria-hidden /></BarButton>}
-            <MenuButton
-              sheet={() => extendSheet(s, a)} tip={a.live ? "Extend" : "Reopen"} align="start"
-              trigger={
-                <button type="button" aria-label={a.live ? "Extend" : "Reopen"} className={MENU_SEGMENT}>
-                  <Clock aria-hidden />
-                </button>
-              }
-            >
-              {EXTEND.map((d) => <DropdownMenuItem key={d.value} onSelect={() => a.extend(d.value)}><Clock aria-hidden /> {d.label}</DropdownMenuItem>)}
-            </MenuButton>
-            <BarButton label="Edit" onClick={a.edit}><Pencil aria-hidden /></BarButton>
-            {a.live
-              ? <BarButton label="End Now" onClick={a.end}><CircleX aria-hidden className="text-danger" /></BarButton>
-              : <BarButton label="Remove" onClick={a.remove}><X aria-hidden className="text-danger" /></BarButton>}
-          </>
-        }
+        actions={[
+          a.live && { label: "Copy Link", short: "Copy", tip: shareUrl(s.token).replace(/^https?:\/\//, "").replace(/\/$/, ""), icon: <Link2 aria-hidden />, onSelect: a.copy },
+          a.live && a.share && { label: "Share", icon: <Share2 aria-hidden />, onSelect: a.share },
+          a.add && { label: "Add Tracks", short: "Add", icon: <Plus aria-hidden />, onSelect: a.add },
+          { label: "Edit", icon: <Pencil aria-hidden />, onSelect: a.edit },
+          {
+            label: a.live ? "Extend" : "Reopen", icon: <Clock aria-hidden />, onSelect: () => {},
+            choose: { sheet: () => extendSheet(s, a), lines: EXTEND.map((d) => ({ label: d.label, icon: <Clock aria-hidden />, onSelect: () => a.extend(d.value) })) },
+          },
+        ]}
+        danger={a.live ? { label: "End Now", icon: <CircleX aria-hidden />, destructive: true, onSelect: a.end } : { label: "Remove", icon: <Trash2 aria-hidden />, destructive: true, onSelect: a.remove }}
       />
       {tracks.length > 0 && <LibraryToolbar items={tracks} v={v} playlistOrder orderLabel="Shared Order" heartLabel="Show tracks guests hearted" />}
       {tracks.length === 0 ? (

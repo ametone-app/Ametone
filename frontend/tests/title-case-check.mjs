@@ -19,7 +19,7 @@ const PROPS = ["title", "label"];
 // Elements whose title is a sentence: empty states and messages (VIS-06).
 const SENTENCES = new Set(["EmptyState", "ErrorState", "Alert", "Banner", "Callout"]);
 // Elements whose `label` is a name only screen readers hear (aria-label), not shown.
-const UNSEEN = new Set(["SortableList", "TimeField", "Choice", "OptionSelect", "Progress", "BarButton"]);
+const UNSEEN = new Set(["SortableList", "TimeField", "Choice", "OptionSelect", "Progress"]);
 
 function* files(dir) {
   for (const name of readdirSync(dir)) {

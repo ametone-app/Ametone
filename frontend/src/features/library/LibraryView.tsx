@@ -16,6 +16,7 @@ import { useIsMobile } from "@/util/useMediaQuery";
 import { useLibrary, usePlaylists, useWarmPlaylists } from "./data";
 import { BatchDialog } from "./BatchDialog";
 import { LibraryToolbar } from "./LibraryToolbar";
+import { SpareListsButton } from "./lists";
 import { paths, parseScreen, type ListSource } from "./route";
 import { BrowseBand, BrowseScreen } from "./browse/BrowseScreen";
 import { UnresolvedScreen } from "./UnresolvedScreen";
@@ -99,7 +100,7 @@ function SourceList({ source, data, manual }: ListProps) {
   );
 }
 
-/** `#/library[/...]`: sources sidebar, toolbar and track list. On a phone the sidebar is a collapsible picker and
+/** `#/library[/...]`: sources sidebar, toolbar and track list. On a phone the sources are a panel from the left (lists.tsx) and
  *  `#app-main` scrolls instead of the page. */
 export function LibraryView() {
   const { rest } = useRoute();
@@ -190,6 +191,7 @@ function LibraryScreens() {
         playlistsLoaded={plStatus !== "pending"}
         onPick={(path) => setPicked(`#/${path}`)}
       />
+      <SpareListsButton />
       <div className="min-w-0 flex-1"><PageScope.Provider value={scope}><ScreenBody /></PageScope.Provider></div>
       {canEdit && <BatchDialog open={batchOpen} onOpenChange={(o) => patchUi({ batchOpen: o })} />}
       <PlaylistAddTracks />

@@ -6,7 +6,7 @@ import type { StatsRange } from "../stats";
 import { phoneDoc, saveSoon, saveNow } from "./db";
 import { editTrack } from "./editFile";
 import { asItem, resolveTracks, setAside } from "./library";
-import { buildReport, recordListen } from "./report";
+import { buildReport, recentDays, recordListen } from "./report";
 import { trashCall, trashTrack } from "./trash";
 
 const NEEDS_SERVER = "This needs an Ametone server: connect one in Settings › Library.";
@@ -70,6 +70,7 @@ export async function phoneFetch(method: string, pathAndQuery: string, body: unk
   if (key === "GET /fx-presets") return json(d.fx ?? { eq: [], looks: [], looks_order: [], looks_hidden: [] });
   if (key === "PUT /fx-presets") { d.fx = body; saveSoon(); return json(body); }
   if (key === "GET /facets") return json({});
+  if (key === "GET /stats" && b === "recent") return json(recentDays(d));
   if (key === "GET /stats") return json(buildReport(d, (url.searchParams.get("range") as StatsRange) || "month", items()));
   if (key === "POST /stats" && b === "listen") { recordListen(d, body as Parameters<typeof recordListen>[1]); await saveNow(); return json({ ok: true }); }
   if (key === "POST /stats" && b === "ambience") return json({ ok: true });

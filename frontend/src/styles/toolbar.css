@@ -1,0 +1,24 @@
+/* The list's toolbar (LIB-85): search, Filters, sort, direction and heart in one box with thin lines between them; on a phone
+   search is the upper line. Its controls draw no box of their own; what is pressed keeps its colour. */
+[data-toolbar] { --tool-line: var(--color-border); padding: 0.1875rem; border: 1px solid var(--color-border); border-radius: var(--radius-ui); background: var(--color-surface); }
+[data-toolbar]:has([data-in-page]) { position: relative; z-index: var(--z-overlay); }
+[data-toolbar] input[type="search"], html[data-glass] #app-main [data-toolbar] input[type="search"] { border-color: transparent; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-toolbar-tools] > * + * { border-inline-start: 1px solid var(--tool-line); }
+[data-toolbar] :is([data-toolbar-tools] > div > button, [data-toolbar-tools] > span > button, [data-sort] button):not([aria-pressed="true"]) { border-color: transparent !important; box-shadow: none !important; }
+[data-toolbar] :is([data-toolbar-tools] > div > button, [data-toolbar-tools] > span > button, [data-sort] button):not([aria-pressed="true"], :hover, [aria-expanded="true"]) { background: transparent !important; }
+@media (width < 40rem) {
+  [data-toolbar-tools] { margin-top: 0.1875rem; padding-top: 0.1875rem; border-top: 1px solid var(--tool-line); }
+}
+@media (width >= 40rem) { [data-toolbar-tools] { border-inline-start: 1px solid var(--tool-line); } }
+/* On glass the box is what the search field was. */
+html[data-glass] [data-toolbar] { --tool-line: rgb(255 255 255 / 0.13); border-color: var(--glass-line); background: rgb(14 17 26 / max(var(--glass-page), 0.62)); }
+html[data-glass="tint"] [data-toolbar] { background: oklch(0.26 0.068 var(--glass-hue) / max(var(--glass-page), 0.62)); }
+@media (pointer: fine) { html[data-glass]:not([data-bending]) [data-toolbar]:not(:has([data-in-page])) { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); } }
+html[data-bending] [data-toolbar] { background: rgb(14 17 26 / 0.3); }
+
+/* The lists on a phone (LIB-10) slide in from the left and out again: my-you-eye's side drawer has no motion of its own. */
+[data-lists-panel] { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+[data-lists-panel][data-state="open"] { animation: lists-in var(--duration-slow) var(--ease-out); }
+[data-lists-panel][data-state="closed"] { animation: lists-out var(--duration-normal) var(--ease-in) forwards; }
+@keyframes lists-in { from { transform: translateX(-100%); } }
+@keyframes lists-out { to { transform: translateX(-100%); } }

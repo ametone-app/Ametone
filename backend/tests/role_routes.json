@@ -76,6 +76,7 @@
  "GET /source-kind": "editor",
  "GET /source-search": "editor",
  "GET /stats": "listener",
+ "GET /stats/recent": "listener",
  "GET /suggestions": "listener",
  "GET /sw.js": "open",
  "GET /users/{uid}/picture": "listener",

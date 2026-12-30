@@ -1,6 +1,7 @@
 import { Link2, Plus } from "lucide-react";
 import { Button, Separator, Tooltip } from "my-you-eye";
 import { EMPTY_LINE, GroupHeading } from "@/app/GroupHeading";
+import { showLists } from "@/features/library/lists";
 import { useShareAvailable, useShareFollow } from "./available";
 import { openNewShared } from "./chooserStore";
 import { useShareLinks } from "./links";
@@ -21,7 +22,7 @@ export function SharedGroup({ current, onOpen }: { current: string | null; onOpe
         title="Shared"
         action={canMake && (
           <Tooltip content="New Shared List">
-            <Button variant="ghost" size="icon-sm" aria-label="New Shared List" onClick={openNewShared}><Plus aria-hidden /></Button>
+            <Button variant="ghost" size="icon-sm" aria-label="New Shared List" onClick={() => { showLists(false); openNewShared(); }}><Plus aria-hidden /></Button>
           </Tooltip>
         )}
       />

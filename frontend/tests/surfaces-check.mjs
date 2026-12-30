@@ -78,7 +78,7 @@ async function run(phone) {
       continue;
     }
     const places = {
-      "stat card": p.locator("[data-pane=header] .text-xs.text-muted").nth(1), "selected row": p.locator("main [role=list] [data-active] .truncate").last(),
+      "list line": p.locator("[data-pane=header] [data-list-stats]"), "selected row": p.locator("main [role=list] [data-active] .truncate").last(),
       "search hint": p.locator("main input[type=search]:visible"), ...(phone ? { "the player": p.locator("[data-pane=island] .text-xs") } : { tab: p.getByRole("navigation", { name: "Main" }).getByText("Stats"), "the player": p.locator("[data-pane=player] .tabular-nums > span").first() }),
     };
     const got = [];
@@ -96,7 +96,7 @@ async function run(phone) {
       const hue0 = await p.evaluate(() => document.documentElement.style.getPropertyValue("--glass-hue"));
       for (let h = 0; h < 360; h += 30) {
         await p.evaluate((h) => document.documentElement.style.setProperty("--glass-hue", String(h)), h);
-        const ground = await sort.evaluate((e) => getComputedStyle(e).backgroundImage);
+        const ground = await sort.evaluate((e) => { const box = e.closest("[data-toolbar]"); return getComputedStyle(box).backgroundColor + getComputedStyle(box, "::before").backgroundColor; });
         const at = [["button", await contrast(p, sort)], ["search hint", await contrast(p, p.locator("main input[type=search]:visible"))]];
         await sort.evaluate((e) => (e.dataset.pressed = ""));
         await sleep(300);

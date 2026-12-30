@@ -27,7 +27,7 @@ async function run(phone) {
   const p = await ctx.newPage(), errors = [];
   p.setDefaultTimeout(7000);
   p.on("pageerror", (e) => errors.push(String(e)));
-  const sheet = p.getByRole("dialog"), menu = p.getByRole("menu"), ask = p.getByRole("dialog").or(p.getByRole("alertdialog")).filter({ hasText: "from Browse?" });
+  const sheet = p.locator("[role=dialog]:not([data-lists-panel])"), menu = p.getByRole("menu"), ask = p.getByRole("dialog").or(p.getByRole("alertdialog")).filter({ hasText: "from Browse?" });
   const shut = async () => { await p.keyboard.press("Escape"); await until(async () => (await sheet.count()) + (await menu.count()) + (await ask.count()) === 0); await sleep(250); };
   /** The sheet's red button, boxes from the top and big buttons, by their place. */
   const read = async () => {
@@ -67,7 +67,7 @@ async function run(phone) {
   }
 
   // A playlist, from the sidebar.
-  if (phone) await p.getByRole("button", { name: "Browse", exact: true }).first().click();
+  if (phone) await p.locator("[data-lists]").first().click();
   await p.getByRole("button", { name: "Actions for playlist Late Night" }).click();
   if (phone) {
     const s = await read();
@@ -75,8 +75,8 @@ async function run(phone) {
     await sheet.getByRole("button", { name: "Reorder" }).click();
     check(await until(() => p.getByText("Drag tracks into the order you like.").isVisible()), `${tag}: Reorder opens it with its handles`);
     await p.getByRole("button", { name: "Done" }).click();
-    await p.getByRole("button", { name: "Edit Late Night" }).click();
-    check((await read()).red === "Delete", `${tag}: its page's pencil opens the same sheet`);
+    await p.getByRole("button", { name: "More for Late Night" }).click();
+    check((await read()).red === "Delete", `${tag}: its page's More holds the rest, Delete in red`);
     await sheet.getByRole("button", { name: "Add Tracks" }).click();
     check(await until(() => p.getByText("Add Tracks to “Late Night”").isVisible()), `${tag}: Add Tracks`);
     await shut();

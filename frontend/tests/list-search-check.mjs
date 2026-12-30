@@ -26,7 +26,7 @@ await Promise.all(Object.entries(size).map(async ([where, opts]) => {
   const go = async (to) => { await p.evaluate((h) => { location.hash = h; }, to); await sleep(700); };
   const field = p.locator('#app-main input[type="search"]:visible'), handles = p.locator('ul[aria-label^="Tracks in"] [aria-roledescription="sortable handle"]:not(.sr-only)');
   const count = () => p.locator("[data-search-count]").getAttribute("data-search-count", { timeout: 1500 }).catch(() => null);
-  const card = (l) => p.evaluate((n) => [...document.querySelectorAll("header[data-pane=header] span")].find((x) => x.textContent === n)?.nextElementSibling?.textContent, l);
+  const card = (l) => p.evaluate((n) => document.querySelector("header[data-pane=header] [data-list-stats]")?.textContent.match(new RegExp("(\\d+) " + n, "i"))?.[1], l);
   const rows = () => p.locator("#app-main [data-pick-index]").count();
   const shot = (n) => process.argv[2] && p.screenshot({ path: path.join(process.argv[2], `${where}-${n}.png`) });
   await p.goto(`${srv.base}/#/library/playlist/${one}`);
@@ -51,7 +51,7 @@ await Promise.all(Object.entries(size).map(async ([where, opts]) => {
   await go(`#/library/playlist/${one}`);
   check((await field.inputValue()) === "gla", `${where}: back in the first playlist its search is still there`);
 
-  const menu = async () => { await p.getByRole("button", { name: "Edit One" }).click(); return p.getByRole("menuitem", { name: "Reorder" }).or(p.getByRole("dialog").getByRole("button", { name: "Reorder" })); };
+  const menu = async () => { await p.getByRole("button", { name: "More for One" }).click(); return p.getByRole("menuitem", { name: "Reorder" }).or(p.getByRole("dialog").getByRole("button", { name: "Reorder" })); };
   check(await (await menu()).evaluate((e) => e.disabled || e.getAttribute("aria-disabled") === "true"), `${where}: Reorder is greyed while searched`);
   await p.keyboard.press("Escape");
   await sleep(300);

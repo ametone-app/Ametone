@@ -26,7 +26,7 @@ for (const width of [1280, 390]) {
   p.on("pageerror", (e) => errors.push(String(e)));
   await p.goto(`${srv.base}/#/library/all`);
   await p.getByText("Three").first().waitFor();
-  if (width < 500) await p.locator(".sources-toggle button").first().click();
+  if (width < 500) await p.locator("[data-lists]").first().click();
   await p.getByRole("button", { name: "New Playlist" }).first().click();
   const box = p.getByRole("dialog"), btn = (name) => box.getByRole("button", { name, exact: true }), pick = (label) => box.getByText(label, { exact: true }).click();
   const shot = (n) => shots && p.screenshot({ path: path.join(shots, `rules-${n}-${width}.png`) });

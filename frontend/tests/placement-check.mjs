@@ -112,7 +112,7 @@ async function size([label, width, height, k]) {
   check(rim !== null && rim > 1 && rim < 4, `${label}: the pin on a round picture sits ${rim?.toFixed(1)} px inside its edge`);
   await go("library");
   // The sidebar's group headings: the word starts where the row pictures start, the + centres over the rows' ⋮.
-  if (phone) await go("library/sources");
+  if (phone) { await go("library"); await p.locator("[data-lists]:visible").first().click(); await sleep(700); }
   const side = await p.evaluate(() => {
     const nav = document.querySelector('nav[aria-label="Library sources"]')?.parentElement;
     if (!nav) return null;
@@ -125,6 +125,7 @@ async function size([label, width, height, k]) {
   });
   const near = (xs, ys) => xs.length > 0 && ys.length > 0 && xs.every((x) => ys.every((y) => Math.abs(x - y) <= 0.5));
   check(side && near(side.words, side.pics) && near(side.plus, side.dots), `${label}: sidebar headings start at the pictures and their + sits over the ⋮ ${JSON.stringify(side)}`);
+  if (phone) { await p.keyboard.press("Escape"); await sleep(500); }
   if (phone) await go("library");
   await p.evaluate(() => document.fonts.ready);
   await read();
@@ -186,7 +187,7 @@ async function size([label, width, height, k]) {
   check(Math.abs(list.width - want) <= 1.5 && list.x >= 0 && list.x + list.width <= width, `${label}: the opened list is ${Math.round(list.width)} px for a ${Math.round(field.width)} px field`);
   await p.keyboard.press("Escape");
   await go("library");
-  if (phone) await p.getByRole("button", { name: /Library sources|Browse/ }).first().click();
+  if (phone) await p.locator("[data-lists]:visible").first().click();
   await sleep(400);
   await p.getByRole("button", { name: "New Playlist" }).first().click();
   await sleep(500);

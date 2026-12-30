@@ -1,6 +1,6 @@
 // Listening stats of the phone library: the same running totals as the server's stats.py, and the Stats tab's
 // report built from them (stats_report.py, without the server-only parts: storage, stories).
-import type { Stats, StatsRange, TopRow } from "../stats";
+import type { RecentDays, Stats, StatsRange, TopRow } from "../stats";
 import type { LibraryItem } from "../library";
 import { saveSoon, type PhoneDoc } from "./db";
 
@@ -30,6 +30,15 @@ export function recordListen(d: PhoneDoc, b: { id?: string; at?: string; track_i
     tr.last = when.toISOString().slice(0, 19);
   }
   saveSoon();
+}
+
+/** The last 30 days per track, as the server's `stats.recent`. */
+export function recentDays(d: PhoneDoc): RecentDays {
+  const days = Array.from({ length: 30 }, (_, i) => day(new Date(Date.now() - (29 - i) * 86_400_000))), tracks: RecentDays["tracks"] = {};
+  days.forEach((k, i) => {
+    for (const [tid, [s]] of Object.entries(d.stats.days[k]?.t ?? {})) if (s >= 1) (tracks[tid] ??= []).push([i, Math.round(s)]);
+  });
+  return { days, tracks };
 }
 
 function streaks(days: PhoneDoc["stats"]["days"]): [number, number] {

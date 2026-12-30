@@ -29,8 +29,8 @@ interface Props {
   heartOff?: string;
 }
 
-/** Search, Filter, Sort, Direction and Favorites in one row; filter chips with "Clear all" and the count in a second, only while there are chips.
- *  On a phone search takes a row of its own. */
+/** Search, Filters, Sort, Direction and Favorites in one box (LIB-85); filter chips with "Clear all" and the count in a second, only while there are chips.
+ *  On a phone search is its upper line. */
 export function LibraryToolbar({ items, v, playlistOrder, orderLabel = "Playlist Order", guest, heartLabel, heartOff }: Props) {
   const heartText = heartOff ?? heartLabel ?? (guest ? "Show only tracks you hearted" : "Show favorites only");
   const { go, rest } = useRoute();
@@ -50,8 +50,8 @@ export function LibraryToolbar({ items, v, playlistOrder, orderLabel = "Playlist
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <div data-search-field="" data-search-count={found ?? undefined} style={found ? ({ "--count-w": `${found.length}ch` } as CSSProperties) : undefined} className="relative w-full min-w-0 sm:w-auto sm:min-w-48 sm:flex-1">
+      <div data-toolbar="" data-search-field="" className="flex min-w-0 flex-wrap items-center">
+        <div data-search-count={found ?? undefined} style={found ? ({ "--count-w": `${found.length}ch` } as CSSProperties) : undefined} className="relative w-full min-w-0 sm:w-auto sm:min-w-48 sm:flex-1">
           <Input
             size="sm"
             type="search" enterKeyHint="search"
@@ -64,9 +64,9 @@ export function LibraryToolbar({ items, v, playlistOrder, orderLabel = "Playlist
           {found && <span aria-hidden data-count="" className="pointer-events-none absolute inset-y-0 z-[1] flex items-center text-xs tabular-nums text-muted">{found}</span>}
         </div>
         {/* Filter · sort field (the only one with text; takes the spare width) · direction · favorites. */}
-        <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
+        <div data-toolbar-tools="" className="flex w-full min-w-0 items-center sm:w-auto">
           <FilterPopover items={items} phone={v.phoneList} onBatchEdit={guest || !canEdit ? undefined : () => ui.patch({ batchOpen: true })} />
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:w-44 sm:flex-none">
+          <div data-sort="" className="flex min-w-0 flex-1 items-center sm:w-52 sm:flex-none">
             <SortControls field={v.sortField} options={sortOptions} items={items} />
           </div>
           <Tooltip content={heartText}>

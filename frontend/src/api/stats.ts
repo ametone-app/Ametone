@@ -53,5 +53,10 @@ export interface Stats {
   notice?: { at: string; kept_as: string | null; restored: string | null } | null;
 }
 
+/** The last 30 days, oldest first, and the seconds heard per track on them: [place of the day, seconds]. */
+export interface RecentDays { days: string[]; tracks: Record<string, [number, number][]> }
+export const recentKey = ["stats", "recent"] as const;
+export const getRecentDays = () => apiGet<RecentDays>("/stats/recent");
+
 export const statsKey = (range: StatsRange) => ["stats", range] as const;
 export const getStats = (range: StatsRange) => apiGet<Stats>(`/stats?range=${range}`);

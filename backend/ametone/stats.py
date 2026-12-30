@@ -242,6 +242,20 @@ def per_track() -> dict:
     return out
 
 
+def recent() -> dict:
+    """The last 30 days, oldest first, and per track_id the seconds heard on each: [[day's place, seconds], ...]."""
+    today = datetime.now().date()
+    days = [(today - timedelta(days=i)).isoformat() for i in range(RECENT_DAYS - 1, -1, -1)]
+    out: dict = {}
+    with _lock:
+        by_day = _mine().get("days", {})
+        for i, day in enumerate(days):
+            for tid, (s, _p) in (by_day.get(day, {}).get("t") or {}).items():
+                if s >= 1:
+                    out.setdefault(tid, []).append([i, round(s)])
+    return {"days": days, "tracks": out}
+
+
 def _bucket(ms: float) -> int:
     x = (math.log10(max(10.0, min(ms, 10_000.0))) - 1) / 3      # 10 ms .. 10 s -> 0 .. 1
     return min(TTFS_BUCKETS - 1, int(x * TTFS_BUCKETS))

@@ -11,7 +11,7 @@ import { folderKey, scanFolder } from "@/api/local/library";
 import { queryClient } from "@/app/queryClient";
 import { toastInfo } from "@/app/toast";
 import { toastFail } from "@/app/toastFail";
-import { BarButton, ListHeader } from "./ListHeader";
+import { ListHeader } from "./ListHeader";
 import { useCrumbs } from "./crumbs";
 import { useListStats } from "./listMeta";
 import { usePhoneFolders } from "./phoneFolders";
@@ -47,26 +47,24 @@ export function FolderHeader({ id, tracks, all, loading }: { id: string; tracks:
   const shownStats = server ? [...stats.slice(0, 2), { label: "On the Server", value: `${up} / ${all.length}` }, size] : stats.map((s) => (s.label === "Size" ? size : s));
   return (
     <ListHeader
-      crumbs={[library]} kind="Built-in" info="The music files in this phone's folder, played straight from it." title="Music Folder" sub={folder?.name} stats={shownStats} cover={null}
+      crumbs={[library]} kind="Built-in" info="The music files in this phone's folder, played straight from it." title="Music Folder" sub={folder?.name} stats={shownStats} days={server ? undefined : all} cover={null}
       fallbackIcon={<Smartphone aria-hidden />} tracks={tracks}
-      middle={
-        <BarButton label={busy ? "Reading…" : "Rescan"} onClick={() => {
-          if (busy) return;
-          setBusy(true);
-          rescan(id).catch((e: unknown) => toastFail("Could not read that folder", "Rescan failed", e)).finally(() => setBusy(false));
-        }}>
-          <RefreshCw aria-hidden />
-        </BarButton>
-      }
-      extra={server && canEdit && up < all.length ? (
-        <BarButton label={sending ? "Uploading…" : "Upload Folder to Server"} onClick={() => {
-          if (sending) return;
-          setSending(true);
-          void uploadPhone(all.filter((t) => !onServer(t.track_id)).map((t) => -t.id)).finally(() => setSending(false));
-        }}>
-          <CloudUpload aria-hidden />
-        </BarButton>
-      ) : undefined}
+      actions={[
+        {
+          label: "Rescan", short: busy ? "Reading…" : "Rescan", icon: <RefreshCw aria-hidden />, disabled: busy,
+          onSelect: () => {
+            setBusy(true);
+            rescan(id).catch((e: unknown) => toastFail("Could not read that folder", "Rescan failed", e)).finally(() => setBusy(false));
+          },
+        },
+        server && canEdit && up < all.length && {
+          label: `Upload (${all.length - up})`, short: sending ? "Sending…" : "Upload", icon: <CloudUpload aria-hidden />, disabled: sending,
+          onSelect: () => {
+            setSending(true);
+            void uploadPhone(all.filter((t) => !onServer(t.track_id)).map((t) => -t.id)).finally(() => setSending(false));
+          },
+        },
+      ]}
     />
   );
 }

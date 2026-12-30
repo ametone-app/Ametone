@@ -148,7 +148,7 @@ try {
   check(await until(async () => (await doc()).trash.map((t) => t.track.tags.title).join() === "Kept"), "and only that one is still in the Trash");
   await p.evaluate(() => localStorage.removeItem("test.kept"));
   // The Music Folder's Size card, without and beside a server, is what Settings says.
-  const card = () => p.evaluate(() => [...document.querySelectorAll("header[data-pane=header] *")].filter((e) => !e.children.length).map((e) => e.textContent.trim()).join("|"));
+  const card = async () => { if (!(await p.locator("[data-last-days], dl").count())) await p.locator("[data-list-stats]:visible").first().click({ timeout: 3000 }).catch(() => {}); return p.evaluate(() => [...document.querySelectorAll("[data-radix-popper-content-wrapper] dl *")].filter((e) => !e.children.length).map((e) => e.textContent.trim()).join("|")); };
   await put([file("Rock/a.mp3", "Moves", 30 * 1024 ** 2, t0 + 1), file("e.mp3", "Stays", 12 * 1024 ** 2, t0 + 2)]);
   await p.evaluate(() => { location.hash = "#/settings"; });
   await p.getByRole("button", { name: "Rescan" }).click();

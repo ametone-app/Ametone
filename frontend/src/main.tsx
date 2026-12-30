@@ -9,6 +9,7 @@ import "./styles/theme.css";
 import "./styles/app.css";
 import "./styles/glass.css";
 import "./styles/glass-parts.css";
+import "./styles/toolbar.css";
 import "./styles/capsule.css";
 import "./styles/player-frame.css";
 import "./styles/study.css";

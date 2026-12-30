@@ -86,9 +86,9 @@ try {
       save: async () => { await p.getByRole("button", { name: "Save", exact: true }).first().click(); await sleep(1500); },
       url: () => `${srv.base}/library/${track.id}/cover?v=${Date.now()}`,
     });
-    const header = async (hash, edit, item) => { await away(); await p.goto(`${srv.base}/#/library/${hash}`); await p.getByRole("button", { name: edit }).first().click(); if (item) await p.getByRole("menuitem", { name: item }).or(p.getByRole("dialog").getByRole("button", { name: item })).first().click(); };
-    await place("playlist", { open: () => header(`playlist/${list.id}`, "Edit Mix", /^Edit/), file: 'input[aria-label="Playlist cover file"]', adjust: corner, save: () => p.getByRole("dialog").getByRole("button", { name: /^Save/ }).click(), url: () => `${srv.base}/playlists/${list.id}/cover?v=${Date.now()}` });
-    await place("group", { open: () => header("browse/artist/Ann", "Edit Ann", /Image|Picture/), file: 'input[aria-label="Cover image file"]', adjust: corner, save: dialogSave, url: () => `${srv.base}/facets/artist/Ann/cover?v=${Date.now()}` });
+    const header = async (hash, edit, item) => { await away(); await p.goto(`${srv.base}/#/library/${hash}`); const b = p.getByRole("button", { name: edit }); await p.locator("[data-list-stats]:visible, h1:visible").first().waitFor(); await sleep(600); if (!(await b.count())) await p.getByRole("button", { name: /^More for/ }).first().click(); await b.or(p.getByRole("menuitem", { name: edit })).first().click(); if (item) await p.getByRole("menuitem", { name: item }).or(p.getByRole("dialog").getByRole("button", { name: item })).first().click(); };
+    await place("playlist", { open: () => header(`playlist/${list.id}`, /^Edit$/), file: 'input[aria-label="Playlist cover file"]', adjust: corner, save: () => p.getByRole("dialog").getByRole("button", { name: /^Save/ }).click(), url: () => `${srv.base}/playlists/${list.id}/cover?v=${Date.now()}` });
+    await place("group", { open: () => header("browse/artist/Ann", "Change Image"), file: 'input[aria-label="Cover image file"]', adjust: corner, save: dialogSave, url: () => `${srv.base}/facets/artist/Ann/cover?v=${Date.now()}` });
     await place("shared", { open: () => header(`shared/${share.token}`, "Edit"), file: 'input[aria-label="Image file"]', adjust: corner, save: dialogSave, url: () => `${srv.base}/shares/${share.token}/image?v=${Date.now()}` });
     await ctx.close();
   };

@@ -12,7 +12,7 @@ import type { SelectionContext } from "@/stores/selection";
 import { RowContextMenu, RowMore } from "./select/RowContextMenu";
 import type { TrashRow } from "./select/otherActions";
 import { useRowSelect } from "./select/useRowSelect";
-import { BarButton, ListHeader } from "./ListHeader";
+import { ListHeader } from "./ListHeader";
 import { useCrumbs } from "./crumbs";
 import { forgetNow, restoreNow } from "./trashNow";
 import { fmtSize } from "@/util/format";
@@ -67,11 +67,7 @@ export function TrashScreen() {
       <ListHeader
         crumbs={[library]} kind="Built-in" info={`Deleted tracks wait here ${days} days, then go for good. Restore puts one back where it was.`} title="Trash"
         stats={trashStats(items)} cover={null} fallbackIcon={<Trash2 aria-hidden />} tracks={[]} noShuffle noPlay
-        extra={(admin || beside) && (
-          <BarButton label="Empty Trash" onClick={goes ? () => void empty() : undefined}>
-            <Trash2 aria-hidden className={goes ? undefined : "opacity-40"} />
-          </BarButton>
-        )}
+        actions={[(admin || beside) && { label: "Empty Trash", short: "Empty", icon: <Trash2 aria-hidden />, disabled: !goes, onSelect: () => void empty() }]}
       />
       {q.status === "pending" ? null : items.length === 0 ? (
         <EmptyState icon={<Trash2 aria-hidden />} title="Nothing in the Trash." />

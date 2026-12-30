@@ -17,7 +17,7 @@ export function closeListsOnScroll(): () => void {
     const at = e.target as Element;
     // The list's own button closes it by its press; behind a menu that holds the page still, nothing scrolls.
     if (e.pointerType !== "touch" || at.closest(`${LISTS}, [aria-expanded=true]`) || document.body.style.pointerEvents === "none") return;
-    document.querySelectorAll<HTMLElement>(`${LISTS}[data-state=open]:not([role=tooltip])`).forEach((el) => {
+    document.querySelectorAll<HTMLElement>(`${LISTS}[data-state=open]:not([role=tooltip]:not([data-info-text]))`).forEach((el) => {
       el.style.visibility = "hidden"; // in this frame; the closing itself takes a few
       close(el);
     });

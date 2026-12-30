@@ -1,6 +1,6 @@
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { ArrowDownToLine, CloudOff, ListFilter, Pencil, TriangleAlert } from "lucide-react";
-import { Badge, Button, Switch, Tooltip } from "my-you-eye";
+import { Badge, Button, Switch } from "my-you-eye";
 import { usePanelDismiss } from "@/app/usePanelDismiss";
 import { useKeepAvailable } from "@/features/offline/keep";
 import { useListUi } from "@/stores/libraryUi";
@@ -31,20 +31,18 @@ export function FilterPopover({ items, onBatchEdit, phone = false }: Props) {
 
   return (
     <div ref={wrap} className="relative shrink-0">
-      {/* Icon-only; the active count sits on the corner. */}
-      <Tooltip content="Filter">
+      {/* The active count sits on the corner. */}
         <Button
           variant="secondary" size="sm" className="relative shrink-0" aria-label={count ? `Filters, ${count} active` : "Filters"}
           aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => setOpen((o) => !o)}
         >
-          <ListFilter aria-hidden />
+          <ListFilter aria-hidden /> Filters
           {count > 0 && (
             <Badge variant="primary" tone="solid" size="sm" className="absolute -right-1.5 -top-1.5 min-w-[1.125rem] justify-center tabular-nums">
               {count}
             </Badge>
           )}
         </Button>
-      </Tooltip>
       {open && (
       <div
         id={panelId} role="dialog" aria-label="Filter" data-in-page data-state="open"

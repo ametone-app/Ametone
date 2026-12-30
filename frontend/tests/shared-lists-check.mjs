@@ -31,8 +31,8 @@ for (const [label, viewport] of [["computer", { width: 1280, height: 860 }], ["p
   const ok = (c, m) => check(c, `${label}: ${m}`);
   const shot = (n) => shots && page.screenshot({ path: path.join(shots, `${label.replace(" ", "-")}-${n}.png`) });
   const nav = page.locator("nav[aria-label='Library sources']");
-  const sources = async () => { if (!phone) return nav.waitFor(); const b = page.locator(".sources-toggle button").first(); await b.waitFor(); if (await b.getAttribute("aria-expanded") !== "true") await b.click(); await sleep(400); };
-  const dialog = page.getByRole("dialog");
+  const sources = async () => { if (!phone) return nav.waitFor(); if (await nav.isVisible()) return; const b = page.locator("[data-lists]").first(); await b.waitFor(); await b.click(); await sleep(400); };
+  const dialog = page.locator("[role=dialog]:not([data-lists-panel])");
   await page.goto(`${s.base}/#/library`);
   await sources();
 

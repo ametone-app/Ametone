@@ -1,14 +1,14 @@
 import { APP_BUILD } from "@/app/appBuild";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Heart, LayoutGrid, ListMusic, Plus, Smartphone, Trash2, TriangleAlert } from "lucide-react";
 import { usePhoneFolders } from "./phoneFolders";
 import { SharedGroup } from "@/features/share/SharedGroup";
 import { SharedWithMeGroup } from "@/features/guest/SharedWithMeEntry";
-import { findSaved } from "@/features/guest/sharedWithMe";
-import { Button, MediaRow, Collapsible, Separator, Tooltip } from "my-you-eye";
+import { Button, Drawer, DrawerContent, DrawerTitle, MediaRow, Separator, Tooltip } from "my-you-eye";
 import { ReorderList } from "@/app/ReorderList";
 import { EMPTY_LINE, GroupHeading } from "@/app/GroupHeading";
 import { BuiltinEntry } from "./BuiltinEntry";
+import { showLists, useLists } from "./lists";
 import { PinnedEntry } from "./PinnedEntry";
 import { movePin, usePins } from "./pins";
 import { useQuery } from "@tanstack/react-query";
@@ -16,6 +16,7 @@ import { listTrash, type LibraryItem, type PlaylistDetail, type PlaylistSummary 
 import { queryClient } from "@/app/queryClient";
 import { useRoute } from "@/app/router";
 import { useLibraryUi } from "@/stores/libraryUi";
+import { useBackToClose } from "@/util/useBackToClose";
 import { useIsMobile } from "@/util/useMediaQuery";
 import { playlistKey, playlistsKey } from "./data";
 import { dynamicTracks } from "./filter";
@@ -37,32 +38,14 @@ interface Props {
 
 type FormState = { open: false } | { open: true; playlist: PlaylistSummary | null };
 
-/** Current source's name: the mobile picker label. */
-export function sourceLabel(screen: Screen, playlists: PlaylistSummary[], folders: { key: string; name: string }[] = []): string {
-  if (screen.kind === "unresolved") return "Unresolved";
-  if (screen.kind === "trash") return "Trash";
-  if (screen.kind === "browse") return "Browse";
-  if (screen.kind === "shared") return "Shared";
-  if (screen.kind === "link") return findSaved(screen.link)?.title ?? "Shared with You";
-  if (screen.kind !== "list") return "Browse";
-  if (screen.source.type === "favorites") return "Favorites";
-  if (screen.source.type === "folder") { const id = screen.source.id; return folders.find((f) => f.key === id)?.name ?? "Folder"; }
-  if (screen.source.type === "playlist") {
-    const id = screen.source.id;
-    return playlists.find((p) => p.id === id)?.name ?? "Playlist";
-  }
-  return "Browse";
-}
-
 /** Empty slot as wide as a playlist row's ⋮ button, so every row's count sits in one column. */
 const ACTION_SLOT = <span aria-hidden className="block size-6 shrink-0" />;
 
 export function SourcesSidebar({ screen, items, unresolvedCount, playlists, playlistsLoaded, onPick }: Props) {
   const { go } = useRoute();
   const mobile = useIsMobile();
-  const [pickerOpen, setPickerOpen] = useState(false);
-  // Reorder in a playlist's menu opens its page: the picker folds as for any other pick.
-  useEffect(() => useLibraryUi.subscribe((s, was) => { if (s.reorderPlaylistId && s.reorderPlaylistId !== was.reorderPlaylistId) setPickerOpen(false); }), []);
+  const panel = useLists((s) => s.open);
+  useBackToClose(mobile && panel, () => showLists(false));
   const [form, setForm] = useState<FormState>({ open: false });
   // A list header's "Edit playlist" opens the same form the sidebar uses.
   const editId = useLibraryUi((s) => s.editPlaylistId);
@@ -86,7 +69,7 @@ export function SourcesSidebar({ screen, items, unresolvedCount, playlists, play
   const pinnedOpen = screen.kind === "browse" && pins.some((p) => p.field === screen.field && p.value === screen.value);
 
   const open = (path: string) => {
-    setPickerOpen(false); // selecting a source collapses the mobile picker
+    showLists(false);
     onPick(path);
     go(path);
   };
@@ -128,7 +111,7 @@ export function SourcesSidebar({ screen, items, unresolvedCount, playlists, play
         title="Playlists"
         action={
           <Tooltip content="New Playlist">
-            <Button variant="ghost" size="icon-sm" aria-label="New Playlist" onClick={() => setForm({ open: true, playlist: null })}>
+            <Button variant="ghost" size="icon-sm" aria-label="New Playlist" onClick={() => { showLists(false); setForm({ open: true, playlist: null }); }}>
               <Plus aria-hidden />
             </Button>
           </Tooltip>
@@ -199,11 +182,12 @@ export function SourcesSidebar({ screen, items, unresolvedCount, playlists, play
   return (
     <>
       {mobile ? (
-        <div className="sources-toggle">
-          <Collapsible textSize="sm" title={sourceLabel(screen, playlists, folders)} open={pickerOpen} onOpenChange={setPickerOpen}>
-            <div className="pt-2">{list}</div>
-          </Collapsible>
-        </div>
+        <Drawer open={panel} onOpenChange={showLists}>
+          <DrawerContent side="left" size="sm" showClose={false} aria-describedby={undefined} data-lists-panel="" className="w-[80vw]">
+            <DrawerTitle className="sr-only">Your Lists</DrawerTitle>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 pt-4">{list}</div>
+          </DrawerContent>
+        </Drawer>
       ) : (
         <aside className="w-56 shrink-0">{list}</aside>
       )}

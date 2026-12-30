@@ -5,12 +5,11 @@ import { Alert, Button, EmptyState, Spinner } from "my-you-eye";
 import type { LibraryItem } from "@/api";
 import { replaceWith, useRoute } from "@/app/router";
 import { fmtTotal } from "@/features/library/listMeta";
-import { BarButton, ListHeader } from "@/features/library/ListHeader";
+import { ListHeader } from "@/features/library/ListHeader";
 import { LibraryToolbar } from "@/features/library/LibraryToolbar";
 import { paths } from "@/features/library/route";
 import { useVisible } from "@/features/library/useVisible";
-import { HeartIcon } from "@/features/player/Transport";
-import { shortCount } from "@/util/count";
+import { listHeart } from "./listHeart";
 import { linksInPage } from "@/app/openLinks";
 import { asLinkTrack, guestFetch, guestUrl, linkCoverUrl, shareAddress, type GuestLink } from "./link";
 import { heartLinkList, heartsOf, takeHearts, useLinkHearts } from "./linkHearts";
@@ -106,7 +105,7 @@ export function LinkView({ link: given }: { link: GuestLink }) {
   );
   const v = useVisible({ type: "all" }, items, { ordered: true });
 
-  const crumbs = saved ? [{ label: "Library", onClick: () => go(paths.all) }, { label: "Shared with Me" }] : [{ label: "Shared with You" }];
+  const crumbs = saved ? [{ label: "Library", onClick: () => go(paths.all), lists: true }, { label: "Shared with Me" }] : [{ label: "Shared with You" }];
   if (load.state === "loading") return <div className="grid place-items-center py-20"><Spinner /></div>;
   if (load.state === "offline")
     return <EmptyState title={`Can't reach ${host}`} description="Check your connection, then try again." action={<Button variant="secondary" onClick={retry}>Try Again</Button>} />;
@@ -134,21 +133,12 @@ export function LinkView({ link: given }: { link: GuestLink }) {
         stats={[
           { label: "Tracks", value: String(items.length) },
           { label: "Length", value: fmtTotal(total) },
-          { label: "Ends In", value: left(info.ends_at), hl: !ended },
+          { label: "Ends In", value: left(info.ends_at), hl: !ended, inLine: true, words: info.ends_at && !ended ? `ends in ${left(info.ends_at)}` : left(info.ends_at).toLowerCase() },
         ]}
-        extra={<>
-          <BarButton label={saved ? "Remove from Shared with Me" : "Save to Shared with Me"} pressed={!!saved} onClick={toggleSave}>
-            <Bookmark aria-hidden className={saved ? "fill-current text-primary" : undefined} />
-          </BarButton>
-          {hearts.list && <BarButton
-            label={hearts.list.mine ? `You hearted this list (${hearts.list.count})` : `Heart this list (${hearts.list.count})`} pressed={hearts.list.mine} onClick={() => heartLinkList(link)}
-            badge={hearts.list.count > 0 && (
-              <span aria-hidden className={`block min-w-4 rounded-full px-1 text-center text-[0.625rem] font-semibold leading-4 tabular-nums ${hearts.list.mine ? "bg-primary text-primary-fg" : "bg-surface-opaque text-muted ring-1 ring-border"}`}>{shortCount(hearts.list.count)}</span>
-            )}
-          >
-            <HeartIcon on={hearts.list.mine} />
-          </BarButton>}
-        </>}
+        actions={[
+          { label: saved ? "Remove from Shared with Me" : "Save to Shared with Me", short: saved ? "Saved" : "Save", pressed: !!saved, icon: <Bookmark aria-hidden className={saved ? "fill-current text-primary" : undefined} />, onSelect: toggleSave },
+          listHeart(hearts.list, () => heartLinkList(link)),
+        ]}
       />
       {ended && (
         <Alert variant="note" size="sm" icon={<Clock aria-hidden />} title="This link has ended">

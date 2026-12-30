@@ -43,6 +43,13 @@ def stats_study(payload: dict = Body(...)):
     return {"others": stats.record_study(str(payload.get("device") or ""), payload.get("days") or {})}
 
 
+@router.get("/stats/recent")
+def stats_recent():
+    """Seconds heard on each of the last 30 days, per track: the graph in a list's Stats window."""
+    _require_library()
+    return stats.recent()
+
+
 @router.get("/stats")
 def stats_get(request: Request, range: str = Query("month")):
     """The Stats tab for a range, with today's stories. An ETag on the report, so an unchanged one is a 304."""

@@ -7,12 +7,13 @@ import { trackPicture, artistText, trackTitle, type LibraryItem, type ShareBg } 
 import { serverFetch } from "@/api/server";
 import { guestPath } from "@/app/guest";
 import { HeartIcon } from "@/features/player/Transport";
+import { listHeart } from "./listHeart";
 import { enqueue, playList, playNext, usePlayer } from "@/features/player";
 import { fmtTotal } from "@/features/library/listMeta";
 import { applyShareBackground } from "./background";
 import { guestHeart, guestHeartList, serverHearts, shortCount, useGuestHearts } from "./hearts";
 import { FOLLOW_GUEST } from "@/features/share/follow";
-import { BarButton, ListHeader } from "@/features/library/ListHeader";
+import { ListHeader } from "@/features/library/ListHeader";
 import { LibraryToolbar } from "@/features/library/LibraryToolbar";
 import { useVisible } from "@/features/library/useVisible";
 import { fmtDuration } from "@/util/format";
@@ -95,18 +96,9 @@ export function GuestView() {
         stats={[
           { label: "Tracks", value: String(items.length) },
           { label: "Length", value: fmtTotal(total) },
-          { label: "Ends In", value: ended ? "Ended" : left || "No end", hl: !ended },
+          { label: "Ends In", value: ended ? "Ended" : left || "No end", hl: !ended, inLine: true, words: ended ? "Ended" : left ? `ends in ${left}` : "no end" },
         ]}
-        middle={list && (
-          <BarButton
-            label={list.mine ? `You hearted this list (${list.count})` : `Heart this list (${list.count})`} pressed={list.mine} onClick={() => void guestHeartList()}
-            badge={list.count > 0 && (
-              <span aria-hidden className={`block min-w-4 rounded-full px-1 text-center text-[0.625rem] font-semibold leading-4 tabular-nums ${list.mine ? "bg-primary text-primary-fg" : "bg-surface-opaque text-muted ring-1 ring-border"}`}>{shortCount(list.count)}</span>
-            )}
-          >
-            <HeartIcon on={list.mine} />
-          </BarButton>
-        )}
+        actions={[listHeart(list, () => void guestHeartList())]}
       />
       {ended && (
         <Alert variant="note" size="sm" icon={<Clock aria-hidden />} title="This link has ended">

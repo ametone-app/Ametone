@@ -191,7 +191,8 @@ async function walk(p, hash, name) {
   await press(p, "ArrowDown"); const kept = await where();
   await p.evaluate(() => document.querySelector('nav[aria-label="Settings sections"] :is(a, button)').focus());
   await press(p, "ArrowRight");
-  check((await where()).name === kept.name, "nothing picked: Right goes back to where it was");
+  const back = await where();
+  check(back.name === kept.name, `nothing picked: Right goes back to where it was (${JSON.stringify([kept, back])})`);
   await p.evaluate(() => { location.hash = "/library"; }); await sleep(900);
   await p.evaluate(() => document.querySelector("[data-pick-index='9'] [data-row-main]").focus());
   await p.evaluate(() => document.querySelector('header [aria-current="page"]').focus());

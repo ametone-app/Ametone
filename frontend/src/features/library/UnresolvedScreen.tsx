@@ -8,7 +8,7 @@ import { queryClient } from "@/app/queryClient";
 import { toastInfo } from "@/app/toast";
 import { toastFail } from "@/app/toastFail";
 import { EmptyState } from "my-you-eye";
-import { BarButton, ListHeader } from "./ListHeader";
+import { ListHeader } from "./ListHeader";
 import { useCrumbs } from "./crumbs";
 import { useListStats } from "./listMeta";
 import { libraryKey, useLibrary, usePlaylists } from "./data";
@@ -69,20 +69,14 @@ export function UnresolvedScreen() {
     <div className="flex min-w-0 flex-col gap-3">
       <ListHeader
         crumbs={[library]} kind="Built-in" info="Tracks you set aside wait here, outside your library. Resolve puts them into the library as they are. Review opens them in the editor." title="Unresolved" stats={stats} cover={null} fallbackIcon={<TriangleAlert aria-hidden />} tracks={v.visible}
-        extra={(
-          <>
-            {canEdit && data.unresolved.length > 0 && (
-              <BarButton label="Resolve All" tip="Put every track here into the library as it is" onClick={() => !busy && void resolveAll(data.unresolved, setBusy)}>
-                <CheckCheck aria-hidden />
-              </BarButton>
-            )}
-            {!phone && admin && (
-              <BarButton label={busy ? "Looking for New Files…" : "Look for New Files"} tip="Audio in the library folder that is not in the library yet" onClick={() => !busy && void lookForNewFiles(setBusy)}>
-                <FolderSearch aria-hidden />
-              </BarButton>
-            )}
-          </>
-        )}
+        actions={[
+          canEdit && data.unresolved.length > 0 && {
+            label: "Resolve All", short: "Resolve", tip: "Put every track here into the library as it is", icon: <CheckCheck aria-hidden />, disabled: busy, onSelect: () => void resolveAll(data.unresolved, setBusy),
+          },
+          !phone && admin && {
+            label: "Look for New Files", short: busy ? "Looking…" : "New Files", tip: "Audio in the library folder that is not in the library yet", icon: <FolderSearch aria-hidden />, disabled: busy, onSelect: () => void lookForNewFiles(setBusy),
+          },
+        ]}
       />
       {data.status === "pending" ? (
         <>
