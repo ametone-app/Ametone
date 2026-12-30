@@ -18,6 +18,10 @@ const RULES: ((t: PhoneTrack, f: ScannedFile) => boolean)[] = [
     && !!t.duration && !!f.duration && Math.abs(t.duration - f.duration) < 1.5,
 ];
 
+/** One file seen through another folder: its address has another beginning. */
+const inTree = (uri: string) => /\/document\/(.+)$/.exec(uri)?.[1];
+const SAME_FILE = (t: PhoneTrack, f: ScannedFile) => t.uri !== f.uri && !!inTree(t.uri) && inTree(t.uri) === inTree(f.uri);
+
 /** Addresses whose file is another one now, not the track's own one changed: another title and another length, or the
  *  track's own file is elsewhere in the folder. */
 export function replaced(old: Map<string, PhoneTrack>, files: ScannedFile[]): string[] {
@@ -33,7 +37,7 @@ export function replaced(old: Map<string, PhoneTrack>, files: ScannedFile[]): st
 export function matchMoved(gone: PhoneTrack[], fresh: ScannedFile[]): Map<string, PhoneTrack> {
   const out = new Map<string, PhoneTrack>();
   let tracks = gone, files = fresh;
-  for (const rule of RULES) {
+  for (const rule of [SAME_FILE, ...RULES]) {
     if (!tracks.length || !files.length) break;
     for (const t of tracks) {
       const hits = files.filter((f) => ext(f.name) === ext(t.name) && rule(t, f));

@@ -77,6 +77,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `group-values-check.mjs [folder for screenshots]`: LIB-48, IMP-48, the groups without a tag show their icon, a custom value with a comma is one group. Own backend.
 - `older-browser-check.mjs [<old chrome binary>...]`: the page without the newest browser functions, and in real old ones. Own backend.
 - `phone-trash-check.mjs <app build>`: PHN-27, PHN-50, SEC-39, the phone's Trash: ids, a backup's Trash, and Empty Trash beside a server.
+- `phone-folder-change-check.mjs <app build>`: PHN-51, another Music Folder: Move, Leave, cancel, no space, an interrupted move.
 - `phone-data-check.mjs <app build>`: PHN-49, the phone's library when its data cannot be read once, or at all.
 - `phone-moved-check.mjs <app build>`: LIB-59, LIB-60, PHN-42 and PHN-43 on the phone, with a stand-in for the Android file plugin. Build as for `change-server-check.mjs`.
 - `shared-lists-check.mjs [folder for screenshots]`: SHR-14, SHR-16, SHR-25 to SHR-29 at 1280, 390 and 320 px: New Shared List, Keep Up to Date and its mark, Edit, the display preview and More, your own link, the guest's page. Own backend.

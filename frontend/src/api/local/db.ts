@@ -2,6 +2,7 @@
 // written back shortly after each change.
 import type { PlaylistDetail } from "../playlists";
 import type { PhoneTrashed } from "./trash";
+import type { Left } from "./places";
 import type { Pin } from "../pins";
 import { readDoc, writeDoc } from "./docStore";
 
@@ -45,8 +46,13 @@ export interface PhoneFolder {
   /** Copied into the app (the original may be gone); the original's address. */
   copiedFrom?: string;
   scanned?: string;
-  /** Chosen and read for the first time: the Library asks once (Add, Review or Review Later). */
-  ask?: boolean;
+  /** Chosen and read for the first time: the Library asks once about its new songs (Add, Review or Review Later). `true`
+   *  is an older version's: all of them. */
+  ask?: boolean | string[];
+  /** The old Music Folder while its songs move into the new one (changeFolder.ts). */
+  moving?: boolean;
+  /** The songs being copied out of it now: after a stop, a finished copy's original goes. */
+  copying?: string[];
 }
 
 export interface PhoneStats {
@@ -68,6 +74,10 @@ export interface PhoneDoc {
   links?: Record<string, { phone: string; size: number; updated_at: string }>;
   /** Deleted tracks, their files in the Music Folder's .trash for 30 days (trash.ts). */
   trash?: PhoneTrashed[];
+  /** Songs left in an old Music Folder (places.ts): their plays, Favorite and playlist places wait here. */
+  left?: Left[];
+  /** Playlist id -> the order it had with them. */
+  orders?: Record<string, string[]>;
   /** Ids of songs deleted for good: no other file gets one (PHN-50). */
   retired?: string[];
 }
@@ -101,6 +111,12 @@ export async function replaceDoc(next: PhoneDoc) {
 
 /** The document as loaded (null before the first phoneDoc()). For synchronous readers such as media addresses. */
 export const loadedDoc = () => doc;
+
+/** Write the document now: what comes next must not happen before it is kept. */
+export async function saveNow() {
+  clearTimeout(timer);
+  if (doc) await writeDoc(doc);
+}
 
 /** Write the document back soon (changes come in bursts: a scan, a drag). */
 export function saveSoon() {

@@ -33,6 +33,10 @@ what you use. The same entry in the app icon's long-press menu opens Import.
 **Other audio files:** tap one in a file manager or a chat and choose Ametone. It plays at once and is not added to
 anything. The Import button beside the title opens it in Import.
 
+**Another Music Folder:** Settings › Library › Change Folder. When songs of the old folder are not in the new one, the app
+asks: **Move** takes their files along, **Leave** lets them stay where they are. Songs left behind leave the Library, but
+their plays, Favorite and playlist places come back when the app finds their files again.
+
 **Trash:** deleted tracks wait 30 days in the Music Folder's hidden `.trash` folder.
 
 **Backup:** Android's own backup keeps the app's library (playlists, Favorites, plays, tag edits); Settings › Library ›

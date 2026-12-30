@@ -2,7 +2,7 @@
 import { lookForFiles, trackTitle, type LibraryItem } from "@/api";
 import { isPhoneLibrary } from "@/api/server";
 import { phoneDoc } from "@/api/local/db";
-import { rescanAll } from "@/api/local/library";
+import { rescanAll } from "@/api/local/changeFolder";
 import { confirm } from "@/app/confirm";
 import { queryClient } from "@/app/queryClient";
 import { toastError, toastInfo } from "@/app/toast";

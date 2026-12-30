@@ -15,7 +15,7 @@ export function usePhoneFolders(): FolderEntry[] {
     enabled: phone,
     queryFn: async () => {
       const d = await phoneDoc();
-      return d.folders.map((f) => ({ key: folderKey(f.uri), uri: f.uri, name: f.name, count: d.tracks.filter((t) => t.folder === f.uri).length }));
+      return d.folders.filter((f) => !f.moving).map((f) => ({ key: folderKey(f.uri), uri: f.uri, name: f.name, count: d.tracks.filter((t) => t.folder === f.uri).length }));
     },
   });
   return phone ? (data ?? []) : [];

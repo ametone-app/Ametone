@@ -3,7 +3,8 @@
 import { apiUrl, authHeaders } from "@/api/server";
 import { downloadFileUrl } from "@/api/save";
 import { phoneDoc, saveSoon } from "@/api/local/db";
-import { chooseMusicFolder, musicFolder, trackFrom } from "@/api/local/library";
+import { chooseMusicFolder } from "@/api/local/changeFolder";
+import { musicFolder, trackFrom } from "@/api/local/library";
 import { phonePlugin } from "@/api/local/native";
 import { NO_FOLDER_PICKER, usePickers } from "@/api/local/pickers";
 import { queryClient } from "@/app/queryClient";

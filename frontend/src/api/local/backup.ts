@@ -40,7 +40,9 @@ function checked(doc: PhoneDoc): PhoneDoc {
   const trash = (Array.isArray(doc.trash) ? doc.trash : []).filter((t) => own(t?.track) && inside(t.track.folder, t.uri) && !songs.has(t.uri) && !ids.has(t.track.track_id) && Number.isFinite(t.at))
     .map((t) => ({ ...t, places: t.places ?? {}, links: t.links ?? {} }));
   const nextId = Math.max(0, Number(doc.nextId) - 1 || 0, ...[...tracks, ...trash.map((t) => t.track)].map((t) => t.id || 0)) + 1;
-  return { ...doc, folders, tracks, trash, nextId, retired: Array.isArray(doc.retired) ? doc.retired.filter((x) => typeof x === "string") : [] };
+  const left = (Array.isArray(doc.left) ? doc.left : []).filter((l) => typeof l?.track?.track_id === "string" && typeof l.track.uri === "string" && Array.isArray(l.track.tags?.artists) && !ids.has(l.track.track_id))
+    .map((l) => ({ track: l.track, places: l.places ?? {}, links: l.links ?? {} }));
+  return { ...doc, folders: folders.map((f) => ({ ...f, moving: undefined, copying: undefined })), tracks, trash, left, orders: doc.orders && typeof doc.orders === "object" ? doc.orders : undefined, nextId, retired: Array.isArray(doc.retired) ? doc.retired.filter((x) => typeof x === "string") : [] };
 }
 
 /** Replace the phone library with a backup, then read its folders again. Folders the app may not read are named; picking

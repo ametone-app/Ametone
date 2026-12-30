@@ -10,6 +10,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 ## [Unreleased]
 
 ### Changed
+- Phone: choosing another Music Folder asks whether your songs move along. Songs you leave behind keep their plays, Favorite and playlist places and get them back when their files are found again; before, all of that was lost.
 - Settings: the text under Reaction is one line; its (i) says what it moves.
 
 ### Fixed

@@ -2,7 +2,8 @@
 // and a link to the track. It plays from there, is not kept offline twice and stays when the app leaves the server.
 import { audioUrl, getLibrarySizes, type LibraryItem } from "@/api";
 import { phoneDoc, saveSoon } from "@/api/local/db";
-import { chooseMusicFolder, musicFolder, trackFrom } from "@/api/local/library";
+import { chooseMusicFolder } from "@/api/local/changeFolder";
+import { musicFolder, trackFrom } from "@/api/local/library";
 import { link, linkedFile } from "@/api/local/links";
 import { phonePlugin } from "@/api/local/native";
 import { authHeaders, isPhoneLibrary } from "@/api/server";

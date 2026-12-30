@@ -5,6 +5,7 @@ import { TooltipProvider } from "my-you-eye";
 import { queryClient } from "./queryClient";
 import { AdjustHost } from "@/features/picture/AdjustPicture";
 import { ConfirmHost } from "./confirm";
+import { MoveSongs } from "@/features/library/MoveSongs";
 import { replaceWith, useRoute } from "./router";
 import { KeptPages } from "./KeptPages";
 import { useCanEdit, useConfig, useServerSaveMode, useSettingsAvailable } from "./configStore";
@@ -169,6 +170,7 @@ export function App() {
           <Shell />
           <AdjustHost />
           <ConfirmHost />
+          <MoveSongs />
         </>
       </TooltipProvider>
     </QueryClientProvider>

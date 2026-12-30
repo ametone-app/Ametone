@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { FolderLock } from "lucide-react";
 import { Button, Card, CardContent } from "my-you-eye";
-import { chooseMusicFolder, lostMusicFolder } from "@/api/local/library";
+import { chooseMusicFolder } from "@/api/local/changeFolder";
+import { lostMusicFolder } from "@/api/local/library";
 import { phonePlugin } from "@/api/local/native";
 import { NO_FOLDER_PICKER, usePickers } from "@/api/local/pickers";
 import { queryClient } from "@/app/queryClient";

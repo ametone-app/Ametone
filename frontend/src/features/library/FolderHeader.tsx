@@ -8,6 +8,7 @@ import { onServer, uploadPhone } from "./uploadPhone";
 import { CloudUpload, RefreshCw, Smartphone } from "lucide-react";
 import type { LibraryItem } from "@/api";
 import { phoneDoc } from "@/api/local/db";
+import { isMoving } from "@/api/local/changeFolder";
 import { folderKey, scanFolder } from "@/api/local/library";
 import { queryClient } from "@/app/queryClient";
 import { toastInfo } from "@/app/toast";
@@ -20,6 +21,7 @@ import { fmtSize } from "@/util/format";
 
 /** Read one phone folder again (new, changed and removed files), then refresh every list. */
 async function rescan(key: string) {
+  if (isMoving()) return toastInfo("Your songs are still moving");
   const d = await phoneDoc();
   const f = d.folders.find((x) => folderKey(x.uri) === key);
   if (!f) return;

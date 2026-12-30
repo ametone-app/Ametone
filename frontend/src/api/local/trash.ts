@@ -1,22 +1,20 @@
 // The phone library's Trash: the file moves into the folder's hidden ".trash" for 30 days, its playlist places kept. It
 // answers the same calls as the server's Trash (trash.py).
-import type { PhoneDoc, PhoneTrack } from "./db";
-import { saveSoon } from "./db";
+import { saveSoon, type PhoneDoc, type PhoneTrack } from "./db";
+import { intoFolder, letGo } from "./changeFolder";
 import { hash, newId } from "./library";
 import { phonePlugin } from "./native";
+import { putBack, takeOut, type Left } from "./places";
 
 export const TRASH_DAYS = 30;
 const DAY = 86400;
 
-export interface PhoneTrashed {
-  track: PhoneTrack;
-  /** The file in .trash; `track.uri` and `track.rel` are where it was. */
+/** A deleted song; `track.uri` and `track.rel` are where it was. */
+export interface PhoneTrashed extends Left {
+  /** The file in .trash. */
   uri: string;
   /** Unix seconds. */
   at: number;
-  /** Playlist id -> position it had. */
-  places: Record<string, number>;
-  links: Record<string, { phone: string; size: number; updated_at: string }>;
 }
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -30,9 +28,7 @@ const retire = (d: PhoneDoc, ids: string[]) => { d.retired = [...new Set([...(d.
 export async function trashTrack(d: PhoneDoc, t: PhoneTrack): Promise<Response> {
   const p = phonePlugin();
   if (t.missing) { // no file to keep in the Trash: the track goes for good (LIB-62)
-    for (const pl of d.playlists) pl.track_ids = pl.track_ids.filter((id) => id !== t.track_id);
-    if (d.links) for (const [k, l] of Object.entries(d.links)) if (l.phone === t.track_id) delete d.links[k];
-    d.tracks = d.tracks.filter((x) => x !== t);
+    takeOut(d, [t]);
     retire(d, [t.track_id]);
     saveSoon();
     return json({ deleted: true });
@@ -44,16 +40,7 @@ export async function trashTrack(d: PhoneDoc, t: PhoneTrack): Promise<Response> 
   } catch (e) {
     return fail(409, `${e instanceof Error ? e.message : String(e)}. Choose the Music Folder again in Settings › Library and allow it, then try once more.`);
   }
-  const places: Record<string, number> = {};
-  for (const pl of d.playlists) {
-    const i = pl.track_ids.indexOf(t.track_id);
-    if (i >= 0) places[String(pl.id)] = i;
-    pl.track_ids = pl.track_ids.filter((id) => id !== t.track_id);
-  }
-  const links: PhoneTrashed["links"] = {};
-  if (d.links) for (const [k, l] of Object.entries(d.links)) if (l.phone === t.track_id) { links[k] = l; delete d.links[k]; }
-  d.tracks = d.tracks.filter((x) => x !== t);
-  (d.trash ??= []).push({ track: t, uri, at: now(), places, links });
+  (d.trash ??= []).push({ ...takeOut(d, [t])[0]!, uri, at: now() });
   saveSoon();
   return json({ deleted: true, trashed: true });
 }
@@ -74,6 +61,7 @@ async function forever(d: PhoneDoc, items: PhoneTrashed[]): Promise<boolean> {
   retire(d, (d.trash ?? []).filter((t) => away.has(t.uri)).map((t) => t.track.track_id));
   d.trash = (d.trash ?? []).filter((t) => !away.has(t.uri));
   saveSoon();
+  for (const f of new Set(items.map((t) => t.track.folder))) letGo(d, f);
   return true;
 }
 
@@ -101,23 +89,23 @@ export async function trashCall(d: PhoneDoc, method: string, id: string | undefi
   if (method === "POST" && action === "restore") {
     const p = phonePlugin();
     if (!p?.restoreFile) return fail(501, "This version of the app cannot restore files: update it.");
-    let uri: string;
+    let track: PhoneTrack;
     try {
-      uri = (await p.restoreFile({ folder: t.track.folder, uri: t.uri, rel: t.track.rel })).uri;
+      const now = d.folders[d.folders.length - 1];
+      if (now && !d.folders.some((f) => f.uri === t.track.folder)) { // from an old Music Folder: into the one there is now
+        track = await intoFolder(d, now, { ...t.track, uri: t.uri });
+        await p.deleteFiles({ uris: [t.uri] }).catch(() => {});
+      } else track = { ...t.track, uri: (await p.restoreFile({ folder: t.track.folder, uri: t.uri, rel: t.track.rel })).uri };
     } catch (e) {
       return fail(409, e instanceof Error ? e.message : String(e));
     }
-    const track = { ...t.track, uri };
     // An older version gave the id to a file that took its place: that one keeps it.
     if (d.tracks.some((x) => x.track_id === track.track_id)) track.track_id = newId(d, hash(track.folder), track.rel);
     d.tracks.push(track);
-    for (const pl of d.playlists) {
-      const at = t.places[String(pl.id)];
-      if (at !== undefined && !pl.track_ids.includes(track.track_id)) pl.track_ids.splice(Math.min(at, pl.track_ids.length), 0, track.track_id);
-    }
-    if (Object.keys(t.links).length) d.links = { ...(d.links ?? {}), ...t.links };
+    putBack(d, { ...t, track });
     d.trash = (d.trash ?? []).filter((x) => x !== t);
     saveSoon();
+    letGo(d, t.track.folder);
     return json({ restored: true });
   }
   return fail(405, "Not here");

@@ -2,8 +2,8 @@
 import type { LibraryItem } from "../library";
 import { phoneDoc, saveSoon, type PhoneDoc, type PhoneFolder, type PhoneTrack } from "./db";
 import { phonePlugin, type ScannedFile } from "./native";
-import { toastError } from "@/app/toast";
 import { pruneLinks } from "./links";
+import { comeBack } from "./places";
 import { matchMoved, replaced, titleOf } from "./moved";
 import { measureMissing } from "./measure";
 
@@ -48,7 +48,7 @@ function tagsOf(f: ScannedFile): PhoneTrack["tags"] {
 /** A new track's id, by its file's place. The id of a song that is elsewhere now, in the Trash or deleted for good is
  *  never given again (LIB-60, PHN-50). */
 export function newId(d: PhoneDoc, folder: string, rel: string): string {
-  const taken = new Set([...d.tracks.map((t) => t.track_id), ...(d.trash ?? []).map((t) => t.track.track_id), ...(d.retired ?? [])]);
+  const taken = new Set([...d.tracks.map((t) => t.track_id), ...(d.trash ?? []).map((t) => t.track.track_id), ...(d.left ?? []).map((t) => t.track.track_id), ...(d.retired ?? [])]);
   for (let n = 0; ; n++) {
     const id = `ph${folder}${hash(n ? `${rel}\u0000${n}` : rel)}`;
     if (!taken.has(id)) return id;
@@ -67,67 +67,64 @@ export function trackFrom(d: PhoneDoc, folder: PhoneFolder, f: ScannedFile, prev
   };
 }
 
-/** Read a folder again: new and changed files are read, moved ones matched with their tracks (moved.ts), and a lost file's
- *  track stays as missing (LIB-59). Unchanged files are not opened (`same`, PHN-31). */
-export async function scanFolder(d: PhoneDoc, folder: PhoneFolder) {
+/** What the folder holds now. Unchanged files are not opened (`same`, PHN-31). */
+export async function readFolder(d: PhoneDoc, folder: PhoneFolder): Promise<ScannedFile[]> {
   const p = phonePlugin();
   if (!p) throw new Error("A Music Folder on the phone needs the Android app.");
+  const known = d.tracks.filter((t) => t.folder === folder.uri && t.modified != null).map((t) => [t.uri, t.size, t.modified, t.cover ?? ""].join("\t"));
+  return (await p.scan({ uri: folder.uri, known })).files;
+}
+
+/** The folder's songs from its files: new and changed files are read, moved ones matched with their tracks (moved.ts), and a
+ *  lost file's track stays as missing (LIB-59). `others`: songs of an old Music Folder that may be here now. Songs left
+ *  behind earlier come back with their file (PHN-51). Returns the ids of the new songs. */
+export function takeFiles(d: PhoneDoc, folder: PhoneFolder, files: ScannedFile[], others: PhoneTrack[] = []): string[] {
   const old = new Map(d.tracks.filter((t) => t.folder === folder.uri).map((t) => [t.uri, t]));
-  const known = [...old.values()].filter((t) => t.modified != null).map((t) => [t.uri, t.size, t.modified, t.cover ?? ""].join("\t"));
-  const { files } = await p.scan({ uri: folder.uri, known });
-  const kept: PhoneTrack[] = [];
+  const kept: PhoneTrack[] = [], fresh: string[] = [];
   for (const uri of replaced(old, files)) { // another file took its place
     old.set(`gone:${uri}`, old.get(uri)!);
     old.delete(uri);
   }
   const here = new Set(files.map((f) => f.uri));
   const gone = [...old].filter(([uri]) => !here.has(uri)).map(([, t]) => t);
-  const moved = matchMoved(gone, files.filter((f) => !old.has(f.uri)));
+  const moved = matchMoved([...gone, ...others], files.filter((f) => !old.has(f.uri)));
+  const back = matchMoved((d.left ?? []).map((l) => l.track), files.filter((f) => !old.has(f.uri) && !moved.has(f.uri)));
   for (const f of files) {
-    const prev = old.get(f.uri) ?? moved.get(f.uri);
+    const prev = old.get(f.uri) ?? moved.get(f.uri) ?? back.get(f.uri);
     if (f.same && prev) { kept.push({ ...prev, rel: f.rel, name: f.name, missing: undefined, tags: prev.tags.title ? prev.tags : { ...prev.tags, title: titleOf(f) } }); continue; }
-    kept.push(trackFrom(d, folder, f, prev));
+    const t = trackFrom(d, folder, f, prev);
+    kept.push(t);
+    if (!prev) fresh.push(t.track_id);
   }
-  const found = new Set(moved.values());
+  const found = new Set(moved.values()), returned = new Set(back.values());
   for (const t of gone) if (!found.has(t)) kept.push({ ...t, missing: true });
-  d.tracks = [...d.tracks.filter((t) => t.folder !== folder.uri), ...kept];
+  d.tracks = [...d.tracks.filter((t) => t.folder !== folder.uri && !found.has(t)), ...kept];
+  if (returned.size) comeBack(d, (d.left ?? []).filter((l) => returned.has(l.track)));
   pruneLinks(d);
   folder.scanned = now();
   saveSoon();
   measureMissing(d); // lengths the tags lack, in the background (PHN-05)
-  return kept.filter((t) => !t.missing).length;
+  return fresh;
 }
 
-/** Pick the phone's one Music Folder; another folder goes, its files stay on the phone. Returns the tracks read, or null
- *  when cancelled. */
-export async function chooseMusicFolder(initial?: string): Promise<number | null> {
-  const p = phonePlugin();
-  if (!p) throw new Error("A Music Folder on the phone needs the Android app.");
-  const picked = await p.pickFolder(initial ? { initial } : undefined);
-  if (!picked.uri) return null;
-  if (picked.kept === false) toastError("Android will forget this folder when the app closes, choose it again then");
-  const d = await phoneDoc();
-  let folder = d.folders.find((f) => f.uri === picked.uri || f.copiedFrom === picked.uri);
-  const isNew = !folder;
-  if (!folder) {
-    folder = { uri: picked.uri, name: picked.name ?? "Folder" };
-    d.folders.push(folder);
-  }
-  for (const f of d.folders.filter((x) => x !== folder)) await removeFolder(f.uri);
-  const n = await scanFolder(await phoneDoc(), folder);
-  // A new folder with music in it: the Library asks once what to do with it (FolderQuestion.tsx).
-  if (isNew && n > 0) {
-    folder.ask = true;
-    saveSoon();
-  }
-  return n;
+const count = (d: PhoneDoc, folder: PhoneFolder) => d.tracks.filter((t) => t.folder === folder.uri && !t.missing).length;
+
+/** Read a folder again. Returns how many songs it holds. */
+export async function scanFolder(d: PhoneDoc, folder: PhoneFolder) {
+  takeFiles(d, folder, await readFolder(d, folder));
+  return count(d, folder);
 }
+
+const asked = (d: PhoneDoc, f: PhoneFolder) => {
+  const only = Array.isArray(f.ask) ? new Set(f.ask) : null;
+  return d.tracks.filter((t) => t.folder === f.uri && (!only || only.has(t.track_id)));
+};
 
 /** The new Music Folder whose question is still open: its name and how many tracks it brought. */
 export async function folderQuestion(): Promise<{ uri: string; name: string; count: number } | null> {
   const d = await phoneDoc();
   const f = d.folders.find((x) => x.ask);
-  return f ? { uri: f.uri, name: f.name, count: d.tracks.filter((t) => t.folder === f.uri).length } : null;
+  return f ? { uri: f.uri, name: f.name, count: asked(d, f).length } : null;
 }
 
 /** The answer to a new folder's question: Add takes every track, the other two put them in Unresolved.
@@ -137,8 +134,8 @@ export async function answerFolder(uri: string, addAll: boolean): Promise<number
   const f = d.folders.find((x) => x.uri === uri);
   if (!f) return [];
   const held: number[] = [];
-  for (const t of d.tracks) {
-    if (t.folder !== uri || t.resolved || t.edit) continue;
+  for (const t of asked(d, f)) {
+    if (t.resolved || t.edit) continue;
     if (addAll) t.resolved = true;
     else { t.held = true; held.push(t.id); }
   }
@@ -188,23 +185,4 @@ export async function lostMusicFolder(): Promise<PhoneFolder | null> {
 export async function musicFolder(): Promise<PhoneFolder | null> {
   const d = await phoneDoc();
   return d.folders[d.folders.length - 1] ?? null;
-}
-
-export async function removeFolder(uri: string) {
-  const d = await phoneDoc();
-  const f = d.folders.find((x) => x.uri === uri);
-  if (!f) return;
-  const gone = new Set(d.tracks.filter((t) => t.folder === uri).map((t) => t.track_id));
-  d.tracks = d.tracks.filter((t) => t.folder !== uri);
-  d.folders = d.folders.filter((x) => x.uri !== uri);
-  for (const pl of d.playlists) pl.track_ids = pl.track_ids.filter((id) => !gone.has(id));
-  saveSoon();
-  await phonePlugin()?.forget({ uri }).catch(() => {});
-}
-
-export async function rescanAll() {
-  const d = await phoneDoc();
-  let n = 0;
-  for (const f of d.folders) n += await scanFolder(d, f);
-  return n;
 }

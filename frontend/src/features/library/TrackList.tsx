@@ -2,7 +2,7 @@ import { moved, showNow } from "@/app/showNow";
 import { APP_BUILD } from "@/app/appBuild";
 import type { SelectionKind } from "@/stores/selection";
 import { isPhoneLibrary } from "@/api/server";
-import { chooseMusicFolder } from "@/api/local/library";
+import { chooseMusicFolder } from "@/api/local/changeFolder";
 import { NO_FOLDER_PICKER, usePickers } from "@/api/local/pickers";
 import { openConnect } from "@/app/connect";
 import { useLayoutEffect, useRef, useState } from "react";
