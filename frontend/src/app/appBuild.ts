@@ -2,6 +2,13 @@
  *  (api/server.ts) and has no service worker. */
 export const APP_BUILD = !!import.meta.env.VITE_APP;
 
+/** The app for Google Play (`VITE_PLAY=1` with VITE_APP): Internet Archive as the only source, no Settings › Plugins (PHN-54). */
+export const PLAY_BUILD = !!import.meta.env.VITE_PLAY;
+
+/** The one source of that build, and whether an address is its. */
+export const PLAY_SOURCE = "archive";
+export const playLink = (url: string) => { try { return /(^|\.)archive\.org$/i.test(new URL(url).hostname); } catch { return false; } };
+
 /** The web client build (`npm run build:client`): the full web app on any static host. Like the app it asks for the server's
  *  address and signs in by token. */
 export const CLIENT_BUILD = !!import.meta.env.VITE_CLIENT;

@@ -1,6 +1,6 @@
 import { useMeta } from "@/stores/downloadMeta";
 import { isPhoneLibrary, PHONE, serverLink, setServerLink } from "@/api/server";
-import { APP_BUILD } from "./appBuild";
+import { APP_BUILD, PLAY_BUILD, PLAY_SOURCE } from "./appBuild";
 import { create } from "zustand";
 import { getConfig, sayDevice, type AppConfig } from "@/api";
 import { setRelay } from "@/api/away";
@@ -32,6 +32,7 @@ export const useConfig = create<ConfigState>((set, get) => ({
     else set({ status: "loading" });
     try {
       const config = await getConfig();
+      if (PLAY_BUILD) config.sources = config.sources?.filter((s) => s.id === PLAY_SOURCE);
       const auth = config.auth;
       if (auth && (!auth.enabled || auth.user) && switchAccountPrefs(auth.enabled ? (auth.user?.id ?? "") : "")) return;
       // The Android app on a server without a library uses it for Import only (processing-only server): the phone

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CloudUpload, Globe, LockKeyhole, ShieldCheck } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "my-you-eye";
-import { APP_BUILD } from "@/app/appBuild";
+import { APP_BUILD, PLAY_BUILD } from "@/app/appBuild";
 
 // The words are the ones of docs/guide/privacy.md: change both.
 const TEXT: { icon: typeof Globe; title: string; text: string; list?: [string, string][] }[] = [
@@ -10,7 +10,7 @@ const TEXT: { icon: typeof Globe; title: string; text: string; list?: [string, s
   { icon: Globe, title: "Other services", text: "Contacted only by these features:", list: [
     ["Radio", "The station you play"],
     ["Search Details", "Open music databases"],
-    ["Plugins", "Their sources and updates"],
+    PLAY_BUILD ? ["Internet Archive", "What you search or open there"] : ["Plugins", "Their sources and updates"],
   ] },
   // Only the Android app's own library is in Android's backup.
   ...(APP_BUILD ? [{ icon: CloudUpload, title: "Backup", text: "If your phone backs up to Google, its playlists and stats may be included." }] : []),

@@ -86,6 +86,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `phone-folder-change-check.mjs <app build>`: PHN-51, another Music Folder: Move, Leave, cancel, no space, an interrupted move.
 - `two-libraries-check.mjs <app build>`: PHN-09, PHN-52, PHN-53, the phone's library beside two servers' (about 2 min). Own backends.
 - `first-start-phone-check.mjs <app build> [folder for screenshots]`: PHN-02, SET-61, the Android app's first start and the Privacy window.
+- `play-version-check.mjs <play build> <app build>`: PHN-54, the app for Google Play beside a server with several sources.
 - `phone-kept-check.mjs <app build>`: SEC-38, the sign-in and extra headers in the Android app's encrypted store.
 - `phone-data-check.mjs <app build>`: PHN-49, the phone's library when its data cannot be read once, or at all.
 - `phone-moved-check.mjs <app build>`: LIB-59, LIB-60, PHN-42 and PHN-43 on the phone, with a stand-in for the Android file plugin. Build as for `change-server-check.mjs`.

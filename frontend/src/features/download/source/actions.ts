@@ -4,6 +4,7 @@ import { useImportPrefs } from "@/stores/importPrefs";
 import { searchSource, sourceItems, sourceKind, uploadSource, type SourceSearchResult } from "@/api";
 import { ApiError } from "@/api/client";
 import { hasFeature } from "@/api/compat";
+import { PLAY_BUILD, PLAY_SOURCE, playLink } from "@/app/appBuild";
 import { useConfig } from "@/app/configStore";
 import { refuseImport } from "@/app/listenOnly";
 import { toastError, toastInfo } from "@/app/toast";
@@ -35,11 +36,20 @@ async function pickSourceOf(url: string) {
   if (source && picked() === before && sources.some((s) => s.id === source)) useSource.getState().patch({ searchSource: source });
 }
 
+/** The app for Google Play opens links of its one source only; which source a link is, the server says. */
+async function notForPlay(url: string): Promise<boolean> {
+  if (!playLink(url)) return true;
+  if (!hasFeature(useConfig.getState().config, "source-kind")) return false;
+  const { source } = await sourceKind(url).catch(() => ({ source: "" }));
+  return !!source && source !== PLAY_SOURCE;
+}
+
 /** A pasted or shared link: opened by the source it belongs to, whichever is picked. */
 export function openLink(url: string) {
   if (openShareLink(url)) return;
-  if (!useConfig.getState().config?.sources?.length) return void toastError("Links need a server with a source plugin");
+  if (!useConfig.getState().config?.sources?.length) return void toastError(PLAY_BUILD ? "Links need a server that has the Internet Archive" : "Links need a server with a source plugin");
   if (refuseImport()) return;
+  if (PLAY_BUILD) return void notForPlay(url).then((no) => (no ? toastError("Only links of the Internet Archive can be opened") : runSearch(url)));
   void pickSourceOf(url);
   return void runSearch(url);
 }
