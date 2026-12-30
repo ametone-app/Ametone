@@ -10,6 +10,7 @@ import { ReorderList } from "@/app/ReorderList";
 import { EMPTY_LINE, GroupHeading } from "@/app/GroupHeading";
 import { BuiltinEntry } from "./BuiltinEntry";
 import { showLists, useLists } from "./lists";
+import { useSwipeShut } from "./useSwipeShut";
 import { PinnedEntry } from "./PinnedEntry";
 import { movePin, usePins } from "./pins";
 import { useQuery } from "@tanstack/react-query";
@@ -42,11 +43,15 @@ type FormState = { open: false } | { open: true; playlist: PlaylistSummary | nul
 /** Empty slot as wide as a playlist row's ⋮ button, so every row's count sits in one column. */
 const ACTION_SLOT = <span aria-hidden className="block size-6 shrink-0" />;
 
+const listsPanel = () => document.querySelector<HTMLElement>("[data-lists-panel]");
+const shutLists = () => showLists(false);
+
 export function SourcesSidebar({ screen, items, unresolvedCount, playlists, playlistsLoaded, onPick }: Props) {
   const { go } = useRoute();
   const mobile = useIsMobile();
   const panel = useLists((s) => s.open);
-  useBackToClose(mobile && panel, () => showLists(false));
+  useBackToClose(mobile && panel, shutLists);
+  useSwipeShut(mobile && panel, listsPanel, shutLists);
   const [form, setForm] = useState<FormState>({ open: false });
   // A list header's "Edit playlist" opens the same form the sidebar uses.
   const editId = useLibraryUi((s) => s.editPlaylistId);

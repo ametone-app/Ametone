@@ -29,6 +29,8 @@ export interface Visible {
   narrowed: boolean;
   /** Search, chips or the favorites toggle hide tracks of the open source (the Favorites view itself does not count). */
   hiding: boolean;
+  /** The Favorites list itself is open. */
+  favorites: boolean;
   /** Tracks of the open source before search, chips and the favorites toggle ("3 of <baseCount>"). */
   baseCount: number;
   favOnly: boolean;
@@ -101,6 +103,7 @@ export function useVisible(source: ListSource, items: LibraryItem[], opts?: { or
     narrowed: ui.search !== "" || ui.filters.length > 0 || favOnly || offlineOnly || phoneFilter || missingOnly,
     hiding:
       ui.search !== "" || ui.filters.length > 0 || (ui.favOnly && source.type !== "favorites") || ui.offlineOnly || phoneFilter || missingOnly,
+    favorites: source.type === "favorites",
     baseCount: all.length,
     favOnly,
     phoneList,

@@ -17,7 +17,9 @@ html[data-glass="tint"] [data-toolbar] { background: oklch(0.26 0.068 var(--glas
 html[data-bending] [data-toolbar] { background: rgb(14 17 26 / 0.3); }
 
 /* The lists on a phone (LIB-10) slide in from the left and out again: my-you-eye's side drawer has no motion of its own. */
-[data-lists-panel] { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+/* Its free corners are round like the small player; sideways the finger moves it (useSwipeShut.ts). */
+[data-lists-panel] { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); border-radius: 0 var(--radius-island) var(--radius-island) 0; touch-action: pan-y; }
+[data-lists-panel] > div { touch-action: pan-y; }
 [data-lists-panel][data-state="open"] { animation: lists-in var(--duration-slow) var(--ease-out); }
 [data-lists-panel][data-state="closed"] { animation: lists-out var(--duration-normal) var(--ease-in) forwards; }
 @keyframes lists-in { from { transform: translateX(-100%); } }

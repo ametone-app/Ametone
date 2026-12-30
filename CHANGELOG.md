@@ -23,7 +23,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Library: one line under a list's name says its tracks and length. Press it for Stats: size, plays, listening time and a graph of the last 30 days. Restart the server for the graph.
 - Library: search, filters, sort and the heart are one bar.
 - Up Next rises from below the player's controls, and the cover and the buttons keep their size: the player scrolls to the list.
-- Library on a phone: your lists slide in from the left, from the icon beside Library.
+- Library on a phone: your lists slide in from the left, from the icon beside Library. Swipe them to the left to close them.
 - Phone: choosing another Music Folder asks whether your songs move along. Songs you leave behind keep their plays, Favorite and playlist places and get them back when their files are found again; before, all of that was lost.
 - Phone beside a server: the two libraries stay apart. An upload takes the song alone, no playlists or Favorites. A song the server has counts there, also when played from the Music Folder; one only on the phone counts on the phone. Restart the server for this.
 - One word for one thing: **Download** keeps music in the app for listening without the server (was Keep Offline), **Save File** gives you a file of your own (was Save to Music Folder). Smart Downloads was Automatic Copies.
@@ -38,6 +38,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Settings: the text under Reaction is one line; its (i) says what it moves.
 
 ### Fixed
+- Favorites without a track said "No tracks match" and offered to clear a filter nobody had set.
 - Up Next is closed whenever the player is opened.
 - Browse no longer blinks when you switch between Albums, Artists, Genres and Years.
 - Play On sometimes started nothing, or the song before, when the music had just changed.

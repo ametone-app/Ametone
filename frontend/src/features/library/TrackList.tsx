@@ -9,7 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button, EmptyState, Skeleton, SortableHandle } from "my-you-eye";
 import { ReorderList } from "@/app/ReorderList";
 import { RowWindow } from "@/app/RowWindow";
-import { ListMusic, Music, SearchX } from "lucide-react";
+import { Heart, ListMusic, Music, SearchX } from "lucide-react";
 import { reorderPlaylistTracks, type LibraryItem, type PlaylistDetail, type PlaylistSummary } from "@/api";
 import { toastError } from "@/app/toast";
 import { firstFolder } from "./firstFolder";
@@ -84,20 +84,21 @@ function Zero({ v, libraryCount }: Pick<Props, "v" | "libraryCount">) {
       />
     );
   }
-  if (v.narrowed) {
+  if (v.hiding && v.baseCount > 0) {
     return (
       <EmptyState
         icon={<SearchX aria-hidden />}
         title="No tracks match."
         description="Try a different search or remove a filter."
         action={
-          <Button variant="secondary" onClick={() => { clearList(); if (v.favOnly) go("library"); }}>
+          <Button variant="secondary" onClick={clearList}>
             Clear search and filters
           </Button>
         }
       />
     );
   }
+  if (v.favorites) return <EmptyState icon={<Heart aria-hidden />} title="No favorites yet" description="Press the heart on a track and it shows up here." />;
   if (v.playlist) {
     return v.playlist.kind === "manual" ? (
       <EmptyState icon={<ListMusic aria-hidden />} title="This playlist is empty" description="Open a track's menu and choose Add To." />
@@ -105,7 +106,7 @@ function Zero({ v, libraryCount }: Pick<Props, "v" | "libraryCount">) {
       <EmptyState icon={<ListMusic aria-hidden />} title="No tracks match this playlist's filters." description="Edit the playlist to change its filters." />
     );
   }
-  return <EmptyState icon={<Music aria-hidden />} title="No tracks match." />;
+  return <EmptyState icon={<Music aria-hidden />} title="No tracks here" />;
 }
 
 /** The track rows. The page itself scrolls; of a long list only the rows near the screen are drawn (RowWindow). */
