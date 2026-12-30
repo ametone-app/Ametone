@@ -65,11 +65,8 @@ export interface ShareDisplay {
   zoom?: number;
   blur?: number;
   dim?: number;
-  readability?: "off" | "band" | "auto" | "both";
-  bandStart?: number;
-  bandEase?: number;
-  bandRound?: number;
-  bandDark?: number;
+  /** The others are on links made earlier: shown as Sections, like none. */
+  readability?: "sections" | "highlights" | "off" | "band" | "auto" | "both";
 }
 
 export interface ShareBg extends ShareDisplay {

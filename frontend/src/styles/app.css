@@ -147,24 +147,27 @@ html[data-stretch], html[data-stretch] body, html[data-stretch] #app-main { over
 /* The look behind the page (features/backdrop), one fixed layer under everything. Its slow timings are the effect itself,
    not duration tokens. --fog-1..3 are its colours, --pulse (0-1) the music's peaks. */
 /* As tall as the window without a phone browser's address bar (backdrop/tallest.ts). */
-.backdrop { position: fixed; inset: 0; bottom: auto; height: 100vh; height: 100lvh; z-index: -1; overflow: hidden; pointer-events: none; }
+.backdrop { position: fixed; inset: 0; bottom: auto; height: 100vh; height: 100lvh; z-index: -3; overflow: hidden; pointer-events: none; }
+.backdrop.is-weather { z-index: -1; }
 .backdrop > * { position: absolute; inset: 0; }
 .backdrop canvas { width: 100%; height: 100%; }
 .backdrop.is-resting * { animation-play-state: paused !important; }
 .backdrop-pattern { opacity: 1; }
 .fog-grain { opacity: 0.035; mix-blend-mode: overlay; background-size: 160px 160px; }
 
-/* Your own background image: the image, its dim, the readability layer; rain draws above. */
+/* Your own background image: the version for each part of the page (backdrop/ink.ts), or while it is being placed the
+   picture itself. The upper part's version lies in the page and is seen through a window that scrolls with it. */
 .image-bg { position: absolute; inset: 0; background-repeat: no-repeat; background-color: var(--color-bg); }
-/* The image's own colours where it leaves the screen open: a stretched, heavily blurred and darkened copy (the
-   blur's soft rim is pushed past the screen's edges). Over it the image needs no backdrop colour. */
 .image-edge { position: absolute; inset: -10%; background: center / cover no-repeat; filter: blur(48px) brightness(0.6) saturate(1.15); }
 .image-edge + .image-bg { background-color: transparent; }
 .image-dim { position: absolute; inset: 0; background: var(--color-bg); }
-.image-read { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ink-over { position: absolute; top: -300px; z-index: -2; clip-path: inset(0); pointer-events: none; }
+.ink-over > div { position: fixed; inset: 0; bottom: auto; height: 100vh; height: 100lvh; }
+.ink-over canvas { width: 100%; height: 100%; }
+#app-main { position: relative; }
 
 /* Settings › Display › Adjust: only the background stays (the image, its dim and readability layers, the rain). */
-html[data-adjusting] .backdrop ~ * { visibility: hidden; }
+html[data-adjusting] .backdrop ~ :not(.backdrop) { visibility: hidden; }
 
 /* Waydroid only (main.tsx sets data-waydroid): text in a backdrop-blurred layer is drawn at about half size there. */
 html[data-waydroid] .backdrop-blur-ui { -webkit-backdrop-filter: none; backdrop-filter: none; }

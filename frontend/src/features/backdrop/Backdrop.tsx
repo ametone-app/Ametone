@@ -35,8 +35,8 @@ const useMotion = () =>
     () => !reduceQuery?.matches,
   );
 
-/** The look behind the page (Fog, Aurora, Fireflies, Beams, Waves, Bars or your image), with rain and ripples, in one
- *  fixed layer. It rests while the page is hidden or idle, and is still under "reduce motion". */
+/** The look behind the page (Fog, Aurora, Fireflies, Beams, Waves, Bars or your image), in one fixed layer, with rain and
+ *  ripples in one above it. It rests while the page is hidden or idle, and is still under "reduce motion". */
 export function Backdrop() {
   const chosen = useBackdrop(), rainChosen = useRain();
   const plain = usePerformance((s) => s.on);
@@ -55,15 +55,19 @@ export function Backdrop() {
   useBackdropLoop({ root, pattern, sky, weather }, prefs, drops, motion);
   const look = prefs.look;
   if (look === "none" && rain === "off") return null;
+  const rest = awake ? "" : " is-resting";
   return (
-    <div ref={root} aria-hidden className={`backdrop${awake ? "" : " is-resting"}`}>
+    <>
+    <div ref={root} aria-hidden className={`backdrop${rest}`}>
       {look === "image" && <ImageLayer />}
       {look === "aurora" && <canvas ref={sky} key="sky" className="backdrop-pattern" />}
       {(look === "fog" || look === "fireflies" || look === "motes" || look === "waves" || look === "bars") && (
         <canvas ref={pattern} key={look === "waves" ? `waves-${prefs.waves}` : look} className="backdrop-pattern" />
       )}
       {look !== "none" && look !== "image" && <div className="fog-grain" style={{ backgroundImage: `url(${grain()})` }} />}
-      {(streaks > 0 || rings > 0) && <canvas ref={weather} />}
     </div>
+    {/* Apart from the look: a part of your own picture lies between the two (backdrop/ink.ts). */}
+    {(streaks > 0 || rings > 0) && <div aria-hidden className={`backdrop is-weather${rest}`}><canvas ref={weather} /></div>}
+    </>
   );
 }

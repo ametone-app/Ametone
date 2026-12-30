@@ -1,0 +1,37 @@
+/* Lettering straight on your own picture (features/backdrop/ink.ts): dark or light, with a touch of the picture's hue. Every
+   colour here reads at 4.5:1 up to LIGHT_CAP and down to DARK_FLOOR (inkMath.ts). What has a ground of its own takes the
+   theme's colours back. */
+.dark {
+  --own-fg: var(--color-fg); --own-muted: var(--color-muted); --own-primary: var(--color-primary); --own-border: var(--color-border); --own-subtle: var(--color-border-subtle);
+  --own-danger: var(--color-danger); --own-warning: var(--color-warning); --own-success: var(--color-success); --own-hover: var(--color-surface-hover); --own-active: var(--color-surface-active);
+}
+#app-main[data-ink="light"], #app-main [data-ink="light"] {
+  --color-fg: oklch(0.975 calc(0.012 * var(--ink-c)) var(--ink-h)); --color-muted: oklch(0.89 calc(0.022 * var(--ink-c)) var(--ink-h));
+  --color-primary: oklch(0.88 0.08 var(--accent-h, 233)); --color-danger: oklch(0.88 0.07 20); --color-warning: oklch(0.88 0.12 85); --color-success: oklch(0.87 0.16 152);
+  --color-border: rgb(255 255 255 / 0.4); --color-border-subtle: rgb(255 255 255 / 0.22); --color-surface-hover: rgb(8 11 18 / 0.35); --color-surface-active: rgb(8 11 18 / 0.45);
+  --tile: rgb(255 255 255 / 0.065); --tile-fg: oklch(0.94 0.01 257);
+  color: var(--color-fg);
+}
+#app-main[data-ink="dark"], #app-main [data-ink="dark"] {
+  --color-fg: oklch(0.2 calc(0.022 * var(--ink-c)) var(--ink-h)); --color-muted: oklch(0.265 calc(0.028 * var(--ink-c)) var(--ink-h));
+  --color-primary: oklch(0.265 0.1 var(--accent-h, 233)); --color-danger: oklch(0.3 0.12 27); --color-warning: oklch(0.285 0.065 70); --color-success: oklch(0.275 0.075 152);
+  --color-border: rgb(12 16 26 / 0.45); --color-border-subtle: rgb(12 16 26 / 0.25); --color-surface-hover: rgb(255 255 255 / 0.3); --color-surface-active: rgb(255 255 255 / 0.4);
+  --tile: rgb(255 255 255 / 0.28); --tile-fg: var(--color-muted);
+  color: var(--color-fg); text-shadow: none;
+}
+#app-main[data-ink] :is(.bg-surface, .bg-surface-opaque, .bg-surface-elevated, .bg-bg, .bg-secondary:not(span.overflow-hidden), .bg-primary, .bg-primary-soft, .story-field, .study-picture, input, textarea, span:has(> input), [data-pane], [data-active], [data-toolbar]) {
+  --color-fg: var(--own-fg); --color-primary: var(--own-primary); --color-border: var(--own-border); --color-border-subtle: var(--own-subtle);
+  --color-danger: var(--own-danger); --color-warning: var(--own-warning); --color-success: var(--own-success); --color-surface-hover: var(--own-hover); --color-surface-active: var(--own-active);
+  --color-muted: var(--ground-muted, var(--own-muted)); --tile: var(--color-secondary); --tile-fg: oklch(0.8 0.03 257);
+}
+@layer base { #app-main[data-ink] :is(.bg-surface, .bg-surface-opaque, .bg-surface-elevated, .bg-bg, .bg-secondary, .bg-primary-soft, .study-picture, span:has(> input), [data-pane], [data-active], [data-toolbar]) { color: var(--color-fg); } }
+/* What is see-through keeps its text readable over a bright picture: selectors, buttons and the chosen row are nearly
+   closed, and tiles without a picture go with the lettering around them. */
+html[data-glass] #app-main[data-ink] [role="radiogroup"].bg-bg:not(.bg-surface *, [data-pane] *) { background: rgb(14 17 26 / 0.84); }
+html[data-glass] #app-main[data-ink] :is(button, a).bg-secondary:not([role="switch"], .bg-surface *, [data-pane] *) { background-image: linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.05)), linear-gradient(rgb(18 21 31 / 0.88), rgb(18 21 31 / 0.88)); }
+html[data-glass="tint"] #app-main[data-ink] :is(button, a).bg-secondary:not([role="switch"], .bg-surface *, [data-pane] *) { background-image: linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.04)), linear-gradient(oklch(0.27 0.07 var(--glass-hue) / 0.9), oklch(0.27 0.07 var(--glass-hue) / 0.9)); }
+html #app-main[data-ink] [data-active] { background: color-mix(in oklab, var(--own-primary) 26%, rgb(12 14 22 / 0.95)); --ground-muted: oklch(0.8 0.03 257); --color-muted: oklch(0.8 0.03 257); }
+html #app-main[data-ink] span.overflow-hidden.bg-secondary:has(> svg):not(.bg-surface *, [data-pane] *) { background: var(--tile) !important; color: var(--tile-fg) !important; }
+/* The list header is tinted by its cover: its small text and links are a step lighter there. */
+#app-main[data-ink] [data-pane="header"] { --ground-muted: oklch(0.82 0.025 257); }
+#app-main[data-ink] [data-pane="header"] :is(nav, button) { --color-primary: oklch(0.86 0.09 var(--accent-h, 233)); }

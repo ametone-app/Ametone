@@ -73,7 +73,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 **Settings, agreed.**
 
-- [ ] The section list in Settings on a card, its top level with the first card and staying at that height.
+- [x] The section list in Settings on a card, its top level with the first card and staying at that height.
 
 **Position slider, agreed.**
 
@@ -96,9 +96,9 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] Opening it moves nothing suddenly: the list rises from below, and closing goes the same way back. None of the motion in Performance Mode.
 - [ ] The cover, the title and the controls keep their size: the player becomes taller than the screen and scrolls to the list, which is no longer a small scrolling box of its own. A drag down closes the player only from the top of that scroll. The player's panel in the Library follows the same idea.
 
-**Readability and the surfaces: Sections and Highlights, queued.** Not begun; starts on the owner's word.
+**Readability and the surfaces: Sections and Highlights, agreed.**
 
-- [ ] Build the approved design, with tests and documentation. The description, the prototype and its pictures are in `.dev/astra-readability/` (start with its `CLAUDE.md`). Read it against the section list on a card, above, before either is built.
+- [x] Build the approved design, with tests and documentation. The description, the prototype and its pictures are in `.dev/astra-readability/` (start with its `CLAUDE.md`). Read it against the section list on a card, above, before either is built.
 
 **Colour and Browse, agreed.**
 

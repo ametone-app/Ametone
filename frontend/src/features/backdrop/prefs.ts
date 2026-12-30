@@ -21,7 +21,8 @@ export const AMOUNT: Record<MusicLook, { name: string; min: number; max: number;
   bars: { name: "Bars", min: 16, max: 96, step: 2, v: 48 },
 };
 export type ImageFit = "fill" | "fit";
-export type Readability = "off" | "band" | "auto" | "both";
+/** Sections: each part of the page gets dark or light lettering, and the picture a version for it. Highlights: always light. */
+export type Reading = "sections" | "highlights";
 
 /** Your own image (the image itself is kept per account on the server). */
 export interface ImagePrefs {
@@ -34,18 +35,9 @@ export interface ImagePrefs {
   zoom: number;
   /** Pixels at 1920 wide; 0 = sharp. The server makes each strength once. */
   blur: number;
-  /** Darkening over the whole image, 0-0.9; never below the image's own minimum (from its brightness). */
-  dim: number;
-  /** Dark behind the content: a band about the centre, the content's own outlines, or both. */
-  readability: Readability;
-  /** Band: where the fade starts, as a share of half the screen's width (0 = the centre line, 1 = the edges). */
-  bandStart: number;
-  /** Band: how eased the fade is (0 = straight, 1 = soft). */
-  bandEase: number;
-  /** Band: corner radius, 0 = a straight band, 1 = an oval. */
-  bandRound: number;
-  /** How dark the band and outlines are at their darkest (0-1). */
-  bandDark: number;
+  /** Darkening over the whole image, 0-0.9. `dim` and `readability` in older settings stay saved and do nothing. */
+  shade: number;
+  reading: Reading;
 }
 
 export interface BackdropPrefs {
@@ -75,7 +67,7 @@ export interface BackdropPrefs {
 
 const KEY = "ametone.backdrop";
 const IMAGE_DEFAULTS: ImagePrefs = {
-  fit: "fill", focusX: 50, focusY: 50, zoom: 1, blur: 0, dim: 0.2, readability: "band", bandStart: 0.55, bandEase: 0.6, bandRound: 0.3, bandDark: 0.75,
+  fit: "fill", focusX: 50, focusY: 50, zoom: 1, blur: 0, shade: 0, reading: "sections",
 };
 export const RAIN_ANGLE = -8;
 const each = <T,>(f: (k: MusicLook) => T) => Object.fromEntries(MUSIC_LOOKS.map((k) => [k, f(k)])) as Record<MusicLook, T>;
@@ -118,7 +110,8 @@ function read(): BackdropPrefs {
       rainAngle: num(v.rainAngle, -45, 45, RAIN_ANGLE),
       image: (() => {
         const im = { ...IMAGE_DEFAULTS, ...(typeof v.image === "object" && v.image ? (v.image as Partial<ImagePrefs>) : {}) };
-        return im.fit === "fill" || im.fit === "fit" ? im : { ...im, fit: "fill" as const }; // Centre is gone
+        // Centre is gone.
+        return { ...im, fit: im.fit === "fit" ? "fit" : "fill", shade: num(im.shade, 0, 0.9, 0), reading: im.reading === "highlights" ? "highlights" : "sections" } as const;
       })(),
       // Older settings: `colours` "cover" wins unless the accent was Custom; an "image" accent reads as Rain Blue.
       accent: v.colours === "cover" && v.accent !== "custom" ? "cover"

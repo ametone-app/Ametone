@@ -2,6 +2,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { Heart } from "lucide-react";
 import { Button, Input, Tooltip } from "my-you-eye";
 import { SearchMark } from "@/app/SearchMark";
+import { inkEdge } from "@/features/backdrop/ink";
 import { useRoute } from "@/app/router";
 import { toastInfo } from "@/app/toast";
 import { useCanEdit } from "@/app/configStore";
@@ -50,7 +51,7 @@ export function LibraryToolbar({ items, v, playlistOrder, orderLabel = "Playlist
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <div data-toolbar="" data-search-field="" className="flex min-w-0 flex-wrap items-center">
+      <div ref={inkEdge} data-toolbar="" data-search-field="" className="flex min-w-0 flex-wrap items-center">
         <div data-search-count={found ?? undefined} style={found ? ({ "--count-w": `${found.length}ch` } as CSSProperties) : undefined} className="relative w-full min-w-0 sm:w-auto sm:min-w-48 sm:flex-1">
           <Input
             size="sm"

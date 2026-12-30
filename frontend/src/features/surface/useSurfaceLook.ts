@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { usePerformance } from "@/app/performance";
 import { useColour } from "@/features/backdrop/accent";
 import { useBackdrop } from "@/features/backdrop/prefs";
-import { useReadFloor } from "@/features/backdrop/readability";
+import { useInk } from "@/features/backdrop/ink";
 import { bendPanes } from "./bend";
 import { useGround } from "./ground";
 import { bends, drawn, useSurface } from "./prefs";
@@ -24,7 +24,7 @@ export function useSurfaceLook() {
   const plain = usePerformance((s) => s.on);
   const look = plain ? "solid" : drawn(surface);
   const picture = useBackdrop((s) => s.look === "image");
-  const bright = useReadFloor((s) => s.bright);
+  const bright = useInk((s) => s.bright);
   const hue = useColour((s) => (look === "tint" ? s.hue : 0));
   useEffect(() => {
     const root = document.documentElement;

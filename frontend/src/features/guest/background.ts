@@ -30,8 +30,7 @@ export async function applyShareBackground(bg: ShareBg | undefined) {
     accent: bg.accent && bg.accent !== "image" ? bg.accent : "rain", accentHue: pick("accentHue", d.accentHue),
     image: {
       ...d.image, fit: pick("fit", "fill"), focusX: pick("focusX", 50), focusY: pick("focusY", 50), zoom: pick("zoom", 1),
-      blur: pick("blur", 0), dim: pick("dim", 0.2), readability: pick("readability", "band"), bandStart: pick("bandStart", 0.55),
-      bandEase: pick("bandEase", 0.6), bandRound: pick("bandRound", 0.3), bandDark: pick("bandDark", 0.75),
+      blur: pick("blur", 0), shade: pick("dim", 0.2), reading: bg.readability === "highlights" ? "highlights" : "sections",
     },
   });
   showRain(pick("rain", "steady"));

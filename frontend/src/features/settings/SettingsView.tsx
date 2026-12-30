@@ -109,7 +109,8 @@ function SettingsPage() {
     // window is too narrow for that, the index keeps its 11rem and the sections move right only as much as needed.
     <div className={mobile ? "mx-auto flex min-w-0 max-w-3xl flex-col gap-4" : "grid grid-cols-[minmax(12.5rem,1fr)_minmax(0,44rem)_minmax(0,1fr)] items-start"}>
       {/* The index only beside the sections; compact, the sections just follow one another. */}
-      {!mobile && <aside className="sticky top-[calc(var(--topbar-h)+var(--spacing-safe-top)+1.5rem)] mr-6 w-44 justify-self-end">{nav}</aside>}
+      {/* Its card starts beside the first one and stays at that height. */}
+      {!mobile && <aside className="sticky top-[calc(var(--topbar-h)+var(--spacing-safe-top)+1.5rem+var(--index-top))] mr-4 mt-(--index-top) w-48 justify-self-end [--index-top:2.75rem]"><Card><CardContent size="sm">{nav}</CardContent></Card></aside>}
       <div ref={page} className="flex min-w-0 flex-col gap-4">
         <div className="flex min-w-0 items-center justify-between gap-3">
           <h1 className="m-0 shrink-0 font-display text-xl font-bold">Settings</h1>

@@ -34,19 +34,19 @@ for (const look of ["fog", "aurora", "motes", "waves", "bars", "image"]) {
     await input.waitFor({ state: "attached" });
     const bytes = await p.evaluate(async () => [...new Uint8Array(await window.__file.arrayBuffer())]);
     await input.setInputFiles({ name: "a.jpg", mimeType: "image/jpeg", buffer: Buffer.from(bytes) });
-    await p.locator(".image-bg").waitFor({ state: "attached" });
+    await p.locator(".backdrop canvas").first().waitFor({ state: "attached" });
   }
   await sleep(1200);
   const state = () => p.evaluate(() => {
-    const root = document.querySelector(".backdrop").getBoundingClientRect(), im = document.querySelector(".image-bg");
-    return JSON.stringify({ tall: root.height, canvases: [...document.querySelectorAll(".backdrop canvas")].map((c) => { const r = c.getBoundingClientRect(); return [c.width, c.height, r.height]; }), image: im && [im.style.backgroundSize, im.style.backgroundPosition] });
+    const root = document.querySelector(".backdrop").getBoundingClientRect();
+    return JSON.stringify({ tall: root.height, canvases: [...document.querySelectorAll(".backdrop canvas")].map((c) => { const r = c.getBoundingClientRect(); return [c.width, c.height, r.height]; }) });
   });
   const before = await state();
   // A canvas that starts over is set to its size again, even to the same one.
   await p.evaluate(() => {
     window.__set = 0;
     const d = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, "height");
-    Object.defineProperty(HTMLCanvasElement.prototype, "height", { ...d, set(v) { if (this.closest(".backdrop") && !this.classList.contains("image-read")) window.__set++; d.set.call(this, v); } });
+    Object.defineProperty(HTMLCanvasElement.prototype, "height", { ...d, set(v) { if (this.closest(".backdrop")) window.__set++; d.set.call(this, v); } });
   });
   const seen = new Set();
   for (const bar of [BAR / 2, 0, BAR / 2, BAR]) { await p.evaluate((b) => { window.__bar = b; dispatchEvent(new Event("resize")); }, bar); await sleep(300); seen.add(await state()); }

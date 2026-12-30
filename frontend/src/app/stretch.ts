@@ -1,6 +1,7 @@
 // The stretch at a page's end in the Android app (PHN-38). Android's own pulls the whole picture, the background and the
 // top bar too; here only the page's content gives way and springs back.
 import { APP_BUILD } from "./appBuild";
+import { stretchInk } from "@/features/backdrop/ink";
 import { calm } from "./performance";
 import { pageScroller } from "./pageScroll";
 
@@ -26,12 +27,13 @@ function itsOwn(from: Element, main: HTMLElement): boolean {
 export function startStretch(): () => void {
   if (!(APP_BUILD || localStorage.getItem("ametone.stretch") === "on") || !matchMedia("(pointer: coarse)").matches) return () => undefined;
   document.documentElement.dataset.stretch = ""; // app.css: Android's own off
-  let main: HTMLElement | null = null, x0 = 0, y0 = 0, from = 0, edge: Edge | null = null, frame = 0;
+  // `body` is the open page in it, which gives way: the picture's window in #app-main (backdrop/ink.ts) must stand still.
+  let main: HTMLElement | null = null, body: HTMLElement | null = null, x0 = 0, y0 = 0, from = 0, origin = 0, edge: Edge | null = null, frame = 0;
   let last = 0, lastAt = 0, speed = 0, held = false, grip = false; // grip: this touch pulls at an end
   // A critically damped spring: touch reports come seldom while a page scrolls, the picture moves on every frame.
   let amount = 0, pace = 0, goal = 0, pull = FOLLOW, drawnAt = 0;
 
-  const clear = () => { for (const p of ["transform", "transform-origin", "will-change"]) main?.style.removeProperty(p); };
+  const clear = () => { for (const p of ["transform", "transform-origin", "will-change"]) body?.style.removeProperty(p); stretchInk(null); };
   const stop = () => {
     cancelAnimationFrame(frame);
     frame = amount = pace = goal = 0;
@@ -40,13 +42,14 @@ export function startStretch(): () => void {
   };
   const draw = (now: number) => {
     frame = 0;
-    if (!main || !edge) return;
+    if (!body || !edge) return;
     const dt = Math.max(0.001, (now - drawnAt) / 1000), off = amount - goal, c = pace + pull * off, e = Math.exp(-pull * dt);
     drawnAt = now;
     amount = goal + (off + c * dt) * e;
     pace = (pace - pull * c * dt) * e;
     if (pull === BACK && pace <= 0 && amount < 0.0005) return stop();
-    main.style.transform = `scaleY(${1 + amount})`;
+    body.style.transform = `scaleY(${1 + amount})`;
+    stretchInk((y) => origin + (y - origin) * (1 + amount));
     frame = requestAnimationFrame(draw);
   };
   const run = () => {
@@ -61,9 +64,11 @@ export function startStretch(): () => void {
     pull = FOLLOW;
     // The end stands still and what is above it (below it, at the top) moves away.
     if (!amount) {
-      const top = main!.getBoundingClientRect().top;
-      main!.style.transformOrigin = `50% ${e === "bottom" ? innerHeight - top : -Math.min(0, top)}px`;
-      main!.style.willChange = "transform";
+      body = main!.querySelector<HTMLElement>("[data-page]:not([data-away])") ?? main!;
+      const top = body.getBoundingClientRect().top, end = e === "bottom" ? innerHeight - top : -Math.min(0, top);
+      origin = top + end + pageScroller().scrollTop;
+      body.style.transformOrigin = `50% ${end}px`;
+      body.style.willChange = "transform";
     }
     run();
   };

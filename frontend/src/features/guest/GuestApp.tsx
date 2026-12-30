@@ -7,6 +7,8 @@ import { useAccent } from "@/features/backdrop/accent";
 import { useSurfaceLook } from "@/features/surface/useSurfaceLook";
 import { useLogoIcons } from "@/app/Logo";
 import { Backdrop } from "@/features/backdrop/Backdrop";
+import { InkOver } from "@/features/backdrop/ImageLayer";
+import { inkMain } from "@/features/backdrop/ink";
 import { PlayerChrome } from "@/features/player";
 import { GuestView } from "./GuestView";
 import { OpenInApp } from "./OpenInApp";
@@ -21,7 +23,7 @@ export function GuestApp() {
       <TooltipProvider>
         <>
           <Capsule />
-          <div className="relative isolate min-h-full bg-bg text-fg">
+          <div data-shell="" className="relative isolate min-h-full bg-bg text-fg">
             <Backdrop />
             <header data-pane="bar" className="pt-safe-top fixed inset-x-0 top-0 z-[var(--z-dropdown)] border-b border-border bg-surface-opaque">
               <div className="mx-auto flex h-[var(--topbar-h)] max-w-[var(--shell-max-w)] items-center gap-2.5 px-3 sm:px-6">
@@ -31,7 +33,8 @@ export function GuestApp() {
                 <OpenInApp />
               </div>
             </header>
-            <main id="app-main" className="mx-auto max-w-[var(--shell-max-w)] px-3 pb-[var(--page-end)] pt-[calc(var(--topbar-h)+var(--spacing-safe-top)+1.5rem)] sm:px-6">
+            <main id="app-main" className="mx-auto max-w-[var(--shell-max-w)] px-3 pb-[var(--page-end)] pt-[calc(var(--topbar-h)+var(--spacing-safe-top)+1.5rem)] sm:px-6" ref={inkMain}>
+              <InkOver />
               <GuestView />
             </main>
             <PlayerChrome />

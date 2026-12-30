@@ -19,7 +19,7 @@ export function hueOf([r, g, b]: Rgb): number {
   return ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360;
 }
 
-const ACCENT_VARS = ["--color-primary", "--color-ring", "--color-sidebar-badge", "--color-primary-fg"];
+const ACCENT_VARS = ["--color-primary", "--color-ring", "--color-sidebar-badge", "--color-primary-fg", "--accent-h"];
 
 /** The accent for a hue (lightness and strength ours, as for the whole page). Rain Blue is hue 233 (styles/theme.css). */
 export const accentColour = (h: number) => `oklch(0.746 0.16 ${h.toFixed(1)})`;
@@ -37,6 +37,7 @@ function setHue(h: number) {
   root.setProperty("--color-ring", `oklch(0.746 0.16 ${v})`);
   root.setProperty("--color-sidebar-badge", `oklch(0.746 0.16 ${v})`);
   root.setProperty("--color-primary-fg", `oklch(0.2 0.04 ${v})`);
+  root.setProperty("--accent-h", v); // for lettering on your own picture (styles/ink.css)
 }
 const clear = () => ACCENT_VARS.forEach((v) => document.documentElement.style.removeProperty(v));
 

@@ -17,7 +17,7 @@ const LOOK_OPTIONS: { value: ShareLook; label: string }[] = [
   { value: "waves", label: "Waves" }, { value: "bars", label: "Bars" }, { value: "image", label: "Picture" }, { value: "none", label: "None" },
 ];
 const DEFAULTS = { rain: "steady", ripples: true, accent: "rain", accentHue: 300, blur: 0, dim: 0.2 } as const;
-const SETTING_KEYS = ["rain", "ripples", "rainAngle", "accent", "accentHue", "fit", "focusX", "focusY", "zoom", "blur", "dim", "readability", "bandStart", "bandEase", "bandRound", "bandDark",
+const SETTING_KEYS = ["rain", "ripples", "rainAngle", "accent", "accentHue", "fit", "focusX", "focusY", "zoom", "blur", "dim", "readability",
   "waves", "ridgeTrue", "ridgeMirror", "barsMirrored", "barsHeight", "auroraPosition", "auroraSpread", "amount", "reaction"] as const;
 const opts = <T extends string>(...p: [T, string][]) => p.map(([value, label]) => ({ value, label }));
 
@@ -90,8 +90,7 @@ export function ShareBackground({ value, onChange, pictureUrl }: { value: BgDraf
     const im = d.image;
     const settings: ShareDisplay = {
       rain: rainLevel(), ripples: d.ripples, rainAngle: d.rainAngle, accent: d.accent, accentHue: d.accentHue,
-      fit: im.fit, focusX: im.focusX, focusY: im.focusY, zoom: im.zoom, blur: im.blur, dim: im.dim, readability: im.readability,
-      bandStart: im.bandStart, bandEase: im.bandEase, bandRound: im.bandRound, bandDark: im.bandDark,
+      fit: im.fit, focusX: im.focusX, focusY: im.focusY, zoom: im.zoom, blur: im.blur, dim: im.shade, readability: im.reading,
       // The look's own settings too (Waves' kind, Ridgeline's switches, Bars, Aurora, each look's Amount and Reaction).
       waves: d.waves, ridgeTrue: d.ridgeTrue, ridgeMirror: d.ridgeMirror, barsMirrored: d.barsMirrored, barsHeight: d.barsHeight,
       auroraPosition: d.auroraPosition, auroraSpread: d.auroraSpread, amount: { ...d.amount }, reaction: { ...d.reaction },

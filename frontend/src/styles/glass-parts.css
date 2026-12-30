@@ -17,7 +17,7 @@ html[data-bending] #app-main :is(.bg-surface, .relative.bg-surface-opaque):not(.
   inset: -17px; clip-path: inset(16px round var(--radius-ui)); background: var(--glass-tint);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.45) brightness(var(--glass-calm)); backdrop-filter: blur(var(--glass-blur)) saturate(1.45) brightness(var(--glass-calm));
 }
-html[data-glass] #app-main { overflow-x: clip; } /* the larger layers never make the page wider */
+html[data-glass] [data-shell] { overflow-x: clip; } /* the larger layers never make the page wider */
 
 /* A card in a card: a film of light. The chosen one is the accent's glass. */
 html[data-glass] #app-main .bg-surface .bg-surface { background-color: rgb(255 255 255 / 0.055); border-color: rgb(255 255 255 / 0.13); --color-muted: var(--glass-muted); }

@@ -10,6 +10,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 ## [Unreleased]
 
 ### Changed
+- Your own picture as the background keeps its brightness, and text on it is easy to read. Readability has two choices: **Sections** (dark text on light parts, light text on dark parts) and **Highlights** (always light text; bright parts of the picture get darker). Band, Shade and their sliders are gone. Dim starts at 0.
+- Settings on a computer: the list of sections is on a card beside the first one and stays there.
 - Library: a list's actions have words under their icons, the same on a phone and a computer; what has no room is behind More.
 - Library: one line under a list's name says its tracks and length. Press it for Stats: size, plays, listening time and a graph of the last 30 days. Restart the server for the graph.
 - Library: search, filters, sort and the heart are one bar.

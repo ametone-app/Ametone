@@ -1,6 +1,7 @@
 import { APP_BUILD } from "@/app/appBuild";
 import { useState } from "react";
 import { Heart, LayoutGrid, ListMusic, Plus, Smartphone, Trash2, TriangleAlert } from "lucide-react";
+import { inkSide } from "@/features/backdrop/ink";
 import { usePhoneFolders } from "./phoneFolders";
 import { SharedGroup } from "@/features/share/SharedGroup";
 import { SharedWithMeGroup } from "@/features/guest/SharedWithMeEntry";
@@ -75,7 +76,7 @@ export function SourcesSidebar({ screen, items, unresolvedCount, playlists, play
   };
 
   const list = (
-    <nav aria-label="Library sources" className="flex min-w-0 flex-col gap-1">
+    <nav ref={inkSide} aria-label="Library sources" className="flex min-w-0 flex-col gap-1">
       <MediaRow
         size="sm" title="Browse" actions={ACTION_SLOT} fallbackIcon={<LayoutGrid aria-hidden />} meta={items.length}
         active={isListSource(screen, "all") || (screen.kind === "browse" && !pinnedOpen)} onSelect={() => open(paths.all)}

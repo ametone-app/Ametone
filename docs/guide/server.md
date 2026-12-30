@@ -187,6 +187,10 @@ and **Surfaces**, how the bars, menus, cards, player and buttons look. **Solid**
 **Colour** chosen above it, its buttons, the search field and the row under the pointer too, and the page behind takes a little of it. Rain and Ripples are off until you turn them on, and **Rain Angle** sets which way the rain falls. The glass is always dark enough to read; **Glass Darkness** makes it darker. **Island Light** is the light around the small player at the bottom: off, still,
 breathing, or brighter on the beats of the song. **Reaction** sets how strongly the background and this light move with the music.
 
+With your own picture, **Readability** keeps text easy to read. **Sections** gives each part of a page dark or light text, whichever suits
+the picture there, and leaves the picture as bright as it can. **Highlights** always uses light text and makes the bright parts of the picture
+darker. **Dim** darkens the whole picture, **Blur** softens it, and **Adjust** picks the part you see.
+
 ## Keyboard
 
 Outside text fields: **Space** plays or pauses (in Import, the preview of the open track), the **arrow keys** move

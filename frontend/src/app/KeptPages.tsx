@@ -1,4 +1,5 @@
 import { memo, startTransition, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { settle } from "@/features/backdrop/ink";
 import { LOW_MEMORY } from "./lowMemory";
 import { pageScroller } from "./pageScroll";
 import { PageShown } from "./pageShown";
@@ -58,6 +59,7 @@ export function KeptPages({ view, pages, ahead }: { view: ViewId; pages: Partial
     if (shown.current === view) return;
     shown.current = view;
     pageScroller().scrollTo({ top: scrolls.current.get(view) ?? 0, behavior: "instant" });
+    settle(); // the lettering of this page over your own picture
   }, [view]);
 
   return (

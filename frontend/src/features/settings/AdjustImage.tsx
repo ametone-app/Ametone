@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button, Slider } from "my-you-eye";
 import type { ImageInfo } from "@/features/backdrop/deviceImage";
+import { useInk } from "@/features/backdrop/ink";
 import { MAX_ZOOM, minZoom, reachableFocus } from "@/features/backdrop/placement";
 import { setImagePrefs, useBackdrop } from "@/features/backdrop/prefs";
 import { tallest } from "@/features/backdrop/tallest";
@@ -17,7 +18,8 @@ export function AdjustImage({ info, onClose }: { info: ImageInfo; onClose: () =>
   // Everything but the background hides while adjusting (styles/app.css, html[data-adjusting]).
   useEffect(() => {
     document.documentElement.dataset.adjusting = "";
-    return () => { delete document.documentElement.dataset.adjusting; };
+    useInk.setState({ adjusting: true });
+    return () => { delete document.documentElement.dataset.adjusting; useInk.setState({ adjusting: false }); };
   }, []);
 
   const set = (zoom: number, fx: number, fy: number) => {

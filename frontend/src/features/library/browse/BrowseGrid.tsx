@@ -4,6 +4,7 @@ import { Button, EmptyState, Badge, MediaCard, ScrollArea, Tooltip } from "my-yo
 import { useDragScroll } from "@/util/useDragScroll";
 import { useFlip } from "@/util/useFlip";
 import { useRowWindow } from "@/app/useRowWindow";
+import { inkUpper } from "@/features/backdrop/ink";
 import { ListsButton } from "../lists";
 import type { LibraryItem, Pin } from "@/api";
 import { BrowseTabs } from "./BrowseTabs";
@@ -78,9 +79,8 @@ export function BrowseGrid({ items, field, onField, onOpen, open, onOpenChange }
     </Tooltip>
   );
   return (
-    <section aria-label="Browse" className="@container flex min-w-0 flex-col gap-3">
-      {/* data-readable: the tabs and the chevron are backed as one full-width row (Auto readability). */}
-      <div data-readable className="flex min-w-0 items-center gap-3">
+    <section ref={inkUpper} aria-label="Browse" className="@container flex min-w-0 flex-col gap-3">
+      <div className="flex min-w-0 items-center gap-3">
         <ListsButton className="-mr-1 size-9 justify-center" />
         <div className="min-w-0 flex-1">
           <BrowseTabs items={items} field={field} onField={onField} />

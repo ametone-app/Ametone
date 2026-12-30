@@ -48,12 +48,14 @@ async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBReq
 
 let state: { info: ImageInfo; blob: Blob | null } = { info: { has: false }, blob: null };
 let loading: Promise<void> | null = null;
-const urls = new Map<number, Promise<string>>(); // blur strength -> object address
+const blobs = new Map<number, Promise<Blob>>(); // blur strength -> the picture so blurred
+const urls = new Map<number, Promise<string>>(); // blur strength -> its object address
 const listeners = new Set<() => void>();
 
 function set(next: typeof state) {
   for (const u of urls.values()) void u.then((a) => a && URL.revokeObjectURL(a));
   urls.clear();
+  blobs.clear();
   state = next;
   listeners.forEach((l) => l());
 }
@@ -75,25 +77,33 @@ const canvas = (w: number, h: number) => Object.assign(document.createElement("c
 const toBlob = (c: HTMLCanvasElement) =>
   new Promise<Blob>((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error("Could not read that image."))), "image/jpeg", 0.9));
 
-/** The image softened by `blur` (pixels at 1920 wide; 0 = sharp), as an address for CSS. "" while there is none. */
-export function imageUrl(blur: number): Promise<string> {
+/** The image softened by `blur` (pixels at 1920 wide; 0 = sharp). Null while there is none. */
+export function imageBlob(blur: number): Promise<Blob | null> {
   const blob = state.blob;
-  if (!blob) return Promise.resolve("");
-  let u = urls.get(blur);
-  if (!u) {
-    u = (async () => {
-      if (!blur) return URL.createObjectURL(blob);
+  if (!blob || !blur) return Promise.resolve(blob);
+  let b = blobs.get(blur);
+  if (!b) {
+    b = (async () => {
       const bmp = await createImageBitmap(blob);
       const k = Math.min(1, 1920 / bmp.width), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
       const c = canvas(w, h), x = c.getContext("2d");
-      if (!x || !("filter" in x)) return URL.createObjectURL(blob); // a browser without canvas filters shows it sharp
+      if (!x || !("filter" in x)) return blob; // a browser without canvas filters shows it sharp
       const px = blur * (w / 1920), m = px * 2; // drawn a little larger, so the blur never darkens the edges
       x.filter = `blur(${px}px)`;
       x.drawImage(bmp, -m, -m, w + 2 * m, h + 2 * m);
-      return URL.createObjectURL(await toBlob(c));
-    })().catch(() => "");
-    urls.set(blur, u);
+      bmp.close();
+      return toBlob(c);
+    })().catch(() => blob);
+    blobs.set(blur, b);
   }
+  return b;
+}
+
+/** The same as an address for CSS; "" while there is none. */
+export function imageUrl(blur: number): Promise<string> {
+  if (!state.blob) return Promise.resolve("");
+  let u = urls.get(blur);
+  if (!u) urls.set(blur, (u = imageBlob(blur).then((b) => (b ? URL.createObjectURL(b) : ""))));
   return u;
 }
 
@@ -109,8 +119,12 @@ export function useImageUrl(blur: number): string {
   return info.has ? url : "";
 }
 
+/** Counts the choices: only the last one is kept. */
+let chosen = 0;
+
 /** Keep a newly chosen picture: at most 3840 px on its long side, its brightness measured. */
 export async function setDeviceImage(file: File): Promise<void> {
+  const mine = ++chosen;
   const bmp = await createImageBitmap(file);
   const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
   const c = canvas(Math.round(bmp.width * k), Math.round(bmp.height * k));
@@ -126,6 +140,7 @@ export async function setDeviceImage(file: File): Promise<void> {
     brightness = Math.round((sum / (d.length / 4) / 255) * 1000) / 1000;
   }
   const info: ImageInfo = { has: true, v: Date.now().toString(36), width: c.width, height: c.height, brightness };
+  if (mine !== chosen) return; // another one was chosen, or this one removed, meanwhile
   await tx("readwrite", (st) => st.put({ blob, info } satisfies Saved, who()));
   set({ info, blob });
 }
@@ -143,6 +158,7 @@ export async function deviceImageFile(): Promise<File | null> {
 }
 
 export async function removeDeviceImage(): Promise<void> {
+  chosen++;
   await tx("readwrite", (st) => st.delete(who()));
   set({ info: { has: false }, blob: null });
 }

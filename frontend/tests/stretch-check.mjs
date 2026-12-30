@@ -3,6 +3,7 @@
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/stretch-check.mjs   (a fresh `npm run build`)
 import path from "node:path";
 import { loadPlaywright, newContext, reporter, sleep, startBackend, tone } from "./guard-lib.mjs";
+import { PICTURES, givePicture, pictureShown } from "./picture-lib.mjs";
 
 const { chromium } = await loadPlaywright();
 const { check, finish } = reporter();
@@ -18,7 +19,7 @@ async function open(reducedMotion) {
   const p = await ctx.newPage(), cdp = await ctx.newCDPSession(p);
   const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
   const drag = async (x, y, dy, steps = 10) => { await touch("touchStart", x, y); for (let i = 1; i <= steps; i++) { await touch("touchMove", x, y + (dy * i) / steps); await sleep(16); } await sleep(60); };
-  const look = () => p.evaluate(() => { const m = document.getElementById("app-main"), t = new DOMMatrix(getComputedStyle(m).transform); const box = (s) => document.querySelector(s)?.getBoundingClientRect(); const kid = m.querySelector("[data-page]:not([hidden])") ?? m.firstElementChild; return { by: t.d, bar: box("[data-pane=bar]").top, back: box(".backdrop")?.top ?? 0, first: kid.getBoundingClientRect().top, left: m.getAttribute("style") ?? "" }; });
+  const look = () => p.evaluate(() => { const m = document.getElementById("app-main"), page = m.querySelector("[data-page]:not([data-away])") ?? m, t = new DOMMatrix(getComputedStyle(page).transform); const box = (s) => document.querySelector(s)?.getBoundingClientRect(); const kid = m.querySelector("[data-page]:not([hidden])") ?? m.firstElementChild; return { by: t.d, bar: box("[data-pane=bar]").top, back: box(".backdrop")?.top ?? 0, first: kid.getBoundingClientRect().top, left: page.getAttribute("style") ?? "" }; });
   const to = (end) => p.evaluate((end) => { const m = document.getElementById("app-main"), s = getComputedStyle(m).overflowY === "auto" ? m : document.documentElement; s.scrollTo({ top: end === "bottom" ? s.scrollHeight : end === "middle" ? (s.scrollHeight - s.clientHeight) / 2 : 0, behavior: "instant" }); }, end);
   return { ctx, p, touch, drag, look, to };
 }
@@ -69,6 +70,26 @@ await drag(190, 600, 40);
 check((await look()).by === 1, "a sheet over the page does not stretch the page");
 await touch("touchEnd");
 await ctx.close();
+// Over your own picture the boundary between its two parts goes with the toolbar, and the picture stands still.
+{
+  const s = await open("no-preference");
+  await s.p.goto(`${srv.base}/#/library`);
+  await sleep(700);
+  await givePicture(s.p, PICTURES.split);
+  await s.p.addInitScript(() => { localStorage.setItem("ametone.backdrop", '{"look":"image"}'); });
+  await s.p.reload();
+  await pictureShown(s.p);
+  await sleep(900);
+  const at = () => s.p.evaluate(() => { const o = document.querySelector(".ink-over"), c = o.querySelector("canvas")?.getBoundingClientRect(); return { gap: o.getBoundingClientRect().bottom - document.querySelector("[data-toolbar]").getBoundingClientRect().bottom, top: c?.top, left: c?.left, bar: document.querySelector("[data-toolbar]").getBoundingClientRect().bottom }; });
+  const rest = await at();
+  await s.drag(8, 400, 260);
+  const held = await at();
+  check(held.bar > rest.bar + 5 && Math.abs(held.gap - rest.gap) < 2 && held.top === 0 && held.left === 0, `over your own picture: the boundary goes with the toolbar, the picture stands still (${JSON.stringify([rest, held])})`);
+  await s.touch("touchEnd");
+  await sleep(700);
+  check(Math.abs((await at()).gap - rest.gap) < 0.6, "and is back in its place after it");
+  await s.ctx.close();
+}
 const r = await open("reduce");
 await r.p.goto(`${srv.base}/#/settings`);
 await sleep(1300);

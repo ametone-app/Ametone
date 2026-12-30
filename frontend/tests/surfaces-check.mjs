@@ -14,7 +14,7 @@ const mp3 = path.join(srv.dir, "a.mp3"), pic = path.join(srv.dir, "bright.png");
 tone(mp3, 60, 220);
 execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=0xf2f4f8:s=640x400", "-frames:v", "1", pic]);
 await Promise.all(Array.from({ length: 14 }, (_, i) => srv.upload({ id: `sf${i}`, title: `Song ${String(i).padStart(2, "0")}`, audio: mp3 })));
-const browser = await chromium.launch({ args: ["--mute-audio", "--autoplay-policy=no-user-gesture-required"] });
+const browser = await chromium.launch({ args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl", "--mute-audio", "--autoplay-policy=no-user-gesture-required"] });
 
 /** Contrast of an element's text against the brightest tenth of what is behind it, its own shadow included. */
 async function contrast(p, loc) {
@@ -24,22 +24,22 @@ async function contrast(p, loc) {
   const st = await p.addStyleTag({ content: "*, *::placeholder { -webkit-text-fill-color: transparent !important; caret-color: transparent !important; } svg { visibility: hidden !important; }" });
   await sleep(80);
   const b = await loc.boundingBox(), clip = { x: b.x, y: b.y, width: Math.min(b.width, 90), height: b.height };
-  const png = (await p.screenshot({ clip, animations: "disabled" })).toString("base64");
+  const png = (await p.screenshot({ animations: "disabled" })).toString("base64"); // whole: a cut-out one loses part of the glass
   await st.evaluate((e) => e.remove());
-  return p.evaluate(async ([png, colour, alpha]) => {
+  return p.evaluate(async ([png, colour, alpha, clip, k]) => {
     const i = new Image(); i.src = `data:image/png;base64,${png}`; await i.decode();
-    const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d"); g.drawImage(i, 0, 0);
-    const d = g.getImageData(0, 0, i.width, i.height).data, f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), L = (r, a, q) => 0.2126 * f(r) + 0.7152 * f(a) + 0.0722 * f(q), all = [];
+    const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(clip.width * k)); c.height = Math.max(1, Math.round(clip.height * k)); const g = c.getContext("2d"); g.drawImage(i, -Math.round(clip.x * k), -Math.round(clip.y * k));
+    const d = g.getImageData(0, 0, c.width, c.height).data, f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), L = (r, a, q) => 0.2126 * f(r) + 0.7152 * f(a) + 0.0722 * f(q), all = [];
     for (let n = 0; n < d.length; n += 4) all.push([L(d[n], d[n + 1], d[n + 2]), n]);
     all.sort((a, q) => a[0] - q[0]);
     const [bg, n] = all[Math.floor(all.length * 0.9)], t = L(...[0, 1, 2].map((j) => colour[j] * alpha + d[n + j] * (1 - alpha)));
     return (Math.max(t, bg) + 0.05) / (Math.min(t, bg) + 0.05);
-  }, [png, colour, alpha]);
+  }, [png, colour, alpha, clip, k]);
 }
 
 async function open(phone, engine = browser, extra = {}) {
   const ctx = await newContext(engine, phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, serviceWorkers: "block", bypassCSP: true, ...extra } : { viewport: { width: 1280, height: 800 }, serviceWorkers: "block", bypassCSP: true, ...extra });
-  await ctx.addInitScript(() => { localStorage.setItem("ametone.shared", "off"); if (!localStorage.getItem("ametone.backdrop")) localStorage.setItem("ametone.backdrop", JSON.stringify({ look: "image", image: { readability: "off", dim: 0 } })); });
+  await ctx.addInitScript(() => { localStorage.setItem("ametone.shared", "off"); if (!localStorage.getItem("ametone.backdrop")) localStorage.setItem("ametone.backdrop", JSON.stringify({ look: "image", image: {} })); });
   const p = await ctx.newPage();
   p.setDefaultTimeout(8000);
   await p.goto(`${srv.base}/#/settings`);
@@ -73,8 +73,9 @@ async function run(phone) {
     const at = await look(p), solid = style === "solid", tag = `${name}, ${label}`;
     check(at.glass === (solid ? null : style) && (solid || style === "frosted" || (phone && style === "tint") ? at.bent === 0 : at.bent >= 3), `${tag}: drawn as ${at.glass ?? "solid"}, ${at.bent} panes bent`);
     if (solid) {
-      const s = await p.evaluate(() => { const t = [...document.querySelectorAll("main [role=list] .truncate")].filter((e) => /Song|Tester/.test(e.textContent)), c = t.map((e) => getComputedStyle(e)); return { shadow: c.length > 10 && c.every((x) => x.textShadow !== "none"), room: c.every((x) => x.overflow === "clip" && parseFloat(x.overflowClipMargin) >= 8), cards: [...document.querySelectorAll("main .bg-secondary")].every((e) => getComputedStyle(e).textShadow === "none") }; });
+      const s = await p.evaluate(() => { document.getElementById("app-main").dataset.ink = "light"; const t = [...document.querySelectorAll("main [role=list] .truncate")].filter((e) => /Song|Tester/.test(e.textContent)), c = t.map((e) => getComputedStyle(e)); return { shadow: c.length > 10 && c.every((x) => x.textShadow !== "none"), room: c.every((x) => x.overflow === "clip" && parseFloat(x.overflowClipMargin) >= 8), cards: [...document.querySelectorAll("main .bg-secondary")].every((e) => getComputedStyle(e).textShadow === "none") }; });
       check(s.shadow && s.room && s.cards, `${tag}: bare text has its shadow whole, text on a ground has none`);
+      await p.evaluate(() => (document.getElementById("app-main").dataset.ink = "dark"));
       continue;
     }
     const places = {

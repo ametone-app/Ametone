@@ -23,8 +23,7 @@ interface Props {
 export function GroupHeading({ title, info, action, level = 2, className = ROW_INSET }: Props) {
   const H = level === 2 ? "h2" : "h3";
   return (
-    // data-readable: the whole row gets the wallpaper's dark backing (Auto readability), not just the word.
-    <div data-readable data-group-heading className={`flex min-h-7 min-w-0 items-center justify-between gap-2 ${className}`}>
+    <div data-group-heading className={`flex min-h-7 min-w-0 items-center justify-between gap-2 ${className}`}>
       <H className="m-0 min-w-0 text-xs font-medium uppercase tracking-wider text-muted">{info ? <InfoLabel info={info}>{title}</InfoLabel> : title}</H>
       {action && <span className="flex shrink-0 items-center gap-1">{action}</span>}
     </div>

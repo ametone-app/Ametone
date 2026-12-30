@@ -11,6 +11,8 @@ import { KeptPages } from "./KeptPages";
 import { useCanEdit, useConfig, useServerSaveMode, useSettingsAvailable } from "./configStore";
 import { Topbar } from "./Topbar";
 import { Backdrop } from "@/features/backdrop/Backdrop";
+import { InkOver } from "@/features/backdrop/ImageLayer";
+import { inkMain } from "@/features/backdrop/ink";
 import { startAmbient } from "@/features/ambient/engine";
 import { KitView } from "@/views/KitView";
 import { ImportPage } from "@/features/download";
@@ -132,11 +134,12 @@ function Shell() {
     );
   return (
     // isolate: the rain (z -1) paints above this background and below everything else.
-    <div className="relative isolate min-h-full bg-bg text-fg">
+    <div data-shell="" className="relative isolate min-h-full bg-bg text-fg">
       <Backdrop />
       <Topbar view={view} />
       <DailyStories />
-      <main id="app-main" className="mx-auto max-w-[var(--shell-max-w)] px-3 pb-[var(--page-end)] pt-[calc(var(--topbar-h)+var(--spacing-safe-top)+1.5rem)] sm:px-6">
+      <main id="app-main" className="mx-auto max-w-[var(--shell-max-w)] px-3 pb-[var(--page-end)] pt-[calc(var(--topbar-h)+var(--spacing-safe-top)+1.5rem)] sm:px-6" ref={inkMain} data-cards={view === "import" || view === "study" || undefined}>
+        <InkOver />
         <CompatBanner />
         <FolderAccessBanner />
         <FolderQuestion />
