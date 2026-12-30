@@ -2,7 +2,7 @@
 // component, so the music plays on across view switches.
 import { audioUrl, exactAudioUrl, type LibraryItem } from "@/api";
 import { watchElement } from "@/app/sounds";
-import { routeTogether, setSource } from "./output";
+import { joinsLater, routeTogether, setSource } from "./output";
 import { streamCompact } from "@/features/offline/streaming";
 import { storedCopy } from "@/features/offline/appCopy";
 import { APP_BUILD } from "@/app/appBuild";
@@ -151,11 +151,13 @@ export function loadExact(track: LibraryItem, at?: number) {
   loadAgain(src);
 }
 const inexact = (el: HTMLAudioElement, t: LibraryItem | null): t is LibraryItem => !!t && onOthersToo(t) && /\.mp3$/i.test(t.rel_path ?? "") && !el.dataset.server?.includes("&exact=1");
-/** Others begin to play along with this device. */
+/** Others begin to play along with this device. A song that is not on the shared output yet is loaded again too: a
+ *  Bluetooth delay counts only there. */
 export function startLeading() {
   routeTogether(all());
   const el = getAudio(), { track } = usePlayer.getState();
-  if (!el.dataset.jumped || !inexact(el, track)) return;
+  const again = joinsLater(el) ? !!track && onOthersToo(track) : !!el.dataset.jumped && inexact(el, track);
+  if (!again || !track) return;
   group.hurry = true; // the others are not there yet
   loadExact(track);
 }

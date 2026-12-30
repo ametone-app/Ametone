@@ -89,6 +89,9 @@ export function routeTogether(els: HTMLAudioElement[]) {
   wakeOutput();
 }
 
+/** It plays on its own until its next track, though it belongs on the shared output: its delay is not known until then. */
+export const joinsLater = (el: HTMLAudioElement) => waiting.has(el);
+
 /** The element's gain on the shared output, and the clock it runs on; null while it plays on its own. */
 export function gainOf(el: HTMLAudioElement): { gain: GainNode; ctx: AudioContext } | null {
   const g = gains.get(el);

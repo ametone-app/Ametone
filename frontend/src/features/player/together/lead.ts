@@ -58,9 +58,13 @@ function read() {
 /** Ready first, then a short wait in which the others get ready too. */
 async function startTogether(el: HTMLAudioElement, pos: number) {
   const src = el.src, until = performance.now() + READY_MS;
-  void sendBeat(me, { track_id: trackKey(usePlayer.getState().track!), pos, at: clockNow(), playing: false, sure: false, next: nextKey() });
+  if (clockKnown()) void sendBeat(me, { track_id: trackKey(usePlayer.getState().track!), pos, at: clockNow(), playing: false, sure: false, next: nextKey() });
   while (el.readyState < 3 && performance.now() < until && el.src === src) await new Promise((go) => setTimeout(go, 20));
   if (el.src !== src || !group.waiting) return;
+  if (!clockKnown()) {
+    group.waiting = false;
+    return void el.play().catch(() => {});
+  }
   ahead = { at: clockNow() + TOGETHER_MS, pos: el.currentTime };
   tell();
   await new Promise((go) => setTimeout(go, TOGETHER_MS - lag * 1000));

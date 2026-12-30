@@ -3,7 +3,7 @@ import { askClock } from "@/api";
 
 const KEEP_MS = 40_000;
 let samples: { took: number; off: number; when: number }[] = [];
-let offset = 0;
+let offset = 0, known = false;
 let users = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -14,13 +14,16 @@ async function ask(times: number) {
       const t = await askClock(), b = performance.now();
       samples.push({ took: b - a, off: t - (a + b) / 2, when: b });
     } catch {
-      return;
+      break;
     }
   }
+  if (!samples.length) return;
   const now = performance.now();
-  samples = samples.filter((s) => now - s.when < KEEP_MS);
+  const fresh = samples.filter((s) => now - s.when < KEEP_MS);
+  if (fresh.length) samples = fresh;
   const best = [...samples].sort((x, y) => x.took - y.took).slice(0, 3);
   offset = best.reduce((sum, s) => sum + s.off, 0) / best.length;
+  known = true;
 }
 
 async function run(times: number) {
@@ -32,6 +35,7 @@ async function run(times: number) {
 export function holdClock(): () => void {
   if (!users++) {
     samples = [];
+    known = false;
     void run(10);
   }
   return () => {
@@ -40,6 +44,7 @@ export function holdClock(): () => void {
   };
 }
 
-export const clockKnown = () => samples.length > 0;
+/** Not before the first round of answers is worked out: `clockNow` is far off until then. */
+export const clockKnown = () => known;
 /** The server's time now, in ms. */
 export const clockNow = () => performance.now() + offset;

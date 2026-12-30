@@ -1,10 +1,13 @@
 // PLY-73: the same music on several devices. Boxes in Play On, both sound at the same place through Next, a jump, Pause and
-// Play, one that leads can be taken out, one press goes back to one device, and a listen counts once.
-// Usage: AMETONE_PYTHON=<python> node frontend/tests/play-together-check.mjs
+// Play, one that leads can be taken out, one press goes back to one device, a listen counts once, and a slow clock.
+// With an app build also a phone that leads: its song moves to the shared output, where a Bluetooth delay counts.
+// Usage: AMETONE_PYTHON=<python> node frontend/tests/play-together-check.mjs [app build]
+import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import { loadPlaywright, reporter, sleep, startBackend, tone, until } from "./guard-lib.mjs";
 
-const { chromium } = await loadPlaywright();
+const { chromium, devices } = await loadPlaywright();
 const { check, finish } = reporter();
 const srv = await startBackend("together");
 process.on("uncaughtException", async (e) => { console.error(e); await srv.stop(); process.exit(1); });
@@ -89,5 +92,58 @@ check(await b.getByRole("menuitemcheckbox").count() === 0, "and the boxes are go
 await b.keyboard.press("Escape");
 const bravo = (await srv.api("GET", "/library")).items.find((t) => t.title === "Bravo");
 check(bravo.listened > 5 && bravo.listened < 25, `a song heard on two devices counts once (${bravo.listened} s)`);
+
+const join = async (lead, along) => srv.api("POST", "/playback/together", { device: await idOf(lead), with: [await idOf(along)] });
+const idOf = (p) => p.evaluate(() => (sessionStorage.getItem("ametone.device.tab") ?? localStorage.getItem("ametone.device.tab")));
+for (const p of [a, b, old]) await p.context().close();
+// The clock's answers come slowly: nobody plans a start before the time is known.
+for (const slow of ["the second", "the leading"]) {
+  await srv.api("POST", "/playback/close", { device: "check" });
+  const c = await open("Study Room"), d = await open("Bath");
+  await (slow === "the second" ? d : c).route("**/playback/clock", async (r) => { await sleep(150); const answer = await r.fetch(); await sleep(150); await r.fulfill({ response: answer }); });
+  await c.locator("[data-row-main]").filter({ hasText: "Alpha" }).first().click();
+  await playing(c);
+  await sleep(500);
+  const most = d.evaluate(async () => { let m = 0; for (const end = performance.now() + 7000; performance.now() < end; await new Promise((r) => setTimeout(r, 20))) m = Math.max(m, ...window.__els.map((e) => e.currentTime)); return m; });
+  await join(c, d);
+  check(await playing(d) && await together(c, d), `the clock slow on ${slow} device: both play together`);
+  const far = await most;
+  check(far < 100, `the clock slow on ${slow} device: no jump to a wrong place (${Math.round(far)} s)`);
+  await c.context().close();
+  await d.context().close();
+}
+
+const dir = process.argv[2];
+let site;
+if (dir) {
+  const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
+  site = http.createServer((q, r) => {
+    const f = path.join(dir, q.url.split("?")[0] === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
+    if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+    r.writeHead(200, { "content-type": TYPES[path.extname(f)] ?? "application/octet-stream" });
+    fs.createReadStream(f).pipe(r);
+  });
+  await new Promise((r) => site.listen(0, "127.0.0.1", r));
+  await srv.api("POST", "/playback/close", { device: "check" });
+  const d = await open("Bath"), ctx = await browser.newContext({ ...devices["Pixel 7"], serviceWorkers: "block" });
+  await ctx.addInitScript((base) => {
+    localStorage.setItem("ametone.server", JSON.stringify({ base, token: "", mediaKey: "", addresses: [base] }));
+    localStorage.setItem("ametone.device.name", "Phone");
+    localStorage.setItem("ametone.stories.seen", new Date().toLocaleDateString("en-CA"));
+    const A = window.Audio;
+    window.__els = [];
+    window.Audio = function (...a) { const e = new A(...a); window.__els.push(e); return e; };
+  }, srv.base);
+  const c = await ctx.newPage();
+  await c.goto(`http://127.0.0.1:${site.address().port}/#/library/all`);
+  await c.locator("[data-row-main]").filter({ hasText: "Alpha" }).first().click();
+  check(await playing(c), "a phone plays");
+  const src = () => c.evaluate(() => { const e = window.__els.find((x) => !x.paused); return e ? `${e.src} ${e.crossOrigin}` : ""; });
+  await sleep(500);
+  await join(c, d);
+  check(await playing(d) && await until(async () => (await apart(c, d)) < 0.1, 12_000), "another device joins it"); // their outputs differ
+  check(await until(async () => /exact=1.* anonymous/.test(await src()), 5000), "the song that played before is on the shared output now");
+}
 await browser.close();
+site?.close();
 finish(() => srv.stop());
