@@ -29,7 +29,7 @@ export function startStretch(): () => void {
   document.documentElement.dataset.stretch = ""; // app.css: Android's own off
   // `body` is the open page in it, which gives way: the picture's window in #app-main (backdrop/ink.ts) must stand still.
   let main: HTMLElement | null = null, body: HTMLElement | null = null, x0 = 0, y0 = 0, from = 0, origin = 0, edge: Edge | null = null, frame = 0;
-  let last = 0, lastAt = 0, speed = 0, held = false, grip = false; // grip: this touch pulls at an end
+  let held = false, grip = false; // grip: this touch pulls at an end
   // A critically damped spring: touch reports come seldom while a page scrolls, the picture moves on every frame.
   let amount = 0, pace = 0, goal = 0, pull = FOLLOW, drawnAt = 0;
 
@@ -110,28 +110,11 @@ export function startStretch(): () => void {
     held = false;
     release();
   };
-  // A scroll that arrives at the end on its own: a short give, as hard as it was fast.
-  const scrolled = () => {
-    const s = pageScroller(), now = performance.now(), y = s.scrollTop;
-    if (now - lastAt < 100) speed = (y - last) / Math.max(1, now - lastAt);
-    else speed = 0;
-    last = y;
-    lastAt = now;
-    const at = ends();
-    if (held || edge || calm() || Math.abs(speed) < 0.8 || !(speed > 0 ? at.bottom : at.top)) return;
-    main = document.getElementById("app-main");
-    if (!main) return;
-    start(speed > 0 ? "bottom" : "top", 0);
-    pace = Math.min(1.4, Math.abs(speed) * 0.35); // a push, which the spring takes back
-    release();
-  };
-
   const quiet = { passive: true, capture: true } as const;
   addEventListener("touchstart", down, quiet);
   addEventListener("touchmove", move, quiet);
   addEventListener("touchend", up, quiet);
   addEventListener("touchcancel", up, quiet);
-  addEventListener("scroll", scrolled, quiet);
   return () => {
     stop();
     delete document.documentElement.dataset.stretch;
@@ -139,6 +122,5 @@ export function startStretch(): () => void {
     removeEventListener("touchmove", move, quiet);
     removeEventListener("touchend", up, quiet);
     removeEventListener("touchcancel", up, quiet);
-    removeEventListener("scroll", scrolled, quiet);
   };
 }

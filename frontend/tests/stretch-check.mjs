@@ -1,5 +1,5 @@
 // PHN-38: at a page's end only the content stretches and springs back; the background, the top bar and the player stay, and
-// nothing happens in the middle, on a slider, in a sheet or with reduced motion.
+// nothing happens after a fast flick, in the middle, on a slider, in a sheet or with reduced motion.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/stretch-check.mjs   (a fresh `npm run build`)
 import path from "node:path";
 import { loadPlaywright, newContext, reporter, sleep, startBackend, tone } from "./guard-lib.mjs";
@@ -40,6 +40,22 @@ for (const [name, at] of [["Settings", "settings"], ["the Library", "library/all
     await sleep(500);
     const done = await look();
     check(back.by < held.by && done.by === 1 && Math.abs(done.first - rest.first) < 1 && !/transform|transition/.test(done.left), `${name}, ${end}: let go, it springs back and leaves nothing behind`);
+  }
+  for (const [end, dir] of [["bottom", -1], ["top", 1]]) {
+    await to(end);
+    await p.evaluate((by) => { const m = document.getElementById("app-main"); (getComputedStyle(m).overflowY === "auto" ? m : document.documentElement).scrollBy({ top: by, behavior: "instant" }); }, dir * 450);
+    await sleep(250);
+    // Every frame of a fast flick to the end: the page never moves back and nothing gives.
+    const seen = p.evaluate((dir) => new Promise((ok) => {
+      const m = document.getElementById("app-main"), s = getComputedStyle(m).overflowY === "auto" ? m : document.scrollingElement, page = m.querySelector("[data-page]:not([data-away])"), out = [], t0 = performance.now();
+      const f = (t) => { out.push([page.getBoundingClientRect().top, new DOMMatrix(getComputedStyle(page).transform).d, s.scrollTop, s.scrollHeight - s.clientHeight]); if (t - t0 < 1900) requestAnimationFrame(f); else ok({ frames: out.length, back: Math.max(0, ...out.slice(1).map((o, i) => (out[i][0] - o[0]) * dir)), gives: Math.max(...out.map((o) => Math.abs(o[1] - 1))), left: dir > 0 ? out.at(-1)[2] : out.at(-1)[3] - out.at(-1)[2] }); };
+      requestAnimationFrame(f);
+    }), dir);
+    await touch("touchStart", 190, 400);
+    for (let i = 1; i <= 5; i++) { await touch("touchMove", 190, 400 + dir * i * 55); await sleep(8); }
+    await touch("touchEnd");
+    const r = await seen;
+    check(r.left < 2 && r.back < 0.6 && r.gives < 0.0005, `${name}, ${end}: a fast flick stops there without a push (${r.frames} frames, back ${r.back.toFixed(1)} px, gives ${(r.gives * 100).toFixed(2)} %, ${r.left.toFixed(0)} px left)`);
   }
   await to("middle");
   await sleep(250);

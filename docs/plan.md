@@ -88,9 +88,9 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 **Scrolling, agreed.**
 
-- [ ] Android app: a fast scroll that arrives at an end comes to rest smoothly, without a push of the page (PHN-38); the stretch under the finger stays. Measured frame by frame on a phone.
+- [ ] Android app: a fast scroll that arrives at an end comes to rest smoothly, without a push of the page (PHN-38); the stretch under the finger stays. Built, and measured frame by frame in the browser (`stretch-check.mjs`); open: the same on a phone.
 
-**Up Next in the expanded player, agreed.** A moving mockup first, phone and computer.
+**Up Next in the expanded player, agreed.** A moving mockup first, phone and computer: made, waits for the pick (`.dev/mocks/up-next-rise.patch`; A the title goes up to the top, B half way).
 
 - [x] It is closed whenever the player is opened (PLY-12).
 - [ ] Opening it moves nothing suddenly: the list rises from below, and closing goes the same way back. None of the motion in Performance Mode.
