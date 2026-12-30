@@ -1,3 +1,4 @@
+import { noKeyboard } from "@/app/noKeyboard";
 import { useState } from "react";
 import { Bell, ChevronDown } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger, Switch } from "my-you-eye";
@@ -62,7 +63,7 @@ export function SoundCard() {
             <ChevronDown aria-hidden className="size-4 shrink-0" />
           </button>
         </PopoverTrigger>
-        <PopoverContent side="top" {...from} className="max-h-(--radix-popover-content-available-height) w-88 max-w-[calc(100vw-2rem)] overflow-y-auto">
+        <PopoverContent side="top" {...from} onOpenAutoFocus={noKeyboard} className="max-h-(--radix-popover-content-available-height) w-88 max-w-[calc(100vw-2rem)] overflow-y-auto">
           {p.sound === "radio" ? <RadioList /> : p.sound === "playlist" ? <Playlists /> : <MixList />}
         </PopoverContent>
       </Popover>

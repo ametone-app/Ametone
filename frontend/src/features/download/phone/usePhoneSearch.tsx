@@ -18,6 +18,9 @@ import { looksLikeLink } from "../source/search";
 import { MusicOnly, ResultCount } from "../source/MusicOnly";
 
 const ALL_KEY = "ametone.phoneSearch.all";
+/** Android's last answer. Until it is asked again, the page shows what that means, never the ask by mistake. */
+const ACCESS_KEY = "ametone.phoneSearch.access";
+const lastAccess = () => { try { return localStorage.getItem(ACCESS_KEY) ?? ""; } catch { return ""; } };
 const MOST = 200; // the native search stops here
 
 /** The id of the This Phone entry in Import's source picker (a server source never has this id). */
@@ -40,7 +43,8 @@ export interface PhoneSearch {
 export function usePhoneSearch(active: boolean): PhoneSearch {
   const p = phonePlugin();
   const stuck = usePickers((x) => x.noFolder) && isPhoneLibrary(); // nowhere to copy a found file to
-  const [access, setAccess] = useState("");
+  const [access, set] = useState(lastAccess);
+  const setAccess = (state: string) => { set(state); try { localStorage.setItem(ACCESS_KEY, state); } catch { /* this session only */ } };
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PhoneAudio[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -88,7 +92,7 @@ export function usePhoneSearch(active: boolean): PhoneSearch {
   const musicOnly = <MusicOnly on={!all} onChange={setMusicOnly} />;
 
   const ctx: SelectionContext = { kind: "phone", list: rows, inPlaylistId: null, manualPlaylists: [], after: () => void search() };
-  if (access !== "granted") {
+  if (access && access !== "granted") {
     return {
       available: true, musicOnly, below: null,
       field: (

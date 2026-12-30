@@ -7,7 +7,8 @@
 /* As my-you-eye's ButtonGroup with one outline: the lines go from wall to wall, a part fills its place up to them, and only
    the box's own corners are round. What is on is tinted. */
 [data-toolbar] :is([data-toolbar-tools] > div > button, [data-toolbar-tools] > span > button, [data-sort] button) { height: 2.375rem; border-color: transparent !important; border-radius: 0; box-shadow: none !important; scale: none !important; }
-[data-toolbar] :is([data-toolbar-tools] > div > button, [data-toolbar-tools] > span > button, [data-sort] button):not([aria-pressed="true"], :hover, [aria-expanded="true"]) { background: transparent !important; }
+[data-toolbar] :is([data-toolbar-tools] > div > button, [data-toolbar-tools] > span > button, [data-sort] button):not([aria-pressed="true"], [aria-expanded="true"]) { background: transparent !important; }
+@media (hover: hover) { [data-toolbar] :is([data-toolbar-tools] > div > button, [data-toolbar-tools] > span > button, [data-sort] button):not([aria-pressed="true"], [aria-expanded="true"], :disabled):hover { background: color-mix(in oklab, var(--color-fg) 8%, transparent) !important; } }
 [data-toolbar] :is([data-toolbar-tools] > div > button, [data-toolbar-tools] > span > button, [data-sort] button):is([aria-pressed="true"], [aria-expanded="true"]) { background: var(--color-primary-soft) !important; color: var(--color-primary) !important; }
 [data-toolbar-tools] > :last-child button { border-end-end-radius: var(--tool-corner) !important; }
 @media (width < 40rem) {

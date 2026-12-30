@@ -1,4 +1,4 @@
-// SET-51: Performance Mode: what it turns off, what is greyed, and that every choice comes back.
+// SET-51: Minimal: what it turns off, what is greyed, and that every choice comes back.
 //   node frontend/tests/performance-check.mjs <url of a running --demo server> [folder for screenshots]
 import { loadPlaywright, newContext, reporter, sleep } from "./guard-lib.mjs";
 const base = process.argv[2], out = process.argv[3];
@@ -27,12 +27,12 @@ await Promise.all([[1280, 800], [390, 844]].map(async ([width, height]) => {
     canvases: document.querySelectorAll(".backdrop canvas").length, glass: document.documentElement.dataset.glass ?? "",
     blur: [...document.querySelectorAll("*")].filter((e) => e.checkVisibility() && ["", "::before"].some((x) => /blur/.test(getComputedStyle(e, x || null).backdropFilter) && !/blur\(0px\)/.test(getComputedStyle(e, x || null).backdropFilter))).length,
     grey: document.querySelectorAll("[data-overridden][inert]").length,
-    picked: [...document.querySelectorAll("#settings-display [data-state=checked], #settings-display [aria-checked=true], #settings-display input:checked")].filter((e) => !e.closest('[aria-label="Performance Mode"]')).map((e) => e.textContent || e.value).join(),
+    picked: [...document.querySelectorAll("#settings-display [data-state=checked], #settings-display [aria-checked=true], #settings-display input:checked")].filter((e) => !e.closest('[aria-label="Minimal"]')).map((e) => e.textContent || e.value).join(),
   }));
   const m0 = await moving();
   check(m0.logo && m0.endless > 0, `${name}: off, the bars move`);
   await p.evaluate(() => { location.hash = "#/settings/display"; });
-  const sw = p.getByRole("switch", { name: "Performance Mode" });
+  const sw = p.getByRole("switch", { name: "Minimal", exact: true });
   await sw.waitFor();
   await sleep(600);
   const before = await state();

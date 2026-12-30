@@ -3,7 +3,7 @@ import { SegmentedControl, SettingsRow, SettingsSection, Slider, Switch } from "
 import { PHONE_UI_QUERY, setUiScale, UI_SCALES, useUiScale, type UiScale } from "@/app/uiScale";
 import { APP_BUILD } from "@/app/appBuild";
 import { useMediaQuery } from "@/util/useMediaQuery";
-import { RAIN_OPTIONS, ripplesOn, setRain, useRain, type RainLevel } from "@/app/rain";
+import { RAIN_OPTIONS, setRain, useRain, type RainLevel } from "@/app/rain";
 import { setBackdrop, useBackdrop } from "@/features/backdrop/prefs";
 import { setPerformance, usePerformance } from "@/app/performance";
 import { LookPicker } from "./LookPicker";
@@ -20,7 +20,7 @@ const SCALE_OPTIONS = UI_SCALES.map((v) => ({ value: v, label: v === "auto" ? "A
 
 const PERFORMANCE = "Turns off the background, rain, blur and motion. Your choices come back after.";
 
-/** Rows Performance Mode overrides: greyed in place with their choices. */
+/** Rows Minimal overrides: greyed in place with their choices. */
 function Overridden({ on, children }: { on: boolean; children: ReactNode }) {
   return <div inert={on} data-overridden={on ? "" : undefined} className={`flex flex-col divide-y divide-border ${on ? "opacity-45" : ""}`}>{children}</div>;
 }
@@ -38,8 +38,8 @@ export function DisplaySection() {
     <SettingsSection align="center" controlSize="auto" title="Display" controlWidth="lg" description="This device only">
       {/* One control width through the section: selectors fill it; switches and Library Opens On keep their size.
           20rem, not 18: five equal cells must fit "100%" at the smaller Auto sizes (.dev/port/my-you-eye-notes.md). */}
-      <SettingsRow label={<InfoLabel info={PERFORMANCE}>Performance Mode</InfoLabel>} controlWidth="auto" description={<Desc>For slow devices</Desc>}>
-        <Switch aria-label="Performance Mode" size="sm" checked={plain} onCheckedChange={setPerformance} />
+      <SettingsRow label={<InfoLabel info={PERFORMANCE}>Minimal</InfoLabel>} controlWidth="auto" description={<Desc>Better on slow devices</Desc>}>
+        <Switch aria-label="Minimal" size="sm" checked={plain} onCheckedChange={setPerformance} />
       </SettingsRow>
       {!phone && (
         <SettingsRow label="Interface Size" description={<Desc>Auto is larger on wide screens</Desc>}>
@@ -64,12 +64,12 @@ export function DisplaySection() {
           <SettingsRow label={<InfoLabel info="Off when your system asks for less motion.">Rain</InfoLabel>} description={<Desc>Falls behind the page</Desc>}>
             <SegmentedControl<RainLevel> fullWidth size="sm" aria-label="Rain" options={RAIN_OPTIONS} value={rain} onValueChange={setRain} />
           </SettingsRow>
-          <SettingsRow label="Rain Angle" description={<Desc>Which way it falls</Desc>}>
-            <Slider size="sm" className={rain === "off" ? "opacity-50" : ""} aria-label="Rain Angle" min={-45} max={45} step={1} value={look.rainAngle} disabled={rain === "off"} formatValue={leans} onValueChange={(rainAngle) => setBackdrop({ rainAngle })} />
-          </SettingsRow>
-          <SettingsRow label={<InfoLabel info="With Steady rain only.">Ripples</InfoLabel>} controlWidth="auto" description={<Desc>Drops landing along the bottom</Desc>}>
-            <Switch aria-label="Ripples" size="sm" checked={ripplesOn(rain, look.ripples)} disabled={rain !== "steady"} onCheckedChange={(ripples) => setBackdrop({ ripples })} />
-          </SettingsRow>
+          {rain !== "off" && <SettingsRow label="Rain Angle" description={<Desc>Which way it falls</Desc>}>
+            <Slider size="sm" aria-label="Rain Angle" min={-45} max={45} step={1} value={look.rainAngle} formatValue={leans} onValueChange={(rainAngle) => setBackdrop({ rainAngle })} />
+          </SettingsRow>}
+          {rain === "steady" && <SettingsRow label="Ripples" controlWidth="auto" description={<Desc>Drops landing along the bottom</Desc>}>
+            <Switch aria-label="Ripples" size="sm" checked={look.ripples} onCheckedChange={(ripples) => setBackdrop({ ripples })} />
+          </SettingsRow>}
         </div>
       </Overridden>
     </SettingsSection>

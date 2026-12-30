@@ -1,3 +1,4 @@
+import { noKeyboard } from "@/app/noKeyboard";
 // Adjust (LIB-77): which part of a picture its square shows; drag, wheel, pinch, arrow keys or the slider.
 import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
@@ -78,7 +79,7 @@ function Body({ at }: { at: Open }) {
   const p = placeImage(side, side, w, h, fit.zoom, fit.x, fit.y);
   return (
     <Dialog open onOpenChange={(o) => !o && finish(null)}>
-      <DialogContent size="sm" onOpenAutoFocus={(e) => { if (matchMedia("(hover: none)").matches) e.preventDefault(); }}>
+      <DialogContent size="sm" onOpenAutoFocus={noKeyboard}>
         <DialogHeader>
           <DialogTitle>Adjust Image</DialogTitle>
           <DialogDescription>Drag to move, pinch or scroll to zoom.</DialogDescription>

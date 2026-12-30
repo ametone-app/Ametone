@@ -45,12 +45,13 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `press-speed-check.mjs [computer|phone]`: VIS-51, the main presses of every screen timed with 1500 made-up tracks: within the limit and near the kept times in `press-times.json` (`KEEP=1` stores them; `ONLY=<words>` for some, `SKIP_LIMIT=1` only prints). Nothing else may run beside it. Own backend, ffmpeg, Chromium.
 - `style-speed-check.mjs`: VIS-50, VIS-51, slow style rules in the style files. Part of `npm run validate`.
 - `long-list-check.mjs`: VIS-51, a list of 1500 of which only the rows near the screen are drawn: length, jumps, coming back, ranges, Select All, search; the long lists in Add Downloads and Up Next. Own backend, ffmpeg, Chromium.
-- `performance-check.mjs <demo url>`: SET-51, what Performance Mode turns off, greys and brings back.
+- `controls-check.mjs`: small parts: the island on Solid, the toolbar's buttons after a tap, the New tile, icon shadows on your own picture, Radio without the keyboard; own backend, folder for screenshots optional.
+- `performance-check.mjs <demo url>`: SET-51, what Minimal turns off, greys and brings back.
 - `play-separately-check.mjs`: PLY-46, the switch on and off while playing: own player, in no device list, nobody stopped, then back in the shared player. Own backend, Chromium.
 - `deleted-edit-check.mjs`: NAV-6, a track moved to the Trash here or on another device leaves the editor without a question. Own backend, Chromium.
 - `capsule-close-check.mjs`: NTC-05, the capsule closes without its colour on the large box and never below its mark; own backend, Chromium.
 - `plugin-only-share-check.mjs <app build>`: ROL-01, IMP-75, IMP-90, a shared link in the Android app on a plugin-only server: an Editor, a failed download, a Listener; own backend, ffmpeg, Chromium.
-- `island-light-check.mjs`: VIS-49, each choice of Island Light, the beat, a paused song, reduced motion, Performance Mode; own backend, Chromium, folder for screenshots optional.
+- `island-light-check.mjs`: VIS-49, each choice of Island Light, the beat, a paused song, reduced motion, Minimal; own backend, Chromium, folder for screenshots optional.
 - `link-list-check.mjs`: IMP-93 and IMP-95, the button to a source's site and Music Only; IMP-68, a link to several tracks through a stand-in plugin: whole, in part, private, empty, and one that names a track. Own backend, Chromium.
 - `restart-list-phone-check.mjs <app build>`: PLY-48 in the phone's own library. Stand-in for the Android plugin. Build as for `phone-editor-check.mjs`.
 - `desktop-open-file-check.mjs`: DSK-24, audio files opened with the desktop app, also through a second start. Electron, under `xvfb-run -a`.

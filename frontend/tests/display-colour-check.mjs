@@ -33,7 +33,7 @@ try {
     check(`${name}: none is cut short`, labels.length > 0 && labels.every((l) => !l.cut));
     check(`${name}: a stored "image" colour is Blue`, labels.find((l) => l.on === "true")?.t === "Blue", JSON.stringify(labels));
 
-    const tip = page.getByRole("button", { name: /The colour of buttons/ });
+    const tip = page.getByRole("button", { name: /Blue: Ametone's own/ });
     if (phone) await tip.tap(); else await tip.hover();
     await sleep(900);
     const lines = await page.evaluate(() => {

@@ -1,3 +1,4 @@
+import { noKeyboard } from "@/app/noKeyboard";
 import { RowWindow } from "@/app/RowWindow";
 import { useMemo, useState } from "react";
 import { Checkbox, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input, SegmentedControl, Button } from "my-you-eye";
@@ -34,7 +35,7 @@ export function KeptPicker({ open, onOpenChange }: { open: boolean; onOpenChange
   const shown = needle ? options.filter((o) => o.name.toLowerCase().includes(needle)) : options;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="sm">
+      <DialogContent size="sm" onOpenAutoFocus={noKeyboard}>
         <DialogHeader>
           <DialogTitle>Add Downloads</DialogTitle>
         </DialogHeader>

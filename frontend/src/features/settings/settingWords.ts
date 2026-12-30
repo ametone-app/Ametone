@@ -1,7 +1,7 @@
 // What people call a setting besides its name, for Find a Setting (SET-57). A new setting gets its words here.
 const WORDS: Record<string, string> = {
   "Display": "look theme appearance screen",
-  "Performance Mode": "slow lag battery motion animations smooth fast",
+  "Minimal": "performance mode slow lag battery motion animations smooth fast",
   "Interface Size": "zoom scale text font bigger larger smaller",
   "Background": "wallpaper picture image look theme fog fireflies aurora beams waves bars",
   "Image": "wallpaper photo picture background upload",

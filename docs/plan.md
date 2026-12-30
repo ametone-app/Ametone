@@ -397,7 +397,8 @@ The Android app on Google Play, without ads. Start on the owner's word.
 - [x] **The Android app keeps its sign-in and extra headers encrypted** with a key of the phone's Keystore, not in the page's storage (`api/server.ts`, `api/extraHeaders.ts`).
 - [ ] **Closed test:** at least 12 testers for 14 days in a row, then the request for the public release. The guide's Google Play link is checked when the page is live. A trademark check on "Ametone" before that.
 
-- [ ] **Adaptive Text scrolls smoothly on a phone (BDP-14, VIS-50).** On a real phone the library scrolls at 59 frames a second without it and 32 to 35 with it, on Clear and Frosted alike; Soften Behind Text costs nothing. The page's own work hardly grows, so it is the drawing: without the edges around text and icons it is 44. Find a cheaper way that looks the same; a change of the look is the owner's choice.
+- [ ] **Adaptive Text scrolls smoothly on a phone (BDP-14, VIS-50).** On a real phone the library scrolls at 59 frames a second without it and 32 to 35 with it, on Clear and Frosted alike; Soften Behind Text costs nothing. The page's own work hardly grows, so it is the drawing: without the edges around text and icons it is 44. The changes of tone while rows move cost the most. They now come together, four times a second and not in a swipe: 41 with a cool phone. Changing them only when the list comes to rest gives 50 and is the owner's choice.
+- [ ] **What Minimal can still leave out (SET-51),** to be chosen by the owner: the shadow behind text, the see-through counts and pin buttons on covers, the fades at the ends of sideways rows, the large shadow of the small player and sheets, half-transparent greyed parts, the player's cover shadow and Study's icon shadows.
 
 ## Performance Mode, Standalone and the phone as a remote
 

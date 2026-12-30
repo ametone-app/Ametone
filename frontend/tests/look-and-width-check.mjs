@@ -114,7 +114,10 @@ async function display() {
   await p.goto(`${srv.base}/#/settings`);
   const rain = p.getByRole("radiogroup", { name: "Rain" });
   await rain.waitFor();
-  check(await rain.getByRole("radio", { name: "Off" }).isChecked() && !(await p.getByRole("switch", { name: "Ripples" }).isChecked()), "a new device: Rain and Ripples are off");
+  check(await rain.getByRole("radio", { name: "Off" }).isChecked() && !(await p.getByRole("switch", { name: "Ripples" }).count()) && !(await p.getByRole("slider", { name: "Rain Angle" }).count()), "a new device: Rain is off, and what belongs to it is not shown");
+  const rows = async (n) => { await rain.getByText(n, { exact: true }).click(); await sleep(200); return [await p.getByRole("slider", { name: "Rain Angle" }).count(), await p.getByRole("switch", { name: "Ripples" }).count()].join(); };
+  const shown = [await rows("Drizzle"), await rows("Steady"), await rows("Off")];
+  check(shown.join(" ") === "1,0 1,1 0,0", `Rain Angle comes with rain, Ripples with Steady (${shown.join(" ")})`);
   const lines = await p.evaluate(() => {
     const s = document.querySelector("#settings-display section"), n = {};
     for (const e of s.querySelectorAll("div")) if (parseFloat(getComputedStyle(e).borderBottomWidth) && !e.closest("[role=radiogroup], button, label") && e.parentElement.classList.contains("divide-y")) {

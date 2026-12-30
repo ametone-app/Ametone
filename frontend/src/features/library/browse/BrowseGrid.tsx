@@ -107,9 +107,9 @@ export function BrowseGrid({ items, field, onField, onOpen, open, onOpenChange }
         >
           {cards}
           {canAdd && drawn.to >= tiles && (
-            // An unseen count keeps its name on the line of the other names.
-            <div data-flip="~new" className={CARD_W}>
-              <MediaCard title={`New ${kindLabel(field)}`} align="center" shape={circular ? "circle" : "square"} coverBadge={<span aria-hidden className="invisible"><CoverCount n={0} /></span>} coverBadgePlacement={BADGE_PLACEMENT} fallbackIcon={<Plus aria-hidden />} onSelect={() => openNewGroup(field)} />
+            // Room for a count under the cover, so its name stands on the line of the other names.
+            <div data-flip="~new" className={`${CARD_W} [&_[role=listitem]>:first-child]:mb-cover-badge-reserve`}>
+              <MediaCard title={`New ${kindLabel(field)}`} align="center" shape={circular ? "circle" : "square"} fallbackIcon={<Plus aria-hidden />} onSelect={() => openNewGroup(field)} />
             </div>
           )}
         </ScrollArea>

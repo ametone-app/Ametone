@@ -1,4 +1,4 @@
-// VIS-49: Island Light: each choice, the beat, a paused song, reduced motion, Performance Mode, the cut corners, both sizes.
+// VIS-49: Island Light: each choice, the beat, a paused song, reduced motion, Minimal, the cut corners, both sizes.
 // Usage: AMETONE_PYTHON=<python> [AMETONE_UI_DIR=<build>] node frontend/tests/island-light-check.mjs [folder for screenshots]
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -70,9 +70,9 @@ try {
     await gentle.locator(".island").getByRole("button", { name: "Play", exact: true }).click();
     await sleep(700);
     check(span(await watch(gentle)) === 0, `${name}: at 0 the light stands still while the song plays`);
-    await gentle.getByRole("switch", { name: "Performance Mode" }).click();
-    check(await gentle.locator(".island-light").count() === 0 && await pick.getByRole("radio", { name: "Beat" }).isChecked() && await pick.evaluate((e) => !!e.closest("[inert]")), `${name}: Performance Mode draws no light and greys the row with its choice`);
-    await gentle.getByRole("switch", { name: "Performance Mode" }).click();
+    await gentle.getByRole("switch", { name: "Minimal", exact: true }).click();
+    check(await gentle.locator(".island-light").count() === 0 && await pick.getByRole("radio", { name: "Beat" }).isChecked() && await pick.evaluate((e) => !!e.closest("[inert]")), `${name}: Minimal draws no light and greys the row with its choice`);
+    await gentle.getByRole("switch", { name: "Minimal", exact: true }).click();
     check(await pick.getByRole("radio", { name: "Beat" }).isChecked() && await gentle.locator(".island-light").count() === 1, `${name}: and the choice comes back`);
     await gentle.context().close();
     const rest = [];

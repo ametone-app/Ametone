@@ -172,11 +172,6 @@ html[data-adjusting] .backdrop ~ :not(.backdrop) { visibility: hidden; }
 
 /* Waydroid only (main.tsx sets data-waydroid): text in a backdrop-blurred layer is drawn at about half size there. */
 html[data-waydroid] .backdrop-blur-ui { -webkit-backdrop-filter: none; backdrop-filter: none; }
-/* The floating player is see-through only with the blur behind it; without it list text would read through. */
-html[data-waydroid] .island { background-color: var(--color-surface-opaque); }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .island { background-color: var(--color-surface-opaque); }
-}
 
 /* An open menu or dialog stops the page's scrolling by its wheel and keys alone: the scrollbar stays, so nothing moves (VIS-45). */
 @media (pointer: fine) {

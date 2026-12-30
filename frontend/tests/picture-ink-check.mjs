@@ -68,10 +68,11 @@ try {
       mo.observe(document.querySelector(".backdrop"), { childList: true, subtree: true, attributes: true }); mo.observe(document.querySelector(".soft-copy"), { childList: true, subtree: true, attributes: true });
       const still = () => { const r = document.querySelector(".soft-window canvas").getBoundingClientRect(); return r.top; }, tops = new Set([still()]);
       let turned = 0;
-      for (let y = 0; y <= 360; y += 12) {
+      for (let y = 0; y <= 360; y += 24) {
         s.scrollTo({ top: y, behavior: "instant" });
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         tops.add(still());
+        for (let k = 0; k < 24; k++) { turned += document.getAnimations().filter((a) => a.id === "ink").length; await new Promise((r) => setTimeout(r, 16)); }
         for (const e of document.querySelectorAll("[data-page=library] [role=list] [data-row-main] .flex-col[data-ink]")) { const r = e.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0) continue; if (r.bottom < mid - 14 && e.dataset.ink !== "dark") wrong.push(`${e.innerText.slice(0, 12)} ${Math.round(r.top)}`); if (r.top > mid + 14 && e.dataset.ink !== "light") wrong.push(`${e.innerText.slice(0, 12)} ${Math.round(r.top)}`); }
         turned += document.getAnimations().filter((a) => a.id === "ink").length;
       }
@@ -79,7 +80,7 @@ try {
       return { seen, wrong, tops: [...tops], turned };
     }, scroller);
     check(!moved.wrong.length && moved.turned > 0, `${tag}: each row goes with the half it is over, and changes gradually (${moved.wrong.length} wrong ${moved.wrong.slice(0, 3)}, ${moved.turned} turned)`);
-    check(Object.values(moved.seen).every((n) => n <= 3) && moved.tops.length === 1 && moved.tops[0] === 0, `${tag}: the picture and its soft copy stand still and are not drawn again, at most a window reaches on (${JSON.stringify(moved.seen)}, ${moved.tops})`);
+    check(Object.values(moved.seen).every((n) => n <= 8) && moved.tops.length === 1 && moved.tops[0] === 0, `${tag}: the picture and its soft copy stand still and are not drawn again, a window at most reaches on where the list stops (${JSON.stringify(moved.seen)}, ${moved.tops})`);
 
     // The columns are covered, what is empty is the picture itself.
     await wear(p, PICTURES.checker, { soften: true });

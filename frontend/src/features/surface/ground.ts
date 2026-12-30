@@ -4,7 +4,7 @@ import { useColour } from "@/features/backdrop/accent";
 import { useBackdrop } from "@/features/backdrop/prefs";
 import { drawn, useSurface } from "./prefs";
 
-/** The ground's colour, or null for the theme's own (another surface, your own picture, Performance Mode). */
+/** The ground's colour, or null for the theme's own (another surface, your own picture, Minimal). */
 export function useGround(): string | null {
   const plain = usePerformance((s) => s.on);
   const tinted = useSurface((s) => drawn(s.surface) === "tint") && !plain;

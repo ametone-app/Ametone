@@ -8,7 +8,7 @@ export function Island({ className = "", ref, ground, moves = false, children, .
   return (
     <div
       role="region" data-player-bar data-pane="island" ref={ref} {...rest}
-      className={`island backdrop-blur-ui fixed z-[var(--z-dropdown)] flex items-center rounded-[var(--radius-island)] border border-border/80 bg-surface-opaque/85 shadow-lg ${className}`}
+      className={`island fixed z-[var(--z-dropdown)] flex items-center rounded-[var(--radius-island)] border border-border/80 bg-surface-opaque shadow-lg ${className}`}
     >
       <span className="pointer-events-none absolute inset-0 rounded-[inherit]"><IslandLight moves={moves} /></span>
       {ground && <div className="pointer-events-none absolute -inset-px overflow-hidden rounded-[inherit]">{ground}</div>}

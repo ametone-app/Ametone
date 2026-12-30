@@ -14,8 +14,17 @@ const canvas = document.createElement("canvas");
 let under: HTMLElement | null = null, main: HTMLElement | null = null;
 let picture: { grid: Grid; adaptive: boolean; soft: boolean } | null = null;
 
-const later = { frame: 0, timer: 0 };
-const scrolled = () => { later.frame ||= requestAnimationFrame(() => { later.frame = 0; if (!picture || !main) return; if (picture.adaptive) inkMove(main, picture.grid); if (picture.soft) softMove(); }); };
+const later = { frame: 0, timer: 0, rest: 0 };
+const scrolled = () => {
+  later.frame ||= requestAnimationFrame(() => {
+    later.frame = 0;
+    if (!picture || !main) return;
+    if (picture.soft) softMove();
+    if (!picture.adaptive) return;
+    clearTimeout(later.rest);
+    if (!inkMove(main, picture.grid)) later.rest = window.setTimeout(scrolled, 100);
+  });
+};
 const again = () => { clearTimeout(later.timer); later.timer = window.setTimeout(settle, 140); };
 const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(again);
 const nodes = typeof MutationObserver === "undefined" ? null : new MutationObserver((list) => {

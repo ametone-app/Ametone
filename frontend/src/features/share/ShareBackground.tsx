@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { InfoTip } from "@/features/settings/InfoLabel";
 import { Check, ChevronRight, Copy } from "lucide-react";
 import { Button, SegmentedControl, Slider, Switch } from "my-you-eye";
-import { RAIN_OPTIONS, ripplesOn, type RainLevel } from "@/app/rain";
+import { RAIN_OPTIONS, type RainLevel } from "@/app/rain";
 import { editShare, putShareBackground, type ShareBg, type ShareDisplay, type ShareLook } from "@/api";
 import { rainLevel } from "@/app/rain";
 import { OptionSelect } from "@/features/download/effects/OptionSelect";
@@ -133,11 +133,12 @@ export function ShareBackground({ value, onChange, pictureUrl }: { value: BgDraf
           <Stacked label="Rain">
             <SegmentedControl<RainLevel> fullWidth size="sm" aria-label="Rain" options={RAIN_OPTIONS} value={s.rain} onValueChange={(rain) => set({ rain })} />
           </Stacked>
-          {/* Its own line under Rain: beside the chooser it did not fit a phone. Steady rain only. */}
-          <label className={`flex min-w-0 cursor-pointer items-center justify-between gap-3 text-sm ${s.rain !== "steady" ? "opacity-50" : ""}`}>
-            <span className="min-w-0">Ripples <span className="text-muted">· with Steady rain</span></span>
-            <Switch size="sm" aria-label="Ripples" checked={ripplesOn(s.rain, s.ripples)} disabled={s.rain !== "steady"} onCheckedChange={(ripples) => set({ ripples })} />
-          </label>
+          {s.rain === "steady" && (
+            <label className="flex min-w-0 cursor-pointer items-center justify-between gap-3 text-sm">
+              Ripples
+              <Switch size="sm" aria-label="Ripples" checked={s.ripples} onCheckedChange={(ripples) => set({ ripples })} />
+            </label>
+          )}
           {pic && <Stacked label="Blur"><Slider size="sm" snap="release" aria-label="Blur" min={0} max={40} step={2} value={s.blur} onValueChange={(blur) => set({ blur })} /></Stacked>}
           {pic && <Stacked label="Dim"><Slider size="sm" snap="release" aria-label="Dim" min={0} max={0.9} step={0.05} value={s.dim} formatValue={(v) => `${Math.round(v * 100)}%`} onValueChange={(dim) => set({ dim })} /></Stacked>}
           <Stacked label="Colour">

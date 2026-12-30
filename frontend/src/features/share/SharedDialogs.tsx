@@ -1,3 +1,4 @@
+import { noKeyboard } from "@/app/noKeyboard";
 import { ShareBackground, bgDraft, saveShareBackground, type BgDraft } from "./ShareBackground";
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -83,7 +84,7 @@ function EditShared({ s, onClose }: { s: ShareLink; onClose: () => void }) {
   };
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent size="md">
+      <DialogContent size="md" onOpenAutoFocus={noKeyboard}>
         <DialogHeader>
           <DialogTitle>Edit Shared List</DialogTitle>
           <DialogDescription className="sr-only">Name, image and options of this Shared list.</DialogDescription>

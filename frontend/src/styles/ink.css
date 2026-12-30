@@ -23,11 +23,15 @@
 #app-main [data-ink="light"] { text-shadow: 0 1px 1px rgb(10 12 20 / 0.55), 0 0 3px rgb(10 12 20 / 0.5), 0 0 8px rgb(10 12 20 / 0.4); }
 #app-main [data-ink][data-edge] { text-shadow: 0 0 1px var(--rim), 0 0 1px var(--rim), 0 0 2px var(--rim), 0 0 2px var(--rim), 0 0 3px var(--rim); }
 #app-main [data-ink][data-edge] svg, #app-main svg[data-ink][data-edge] { filter: drop-shadow(0 0 0.75px var(--rim)) drop-shadow(0 0 1.5px var(--rim)); }
+/* Without Adaptive Text every icon has the shadow the text has, until something has a ground of its own (below). */
+#app-main[data-ink]:not([data-adaptive]) { --icon-shadow: drop-shadow(0 1px 1.5px rgb(10 12 20 / 0.6)) drop-shadow(0 0 3px rgb(10 12 20 / 0.5)); }
+#app-main[data-ink]:not([data-adaptive]) svg { filter: var(--icon-shadow); }
 /* A pointed row's tint stands under both. */
 #app-main[data-adaptive] { --color-surface-hover: rgb(128 132 142 / 0.2); --color-surface-active: rgb(128 132 142 / 0.28); }
 #app-main[data-ink] :is(.bg-surface, .bg-surface-opaque, .bg-surface-elevated, .bg-bg, .bg-secondary:not(span.overflow-hidden), .bg-primary, .bg-primary-soft, .story-field, .study-picture, input, textarea, span:has(> input), [data-pane], [data-active], [data-toolbar]) {
   --color-fg: var(--own-fg); --color-primary: var(--own-primary); --color-border: var(--own-border); --color-border-subtle: var(--own-subtle);
   --color-danger: var(--own-danger); --color-warning: var(--own-warning); --color-success: var(--own-success); --color-surface-hover: var(--own-hover); --color-surface-active: var(--own-active);
+  --icon-shadow: none;
   --color-muted: var(--ground-muted, var(--own-muted)); --tile: var(--color-secondary); --tile-fg: oklch(0.8 0.03 257);
 }
 @layer base { #app-main[data-ink] :is(.bg-surface, .bg-surface-opaque, .bg-surface-elevated, .bg-bg, .bg-secondary, .bg-primary-soft, .study-picture, span:has(> input), [data-pane], [data-active], [data-toolbar]) { color: var(--color-fg); } }

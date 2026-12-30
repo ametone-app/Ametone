@@ -1,3 +1,4 @@
+import { noKeyboard } from "@/app/noKeyboard";
 // Copy From Library (IMP-94): a track of the library is chosen, then which of its details go into the editor's card.
 import { useMemo, useState } from "react";
 import { Check, ChevronDown, SearchX } from "lucide-react";
@@ -125,7 +126,7 @@ export function FromLibrary() {
   return (
     <Dialog open onOpenChange={(o) => !o && closeDetails()}>
       <DialogContent
-        size="lg" aria-describedby={undefined} onOpenAutoFocus={(e) => { if (matchMedia("(hover: none)").matches) e.preventDefault(); }}
+        size="lg" aria-describedby={undefined} onOpenAutoFocus={noKeyboard}
         onEscapeKeyDown={(e) => { if (from) { e.preventDefault(); back(); } }}
       >
         <DialogHeader><DialogTitle>Copy From Library</DialogTitle></DialogHeader>

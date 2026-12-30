@@ -103,12 +103,17 @@ export function inkOf(main: HTMLElement, g: Grid) {
   for (const el of [...groups.keys()]) if (!found.has(el)) drop(el);
   choose(g, false);
 }
-/** While it scrolls: a fade up to about a screen a second; in a faster swipe it could not be seen. */
-let at = 0, when = 0;
+/** While it scrolls the groups change together, a few times a second and not in a swipe: each change draws that part of the
+ *  list anew. False: not now, ask again. */
+const FAST = 0.35, TOGETHER = 250; // screens a second, ms
+let at = 0, when = 0, last = 0;
 export function inkMove(main: HTMLElement, g: Grid) {
-  const y = main.scrollTop - main.getBoundingClientRect().top, now = performance.now(), quick = Math.abs(y - at) > 0.8 * (now - when);
+  const y = main.scrollTop - main.getBoundingClientRect().top, now = performance.now(), fast = Math.abs(y - at) > FAST * innerHeight * (now - when) / 1000;
   at = y; when = now;
-  choose(g, true, !quick);
+  if (fast || now - last < TOGETHER) return false;
+  last = now;
+  choose(g, true, true);
+  return true;
 }
 /** Rows that just came get theirs before they are first drawn. */
 export function inkNew(main: HTMLElement, g: Grid, list: MutationRecord[]) {

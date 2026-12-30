@@ -22,7 +22,7 @@ async function open({ picks, folder = true, choose = true, more = {} }) {
     const F = (uri, title) => ({ rel: "1.mp3", name: "1.mp3", uri, title, artist: "Tester", album: "", size: SIZE, modified: 17e11, duration: 100 });
     globalThis.calls = [];
     globalThis.Capacitor = { convertFileSrc: (u) => `${location.origin}/phone-file/${encodeURIComponent(u)}`, isNativePlatform: () => true, Plugins: { AmetoneLibrary: {
-      pickers: async () => ({ folder: true, open: true }), audioAccess: async () => ({ state: "denied" }), listAudio: async () => ({ files: [] }),
+      pickers: async () => ({ folder: true, open: true }), audioAccess: async () => { await new Promise((r) => setTimeout(r, 80)); return { state: more.allowed ? "granted" : "denied" }; }, listAudio: async () => ({ files: [] }),
       pickFolder: async () => { calls.push("folder"); return globalThis.choosing ?? choose ? { uri: TREE, name: "Music", kept: true } : {}; },
       access: async () => ({ read: true, write: true }), forget: async () => {}, scan: async () => ({ files: [F(OWN, "Library Song")] }),
       pickAudio: async () => ({ files: picks.map((u, i) => ({ ...F(u, `Picked ${i + 1}`) })) }),
@@ -50,6 +50,26 @@ const save = (p) => p.locator("[data-save]").first().click();
 const again = (p) => p.getByRole("button", { name: "Save Again" });
 const deleted = (all) => all.filter((c) => c.delete).flatMap((c) => c.delete);
 const COPY = "content://downloads/copy", OTHER = "content://downloads/other";
+
+// Allowed before: Android answers a moment after Import opens, and the ask for access is not shown meanwhile, however often it is opened.
+{
+  const a = await open({ picks: [], more: { allowed: true } });
+  const seen = await a.p.evaluate(async () => {
+    let seen = 0, field = 0, open = 0;
+    for (let i = 0; i < 6; i++) for (const [hash, ms] of [["#/library", 120], ["#/import", 260]]) {
+      location.hash = hash;
+      for (const end = performance.now() + ms; performance.now() < end;) {
+        await new Promise((r) => requestAnimationFrame(r));
+        const text = [...document.querySelectorAll("button")].some((b) => /Allow Access/.test(b.textContent) && b.checkVisibility());
+        if (text) seen++;
+        if (hash === "#/import") { open++; if (document.querySelector("[aria-label='Search this phone']")?.checkVisibility()) field++; }
+      }
+    }
+    return { seen, field, open };
+  });
+  check(!seen.seen && seen.field > 20, `Import opened quickly again and again never shows Allow Access where it is allowed (${JSON.stringify(seen)})`);
+  await a.close();
+}
 
 // The library's own file, picked and saved again: a second copy, and the first is never handed over to be deleted.
 let s = await open({ picks: [OWN] });

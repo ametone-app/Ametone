@@ -1,4 +1,4 @@
-// Performance Mode (Settings › Display, SET-51): for slow devices, on this device. No background, rain, glass, blur or
+// Minimal (Settings › Display, SET-51): for slow devices, on this device. No background, rain, glass, blur or
 // motion; what was chosen for them stays saved. Only the user switches it (`--performance`: on for one start).
 import { create } from "zustand";
 import { desktop } from "./desktop";
@@ -33,5 +33,5 @@ export function setPerformance(on: boolean) {
 }
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-/** Nothing glides or moves by itself: Performance Mode, or the system asks for less motion. */
+/** Nothing glides or moves by itself: Minimal, or the system asks for less motion. */
 export const calm = () => performanceOn() || reduce.matches;

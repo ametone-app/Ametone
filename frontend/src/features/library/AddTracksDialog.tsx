@@ -1,3 +1,4 @@
+import { noKeyboard } from "@/app/noKeyboard";
 import { RowWindow } from "@/app/RowWindow";
 import { useMemo, useState } from "react";
 import { ArrowLeft, Check } from "lucide-react";
@@ -67,7 +68,7 @@ export function AddTracksDialog({ title, heading = `Add Tracks to “${title}”
   };
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent size={onBack ? "md" : "lg"}>
+      <DialogContent size={onBack ? "md" : "lg"} onOpenAutoFocus={noKeyboard}>
         <DialogHeader>
           <BackTitle onBack={onBack}>{heading}</BackTitle>
           <DialogDescription className="sr-only">Pick tracks from your library.</DialogDescription>

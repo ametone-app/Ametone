@@ -9,8 +9,18 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Changed
+- **Performance Mode** is called **Minimal**. Rain Angle, Ripples and Reaction show only while they do something.
+- Adaptive Text costs less while you scroll on a phone.
+
 ### Fixed
 - Your own picture with **Surfaces** on Clear or Tinted: Adaptive Text no longer moves the text and buttons of tracks out of their places.
+- Icons straight on your own picture have the shadow text has when Adaptive Text is off.
+- Android app: Import no longer shows Allow Access for a moment when access is there.
+- The small player is closed on **Solid**, not see-through.
+- The library's toolbar buttons look the same after a tap as before it.
+- Study's Radio list, and other windows with a list, open without the keyboard on a phone.
+- Browse: no empty count under New Album, New Artist or New Genre.
 
 ## [2026.12.40] - 2026-12-31
 

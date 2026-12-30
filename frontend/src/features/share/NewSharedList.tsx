@@ -1,3 +1,4 @@
+import { noKeyboard } from "@/app/noKeyboard";
 import { useMemo } from "react";
 import { ChevronRight, Heart, ListMusic, Music, User } from "lucide-react";
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, EmptyState, Input, MediaRow, SegmentedControl, VirtualList } from "my-you-eye";
@@ -80,7 +81,7 @@ export function NewSharedList({ items, playlists }: { items: LibraryItem[]; play
   return (
     <Dialog open onOpenChange={(o) => !o && close()}>
       {/* On a touch screen the search is not focused: the keyboard would cover half of what there is to choose. */}
-      <DialogContent size="md" onOpenAutoFocus={(e) => { if (matchMedia("(hover: none)").matches) e.preventDefault(); }}>
+      <DialogContent size="md" onOpenAutoFocus={noKeyboard}>
         <DialogHeader>
           <DialogTitle>New Shared List</DialogTitle>
           <DialogDescription className="sr-only">Choose what to share.</DialogDescription>

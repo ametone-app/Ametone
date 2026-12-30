@@ -156,7 +156,7 @@ await forward(a);
 await sleep(1500);
 s = await seen(c);
 between = s.values.filter((v) => v > s.low + 8 && v < s.high - 8).length;
-check(s.high > 60 && between <= 2, "Performance Mode: a jump does not glide", `${say(s)}, ${between} between`);
+check(s.high > 60 && between <= 2, "Minimal: a jump does not glide", `${say(s)}, ${between} between`);
 
 if (process.argv[2]) {
   // The address in use stops answering while the music plays: the server's other address takes over.

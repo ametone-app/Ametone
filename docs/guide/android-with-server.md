@@ -59,7 +59,7 @@ The app runs on Android TV and Fire TV, best with a server, since a TV may have 
 result. **Seek bar:** press OK on it, move with Left and Right, press OK again.
 
 A small stick has little memory, so the background and rain start off there. Settings › Display turns them on. If
-it is still slow, turn on **Performance Mode** at the top of Display: no blur and no animations either. If Ametone closes right after it opens, open it again: that one time it starts without them.
+it is still slow, turn on **Minimal** at the top of Display: no blur and no animations either. If Ametone closes right after it opens, open it again: that one time it starts without them.
 
 Your phone or a browser signed in to the same account also works as the remote: turn on Settings › Playback ›
 **Standalone** on the TV, then pick the TV in the phone's Play On list. See [One Device as the Remote](server.md#one-device-as-the-remote).
