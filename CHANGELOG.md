@@ -29,6 +29,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Settings: the text under Reaction is one line; its (i) says what it moves.
 
 ### Fixed
+- Browse no longer blinks when you switch between Albums, Artists, Genres and Years.
 - Play On sometimes started nothing, or the song before, when the music had just changed.
 - The position slider no longer falls to the start for a moment when the music moves to another device. A jump glides there.
 - Phone: when the app could not read its own library once, the next change replaced it with an empty one: playlists, Favorites, plays and stats were gone. It is read again now, never written over, and a copy is kept every day.

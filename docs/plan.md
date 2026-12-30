@@ -103,7 +103,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 **Colour and Browse, agreed.**
 
 - [x] The Colour "Native" renamed to "Blue".
-- [ ] Browse: no blink on a switch between groups. The tiles are made anew each time, and the browser lets go of pictures that are not on the page, so they are read from the disk again (`BrowseGrid.tsx`). The pictures of the groups seen are held in memory (tried: no frame without a picture), and the first 12 of the other groups are loaded when the app is idle, not in data saver mode. Guard: frames with missing pictures through repeated switches, also after a memory cleanup.
+- [x] Browse: no blink on a switch between groups. The tiles are made anew each time, and the browser lets go of pictures that are not on the page, so they are read from the disk again (`BrowseGrid.tsx`). The pictures of the groups seen are held in memory (tried: no frame without a picture), and the first 12 of the other groups are loaded when the app is idle, not in data saver mode. Guard: frames with missing pictures through repeated switches, also after a memory cleanup.
 
 **Library, a redesign with small additions.**
 

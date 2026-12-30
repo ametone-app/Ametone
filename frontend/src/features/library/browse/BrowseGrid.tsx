@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { ChevronDown, ChevronUp, LayoutGrid, Music, Plus, User } from "lucide-react";
 import { Button, EmptyState, Badge, MediaCard, ScrollArea, Tooltip } from "my-you-eye";
 import { useDragScroll } from "@/util/useDragScroll";
@@ -7,11 +7,13 @@ import { useRowWindow } from "@/app/useRowWindow";
 import { inkUpper } from "@/features/backdrop/ink";
 import { ListsButton } from "../lists";
 import type { LibraryItem, Pin } from "@/api";
+import { useBrowsePins } from "@/stores/browsePins";
 import { BrowseTabs } from "./BrowseTabs";
 import { FacetCard } from "./FacetCard";
 import { openNewGroup } from "./GroupDialog";
 import { useCanKeepGroups, useKeptGroups, withKept } from "./keptGroups";
-import { facetsFor, kindLabel, pinnedFirst, type Facet } from "./facets";
+import { BROWSE_FIELDS, facetsFor, kindLabel, pinnedFirst, type Facet } from "./facets";
+import { useHeld, useLoadAhead } from "./heldPictures";
 import { beforePins, usePins } from "../pins";
 import { useFacetCovers } from "./useFacetCovers";
 
@@ -39,7 +41,8 @@ export function BrowseGrid({ items, field, onField, onOpen, open, onOpenChange }
   const pins = usePins(), order = orderOf(pins, field);
   const kept = useKeptGroups();
   const canAdd = useCanKeepGroups();
-  const all = pinnedFirst(withKept(facetsFor(items, field), field, kept), field, pins);
+  const groups = (f: string) => pinnedFirst(withKept(facetsFor(items, f), f, kept), f, pins);
+  const all = groups(field);
   const shown = open ? all : all.slice(0, ROW_LIMIT);
   useDragScroll(rowRef, !open && all.length > 0); // mouse: drag or wheel scrolls the card row sideways
   const capture = useFlip(rowRef, `${open}\n${order}`);
@@ -51,8 +54,14 @@ export function BrowseGrid({ items, field, onField, onOpen, open, onOpenChange }
   const tiles = shown.length + (canAdd ? 1 : 0);
   const fit = useColumns(rowRef, tiles > 0);
   const drawn = useRowWindow(rowRef, tiles, Number.isFinite(fit) ? fit : 1, 5, 12, open); // 12: pb-3
+  const pictures = shown.slice(drawn.from, drawn.to).map((f) => cover(field, f));
+  useHeld(pictures);
+  const tags = useBrowsePins((s) => s.pins);
+  const now = useMemo(() => ({ items, pins, kept, cover, field, tags }), [items, pins, kept, cover, field, tags]);
+  useLoadAhead(now, () => [...BROWSE_FIELDS.map((f) => f.field), ...tags].filter((f) => f !== field)
+    .map((f) => () => groups(f).slice(0, ROW_LIMIT).map((g) => cover(f, g))));
   const circular = field === "artist";
-  const cards = shown.slice(drawn.from, drawn.to).map((f) => (
+  const cards = shown.slice(drawn.from, drawn.to).map((f, i) => (
     <FacetCard
       key={f.value}
       field={field}
@@ -60,7 +69,7 @@ export function BrowseGrid({ items, field, onField, onOpen, open, onOpenChange }
       className={CARD_W}
       badge={<CoverCount n={f.count} />}
       badgePlacement={BADGE_PLACEMENT}
-      cover={cover(field, f)}
+      cover={pictures[i]!}
       circular={circular}
       empty={!f.count}
       fallbackIcon={circular ? <User aria-hidden /> : <Music aria-hidden />}

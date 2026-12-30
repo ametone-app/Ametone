@@ -28,6 +28,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `handover-late-check.mjs [baseUrl]`: PLY-45, two devices with messages that come late, slow tracks or a lost connection (its own proxy): one tap gives sound and the player, the other device is silent, takeover and close still work. Needs `--demo`, Chromium, muted.
 - `player-away-check.mjs`: PLY-44 and PLY-45, two devices on one server that is stopped, restarted, cut off or silent: every control works, one press goes on at the position on screen, the last press wins. `RELAY=1`: the second device is the desktop app's backend on that server. Own backends. About 3 minutes, Chromium, `BROWSER=firefox`.
 - `media-play-check.mjs`: PLY-45 and PLY-59, Play on the headphones, a computer that leaves Standalone, and what both devices show after a hand-over.
+- `browse-pictures-check.mjs`: LIB-86, no frame without a picture when Browse's group changes, also the first time and after a memory cleanup. Own backend.
 - `player-heading-check.mjs [folder for pictures]`: PLY-20, the line over the title names the device that plays or is controlled, and nothing moves. Own backend, computer and phone sizes.
 - `player-elsewhere-check.mjs`: PLY-21, every control on one device acts on the one that has the player; Play On, the headset, the sleep timer, a device that is gone, asleep or older. Own backend, muted.
 - `remote-control-check.mjs`: PLY-59, a phone controls a Standalone device: connecting, every control, restart, every way it ends.

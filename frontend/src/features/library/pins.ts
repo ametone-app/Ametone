@@ -7,8 +7,9 @@ import { toastFail } from "@/app/toastFail";
 export const samePin = (a: Pin, b: Pin) => a.field === b.field && a.value === b.value;
 
 /** The pinned Browse groups (server-side, the same on every device). */
+const NONE: Pin[] = [];
 export function usePins(): Pin[] {
-  return useQuery({ queryKey: pinsKey, queryFn: getPins }).data?.items ?? [];
+  return useQuery({ queryKey: pinsKey, queryFn: getPins }).data?.items ?? NONE;
 }
 
 export function useIsPinned(field: string, value: string): boolean {
