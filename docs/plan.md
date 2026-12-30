@@ -146,6 +146,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] Save in Import on a phone without a Music Folder asks for one: "Choose a Music Folder", "Your song is saved there.", Not Now, Choose Folder. Once chosen, the song is saved by itself; Not Now keeps what was typed. The Save button stays as it is.
 - [ ] A server address: an IP address on the internet typed without a scheme uses https, home addresses keep http. With http to a place outside the home one amber line stands under the field: "Use https to protect your password". Everywhere an address is typed, phone and computer.
 - [ ] Removing an account remembers what could not be removed, tries again until it is gone, and never says it is done before.
+- [ ] In the phone's own library a picked file counts as one already there only when its contents are the same too, not by name and size alone: at Save and in the list of several files. No new text or question.
 
 **After the next release, to be talked about.**
 
