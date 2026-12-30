@@ -1,4 +1,4 @@
-// PHN-49: the phone library's data that cannot be read is never replaced by an empty one. Reading fails on purpose here.
+// PHN-49, PHN-06: the phone library's data that cannot be read is never replaced by an empty one. Reading fails on purpose here.
 // Usage: VITE_APP=1 npx vite build --outDir <dir> --emptyOutDir; node frontend/tests/phone-data-check.mjs <dir>
 import { loadPlaywright, reporter, serveDir, sleep } from "./guard-lib.mjs";
 
@@ -10,7 +10,7 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await ctx.addInitScript(() => {
     localStorage.setItem("ametone.stories.seen", new Date().toLocaleDateString("en-CA"));
-    globalThis.Capacitor = { convertFileSrc: (u) => u, isNativePlatform: () => true, Plugins: { AmetoneLibrary: { access: async () => ({ read: true, write: true }), scan: async () => ({ files: [] }), forget: async () => {}, pickFolder: async () => ({ uri: "content://g", name: "Other", kept: true }) } } };
+    globalThis.Capacitor = { convertFileSrc: (u) => u, isNativePlatform: () => true, Plugins: { AmetoneLibrary: { access: async () => ({ read: true, write: true }), scan: async () => ({ files: [] }), keepCopy: async ({ data }) => { localStorage.setItem("test.copy", data); }, readCopy: async () => ({ data: localStorage.getItem("test.copy") ?? undefined }), forget: async () => {}, pickFolder: async () => ({ uri: "content://g", name: "Other", kept: true }) } } };
     // "test.fail": how many reads of the library fail in this start ("all": every one).
     const n = localStorage.getItem("test.fail"), get = IDBObjectStore.prototype.get;
     let left = n === "all" ? Infinity : Number(n || 0);
@@ -80,6 +80,20 @@ try {
   await change();
   s = await stored();
   check(whole(s.copy?.doc), "the first change of a day keeps a copy of how it was before");
+
+  // PHN-06: the one file Android backs up, written when the app is left and taken when there is no library.
+  await seed();
+  await open(0);
+  await p.evaluate(() => { Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+  await sleep(300);
+  const copy = await p.evaluate(() => localStorage.getItem("test.copy"));
+  check(whole(JSON.parse(copy ?? "{}").doc), `leaving the app writes the copy for Android's backup (${copy?.length} letters)`);
+  await p.goto("about:blank");
+  await p.goto(site + "/update.html").catch(() => {});
+  await p.evaluate(() => new Promise((ok) => { const r = indexedDB.deleteDatabase("ametone-phone"); r.onsuccess = r.onerror = r.onblocked = () => ok(); }));
+  await open(0);
+  s = await stored();
+  check((await p.locator("body").innerText()).includes("Song 1") && whole(s.doc), "a phone that has only the copy gets its library back, plays and playlists too");
 } finally {
   await browser.close();
 }

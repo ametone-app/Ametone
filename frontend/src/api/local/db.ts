@@ -1,5 +1,6 @@
 // The phone library's data, kept in this app's IndexedDB: one document, loaded once and
 // written back shortly after each change.
+import { copyLater, fromAndroidBackup } from "./androidBackup";
 import type { PlaylistDetail } from "../playlists";
 import type { PhoneTrashed } from "./trash";
 import type { Copy } from "./links";
@@ -96,7 +97,14 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 
 export function phoneDoc(): Promise<PhoneDoc> {
   if (doc) return Promise.resolve(doc);
-  loading ??= readDoc<PhoneDoc>().then((d) => (doc ??= { ...empty(), ...(d ?? {}) }), (e: unknown) => {
+  loading ??= readDoc<PhoneDoc>().then(async (d) => {
+    const back = d ? undefined : await fromAndroidBackup();
+    if (doc) return doc;
+    doc = { ...empty(), ...(d ?? back ?? {}) };
+    copyLater();
+    if (back) saveSoon();
+    return doc;
+  }, (e: unknown) => {
     loading = null; // asked for again: read again
     throw e;
   });
@@ -108,6 +116,7 @@ export async function replaceDoc(next: PhoneDoc) {
   const beside = await phoneDoc().then(() => false, () => true);
   clearTimeout(timer);
   doc = { ...empty(), ...next };
+  copyLater();
   await writeDoc(doc, beside);
   return doc;
 }
@@ -118,12 +127,14 @@ export const loadedDoc = () => doc;
 /** Write the document now: what comes next must not happen before it is kept. */
 export async function saveNow() {
   clearTimeout(timer);
+  copyLater();
   if (doc) await writeDoc(doc);
 }
 
 /** Write the document back soon (changes come in bursts: a scan, a drag). */
 export function saveSoon() {
   clearTimeout(timer);
+  copyLater();
   timer = setTimeout(() => {
     if (doc) void writeDoc(doc).catch((e: unknown) => console.warn("The phone's library could not be stored", e));
   }, 300);

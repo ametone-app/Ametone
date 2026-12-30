@@ -29,6 +29,7 @@ import { takeSharedLink } from "./app/shareTarget";
 import { applyStartView } from "./features/library/startView";
 import { applyUiScale } from "./app/uiScale";
 import { PHONE, serverLink, setServerLink } from "./api/server";
+import { startAndroidBackup } from "./api/local/androidBackup";
 import { phoneDoc } from "./api/local/db";
 import { toastError } from "./app/toast";
 import { loadPickers } from "./api/local/pickers";
@@ -57,6 +58,7 @@ if (APP_BUILD && !serverLink().base) setServerLink({ base: PHONE });
 if (APP_BUILD) pushExtraHeaders(); // before the first request to any address
 watchAddresses();
 if (REMOTE_PAGE) startLeftSignIns(); // a server that did not hear of signing out yet
+if (APP_BUILD) startAndroidBackup();
 if (APP_BUILD) phoneDoc().catch((e: Error) => toastError(e.message)); // toast-passthrough: docStore.ts says it // the phone's folders and upload links are read synchronously later
 if (APP_BUILD) void loadPickers(); // what needs a missing system picker is disabled
 if (!APP_BUILD && !GUEST) takeSharedLink(); // a link shared to the installed app opens the Import tab (before the router reads the hash)

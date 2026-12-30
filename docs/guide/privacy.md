@@ -25,8 +25,8 @@ A server behind Cloudflare or another service sends its traffic through that ser
 
 ## Backup
 
-If your phone backs up to Google, the phone library's playlists, Favorites, plays and stats may be included, and lists the
-app keeps from your server. The music files, downloads and your sign-in are not. You turn it off in Android's settings.
+If your phone backs up to Google, the phone library's playlists, Favorites, plays and stats are included. Moving to a
+new phone directly also takes the lists the app keeps from your server. The music files, downloads and your sign-in are not. You turn it off in Android's settings.
 
 ## Deleting Your Data
 

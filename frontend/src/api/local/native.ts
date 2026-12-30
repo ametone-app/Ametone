@@ -49,6 +49,9 @@ interface Plugin {
   writeTags(o: { uri: string; name: string; tags: FileTags }): Promise<{ size: number }>;
   /** The system save dialog; `uri` is missing when the user cancelled. */
   saveFile(o: { name: string; mime: string; data: string }): Promise<{ uri?: string }>;
+  /** The copy Android backs up (androidBackup.ts; newer apps only). */
+  keepCopy?(o: { data: string }): Promise<void>;
+  readCopy?(): Promise<{ data?: string }>;
   // Import
   /** Reading all audio on the phone (This Phone): "granted", "denied", "prompt"… */
   audioAccess(): Promise<{ state: string }>;

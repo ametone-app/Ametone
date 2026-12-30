@@ -42,6 +42,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - The position slider no longer falls to the start for a moment when the music moves to another device. A jump glides there.
 - Phone: when the app could not read its own library once, the next change replaced it with an empty one: playlists, Favorites, plays and stats were gone. It is read again now, never written over, and a copy is kept every day.
 - Phone: a new file in the place of a deleted song could get its id, so Restore gave two songs one id. Every song keeps its own.
+- Phone: Android's own backup now holds the phone library alone, so it always fits; before, a large library could be too big for Google and nothing was backed up.
 - Phone: a backup file's Trash is checked before it is taken over, so Empty Trash can only delete what is really there.
 - Phone beside a server: the phone's file could play for another recording with the same title and length. It plays now only when both hold the same audio.
 - Phone: the listening time of the last song could be lost when the app was closed right after it.
