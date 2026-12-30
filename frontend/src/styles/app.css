@@ -48,7 +48,7 @@ html[data-player-panel] #app-main { padding-right: calc(var(--np-panel-w) + 3rem
 html[data-lib-locked] body { height: 100dvh; overflow: hidden; }
 html[data-lib-locked] #app-main {
   height: 100dvh;
-  overflow-y: auto;
+  overflow: hidden auto; /* a card's glass reaches a little past the screen: never sideways */
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }

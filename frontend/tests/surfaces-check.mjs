@@ -85,6 +85,7 @@ async function run(phone) {
     const got = [];
     for (const [w, l] of Object.entries(places)) got.push([w, await contrast(p, l.first())]);
     // Scrolled: white text and covers pass under the bar and the player.
+    check(await p.evaluate(() => { const m = document.getElementById("app-main"), x = getComputedStyle(m); return x.overflowY !== "auto" || x.overflowX === "hidden"; }), "the page never slides sideways");
     await p.evaluate(() => (document.getElementById("app-main").scrollTop > -1 && getComputedStyle(document.getElementById("app-main")).overflowY === "auto" ? document.getElementById("app-main") : document.documentElement).scrollTo({ top: 260, behavior: "instant" }));
     await sleep(250);
     got.push(["over the list", await contrast(p, (phone ? p.locator("[data-pane=island] .text-xs") : p.getByRole("navigation", { name: "Main" }).getByText("Stats")).first())]);
@@ -151,7 +152,7 @@ async function others() {
   await t.p.evaluate(() => { localStorage.setItem("ametone.surface", JSON.stringify({ surface: "frosted", dark: 0 })); localStorage.setItem("ametone.backdrop", JSON.stringify({ look: "none" })); localStorage.setItem("ametone.rain", "off"); });
   await go(t.p);
   // A quick tap shows the whole way down, and the way back never passes the full size.
-  const btn = t.p.locator("main button.bg-secondary:not([aria-haspopup], [aria-expanded]):visible").nth(1); // one that opens no list (VIS-40)
+  const btn = t.p.locator("main button.bg-secondary:not([aria-haspopup], [aria-expanded], [data-toolbar] *):visible").first(); // one that opens no list (VIS-40) and is no part of the toolbar, which keep their size
   await btn.scrollIntoViewIfNeeded();
   const press = () => btn.evaluate((e) => new Promise((ok) => {
     const seen = [], t0 = performance.now(), fire = (t) => e.dispatchEvent(new PointerEvent(t, { bubbles: true, button: 0, pointerId: 5 }));
@@ -167,7 +168,10 @@ async function others() {
   for (let n = 0; n < 2 && lowest(path) === 1; n++) { await sleep(300); path = await press(); }
   const low = lowest(path);
   check(low < 0.99 && path.held >= 98 && path.ms.startsWith("0.08s") && Math.max(...path.seen.map((x) => x[1])) <= 1 && path.seen.at(-1)[1] === 1, `a tap of 15 ms is held down ${Math.round(path.held)} ms, the way down takes ${path.ms.split(",")[0]}, and back never passes its size`);
-  await t.p.locator("main [role=list] [data-row-main]").nth(3).click({ button: "right" });
+  const row = t.p.locator("main [role=list] [data-row-main]").nth(3);
+  await row.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" })); // a menu closes when the page scrolls
+  await sleep(400);
+  await row.click({ button: "right" });
   await sleep(400);
   const menu = await t.p.getByRole("menu").evaluate((e) => { const c = getComputedStyle(e); return { blur: c.backdropFilter, bg: c.backgroundColor }; });
   check(/blur/.test(menu.blur) && /0\.8|0\.7/.test(menu.bg), `a menu is glass too (${menu.bg})`);

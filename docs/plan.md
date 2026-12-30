@@ -124,6 +124,9 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] The box of a hint ends where its longest line ends, and stands out from the page on every surface.
 - [ ] Usage legend: Smart. A hint for Smart Downloads. The setup code has its own hint.
 - [ ] A plugin from the environment keeps its one line.
+- [ ] Agreed as drawn: Performance Mode, Reaction, Stop When Idle For, Smart Downloads, Usage with its legend, Admin Account, the sizes, Download Budget, Look for New Files, the sound cards with small signs.
+- [ ] Waits for a pick: the box on glass, the pictures of Colour, Surfaces and Island Light (moving), Crossfade, Add Plugin with "or", Tag Separator with the risk.
+- [ ] Your own picture on a phone: its own words and lines compete with the list (Sections); options as mockups.
 
 **Study, agreed.**
 

@@ -38,6 +38,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Settings: the text under Reaction is one line; its (i) says what it moves.
 
 ### Fixed
+- Pages on a phone no longer slide sideways with Clear.
+- Browse: the name under New Album, Artist or Genre stands on the same line as the others.
 - Glass Darkness makes the glass darker; with Clear it made it brighter.
 - A Shared list that ends says when under its name, so the line fits on a phone; its tracks and length are in Stats.
 - Favorites without a track said "No tracks match" and offered to clear a filter nobody had set.
