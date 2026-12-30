@@ -283,6 +283,11 @@ class AudioMetadataDB:
                          (1 if fav else 0, audio_file_id))
             return row["track_id"]
 
+    def clear_plays_and_favorites(self) -> None:
+        """The first admin's account was removed (leaving.py)."""
+        with self.get_connection() as conn:
+            conn.execute("UPDATE audio_files SET favorite=0, play_count=0, last_played=NULL")
+
     def delete_audio(self, audio_file_id: int) -> Optional[dict]:
         """Delete a track. Returns the row (for file cleanup) or None if absent."""
         with self.get_connection() as conn:

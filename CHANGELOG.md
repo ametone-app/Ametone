@@ -26,10 +26,12 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Every person's picture in Settings › Users has a pencil, like your own.
 - Messages that say two things have the second on a quiet line, and all questions before something is deleted are worded alike.
 - The Colour Native is called Blue.
+- Settings › Account: you change your own username there, Password opens a window, this device is the first in the list, and **Remove Account** takes everything of yours off the server while all songs stay. An admin who removes somebody now removes the same; before, playlists and stats stayed behind. Restart the server for this.
 - Study: the pencil stands at the time's upper right corner.
 - Settings: the text under Reaction is one line; its (i) says what it moves.
 
 ### Fixed
+- Up Next is closed whenever the player is opened.
 - Browse no longer blinks when you switch between Albums, Artists, Genres and Years.
 - Play On sometimes started nothing, or the song before, when the music had just changed.
 - The position slider no longer falls to the start for a moment when the music moves to another device. A jump glides there.

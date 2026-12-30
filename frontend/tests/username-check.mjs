@@ -58,7 +58,7 @@ for (const width of [1280, 390]) {
   const next = `anna-${width}`;
   await field.fill(next);
   if (width > 500) await field.press("Enter");
-  else await p.getByRole("button", { name: "Save Username" }).tap();
+  else await p.locator("[data-username-field]").getByRole("button", { name: "Save Username" }).tap();
   name = next;
   check(await more().waitFor({ timeout: 4000 }).then(() => true, () => false) && await field.count() === 0, width > 500 ? "Enter saves" : "the tick saves");
   check(!!(await post("/auth/login", { name, password: password, app: true })).token, "  and the new name signs in");

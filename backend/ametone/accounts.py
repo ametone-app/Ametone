@@ -158,7 +158,7 @@ def overlay(items: list) -> list:
 
 
 def drop(who: str) -> None:
-    """An account was removed: its document goes too (its playlists and Shared lists stay with their owner id)."""
+    """An account was removed: its document goes too (all the rest: leaving.py)."""
     p = _path(who)
     with _lock:
         _docs.pop(who, None)

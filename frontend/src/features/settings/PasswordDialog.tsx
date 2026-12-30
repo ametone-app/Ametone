@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { Button, Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input } from "my-you-eye";
 
-/** A new password for another person (Settings › Users): stays open when the server refuses it. */
-export function PasswordDialog({ name, save, onClose }: { name: string; save: (password: string) => Promise<boolean>; onClose: () => void }) {
+/** A new password, for another person (Settings › Users) or with `own` your own, which asks for the current one: stays open
+ *  when the server refuses it. */
+export function PasswordDialog({ name, own, save, onClose }: { name?: string; own?: boolean; save: (password: string, current: string) => Promise<boolean>; onClose: () => void }) {
+  const [current, setCurrent] = useState("");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const ready = text.length >= 8 && !busy;
+  const ready = text.length >= 8 && (!own || !!current) && !busy;
   const submit = async () => {
     setBusy(true);
-    if (await save(text)) onClose();
+    if (await save(text, current)) onClose();
     else setBusy(false);
   };
   return (
@@ -16,11 +18,12 @@ export function PasswordDialog({ name, save, onClose }: { name: string; save: (p
       <DialogContent size="sm">
         <DialogHeader>
           <DialogTitle>New Password</DialogTitle>
-          <DialogDescription>{name} is signed out on every device.</DialogDescription>
+          <DialogDescription>{own ? "Your other devices are signed out." : `${name} is signed out on every device.`}</DialogDescription>
         </DialogHeader>
         <DialogBody>
-          <form id="password-form" onSubmit={(e) => { e.preventDefault(); if (ready) void submit(); }}>
-            <Input label="Password" type="password" autoComplete="new-password" autoFocus placeholder="At least 8 characters" value={text} onChange={(e) => setText(e.target.value)} />
+          <form id="password-form" className="grid gap-3" onSubmit={(e) => { e.preventDefault(); if (ready) void submit(); }}>
+            {own && <Input label="Current Password" type="password" autoComplete="current-password" autoFocus value={current} onChange={(e) => setCurrent(e.target.value)} />}
+            <Input label={own ? "New Password" : "Password"} type="password" autoComplete="new-password" autoFocus={!own} placeholder="At least 8 characters" value={text} onChange={(e) => setText(e.target.value)} />
           </form>
         </DialogBody>
         <DialogFooter>

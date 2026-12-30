@@ -1,6 +1,7 @@
 """Accounts with their own data: two accounts, and every route tried against the other's data.
 
 Usage (own throwaway server): python backend/tests/accounts_check.py   (ffmpeg; about 15 s)"""
+import json
 import os
 import shutil
 import socket
@@ -150,6 +151,61 @@ def main() -> int:
         n = len(os.listdir(held))
         b.put("/auth/picture", json={"cover_base64": None}).raise_for_status()
         check("a removed photo takes its whole picture along", len(os.listdir(held)) == n - 1 and whole(b, "me").json()["full_base64"] is None, os.listdir(held))
+
+        # One's own username, and one's own account removed: all of it goes, the music stays (SET-59).
+        check("your own username changes", b.post("/auth/name", json={"name": "benno"}).json().get("name") == "benno")
+        check("not to a taken one", b.post("/auth/name", json={"name": first}).status_code == 400)
+        check("not without a session", httpx.post(base + "/auth/name", json={"name": "x"}).status_code == 401
+              and httpx.post(base + "/auth/remove", json={"password": "password-ben"}).status_code == 401)
+        r = b.post("/auth/remove", json={"password": "wrong-password"})
+        check("a wrong password removes nothing", r.status_code == 400 and b.get("/playlists").status_code == 200, r.text[:100])
+        check("the only admin stays", a.post("/auth/remove", json={"password": "password-ann"}).status_code == 400)
+        a.post("/auth/users", json={"name": "cleo", "password": "password-cleo", "role": "admin"}).raise_for_status()
+        e = httpx.Client(base_url=base, timeout=20)
+        e.post("/auth/login", json={"name": "cleo", "password": "password-cleo"}).raise_for_status()
+        cleo_pl = e.post("/playlists", json={"name": "Cleo's", "kind": "manual"}).json()["id"]
+        time.sleep(7)  # the stats are handed over every 5 s
+
+        def left(*words):
+            """Files of the library's own folder that still hold one of the words, in the name or inside."""
+            out = []
+            for d, _, files in os.walk(os.path.join(lib, ".ametone")):
+                for f in files:
+                    with open(os.path.join(d, f), "rb") as fh:
+                        text = fh.read()
+                    if any(w.encode() in text or w in f for w in words):
+                        out.append(f)
+            return out
+        songs = sorted(f for f in os.listdir(lib) if f.endswith(".mp3"))
+        check("Ben's things are on the disk before", len(left(ben_id, ben_pl, sh["token"])) >= 5, left(ben_id, ben_pl, sh["token"]))
+        check("Ben removes the account", b.post("/auth/remove", json={"password": "password-ben"}).json() == {"ok": True})
+        check("and is signed out, for good", b.get("/library").status_code == 401 and login("benno") == 401)
+        check("the link ends", httpx.get(f"{base}/share/{sh['token']}/api/info").status_code == 404)
+        time.sleep(6)
+        rest = [f for f in left(ben_id, ben_pl, sh["token"])]
+        check("nothing of Ben is left on the disk", rest == [], rest)
+        check("Ann keeps everything", old_pl in [p["id"] for p in a.get("/playlists").json()["items"]] and a.get("/pins").json()["items"][0]["value"] == "Old Pin")
+
+        # The first admin: that data is in the library's own files.
+        ann_id = a.get("/auth/status").json()["user"]["id"]
+        a.post(f"/library/{t0['id']}/played")
+        a.post("/stats/listen", json={"track_id": t0["track_id"], "seconds": 90, "played": True, "finished": True, "skipped": False, "source": "server"})
+        a.put("/fx-presets", json={"eq": [{"name": "Ann EQ", "bands": [1, 0, 0, 0, 0]}], "looks": [], "looks_order": [], "looks_hidden": []})
+        sh2 = a.post("/shares", json={"kind": "favorites", "ref": "", "title": "Ann Shares", "duration": "24h"}).json()
+        time.sleep(7)
+        check("the first admin removes the account", a.post("/auth/remove", json={"password": "password-ann"}).json() == {"ok": True})
+        time.sleep(6)
+        rest = left(old_pl, sh2["token"], "Old Pin", "Ann EQ", '"favorite": true')
+        check("nothing of the first admin is left either", rest == [], rest)
+        auth_doc = json.load(open(os.path.join(lib, ".ametone", "auth.json")))
+        check("no account and no session of it", ann_id not in json.dumps([auth_doc["users"], auth_doc["sessions"]]))
+        side = [json.load(open(os.path.join(lib, ".ametone", "meta", f))) for f in os.listdir(os.path.join(lib, ".ametone", "meta"))]
+        check("no plays in the tracks", all(s["stats"]["play_count"] == 0 and not s["favorite"] for s in side), [s["stats"] for s in side])
+        check("no stats", not any(t0["track_id"] in open(os.path.join(d, f)).read() for d, _, fs in os.walk(os.path.join(lib, ".ametone", "stats")) for f in fs))
+        got = e.get("/library").json()["items"]
+        check("Cleo has the music and her own, and inherits nothing", len(got) == 2 and not any(it["favorite"] or it["play_count"] or it["listened"] for it in got)
+              and [p["id"] for p in e.get("/playlists").json()["items"]] == [cleo_pl] and e.get("/pins").json()["items"] == [] and e.get("/shares").json()["shares"] == [])
+        check("the songs are untouched", songs == sorted(f for f in os.listdir(lib) if f.endswith(".mp3")))
 
         # Signed out: nothing.
         c = httpx.Client(base_url=base, timeout=10)

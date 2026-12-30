@@ -294,6 +294,11 @@ def update_user(uid: str, *, role: Optional[str] = None, password: Optional[str]
         return _public(u)
 
 
+def last_admin(uid: str) -> bool:
+    with _lock:
+        return [u["id"] for u in _load()["users"] if u["role"] == "admin"] == [uid]
+
+
 def delete_user(uid: str) -> None:
     with _lock:
         doc = _load()

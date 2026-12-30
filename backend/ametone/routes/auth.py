@@ -211,6 +211,26 @@ def change_password(request: Request, response: Response, body: dict = Body(...)
     return _answer(request, response, body, s)
 
 
+@router.post("/auth/name")
+def change_name(request: Request, body: dict = Body(...)):
+    """Your own username; the sessions, playlists and all else stay (SET-59)."""
+    return _guard(auth.update_user, _me(request)["id"], name=str(body.get("name") or ""))
+
+
+@router.post("/auth/remove")
+def remove_me(request: Request, response: Response, body: dict = Body(...)):
+    """Your own account with everything of yours, after the password (counted like a sign-in). The last admin stays."""
+    u = _me(request)
+    if auth.last_admin(u["id"]):  # said before a password is asked for nothing
+        raise HTTPException(status_code=400, detail="You are the only admin. Make somebody else an admin first.")
+    if not _guard(auth.check_password, u["id"], str(body.get("password") or ""), client_address(request)):
+        raise HTTPException(status_code=400, detail="The password is wrong.")
+    from .. import leaving
+    _guard(leaving.remove, u["id"])
+    response.delete_cookie(COOKIE, path="/")
+    return {"ok": True}
+
+
 @router.post("/auth/device")
 def this_device(request: Request, body: dict = Body(...)):
     """Which device this session is (`device`, its own id), for one signed in before devices had one."""
@@ -271,9 +291,6 @@ def remove_user(uid: str, request: Request):
     u = current(request)
     if u and u["id"] == uid:
         raise HTTPException(status_code=400, detail="You cannot remove your own account.")
-    _guard(auth.delete_user, uid)
-    from .. import accounts, shares
-    shares.delete_owner(uid)  # their links stop working for guests at once
-    accounts.drop(uid)
-    auth.set_picture(uid, None)
+    from .. import leaving
+    _guard(leaving.remove, uid)
     return {"ok": True}

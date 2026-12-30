@@ -33,6 +33,7 @@ FEATURES = [
     "repairs",          # GET /library/repairs, POST /library/repairs/retry: saves whose record could not be written (SRV-44)
     "same-audio",       # POST /library/same: which songs hold the same audio as a file on the phone (PHN-52)
     "stats-recent",     # GET /stats/recent: the last 30 days per track, for a list's Stats window (LIB-84)
+    "own-account",      # POST /auth/name and /auth/remove: your own username, and your account removed with all of it (SET-59)
     "user-picture",     # PUT /auth/users/{id}/picture: an admin sets another account's picture (SET-55)
 ]
 

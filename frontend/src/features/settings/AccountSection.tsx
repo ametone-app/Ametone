@@ -2,17 +2,20 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Badge, Button, FormField, Input, SettingsRow, SettingsSection } from "my-you-eye";
-import { changePassword, roleOf, setServerLink, setupAuth } from "@/api";
+import { changePassword, roleOf, serverLink, setServerLink, setupAuth } from "@/api";
 import { ROLE_NAME, roleDoes } from "@/app/roles";
 import { signOutHere } from "@/app/AccountAvatar";
 import { PictureButton } from "./PictureButton";
-import { useConfig } from "@/app/configStore";
+import { useConfig, useFeature } from "@/app/configStore";
 import { desktop } from "@/app/desktop";
 import { isAppShell } from "@/app/SignIn";
 import { toastError, toastInfo } from "@/app/toast";
 import { serverSaid } from "@/app/toastFail";
 import { Desc } from "./Desc";
+import { OwnName } from "./OwnName";
 import { PairRow } from "./PairRow";
+import { PasswordDialog } from "./PasswordDialog";
+import { RemoveMe } from "./RemoveMe";
 import { UsersSection } from "./UsersSection";
 import { InfoLabel, InfoTip } from "./InfoLabel";
 import { DeviceNameRow } from "./DeviceNameRow";
@@ -54,14 +57,17 @@ function NewAccountForm({ heading, submitLabel, onSubmit }: { heading?: ReactNod
   );
 }
 
-/** Settings › Account: set up sign-in while it is off; then who is signed in, the password, the devices and Sign Out.
- *  Admins also get Users. */
+/** The address of the server this account is on. */
+const serverHost = () => { try { return new URL(serverLink().base || location.href).host; } catch { return location.host; } };
+
+/** Settings › Account: set up sign-in while it is off; then who is signed in, the username, password and devices, Users for
+ *  admins, and at the end Remove Account and Sign Out. */
 export function AccountSection() {
   const qc = useQueryClient();
   const auth = useConfig((s) => s.config?.auth);
   const load = useConfig((s) => s.load);
-  const [cur, setCur] = useState("");
-  const [next, setNext] = useState("");
+  const own = useFeature("own-account");
+  const [ask, setAsk] = useState<"password" | "remove" | null>(null);
   if (!auth) return null;
 
   if (!auth.enabled)
@@ -92,48 +98,48 @@ export function AccountSection() {
 
   const me = auth.user;
   if (!me) return null;
-  const out = signOutHere;
-  const savePassword = async () => {
+  const savePassword = async (next: string, current: string) => {
     try {
-      const s = await changePassword(cur, next, isAppShell());
+      const s = await changePassword(current, next, isAppShell());
       if (isAppShell()) setServerLink({ token: s.token, mediaKey: s.media_key });
-      setCur("");
-      setNext("");
       toastInfo("Password changed", "Your other devices are signed out.");
       await qc.invalidateQueries({ queryKey: ["auth-sessions"] });
+      return true;
     } catch (e) {
       // toast-passthrough: the server says what to fix in a password
       toastError(serverSaid(e, "Could not change the password"));
+      return false;
     }
   };
   return (
     <>
-      <SettingsSection align="center" controlSize="auto" title="Account" description="On the server.">
-        {/* S1: you as the row: your picture (its pencil changes it; the Picture row merged in), name
-            and role badge (tapping it says what the role may do), Sign Out on the right. One line on phones too. */}
-        <div className="flex min-w-0 items-center gap-3 py-3">
+      <SettingsSection align="center" controlSize="auto" title="Account">
+        {/* Who you are, only to read; the picture's pencil changes the picture (SET-41). */}
+        <div className="flex min-w-0 items-center gap-4 pb-4 pt-2">
           <PictureButton />
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-sm font-medium">{me.name}</span>
+              <span className="truncate text-lg font-semibold leading-tight">{me.name}</span>
               <InfoTip info={roleDoes(roleOf(me.role))}><Badge variant="neutral" tone="soft">{ROLE_NAME[roleOf(me.role)]}</Badge></InfoTip>
             </span>
-            <span className="text-xs text-muted">Signed in on this device</span>
+            <span className="truncate text-sm text-muted">{serverHost()}</span>
           </span>
-          <Button variant="secondary" size="sm" onClick={() => void out()}>Sign Out</Button>
         </div>
+        {own && <OwnName key={me.name} name={me.name} />}
+        <SettingsRow label="Password" controlWidth="auto" description={<Desc>Changing it signs out your other devices.</Desc>}>
+          <Button variant="secondary" size="sm" onClick={() => setAsk("password")}>Change</Button>
+        </SettingsRow>
         <DeviceNameRow />
         <PairRow />
-        <SettingsRow label={<InfoLabel info="Changing it signs out your other devices.">Change Password</InfoLabel>} controlWidth="auto" description={<Desc>At least 8 characters.</Desc>}>
-          <span className="flex flex-wrap items-center gap-2 @max-[36rem]/settings-row:grid @max-[36rem]/settings-row:grid-cols-1">
-            <Input size="sm" type="password" className="w-36 @max-[36rem]/settings-row:w-full" aria-label="Current password" placeholder="Current password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} />
-            <Input size="sm" type="password" className="w-36 @max-[36rem]/settings-row:w-full" aria-label="New password" placeholder="New password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
-            <Button variant="secondary" size="sm" disabled={!cur || next.length < 8} onClick={() => void savePassword()}>Change</Button>
-          </span>
-        </SettingsRow>
         <SignedInDevices />
       </SettingsSection>
       {me.role === "admin" && <div className="mt-6"><UsersSection meId={me.id} /></div>}
+      <div data-account-end className="mt-6 grid grid-cols-2 gap-2 border-t border-border-subtle pt-4 sm:flex sm:justify-end">
+        {own ? <Button variant="ghost-danger" onClick={() => setAsk("remove")}>Remove Account</Button> : <span />}
+        <Button variant="secondary" onClick={() => void signOutHere()}>Sign Out</Button>
+      </div>
+      {ask === "password" && <PasswordDialog own onClose={() => setAsk(null)} save={savePassword} />}
+      {ask === "remove" && <RemoveMe admin={roleOf(me.role) === "admin"} onClose={() => setAsk(null)} />}
     </>
   );
 }

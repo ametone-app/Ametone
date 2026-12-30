@@ -22,6 +22,13 @@ def load() -> list:
     return clean(writeback.read_json(_path, lambda d: isinstance(d, list)) or [])
 
 
+def drop() -> None:
+    """The first admin's account was removed (leaving.py)."""
+    from . import writeback
+    if _path:
+        writeback.remove(_path)
+
+
 def clean(items, most: int = MAX) -> list:
     out, seen = [], set()
     for it in items if isinstance(items, list) else []:

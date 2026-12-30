@@ -26,7 +26,7 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
   if (out) await p.screenshot({ path: path.join(out, `account-${width}.png`) });
   if (width < 500) {
     await p.goto(`${app.base}/#/settings`);
-    const leave = p.getByRole("button", { name: "Sign Out" }).first();
+    const leave = p.getByRole("button", { name: "Sign Out", exact: true }).first();
     check(await leave.waitFor({ timeout: 9000 }).then(() => true, () => false), "an app on that server's library has its Sign Out in Settings");
     await leave.click();
     check(await leave.waitFor({ state: "detached", timeout: 9000 }).then(() => true, () => false), "Sign Out ends the sign-in at that server");

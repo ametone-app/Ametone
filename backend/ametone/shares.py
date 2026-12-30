@@ -345,18 +345,19 @@ def delete(token: str) -> None:
             pass
 
 
-def delete_owner(owner: str) -> int:
-    """An account was removed (routes/auth.py): every link it made ends at once and goes, with its pictures and its
-    numbers. Returns how many."""
+def delete_owner(owner: str, first: bool = False) -> list:
+    """An account was removed (leaving.py): every link it made ends at once and goes, with its pictures and its numbers
+    (`first`: those without an owner too). Returns their tokens."""
     if not owner:
-        return 0
+        return []
     with _lock:
         doc = _load()
-        gone = [s["token"] for s in doc["shares"] if s.get("owner") == owner]
-        if not gone:
-            return 0
-        doc["shares"] = [s for s in doc["shares"] if s.get("owner") != owner]
-        doc.get("totals", {}).pop(owner, None)
+        mine = {owner, "", None} if first else {owner}
+        gone = [s["token"] for s in doc["shares"] if s.get("owner") in mine]
+        had = [doc.get("totals", {}).pop(o or "", None) for o in mine]
+        if not gone and not any(had):
+            return []
+        doc["shares"] = [s for s in doc["shares"] if s.get("owner") not in mine]
         _save()
     for token in gone:
         for path in _pictures(token):
@@ -365,7 +366,7 @@ def delete_owner(owner: str) -> int:
                     writeback.remove(path)
             except FileNotFoundError:
                 pass
-    return len(gone)
+    return gone
 
 
 def take_out_track(track_id: str) -> list:

@@ -48,6 +48,11 @@ class Refused(Exception):
     """A command that does not apply (stale version, not the active device); carries the current state."""
 
 
+def forget(account: str) -> None:
+    """An account was removed (leaving.py)."""
+    _rooms.pop(account, None)
+
+
 def _now() -> float:
     return time.time()
 

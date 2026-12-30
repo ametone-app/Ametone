@@ -119,7 +119,14 @@ The admin adds people in Settings › Users:
 The ⋮ beside a person has Rename, New Password and Remove; the pencil on the picture changes the picture. A new username keeps the password and everything
 the person has, and they stay signed in; only the next sign-in uses the new name.
 
-Settings › Account lists your signed-in devices, one entry each: signing in again on a device replaces its entry. A
+In Settings › Account everyone changes their own picture, username and password.
+
+**Remove Account**, at the end of that page, asks for your password and takes everything of yours off the server:
+playlists, Shared lists and their links, Favorites, plays, stats, pins and Looks. All songs stay. It cannot be undone; only
+a [backup](backup-and-restore.md) made before still has it. Remove in Settings › Users does the same to somebody else's
+account. The only admin makes somebody else an admin first.
+
+Settings › Account also lists your signed-in devices, one entry each: signing in again on a device replaces its entry. A
 browser counts as a new device after its site data is cleared, and in a private window.
 
 A track you add, a playlist, a pin or a Browse picture you change shows on your other open devices within a few seconds.

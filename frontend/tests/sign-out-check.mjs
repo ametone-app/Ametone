@@ -36,7 +36,7 @@ async function client(left) {
   return { p, ctx, token: s.token, asked, away: () => { net.fault = () => "cut"; net.cut(); }, back: () => { net.fault = () => 0; } };
 }
 const kept = (p) => p.evaluate(() => [JSON.parse(localStorage.getItem("ametone.server") ?? "{}").token, localStorage.getItem("ametone.left")]);
-const out = (p) => p.getByRole("button", { name: "Sign Out" }).first();
+const out = (p) => p.getByRole("button", { name: "Sign Out", exact: true }).first();
 
 let c = await client();
 await out(c.p).click();
@@ -48,7 +48,7 @@ c = await client();
 await out(c.p).waitFor();
 c.away();
 await out(c.p).click();
-check(await until(async () => (await text(c.p)).includes("Signed out here. The server is told as soon as it answers."), 15000), "the server is away: signed out here, and it says what follows");
+check(await until(async () => /Signed out here\s+The server is told as soon as it answers\./.test(await text(c.p)), 15000), "the server is away: signed out here, and it says what follows");
 check(await until(async () => (await c.p.getByLabel("Password").count()) > 0 && !(await out(c.p).count()), 3000), "  the sign-in page is there");
 check(!(await kept(c.p))[0] && (await alive(c.token)), "  the page forgot the sign-in, the session is still there");
 if (shots) await c.p.screenshot({ path: path.join(shots, "signed-out-away.png") });
@@ -79,11 +79,11 @@ await p.reload();
 await out(p).waitFor();
 await p.route("**/auth/logout", (r) => r.abort());
 await out(p).click();
-check(await until(async () => (await text(p)).includes("Could not sign out, this browser is still signed in."), 10000), "a browser, no answer: it says that it is still signed in");
-check(await out(p).isVisible(), "  and it is");
+check(await until(async () => /Could not sign out\s+This browser is still signed in\./.test(await text(p)), 10000), "a browser, no answer: it says that it is still signed in");
+check(await out(p).isVisible(), "  and it is", (await text(p)).slice(-500));
 if (shots) await p.screenshot({ path: path.join(shots, "browser-still-in.png") });
 await p.unroute("**/auth/logout");
 await out(p).click();
-check(await until(async () => !(await out(p).isVisible())), "  the next press works");
+check(await until(async () => !(await out(p).isVisible()), 6000), "  the next press works", (await text(p)).slice(-300));
 await browser.close();
 finish(() => srv.stop());

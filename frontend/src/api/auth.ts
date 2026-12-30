@@ -65,6 +65,11 @@ export const signOut = () => apiPost<{ ok: boolean }>("/auth/logout", undefined,
 export const changePassword = (current: string, next: string, app = false) =>
   apiPost<SignedIn>("/auth/password", { current, new: next, app, label: app ? "Ametone for Android" : "", device: deviceId() });
 
+/** Your own username; the account and all it has stay. */
+export const changeName = (name: string) => apiPost<AuthUser>("/auth/name", { name });
+/** Your own account, with everything of yours on the server. */
+export const removeMe = (password: string) => apiPost<{ ok: boolean }>("/auth/remove", { password });
+
 const SAID = "ametone.device.said";
 /** Signed in before devices had an id: say it once for this server's account (an older server answers 404). */
 export async function sayDevice(server: string, user: string) {

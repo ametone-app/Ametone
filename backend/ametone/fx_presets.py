@@ -39,6 +39,13 @@ def load() -> dict:
         return empty()
 
 
+def drop() -> None:
+    """The first admin's account was removed (leaving.py)."""
+    from . import writeback
+    if _path:
+        writeback.remove(_path)
+
+
 class PresetError(ValueError):
     pass
 

@@ -18,6 +18,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `header-account-check.mjs [folder for screenshots]`: SET-22, the account in Settings and not in the header. Own backends, Chromium.
 - `playlist-rules-check.mjs [folder for pictures]`: LIB-23 and LIB-78 to LIB-80, a dynamic playlist's rules, order and limit, on a computer and a phone. Own backend, Chromium.
 - `messages-check.mjs`: NTC-08, toasts in the capsule: alone, during an import, in the open list, one after another, above the full player. Own backend, Chromium.
+- `account-check.mjs [folder for screenshots]`: SET-38, SET-41, SET-59, SET-60, your own username, password, devices and Remove Account. Own backend, Chromium.
 - `username-check.mjs [folder for screenshots]`: SET-54 to SET-56, Rename, the picture and New Password in Settings › Users. Own backend, Chromium.
 - `study-check.mjs [folder for screenshots]`: docs/spec/study.md, the Study tab with made-up stations and the clock moved on. `ONLY=phone` or `ONLY=computer` for half. Own backend, Chromium.
 - `study-entry-check.mjs`: STY-37, the session in a computer's media entry. Own backend, a Chromium window under `dbus-run-session -- xvfb-run -a`, needs `playerctl`.

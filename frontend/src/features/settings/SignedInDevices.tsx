@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Globe, LogOut, Monitor, Smartphone } from "lucide-react";
 import { Button } from "my-you-eye";
@@ -25,13 +26,16 @@ function browserName(ua: string): string | null {
 const nameOf = (s: SessionInfo) => browserName(s.label) ?? (s.label || (s.kind === "app" ? "An app" : "A browser"));
 const iconOf = (s: SessionInfo) => (/desktop/i.test(s.label) ? Monitor : s.kind === "app" ? Smartphone : Globe);
 
-/** Settings › Account: the signed-in devices, newest first, each with when, "This device" or a sign-out icon, then Sign
- *  Out All Other Devices (SET-38). */
+const SHOWN = 4;
+
+/** Settings › Account: the signed-in devices, this one first, then the newest, each with when and a sign-out icon; four of
+ *  them until Show All (SET-38). */
 export function SignedInDevices() {
+  const [all, setAll] = useState(false);
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["auth-sessions"], queryFn: listSessions });
   const current = q.data?.current;
-  const list = [...(q.data?.sessions ?? [])].sort((a, b) => b.last - a.last);
+  const list = [...(q.data?.sessions ?? [])].sort((a, b) => Number(b.id === current) - Number(a.id === current) || b.last - a.last);
   if (!list.length) return null;
   const others = list.filter((s) => s.id !== current);
   const refresh = () => qc.invalidateQueries({ queryKey: ["auth-sessions"] });
@@ -41,14 +45,14 @@ export function SignedInDevices() {
     await refresh();
   };
   const signOutAll = async () => {
-    if (!(await confirm({ title: "Sign out every other device?", confirmLabel: "Sign Out All" }))) return;
+    if (!(await confirm({ title: "Sign out all sessions?", description: "Only this device stays signed in.", confirmLabel: "Sign Out All" }))) return;
     await Promise.all(others.map((s) => endSession(s.id).catch(() => {})));
     await refresh();
   };
   return (
     <div className="mt-2 flex flex-col gap-1 pt-3">
       <GroupHeading title="Signed-In Devices" level={3} className="px-2" />
-      {list.map((s) => {
+      {(all ? list : list.slice(0, SHOWN)).map((s) => {
         const here = s.id === current;
         const Icon = iconOf(s);
         return (
@@ -75,7 +79,10 @@ export function SignedInDevices() {
         );
       })}
       {others.length > 0 && (
-        <Button variant="secondary" size="sm" className="mt-2 w-full" onClick={() => void signOutAll()}>Sign Out All Other Devices</Button>
+        <span className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          {list.length > SHOWN ? <Button variant="ghost" size="sm" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "Show Fewer" : `Show All ${list.length}`}</Button> : <span />}
+          <Button variant="secondary" size="sm" onClick={() => void signOutAll()}>Sign Out All Sessions</Button>
+        </span>
       )}
     </div>
   );

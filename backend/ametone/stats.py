@@ -164,6 +164,25 @@ def _mine() -> dict:
     return d
 
 
+def drop(who: str, first: bool) -> None:
+    """An account was removed (leaving.py): its stats go, with the daily copies and what could not be read."""
+    global _data, _dirty
+    from . import writeback
+    if not _path:
+        return
+    folder = os.path.dirname(_path)
+    path = _path if first else os.path.join(folder, f"stats-{who}.json")
+    with _lock:
+        _others.pop(who, None)
+        _others_dirty.discard(who)
+        if first:
+            _data, _dirty = _with_defaults({}), False
+        _copied.pop(path, None)
+    stem = os.path.basename(path)[:-5]
+    for f in [path, *(f for _, f in _backups(path)), *(os.path.join(folder, f) for f in _names(folder) if f.startswith(stem + ".unreadable-"))]:
+        writeback.remove(f)
+
+
 def _mark() -> None:
     global _dirty
     from . import accounts
