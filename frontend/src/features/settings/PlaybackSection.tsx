@@ -1,6 +1,6 @@
 import { SegmentedControl, SettingsRow, SettingsSection, Switch } from "my-you-eye";
 import { CROSSFADE_CHOICES, setCrossfade, useCrossfade } from "@/features/player/crossfadePrefs";
-import { prepareCrossfade } from "@/features/player/crossfade";
+import { FADES_HIDDEN, prepareCrossfade } from "@/features/player/crossfade";
 import { IDLE_CHOICES, setIdleStop, useIdleStop } from "@/features/player/idleStop";
 import { setSeparate, useCanSeparate, useSeparate } from "@/features/player/separate";
 import { Desc } from "./Desc";
@@ -11,7 +11,7 @@ import { KeepPlayingRow } from "./KeepPlayingRow";
 const OPTIONS = CROSSFADE_CHOICES.map((s) => ({ value: String(s), label: s ? `${s} s` : "Off" }));
 const IDLE = IDLE_CHOICES.map((h) => ({ value: String(h), label: h ? `${h} h` : "Off" }));
 
-const CROSSFADE = "The next song fades in while this one fades out.\nWith the screen off, songs follow each other without a fade.";
+const CROSSFADE = `The next song fades in while this one fades out.${FADES_HIDDEN ? "" : "\nWith the screen off, songs follow each other without a fade."}`;
 const SEPARATE = "Gives this device its own player, for several people on one account: a TV at home, a car. Nobody gets cut off.\nPlaylists, Favorites and stats stay shared.\nTo control it from another device, pick it in that device's Play On list.";
 
 /** Settings › Playback: Crossfade as chips, full width under the label on a phone, and Play Separately. */

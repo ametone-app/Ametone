@@ -13,6 +13,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Android app: the first start asks where your music is: On This Phone, On My Server, or Look Around First.
 - **Privacy**, at the end of Settings: what stays with you, and which features contact others. The guide has the long form.
 - Android app: your sign-in and extra headers are kept encrypted, with a key that never leaves the phone.
+- Android app: **Crossfade** also works with the screen off or another app in front.
 - The same music on several devices at once: Play On › **Several Devices**, then tick where it plays. Restart the server for this, and update the apps.
 
 ### Changed

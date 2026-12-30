@@ -157,6 +157,9 @@ when the list ends, and after an hour without playing.
 
 Press the tab of the page you are on to go back to its top.
 
+Settings › Playback › **Crossfade** fades one song into the next, over 2 to 12 seconds. In the Android app also with the
+screen off; in a browser only while the page is on screen, else the next song starts when this one ends.
+
 Fall asleep to music? Settings › Playback › **Stop When Idle For** fades the music out and turns the page black after 1 to 4
 hours without a touch. The first touch only wakes the page.
 

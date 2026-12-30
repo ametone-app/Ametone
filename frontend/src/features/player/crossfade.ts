@@ -1,6 +1,7 @@
 // Crossfade (Settings › Playback): the next track starts on the second element during the last seconds of this one, both
-// fades on the AudioContext's clock. Page hidden or output not running: the next track starts at "ended".
-import { freshGain, gainOf, routeForFade } from "./output";
+// fades on the AudioContext's clock. Output not running, or a browser's page hidden: the next track starts at "ended".
+import { APP_BUILD } from "@/app/appBuild";
+import { freshGain, gainOf, onOutputStops, routeForFade, wakeOutput } from "./output";
 import { useCrossfade } from "./crossfadePrefs";
 import { group } from "./together/group";
 
@@ -15,11 +16,14 @@ export function prepareCrossfade() {
   if (useCrossfade.getState().seconds) routeForFade(elements());
 }
 
+/** Whether songs also fade into each other with the page out of sight: in the Android app, whose player keeps running. */
+export const FADES_HIDDEN = APP_BUILD;
+
 /** Seconds left of `el` when its end should fade into the next track now, else 0. It never opens the output: one opened
  *  without a click starts suspended and would silence the track. */
 export function fadeWindow(el: HTMLAudioElement): number {
   const secs = useCrossfade.getState().seconds;
-  if (!secs || group.lead || pending || tail || el.paused || document.visibilityState !== "visible") return 0;
+  if (!secs || group.lead || pending || tail || el.paused || (!FADES_HIDDEN && document.visibilityState !== "visible")) return 0;
   const d = el.duration;
   if (!Number.isFinite(d) || d <= 0) return 0;
   const left = d - el.currentTime;
@@ -109,17 +113,26 @@ export function cutTail() {
   }
 }
 
+// The output stops in the middle of a fade: the next song is full at once, and the output is asked to go on.
+onOutputStops(() => {
+  if (!pending && !tail) return;
+  cutTail();
+  wakeOutput();
+});
+
 /** For checks: whether a fade is running or waiting for the next track to sound. */
 export const fading = () => !!(pending || tail);
 
 // For checks (like ametoneBackdropReport): `ametoneCrossfadeReport()` in the console gives each element's state.
 if (typeof window !== "undefined") {
-  const w = window as unknown as { ametoneCrossfadeReport: () => unknown; ametoneCrossfadeSeek: (left: number) => void };
+  const w = window as unknown as { ametoneCrossfadeReport: () => unknown; ametoneCrossfadeSeek: (left: number) => void; ametoneCrossfadeStop: () => void };
   /** Move the playing track to `left` seconds before its end (tests/crossfade-check.mjs). */
   w.ametoneCrossfadeSeek = (left) => {
     const el = elements().find((x) => !x.paused);
     if (el && Number.isFinite(el.duration)) el.currentTime = Math.max(0, el.duration - left);
   };
+  /** Stop the output, as a phone does by itself. */
+  w.ametoneCrossfadeStop = () => { for (const x of elements()) void gainOf(x)?.ctx.suspend(); };
   w.ametoneCrossfadeReport = () => ({
     fading: fading(),
     elements: elements().map((el) => ({

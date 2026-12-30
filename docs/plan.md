@@ -125,10 +125,9 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] Waits for a pick: text over a busy picture.
 
 **Crossfade with the screen off, agreed.**
-- [ ] The fade no longer asks whether the page is on screen (`fadeWindow` in `features/player/crossfade.ts`) but whether the shared output runs and the next song is ready; else the next song starts at the end of this one, as today. First in the Android app; a browser gets it only after its own test.
-- [ ] The output stopping in the middle of a fade never leaves silence: the next song is heard at full volume.
-- [ ] Measured on a real phone with the screen off over many song changes: how late the second song starts, no gap, no stop. Waydroid before that.
-- [ ] With it: PLY-41, the guide, `crossfade-check.mjs`, and the hint under Crossfade loses its line about the screen where the fade works.
+- [x] In the Android app songs fade into each other with the screen off; an output that stops mid-fade leaves the next song at full volume; measured on Waydroid (PLY-41).
+- [ ] Measured on a real phone with the screen off over many song changes: how late the second song starts, no gap, no stop.
+- [ ] Browsers, after their own test; the hint under Crossfade loses its line about the screen where the fade works.
 
 **Study, agreed.**
 

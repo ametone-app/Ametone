@@ -48,10 +48,17 @@ const chromium = () => /Chrome\//.test(navigator.userAgent) && !/Firefox\//.test
 const wanted = () =>
   typeof window !== "undefined" && "AudioContext" in window && forced() !== "plain" && chromium() && !/Android|iPhone|iPad/i.test(navigator.userAgent);
 
+let stopped: (() => void) | null = null;
+/** Hear when the shared output stops, by itself or put to sleep. */
+export const onOutputStops = (fn: () => void) => { stopped = fn; };
+
 /** Route the elements through the shared output, once each, from a click or key (browsers start audio only after one). */
 function route(els: HTMLAudioElement[]) {
   try {
-    ctx ??= new AudioContext({ latencyHint: "playback" });
+    if (!ctx) {
+      ctx = new AudioContext({ latencyHint: "playback" });
+      ctx.onstatechange = () => { if (ctx?.state !== "running") stopped?.(); };
+    }
     for (const el of els) {
       if (gains.has(el)) continue;
       const loaded = el.getAttribute("src");
