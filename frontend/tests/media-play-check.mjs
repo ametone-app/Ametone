@@ -1,4 +1,4 @@
-// PLY-45, PLY-59: Play on the headphones or the lock screen counts as a press here, and a device that leaves Standalone
+// PLY-45, PLY-59: Play on the headphones or the lock screen counts as a press on the device that has the player, and a device that leaves Standalone
 // is no longer controlled: one device sounds, both show it, also after a hand-over.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/media-play-check.mjs
 import path from "node:path";
@@ -96,9 +96,13 @@ async function otherPlays() {
   await tap(phone, "Alpha");
   await sleep(2000);
   await tap(pc, "Bravo");
-  await only(pc, phone, "a track pressed on the computer");
+  await only(phone, pc, "a track pressed on the computer plays on the phone");
+  await playOn(pc, "Computer");
+  await only(pc, phone, "This Device on the computer");
   await headset(phone);
-  await only(phone, pc, "Play on the phone's headphones");
+  await only(pc, phone, "Play on the phone's headphones, while the computer plays");
+  await playOn(phone, "Phone");
+  await only(phone, pc, "This Device on the phone");
   check(/Bravo/.test(await panel(phone).innerText()) && await phone.evaluate(() => window.__els[0].currentTime > 3), "it goes on with the computer's song, from its place");
 }
 async function leaves() {

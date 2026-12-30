@@ -153,10 +153,23 @@ Press the tab of the page you are on to go back to its top.
 Fall asleep to music? Settings › Playback › **Stop When Idle For** fades the music out and turns the page black after 1 to 4
 hours without a touch. The first touch only wakes the page.
 
+## Several Devices, One Player
+
+Devices signed in to the same account share one player. The music sounds on one of them, and the others show it.
+
+- Play, pause, skip, seek, a song, Up Next, Shuffle, Repeat and the sleep timer act on the device that has the music,
+  from any of your devices.
+- To move the music, open the full player, press the speaker button, **Play On**, and pick a device. **This device**
+  brings it here.
+- When the device with the music is off, asleep or out of reach, Play goes on here, at the same place.
+- A song that is only on your phone plays on your phone.
+
+For music of its own on one device, at the same time, turn on Settings › Playback › **Standalone** there.
+
 ## One Device as the Remote
 
-A phone or a browser can control a device that has Settings › Playback › **Standalone** on, for example a TV. Both are
-signed in to the same account.
+A phone or a browser can also control a device that has **Standalone** on, for example a TV. Both are signed in to the
+same account.
 
 1. Open the full player and press the speaker button, **Play On**.
 2. Pick the device. Music that is playing moves there. If yours is paused and the device is playing, it keeps its song.

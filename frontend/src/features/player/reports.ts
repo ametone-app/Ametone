@@ -34,7 +34,7 @@ export function startReports() {
   for (const ev of ["play", "pause", "seeked", "loadedmetadata"] as const) onAudio(ev, () => reportSoon());
   usePlayer.subscribe((s, prev) => {
     if (s.track?.id !== prev.track?.id || s.pos !== prev.pos || s.order !== prev.order || s.queue !== prev.queue
-      || s.shuffle !== prev.shuffle || s.repeat !== prev.repeat || s.list !== prev.list) reportSoon();
+      || s.sleep !== prev.sleep || s.shuffle !== prev.shuffle || s.repeat !== prev.repeat || s.list !== prev.list) reportSoon();
   });
   setInterval(() => !getAudio().paused && reportSoon(0), REPORT_MS);
   onAsk((s) => {

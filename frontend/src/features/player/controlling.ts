@@ -6,6 +6,7 @@ import { toastInfo } from "@/app/toast";
 import { usePlayer, usePlayerTime, type PlayerState } from "@/stores/playerStore";
 import { controlling, lastControlled, onDevices, onOthersToo, setControlling } from "./controlState";
 import { borrowed, setBorrowed, soundsHere } from "./engine";
+import { pressFar } from "./far";
 import { sendTo } from "./send";
 import { findTrack, freeze, listOf, me, onState, settleHere, useShared } from "./shared";
 import { setSleep } from "./sleep";
@@ -19,7 +20,7 @@ const ANSWER_MS = 4000; // until then a state from before the last press is not 
 const OWN = ["track", "list", "contextLabel", "queue", "order", "pos", "history", "historyPos", "shuffle", "repeat"] as const;
 let own: { player: Partial<PlayerState>; time: { currentTime: number; duration: number }; borrowed: boolean } | null = null;
 let farList: string[] = [];
-let seq = 0, pressedAt = 0, answered = 0, heard = 0;
+let seq = Date.now(), pressedAt = 0, answered = 0, heard = 0;
 /** Asks the device again by the shared schedule while it does not answer. */
 const retry = retrying(() => { if (controlling()) drive({ do: "connect" }); });
 let absent = true; // the device looked for was not there since: only then its being listed is news
@@ -72,10 +73,10 @@ export function endControl(closing = false, lost = false) {
   if (state && connected && !closing) void onState(state); // what the others did meanwhile
 }
 
-/** Send a press, and show at once what it will do. */
+/** Send a press to the controlled device, or to the one that has the player, and show at once what it will do. */
 export function drive(p: Press) {
   const target = controlling();
-  if (!target) return;
+  if (!target) return pressFar(p);
   show(p);
   pressedAt = Date.now();
   const press = { ...p, device: me, target: target.id, seq: ++seq };
@@ -84,7 +85,7 @@ export function drive(p: Press) {
 /** One after the other: quick presses must not overtake each other. */
 let sending: Promise<void> = Promise.resolve();
 
-function show(p: Press) {
+export function show(p: Press) {
   const { patch } = usePlayer.getState();
   if (p.do === "toggle") patch({ playing: p.playing });
   else if (p.do === "seek") usePlayerTime.setState({ currentTime: p.position });

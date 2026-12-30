@@ -1,9 +1,13 @@
 // What this device plays, as the server and the other devices hear it.
 import { usePlayer } from "@/stores/playerStore";
 import { audioPosition, getAudio } from "./engine";
+import { soundIntent } from "./fade";
 import { withoutList } from "./keepList";
 import { pressedHere, sharedListIds } from "./shared";
 import { trackKey } from "@/util/trackKey";
+
+/** The last press done here for each other device. */
+export const acks: Record<string, number> = {};
 
 let lastListSig = "";
 /** The next report sends the whole list again. */
@@ -22,7 +26,8 @@ export function snapshot(full = false) {
     ...(withList ? { list: ids } : {}),
   };
   return {
-    position: audioPosition() || 0, playing: !el.paused, pressed: pressedHere(), duration: Number.isFinite(el.duration) ? el.duration : 0,
+    position: audioPosition() || 0, playing: soundIntent(), pressed: pressedHere(), duration: Number.isFinite(el.duration) ? el.duration : 0,
     track_id: p.track ? trackKey(p.track) : null, ...list,
+    ack: acks, sleep: p.sleep, sleepLeft: p.sleepEndsAt ? Math.max(0, p.sleepEndsAt - Date.now()) : 0,
   };
 }

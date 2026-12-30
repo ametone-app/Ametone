@@ -82,7 +82,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 **Playing on other devices, agreed.**
 
-- [ ] The player's controls act on the device that has the player: play, pause, skip, seek, a track, the queue, Shuffle, Repeat. The Play On list brings the music here. Play sounds here only when that device is gone (now every press brings the player here, `control` in `handover.ts`). The presses can go the way those to a Standalone device go (`playback_control.py`). Standalone stays, for a second music at the same time. With it: PLY-27, PLY-45, PLY-46, PLY-59, the guide.
+- [x] The player's controls act on the device that has the player: play, pause, skip, seek, a track, the queue, Shuffle, Repeat. The Play On list brings the music here. Play sounds here only when that device is gone. Standalone stays, for a second music at the same time. With it: PLY-27, PLY-45, PLY-46, PLY-59, the guide.
 - [ ] While another device has the player, the small heading over the title says "Playing on <device>" with the device's icon before it, in place of "Playing from …", cut with dots; no line under the artist. "Controlling …" of a Standalone device goes the same way.
 - [ ] The same music on several devices at once: an entry of its own in the Play On list, under a line that sets it apart from the single devices. The server is the common clock; no connection between the devices. First a measurement of how far two real devices are apart, also with Bluetooth; built when that is good enough.
 

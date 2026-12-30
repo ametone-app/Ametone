@@ -30,7 +30,8 @@ its menu ("Downloaded with …"); to remove it, remove the download of that list
 the server is away the app plays what it keeps and sends your changes (Favorites, plays, edited details, playlists, pins, Looks, Shared lists, the Trash) by itself later, also when you close the app in between. When the same detail of a track was changed in two places, the last edit wins. The app does not wait for the server when it opens: it shows
 your library as last seen at once and checks the server behind it.
 
-**Playback** carries over: start on the computer, pause from the phone (one account's devices only). While the server is away every
+**Playback** is shared by the devices of one account: start on the computer, skip and pause from the phone, or bring the music
+to the phone with Play On › This device. See [Several Devices, One Player](server.md#several-devices-one-player). While the server is away every
 player button works on the phone alone, and Play goes on from the position on screen. If two devices played meanwhile,
 the one where you pressed Play last goes on when the server is back.
 

@@ -2,7 +2,8 @@ import { serverFetch } from "./server";
 import { apiGet, apiPost } from "./client";
 
 /** Shared playback across devices; the server's view, as every device sees it. */
-export interface SharedDevice { id: string; name: string; kind: string; online: boolean }
+/** `controls`: presses for it can be sent there (an older app does not hear them). */
+export interface SharedDevice { id: string; name: string; kind: string; online: boolean; controls?: boolean }
 export interface SharedState {
   version: number;
   active: string | null;
@@ -28,6 +29,10 @@ export interface SharedState {
   pressed?: number;
   /** When something last played (server time). */
   played_at?: number;
+  /** The last press the active device did, by device; and its sleep timer (`sleepLeft`: ms, at `at`). An older server says none of it. */
+  ack?: Record<string, number>;
+  sleep?: "off" | number | "eot";
+  sleepLeft?: number;
   /** Nothing has played for an hour: a device that opens keeps its own last track. */
   stale?: boolean;
   devices: SharedDevice[];
@@ -36,7 +41,7 @@ export interface SharedState {
 }
 
 /** `controls`: it can be controlled from here (an older app only takes music). */
-export interface ApartDevice extends Omit<SharedDevice, "online"> { controls?: boolean }
+export type ApartDevice = Omit<SharedDevice, "online">;
 
 /** Music sent to a device with its own player. */
 export interface SentMusic extends Pick<SharedState, "track_id" | "position" | "pos" | "order" | "queue" | "shuffle" | "repeat" | "label"> {
@@ -48,7 +53,7 @@ export interface SentMusic extends Pick<SharedState, "track_id" | "position" | "
   quiet?: boolean;
 }
 
-/** A press for a controlled device. */
+/** A press for another device. */
 export type Press =
   | { do: "hello" | "connect" | "leave" | "previous" | "close" }
   | { do: "play"; list: string[]; index: number; label: string; shuffle?: boolean }
@@ -72,8 +77,9 @@ export interface ControlledState extends Pick<SharedState, "track_id" | "positio
   ack: Record<string, number>;
 }
 
-/** Hand a press to a controlled device; false when it is not there. */
-export const pressThere = (body: Press & { device: string; target: string; seq: number }) => Promise.race([silence(3500), apiPost<{ ok: boolean }>("/playback/control", body)]).then((r) => r.ok, () => false);
+/** Hand a press to another device; false when it is not there, null when the server gives no answer. */
+export const pressThere = (body: Press & { device: string; target: string; seq: number }, ms = 3500): Promise<boolean | null> =>
+  Promise.race([silence(ms), apiPost<{ ok: boolean }>("/playback/control", body)]).then((r) => r.ok, () => null);
 /** Say what this device plays to those controlling it; how many they are (null: no answer). */
 export const tellControllers = (body: ControlledState) => apiPost<{ watched: number }>("/playback/controlled", body).then((r) => r.watched, () => null);
 
@@ -90,6 +96,7 @@ const silence = (ms = ANSWER_MS) => new Promise<never>((_, no) => setTimeout(() 
 
 /** Send music to a device with its own player; false when it did not start there (the server waits for it, 9 s). */
 export const sendMusic = (body: object) => apiPost<{ ok: boolean }>("/playback/send", body).then((r) => r.ok, () => false);
+/** Also: a press was heard here. */
 export const musicReceived = (body: { id: string; ok: boolean }) => apiPost("/playback/received", body).catch(() => {});
 
 /** POST that also returns the 409 body (the current state) instead of throwing. No state: the server gave no answer. */

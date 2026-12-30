@@ -22,9 +22,9 @@ async def playback_events(request: Request, device: str = Query(...), name: str 
                           alone: bool = Query(False), takes: bool = Query(False), controls: bool = Query(False)):
     """Shared playback: the state on connect, then every change (server-sent events), with a ping every 15 s.
     `alone`: a device with its own player, which hears only the library's news;
-    `takes`: and the music others send it, `controls`: and their presses."""
+    `takes`: and the music others send it, `controls`: and their presses (also a device of the shared player)."""
     _require_library()
-    stream = playback.events_alone(_room(), device, request.is_disconnected, name, kind, takes, controls) if alone else playback.events(_room(), device, name, kind, request.is_disconnected)
+    stream = playback.events_alone(_room(), device, request.is_disconnected, name, kind, takes, controls) if alone else playback.events(_room(), device, name, kind, request.is_disconnected, controls)
     return StreamingResponse(stream, media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
@@ -89,9 +89,9 @@ async def playback_send(payload: dict = Body(...)):
 
 @router.post("/playback/control")
 async def playback_control_press(payload: dict = Body(...)):
-    """A press for a device with its own player (`target`) from the one controlling it: `do` and what belongs to it."""
+    """A press for the device that has the player, or for one with its own (`target`): `do` and what belongs to it."""
     _require_library()
-    return {"ok": playback_control.press(_room(), str(payload.get("device") or ""), str(payload.get("target") or ""), payload)}
+    return {"ok": await playback_control.press(_room(), str(payload.get("device") or ""), str(payload.get("target") or ""), payload)}
 
 
 @router.post("/playback/controlled")

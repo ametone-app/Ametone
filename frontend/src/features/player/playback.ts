@@ -6,7 +6,8 @@ import { saveModes, usePlayer, type PlayerState } from "@/stores/playerStore";
 import { HISTORY_MAX, identityOrder, placeIn, shuffledOrder, startOrder } from "./order";
 import { audioPosition, borrowed, dropLoad, getAudio, loadTrack, seekAudio, setBorrowed } from "./engine";
 import { control, handoverBusy } from "./handover";
-import { controlling } from "./controlState";
+import { farDevice } from "./far";
+import { controlling, onOthersToo } from "./controlState";
 import { drive, endControl, playThere } from "./controlling";
 import { audibleIntent, softPause, softPlay } from "./fade";
 import { applyRepeat, applyShuffle, modesOff, noteUsed } from "./modes";
@@ -39,7 +40,8 @@ const currentIndex = () => {
 /** Start a list at `startIndex`; previous and next follow the play order (the list's, or a shuffle fixed for this pass).
  *  `shuffle` switches Shuffle on or off for this start. */
 export function playList(tracks: LibraryItem[], startIndex = 0, contextLabel = "", opts: { shuffle?: boolean } = {}) {
-  control(() => playListHere(tracks, startIndex, contextLabel, opts), true, () => playThere(tracks, startIndex, contextLabel, opts.shuffle));
+  const first = tracks[startIndex], onlyHere = !controlling() && !!first && !onOthersToo(first); // it can sound nowhere else
+  control(() => playListHere(tracks, startIndex, contextLabel, opts), true, onlyHere ? undefined : () => playThere(tracks, startIndex, contextLabel, opts.shuffle));
 }
 
 /** Its file is not found and this device has no copy: a list goes on without it (LIB-62). */
@@ -70,10 +72,11 @@ export function playRow(tracks: LibraryItem[], index: number, contextLabel = "")
 
 /** Transport play/pause. With nothing loaded it starts the current list at its first track. */
 export function togglePlay() {
-  if (controlling()) return drive({ do: "toggle", playing: !state().playing });
-  if (!state().playing && sessionHolds(togglePlay)) return;
-  // Another device's player is shown: this press moves the focus here, playing or paused as the opposite of now.
-  if ((needsTakeover() || borrowed()) && !handoverBusy()) return control(() => {}, !state().playing);
+  const playing = !state().playing, there = () => drive({ do: "toggle", playing });
+  if (controlling()) return there();
+  if (playing && !farDevice() && sessionHolds(togglePlay)) return;
+  // Another device's player is shown: this press goes there, or, when it is gone, moves the player here.
+  if ((needsTakeover() || borrowed()) && !handoverBusy()) return control(() => {}, playing, there);
   control(togglePlayHere); // now, or right after a takeover that is still running
 }
 
@@ -90,16 +93,6 @@ function togglePlayHere() {
     notePress();
     softPlay(el);
   }
-}
-
-/** Play on the headphones, the lock screen or the notification: the same way as a press here, and never a pause. */
-export function pressPlay() {
-  if (controlling() || !state().track) return togglePlay();
-  if ((needsTakeover() || borrowed()) && !handoverBusy()) return control(() => {}, true);
-  control(() => {
-    notePress();
-    softPlay(getAudio());
-  }, true);
 }
 
 /** Close the player: the sound stops, and the track, its list, the queue and the history are cleared. */
@@ -145,7 +138,7 @@ export function hasNextAuto(): boolean {
 /** Next plays the queue first, then the order; at the end Repeat starts a new pass, else playback stops. `auto`: a track
  *  ended, so Repeat One replays it. Previous walks back through what was heard, then the order. */
 export function step(delta: 1 | -1, auto = false) {
-  // The end of a track only happens where the sound is; a press elsewhere takes over first.
+  // The end of a track only happens where the sound is; a press is sent there.
   if (auto) stepHere(delta, true);
   else control(() => stepHere(delta, false), true, () => drive({ do: "step", delta }));
 }

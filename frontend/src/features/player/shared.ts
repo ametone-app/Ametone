@@ -2,18 +2,17 @@
 // playback in this player (no sound here), and stop when another device takes over. Handover: handover.ts, reports: reports.ts.
 import { create } from "zustand";
 import { getSharedList, isSharedState, postShared, type SharedState } from "@/api";
-import { useConfig } from "@/app/configStore";
-import { queryClient } from "@/app/queryClient";
-import { toastError } from "@/app/toast";
 import { usePlayer, usePlayerTime, type QueueEntry } from "@/stores/playerStore";
 import { isOver } from "./age";
 import { deviceId } from "./device";
 import { getAudio, setBorrowed, borrowed, soundsHere } from "./engine";
 import { fadeTo } from "./fade";
+import { beforePress } from "./far";
 import { withoutList } from "./keepList";
 import { lapseModes, noteUsed } from "./modes";
 import { orderWithout } from "./order";
 import { pressedAt } from "./press";
+import { showSleep } from "./sleepTimer";
 import { findTrack, keyOf, libraryItems } from "./tracks";
 import { controlling, deviceListed } from "./controlState";
 import { trackKey } from "@/util/trackKey";
@@ -33,14 +32,6 @@ let sharedList: string[] = [], offset = 0; // server clock minus this clock (s)
 let ticker: ReturnType<typeof setInterval> | null = null;
 let lastAsk = 0;
 const askHandlers: ((s: SharedState) => void)[] = [];
-
-/** Music files changed outside Ametone (LIB-59): the list follows, and those who can help hear of lost files. */
-export function onLibrary(d: { lost?: number; away?: boolean }) {
-  if (d.away !== undefined) return void useConfig.getState().load();
-  // full-refetch: files changed on the server: any number of tracks (the list is asked for as changes).
-  void queryClient.invalidateQueries({ queryKey: ["library"], exact: true });
-  if (d.lost) toastError(d.lost === 1 ? "1 track lost its file" : `${d.lost} tracks lost their files`);
-}
 
 export const onAsk = (fn: (s: SharedState) => void) => askHandlers.push(fn);
 
@@ -176,12 +167,16 @@ export async function onState(s: SharedState) {
   lastClosed = s.closed;
   if (s.ask?.device === me && s.ask.since !== lastAsk) {
     lastAsk = s.ask.since;
+    if (!taking && s.active && s.active !== me) mirror(s); // the messages before this one may have been skipped
     if (!isOver(s.now)) askHandlers.forEach((fn) => fn(s));
   }
   if (taking) return;
   if (s.active && s.active !== me) mirror(s);
   else freeze();
 }
+
+/** The state seen last, again. */
+export const showShared = () => { const s = remoteActive(); if (s && !taking && !controlling()) mirror(s); };
 
 /** Another device's player stands still on screen: paused, at the position it shows. */
 export function freeze() {
@@ -223,12 +218,14 @@ export function listOf(s: Pick<SharedState, "track_id" | "queue" | "order" | "po
 
 /** Show the active device's playback in this player: track, list, order, queue, modes, and a moving position. */
 function mirror(s: SharedState) {
+  if (beforePress(s.ack)) return;
   usePlayer.getState().patch({
     ...listOf(s), track: libraryItems().find((t) => keyOf(t) === s.track_id) ?? null, playing: sharedPlaying(s), loading: false,
   });
   setBorrowed(!!usePlayer.getState().track);
   if (s.played_at) noteUsed((s.played_at - offset) * 1000);
   lapseModes();
+  showSleep(s.sleep ?? "off", (s.sleepLeft ?? 0) - (serverNow() - s.at) * 1000);
   const length = s.duration || usePlayer.getState().track?.duration || 0; // it says none while it loads the track
   const tick = () => usePlayerTime.setState({ currentTime: Math.min(sharedPosition(s), length || Infinity), duration: length });
   tick();
@@ -236,7 +233,7 @@ function mirror(s: SharedState) {
   if (sharedPlaying(s)) ticker = setInterval(tick, 500);
 }
 
-function stopTicker() {
+export function stopTicker() {
   if (ticker) clearInterval(ticker);
   ticker = null;
 }

@@ -1,20 +1,12 @@
-// The sleep timer: a number of minutes, or the end of the track (events.ts stops there).
-import { usePlayer } from "@/stores/playerStore";
+// The sleep timer: a number of minutes, or the end of the track (events.ts stops there). It runs where the sound is.
 import { controlling } from "./controlState";
 import { drive } from "./controlling";
-import { getAudio } from "./engine";
-
-let sleepTimer: ReturnType<typeof setTimeout> | null = null;
+import { farDevice } from "./far";
+import { runSleep, showSleep } from "./sleepTimer";
 
 export function setSleep(mode: "off" | number | "eot") {
-  if (controlling()) return drive({ do: "sleep", sleep: mode });
-  if (sleepTimer) clearTimeout(sleepTimer);
-  sleepTimer = null;
-  usePlayer.getState().patch({ sleep: mode, sleepEndsAt: typeof mode === "number" ? Date.now() + mode * 60 * 1000 : null });
-  if (typeof mode === "number") {
-    sleepTimer = setTimeout(() => {
-      getAudio().pause();
-      setSleep("off");
-    }, mode * 60 * 1000);
-  }
+  if (controlling() || farDevice()) return drive({ do: "sleep", sleep: mode });
+  showSleep("off", 0);
+  showSleep(mode, typeof mode === "number" ? mode * 60_000 : 0);
+  runSleep();
 }

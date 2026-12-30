@@ -48,6 +48,16 @@ const gone = (s) => !s.sound && !s.island;
 const titles = (await (await fetch(new URL("/library", BASE))).json()).items.filter((t) => !t.unresolved && t.duration > 60).map((t) => t.title);
 const only = titles.filter((t, i) => t && titles.indexOf(t) === i && titles.lastIndexOf(t) === i);
 const tap = async (p, name) => { const row = p.getByText(name, { exact: true }).first(); await row.scrollIntoViewIfNeeded(); await row.click(); };
+/** Pick this device in the full player's Play On list. */
+async function bring(p) {
+  await p.getByRole("button", { name: "Open Player" }).first().click();
+  await p.waitForTimeout(700);
+  await p.locator("[data-player][role=dialog]").getByRole("button", { name: /^(Play on another device|Playing on )/ }).click();
+  await p.getByRole("menuitem").filter({ hasText: "This device" }).click();
+  await p.waitForTimeout(300);
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(700);
+}
 const closeAll = (p) => p.evaluate(() => fetch("/playback/close", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ device: sessionStorage.getItem("ametone.device.tab") }) }));
 /** Two fresh devices; the other one played last and its player was closed. */
 async function scene() {
@@ -69,11 +79,11 @@ for (const [b, l] of [[0, 0], [60, 0], [250, 0], [60, 400], [250, 400], [700, 40
   const ph = await state(s.phone), de = await state(s.desk);
   check(good(ph) && !de.sound, `stream ${b} ms behind, track after ${l} ms: a tap plays and shows the player`, { ph, de });
   if (b === 250 && l === 400) {
-    await tap(s.desk, only[2]);
+    await bring(s.desk);
     await s.desk.waitForTimeout(3000);
     const p2 = await state(s.phone), d2 = await state(s.desk);
     check(good(d2) && !p2.sound && p2.island, "the other device then takes over: it plays, this one shows it", { p2, d2 });
-    await tap(s.phone, only[1]);
+    await bring(s.phone);
     await s.phone.waitForTimeout(3000);
     check(good(await state(s.phone)) && !(await state(s.desk)).sound, "and back again");
     await closeAll(s.desk);
@@ -97,7 +107,7 @@ for (const [b, l] of [[0, 0], [60, 0], [250, 0], [60, 400], [250, 400], [700, 40
   await s.done();
 }
 {
-  // The other device plays on while this one, cut off, starts a track: the newest press wins when it is back.
+  // The other device plays on while this one, without its messages, starts a track: the newest press wins.
   const s = await scene();
   await tap(s.desk, only[0]);
   await s.desk.waitForTimeout(2000);
@@ -109,7 +119,7 @@ for (const [b, l] of [[0, 0], [60, 0], [250, 0], [60, 400], [250, 400], [700, 40
   cut = false;
   await s.phone.waitForTimeout(6000);
   const ph = await state(s.phone), de = await state(s.desk);
-  check(good(ph) && !de.sound, "both played while apart: only the one pressed last goes on", { ph, de });
+  check(ph.island && de.island && ph.sound !== de.sound && await s.desk.getByText(only[1], { exact: true }).count() > 1, "pressed while the messages are away: one device sounds, with the track pressed last", { ph, de });
   await s.done();
 }
 await browser.close();

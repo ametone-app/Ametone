@@ -5,7 +5,9 @@ import { sessionHolds } from "@/app/sessionGate";
 import { toastError } from "@/app/toast";
 import { usePlayer, usePlayerTime } from "@/stores/playerStore";
 import { borrowed, audioPosition, dropLoad, getAudio, loadNumber, loadTrack, playLoaded, soundsHere } from "./engine";
-import { audibleIntent, fadeTo } from "./fade";
+import { fadeTo, soundIntent } from "./fade";
+import { farDevice, pressAcross } from "./far";
+import { runSleep } from "./sleepTimer";
 import { controlling } from "./controlState";
 import { forgetControlled } from "./controlling";
 import { lapseModes } from "./modes";
@@ -38,9 +40,10 @@ export const handoverBusy = () => busy || ahead;
 
 /** Run a player control here: at once; while another device has the player it is taken over behind it.
  *  `resume`: whether the sound should run after the control (default: as it was on the other device). `there`: what is done
- *  instead while this device controls another one. */
+ *  instead while this device controls another one, or another device has the player. */
 export function control(action: () => void, resume?: boolean, there?: () => void) {
   if (controlling()) return there?.();
+  if (there && !handoverBusy() && farDevice()) return pressAcross(there, () => control(action, resume, there), !!resume);
   if (resume && sessionHolds(() => control(action, resume, there))) return;
   forgetControlled();
   lapseModes();
@@ -63,15 +66,13 @@ function runHere(action: () => void, resume = false) {
   if (track && !soundsHere()) playLoaded();
 }
 
-const intent = () => soundsHere() && (getAudio().paused || audibleIntent(getAudio()));
-
 /** A control while a takeover runs: at once, silent as long as the sound waits. */
 function act(action: () => void, play = false) {
   const load = loadNumber();
   action();
   if (play && !soundsHere()) playLoaded();
   if (loadNumber() !== load) from = audioPosition();
-  wanted = intent();
+  wanted = soundIntent();
   if (hushed) getAudio().volume = 0;
 }
 
@@ -137,6 +138,7 @@ export async function takeOver(action: () => void, resume?: boolean) {
   const { track, history, historyPos } = usePlayer.getState();
   setTaking(true);
   freeze();
+  runSleep();
   if (track && (s.active || borrowed() || !loaded(getAudio()))) loadTrack(track, { autoplay: false, startAt: placeOf(track, s) });
   from = null;
   hushed = true;
@@ -168,7 +170,7 @@ export async function takeOver(action: () => void, resume?: boolean) {
     setTaking(false);
     if (done.state) await onState(done.state); // active now, without waiting for the event stream
     else drop(); // the server went away meanwhile: the music plays here, and it hears of it when it is back
-    usePlayer.getState().patch({ playing: intent(), loading: false });
+    usePlayer.getState().patch({ playing: soundIntent(), loading: false });
   } catch {
     quiet();
     void postShared("cancel", { device: me });

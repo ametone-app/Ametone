@@ -11,10 +11,11 @@ import { playsSeparately, useSeparate } from "./separate";
 import { onControl, startControlled } from "./controlled";
 import { onControlled, startControlling } from "./controlling";
 import { receiveMusic } from "./send";
+import { onLibrary } from "./libraryNews";
 import { beginAge, isOver, noteTime } from "./age";
 import { useConfig } from "@/app/configStore";
 import { AWAY_AFTER, retrying, serverAnswers } from "@/app/retry";
-import { beginStream, freeze, me, onLibrary, onState, stopHere, useShared } from "./shared";
+import { beginStream, freeze, me, onState, stopHere, useShared } from "./shared";
 
 const WATCH_MS = 1000;
 /** The server is heard at least every 15 s. */
@@ -82,7 +83,8 @@ function open() {
   if (es || resting || sharingOff()) return;
   const q = new URLSearchParams({ device: me, name: deviceName(), kind: deviceKind() });
   const alone = playsSeparately();
-  if (alone) { q.set("alone", "1"); q.set("takes", "1"); q.set("controls", "1"); }
+  q.set("controls", "1");
+  if (alone) { q.set("alone", "1"); q.set("takes", "1"); }
   const url = mediaUrl(`/playback/events?${q}`);
   nativeListen(url, me);
   const mine = new EventSource(url);

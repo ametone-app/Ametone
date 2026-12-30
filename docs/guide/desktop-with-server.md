@@ -28,6 +28,9 @@ plays what it keeps, and sends your changes (Favorites, plays, tag edits, playli
 meanwhile, and Play goes on from the position on screen. If two devices played meanwhile, the one where you pressed
 Play last goes on when the server is back.
 
+**Playback** is shared by the devices of one account: the player's buttons act on the device that has the music, and Play On
+moves it. See [Several Devices, One Player](server.md#several-devices-one-player).
+
 **Several people on one account:** turn on Settings › Playback › **Standalone** on a device that should have its
 own player, for example a TV at home or a car. It then plays its own music, and neither stops nor is stopped by your
 other devices. Playlists and Favorites stay shared, and its listening still counts in your stats. To control it

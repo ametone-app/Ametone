@@ -1,4 +1,5 @@
 import { usePlayer } from "@/stores/playerStore";
+import { getAudio, soundsHere } from "./engine";
 import { wakeOutput } from "./output";
 
 /** Ramp an audio element's volume linearly. Timers instead of animation frames: a background tab gets no frames. */
@@ -28,6 +29,8 @@ let fadingOut = false;
 
 /** Playing as far as a press is concerned: a track fading out after Pause counts as paused. */
 export const audibleIntent = (el: HTMLAudioElement) => !el.paused && !fadingOut;
+/** It plays here or is about to, and is not fading out after Pause. */
+export const soundIntent = () => soundsHere() && (getAudio().paused || !fadingOut);
 
 /** No fade while the page is hidden: its timers run late there and would hold a pause back for seconds. */
 const unseen = () => typeof document !== "undefined" && document.visibilityState !== "visible";

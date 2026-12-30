@@ -82,9 +82,9 @@ await part("press", async () => {
       } catch { return false; }
     }), 40000);
     if (playing && !(await sounds(other))) { await press(other, "Alpha"); await until(() => sounds(other), 5000); }
-    if (!playing) await other.evaluate(() => window.__els.forEach((x) => x.pause()));
+    if (!playing) await srv.api("POST", "/playback/close", { device: "check" }); // nobody has the player
     await sleep(700);
-    if (how === "slow") p.net.fault = (u) => (u.pathname === "/playback/take" ? "late" : 0);
+    if (how === "slow") p.net.fault = (u) => (/^\/playback\/(take|control)$/.test(u.pathname) ? "late" : 0);
     else if (how) p.fail(how);
     const ms = await p.evaluate((t) => new Promise((done) => {
       const row = [...document.querySelectorAll("[data-row-main]")].find((r) => r.innerText.includes(t)), t0 = performance.now();
@@ -95,7 +95,14 @@ await part("press", async () => {
       };
       look();
     }), "Bravo");
-    check(ms <= 500, `server ${how || "working"}, ${playing ? "another device playing" : "nothing playing"}: a stored track sounds after ${ms} ms`);
+    if (playing && (!how || how === "slow")) { // the press belongs to the other device (PLY-21)
+      check(await until(async () => (await sounds(other)) && !(await sounds(p)) && /Bravo/.test(await text(other)), 4000), `server ${how || "working"}, another device playing: the track plays there`);
+      p.heal();
+      await p.context().close();
+      continue;
+    }
+    const most = playing && how === "silent" ? 3200 : 500; // the server is asked first, for 2.5 s at most
+    check(ms <= most, `server ${how || "working"}, ${playing ? "another device playing" : "nothing playing"}: a stored track sounds after ${ms} ms`);
     p.heal();
     if (playing) check(await until(async () => !(await sounds(other)) && (await sounds(p)), 25000), "and the other device stops once the server answers");
     await p.context().close();

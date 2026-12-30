@@ -2,11 +2,12 @@
 // last sets its own details and handlers.
 import { trackCoverUrl, artistText, trackTitle, type LibraryItem } from "@/api";
 import { getMediaOwner, setMediaOwner } from "@/util/mediaOwner";
-import { usePlayer } from "@/stores/playerStore";
+import { usePlayer, usePlayerTime } from "@/stores/playerStore";
 import { getAudio, seekAudio } from "./engine";
-import { pressPlay, previousOrRestart, seek, step, togglePlay } from "./playback";
+import { pressPause, pressPlay } from "./headset";
+import { previousOrRestart, seek, step } from "./playback";
 import { controlling } from "./controlState";
-import { softPause } from "./fade";
+import { farDevice } from "./far";
 import { bindNative, nativeStop, nativeUpdate } from "./nativePlayback";
 import { noteUse } from "./idleStop";
 
@@ -49,13 +50,14 @@ export function updatePosition() {
 
 export function bindHandlers() {
   const el = () => getAudio(); // asked at each press: a crossfade swaps the element
-  // The headset and the lock screen too press where the music is, also on a device controlled from here.
-  const pause = () => (controlling() ? togglePlay() : softPause(el()));
-  const goTo = (t: number) => (controlling() ? seek(t) : seekAudio(t));
+  // The headset and the lock screen too press where the music is, also on another device.
+  const elsewhere = () => !!controlling() || !!farDevice();
+  const goTo = (t: number) => (elsewhere() ? seek(t) : seekAudio(t));
+  const by = (s: number) => goTo(elsewhere() ? usePlayerTime.getState().currentTime + s : Math.min(el().duration || 1e9, el().currentTime + s));
   bindNative({
     play: pressPlay,
-    pause,
-    stop: pause,
+    pause: pressPause,
+    stop: pressPause,
     previous: previousOrRestart,
     next: () => step(1),
     seekto: (t) => {
@@ -73,7 +75,7 @@ export function bindHandlers() {
     }
   };
   set("play", pressPlay);
-  set("pause", pause);
+  set("pause", pressPause);
   set("previoustrack", previousOrRestart);
   set("nexttrack", () => step(1));
   set("seekto", (d) => {
@@ -82,8 +84,8 @@ export function bindHandlers() {
       updatePosition();
     }
   });
-  set("seekbackward", (d) => seekAudio(el().currentTime - (d.seekOffset || SEEK_DEFAULT)));
-  set("seekforward", (d) => seekAudio(Math.min(el().duration || 1e9, el().currentTime + (d.seekOffset || SEEK_DEFAULT))));
+  set("seekbackward", (d) => by(-(d.seekOffset || SEEK_DEFAULT)));
+  set("seekforward", (d) => by(d.seekOffset || SEEK_DEFAULT));
 }
 
 /** Library `play`: take the session (Firefox/Zen only pick metadata + handlers up after a play). */

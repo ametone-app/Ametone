@@ -70,6 +70,12 @@ const say = (s) => `${s.n} frames, ${s.low.toFixed(1)} to ${s.high.toFixed(1)}, 
 /** Seek by the arrows of the page, far enough to be a jump. */
 const forward = async (p) => { const s = panel(p).getByRole("slider", { name: "Seek" }); await s.focus(); for (let i = 0; i < 3; i++) await p.keyboard.press("PageUp"); };
 
+/** Pick this device in its Play On list. */
+async function bring(p) {
+  await panel(p).getByRole("button", { name: /^(Play on another device|Playing on )/ }).click();
+  await p.getByRole("menuitem").filter({ hasText: "This device" }).click();
+}
+
 const a = await open(), b = await open();
 await a.getByText("Alpha", { exact: true }).first().click();
 await sleep(2500);
@@ -81,10 +87,9 @@ let between = s.values.filter((v) => v > s.low + 5 && v < s.high - 5).length;
 check(s.high > 80 && between >= 2, "a jump made on another device glides there", `${say(s)}, ${between} between`);
 
 for (const [p, name] of [[b, "to the second device"], [a, "and back"]]) {
-  // A press that takes the player over while it plays: Shuffle, which changes nothing in the position.
   const from = (await seen(p)).last;
   await fresh(a, b);
-  await panel(p).getByRole("button", { name: /shuffle/i }).first().click();
+  await bring(p);
   await sleep(2500);
   const here = await seen(p), there = await seen(p === a ? b : a);
   check(await sounds(p), `playing, ${name}: the sound is there`);
@@ -98,8 +103,10 @@ await sleep(700);
 for (const [p, name] of [[b, "to the second device"], [a, "and back"]]) {
   const from = (await seen(p)).last;
   await fresh(a, b);
+  await bring(p);
+  await sleep(700);
   await press(p, "Play");
-  await sleep(2200);
+  await sleep(1800);
   const here = await seen(p), there = await seen(p === a ? b : a);
   check(here.low > from - 2 && here.length > 200 && await sounds(p), `paused, then Play, ${name}: the slider goes on from its place`, say(here));
   check(there.low > from - 2 && there.length > 200, `paused, then Play, ${name}: also on the old one`, say(there));

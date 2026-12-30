@@ -10,6 +10,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 ## [Unreleased]
 
 ### Changed
+- Several devices on one account: the player's buttons and the songs you press act on the device that has the music, instead of bringing it to you. Play On › This device brings it here; when the other device is off or asleep, Play goes on here. The sleep timer shows on every device. Restart the server and update your apps for this.
 - Your own picture as the background keeps its brightness, and text on it is easy to read. Readability has two choices: **Sections** (dark text on light parts, light text on dark parts) and **Highlights** (always light text; bright parts of the picture get darker). Band, Shade and their sliders are gone. Dim starts at 0.
 - Settings on a computer: the list of sections is on a card beside the first one and stays there.
 - Library: a list's actions have words under their icons, the same on a phone and a computer; what has no room is behind More.
@@ -28,6 +29,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Settings: the text under Reaction is one line; its (i) says what it moves.
 
 ### Fixed
+- Play On sometimes started nothing, or the song before, when the music had just changed.
 - The position slider no longer falls to the start for a moment when the music moves to another device. A jump glides there.
 - Phone: when the app could not read its own library once, the next change replaced it with an empty one: playlists, Favorites, plays and stats were gone. It is read again now, never written over, and a copy is kept every day.
 - Phone: a new file in the place of a deleted song could get its id, so Restore gave two songs one id. Every song keeps its own.

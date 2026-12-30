@@ -14,6 +14,9 @@ SEND_S = 9.0          # a device that was sent music must play within this
 PING_S = 15.0
 
 STATE_KEYS = ("track_id", "pos", "order", "queue", "playing", "shuffle", "repeat", "label", "duration", "position")
+# Also reported by the active device: the last press it did for each other device, and its sleep timer (`sleepLeft`: ms from `at`).
+REPORT_KEYS = (*STATE_KEYS, "ack", "sleep", "sleepLeft")
+REPORT_START = {"ack": {}, "sleep": "off", "sleepLeft": 0}
 
 
 class Room:
@@ -23,7 +26,7 @@ class Room:
         self.state: dict = {"version": 0, "active": None, "incoming": None, "ask": None, "at": 0.0, "position": 0.0,
                             "playing": False, "track_id": None, "pos": 0, "order": [], "queue": [], "shuffle": False,
                             "repeat": "off", "label": "", "duration": 0.0, "list_version": 0, "closed": None, "pressed": 0.0,
-                            "played_at": 0.0}
+                            "played_at": 0.0, **REPORT_START}
         self.list: list = []
         self.devices: dict = {}
         self.streams: dict = {}    # open events streams: asyncio.Queue -> device id
@@ -65,7 +68,7 @@ def _online(r: Room, dev_id: Optional[str]) -> bool:
 
 def snapshot(r: Room) -> dict:
     """The state every device sees (without the play list itself)."""
-    devices = [{"id": k, "name": d["name"], "kind": d["kind"], "online": _online(r, k)} for k, d in r.devices.items()]
+    devices = [{"id": k, "name": d["name"], "kind": d["kind"], "online": _online(r, k), "controls": d.get("controls", False)} for k, d in r.devices.items()]
     s = r.state
     sounding = s["playing"] and _online(r, s["active"])  # one that vanished while playing is not playing
     stale = bool(s["track_id"]) and not sounding and _now() - (s["played_at"] or s["at"]) > STALE_S
@@ -122,7 +125,7 @@ def report(r: Room, device: str, data: dict) -> dict:
 
 def _apply(r: Room, data: dict) -> None:
     was_playing = r.state["playing"]
-    for k in STATE_KEYS:
+    for k in REPORT_KEYS:
         if k in data:
             r.state[k] = data[k]
     if isinstance(data.get("pressed"), (int, float)):
@@ -161,7 +164,7 @@ def started(r: Room, device: str, data: dict) -> dict:
     if not inc or inc["device"] != device:
         raise Refused()
     r.state["active"], r.state["incoming"] = device, None
-    _apply(r, {"pressed": _now(), **data})
+    _apply(r, {"pressed": _now(), **REPORT_START, **data})  # an older app says nothing of these
     r.devices[device]["reported"] = _now()
     _bump(r)
     _broadcast(r)
@@ -324,10 +327,11 @@ async def events_alone(r: Room, device: str, disconnected, name: str = "", kind:
         _broadcast(r)
 
 
-async def events(r: Room, device: str, name: str, kind: str, disconnected):
+async def events(r: Room, device: str, name: str, kind: str, disconnected, controls: bool = False):
     """Server-sent events: the state now, then every change, and a ping. `disconnected()` is the request's check."""
     d = _seen(r, device, name, kind)
     d["streams"] += 1
+    d["controls"] = controls
     q: asyncio.Queue = asyncio.Queue()
     r.streams[q] = device
     _ensure_watch()
