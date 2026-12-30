@@ -59,7 +59,7 @@ function measure(root: Element, main: Element) {
   return found;
 }
 
-const drop = (el: HTMLElement | SVGElement) => { delete el.dataset.ink; delete el.dataset.rim; groups.delete(el); };
+const drop = (el: HTMLElement | SVGElement) => { delete el.dataset.ink; delete el.dataset.edge; groups.delete(el); };
 
 /** Chooses for the groups on the screen; only what changed is touched. `turn`: while it scrolls; `soft`: with a fade. */
 function choose(g: Grid, turn: boolean, soft = false, only?: Iterable<Element>) {
@@ -80,7 +80,7 @@ function choose(g: Grid, turn: boolean, soft = false, only?: Iterable<Element>) 
   for (const [el, b, ink, rim] of changed) {
     b.ink = ink; b.rim = rim;
     el.dataset.ink = ink;
-    if (rim) el.dataset.rim = ""; else delete el.dataset.rim;
+    if (rim) el.dataset.edge = ""; else delete el.dataset.edge;
   }
   for (const [el] of fade) el.animate([{ opacity: 0.2 }, {}], { duration: 260, easing: "ease-out", id: "ink" });
 }

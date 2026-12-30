@@ -142,6 +142,18 @@ try {
   check(await p.evaluate(() => !document.querySelector("[data-ink]")), "another account does not see this picture");
   await ctx.close();
 
+  // On every surface, bent glass too, the text and buttons stand where they stand without Adaptive Text.
+  for (const phone of [true, false]) for (const surface of ["solid", "frosted", "clear", "tint"]) {
+    const s = await open(phone, { "ametone.surface": JSON.stringify({ surface, dark: 0 }) });
+    const places = () => s.p.evaluate(() => { const m = [...document.querySelectorAll("#app-main [data-ink]")]; return { bent: document.documentElement.hasAttribute("data-bending"), edged: m.filter((e) => e.hasAttribute("data-edge")).length, at: [...document.querySelectorAll("#app-main :is(button, svg, .flex-col, .truncate, .text-muted)")].filter((e) => e.checkVisibility()).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(); }) }; });
+    await wear(s.p, PICTURES.checker, { adaptive: false });
+    const plain = await places();
+    await wear(s.p, PICTURES.checker, { adaptive: true });
+    const now = await places(), off = now.at.filter((v, i) => v !== plain.at[i]).length;
+    check(now.at.length === plain.at.length && !off && now.edged > 5 && now.bent === (surface === "clear" || (surface === "tint" && !phone)), `${phone ? "phone" : "computer"}, ${surface}${now.bent ? " (bent)" : ""}: Adaptive Text moves nothing (${off} of ${now.at.length} moved, ${now.edged} with an edge)`);
+    await s.ctx.close();
+  }
+
   // Interface Size: letters and windows follow.
   for (const scale of ["125", "150", "200"]) {
     const s = await open(false, { "ametone.uiScale": scale }, { width: 2000, height: 1300 }), tool = await s.ctx.newPage();

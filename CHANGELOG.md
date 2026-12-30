@@ -9,6 +9,9 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Fixed
+- Your own picture with **Surfaces** on Clear or Tinted: Adaptive Text no longer moves the text and buttons of tracks out of their places.
+
 ## [2026.12.40] - 2026-12-31
 
 Restart the server after updating, and update the apps: playing on several devices at once, the 30-day graph and Remove Account need both.
