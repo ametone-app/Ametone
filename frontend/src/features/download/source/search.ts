@@ -62,7 +62,7 @@ export function submitSearch() {
     toastError("No installed source can search", "Paste a link instead.");
     return;
   }
-  // The picked source takes links only (Spotify): search with one that can, instead of the server's bare "has no
+  // The picked source takes links only: search with one that can, instead of the server's bare "has no
   // search".
   const picked = sources.find((s) => s.id === useSource.getState().searchSource) ?? sources[0];
   if (picked && !picked.search) {

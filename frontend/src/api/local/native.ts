@@ -72,7 +72,7 @@ interface Plugin {
   /** `dir`: the subfolder it goes into, made when missing (newer apps only; else the top). */
   /** `tagsWritten` false: a kind the tag writer cannot handle; the file went in as it was (newer apps only). */
   copyInto(o: { folder: string; from: string; name: string; tags?: FileTags; dir?: string }): Promise<ScannedFile & { tagsWritten?: boolean }>;
-  /** Save to Music Folder: download a server file into the folder under a free name; described like scan(). */
+  /** Save File: download a server file into the folder under a free name; described like scan(). */
   downloadInto(o: { folder: string; url: string; name: string; headers?: Record<string, string>; tags?: FileTags }): Promise<ScannedFile>;
   /** Delete files for good (the phone's media: one system dialog for the batch). `uris`: really deleted now; `gone`: were
    *  not there any more; `cancelled`: the user said no; `deleted`: none is left. */
