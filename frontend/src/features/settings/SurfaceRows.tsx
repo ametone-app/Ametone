@@ -4,13 +4,13 @@ import { Desc } from "./Desc";
 import { InfoLabel } from "./InfoLabel";
 
 const INFO =
-  "How the bars, menus, buttons and the player look.\n• Solid: plain.\n• Frosted: blurs what is behind.\n• Clear: thick glass that bends what is behind.\n• Tinted: glass in the Colour chosen above, and the page takes a little of it.\nClear needs a fast device: the Android or desktop app, Chrome or Edge. TVs do not have it.";
+  "How the bars, menus, buttons and the player look.\n• Solid: plain.\n• Frosted: blurs what is behind.\n• Tinted: glass in the Colour chosen above, and the page takes a little of it.\n• Clear: thick glass that bends what is behind.\nClear needs a fast device: the Android or desktop app, Chrome or Edge. TVs do not have it.";
 const OPTIONS = [
   { value: "solid", label: "Solid" }, { value: "frosted", label: "Frosted" },
-  { value: "clear", label: "Clear", disabled: !canBend }, { value: "tint", label: "Tinted" },
+  { value: "tint", label: "Tinted" }, { value: "clear", label: "Clear", disabled: !canBend },
 ] satisfies { value: Surface; label: string; disabled?: boolean }[];
 
-/** Settings › Display › Surfaces: Solid, Frosted, Clear or Tinted, and how dark the glass is. */
+/** Settings › Display › Surfaces: Solid, Frosted, Tinted or Clear, and how dark the glass is. */
 export function SurfaceRows() {
   const { surface, dark } = useSurface();
   return (

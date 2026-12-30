@@ -123,10 +123,10 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] The line under a setting fits one line on a phone and has no full stop; what does not fit goes behind the (i). The texts are shorter everywhere, and hints may look different from each other (rows with small pictures, a value set apart, one short sentence).
 - [ ] The box of a hint ends where its longest line ends, and stands out from the page on every surface.
 - [ ] Usage legend: Smart. A hint for Smart Downloads. The setup code has its own hint.
-- [ ] A plugin from the environment keeps its one line.
 - [ ] Agreed as drawn: Performance Mode, Reaction, Stop When Idle For, Smart Downloads, Usage with its legend, Admin Account, the sizes, Download Budget, Look for New Files, the sound cards with small signs.
-- [ ] Waits for a pick: the box on glass, the pictures of Colour, Surfaces and Island Light (moving), Crossfade, Add Plugin with "or", Tag Separator with the risk.
-- [ ] Your own picture on a phone: its own words and lines compete with the list (Sections); options as mockups.
+- [ ] Agreed too: the box of a hint follows the surface, lighter and denser than the cards (B); Colour, Surfaces and Island Light with their pictures, the last one moving; Crossfade with its drawing; Add Plugin with "or".
+- [x] Clear is the last of the surfaces: Solid, Frosted, Tinted, Clear; the same order in the hint.
+- [ ] Waits for a pick: the end of the Tag Separator's hint, Music Folder, Metadata in Privacy, the note of a plugin from the environment, text over a busy picture, how the environment variables work.
 
 **Crossfade with the screen off, agreed.**
 - [ ] The fade no longer asks whether the page is on screen (`fadeWindow` in `features/player/crossfade.ts`) but whether the shared output runs and the next song is ready; else the next song starts at the end of this one, as today. First in the Android app; a browser gets it only after its own test.
