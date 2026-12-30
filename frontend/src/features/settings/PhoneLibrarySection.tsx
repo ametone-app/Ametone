@@ -61,7 +61,10 @@ export function PhoneLibrarySection() {
         <Button variant="secondary" size="sm" loading={busy === "add"} disabled={!!busy || !has.folder}
           onClick={() => void run("add", async () => {
             const n = await chooseMusicFolder();
-            if (n !== null) toastInfo(!n ? "Music Folder chosen, it has no music yet" : folder ? "Music Folder changed" : `Added ${n} track${n === 1 ? "" : "s"}`);
+            if (n === null) return;
+            if (!n) toastInfo("Music Folder chosen, it has no music yet");
+            else if (folder) toastInfo("Music Folder changed");
+            else toastInfo(`Added ${n} track${n === 1 ? "" : "s"}`);
           })}>
           <FolderOpen aria-hidden /> {folder ? "Change Folder" : "Choose Folder"}
         </Button>

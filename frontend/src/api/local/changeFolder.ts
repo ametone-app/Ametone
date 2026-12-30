@@ -59,7 +59,7 @@ async function moveSongs(d: PhoneDoc) {
   const to = byNewest(d)!, p = phonePlugin()!;
   const todo = d.tracks.filter((t) => !t.missing && d.folders.some((f) => f.moving && f.uri === t.folder));
   const pictures = new Map<string, string | null>();
-  let failed = 0, why = "", full = false;
+  let failed = 0, full = false;
   const work = async (step: (done: number) => void) => {
     for (let i = 0; i < todo.length && !full; i += AT_ONCE) {
       const gone: string[] = [];
@@ -78,8 +78,8 @@ async function moveSongs(d: PhoneDoc) {
         } catch (e) {
           if (at() < 0) continue;
           failed++;
-          why = message(e);
-          full = /space/i.test(why);
+          console.warn("Moving a song failed", e);
+          full = /space/i.test(message(e));
           if (full) break;
         }
       }
@@ -92,7 +92,8 @@ async function moveSongs(d: PhoneDoc) {
   // No space, or none could be copied: they stay where they are and play from there; Rescan goes on.
   const wait = full || (failed > 0 && failed === todo.length);
   if (full) toastError("Not enough space to move every song. Free some, then press Rescan");
-  else if (failed) toastError(wait ? `Your songs could not be moved: ${why}`.slice(0, 90) : `${failed} song${failed === 1 ? "" : "s"} could not be moved and stayed in the old folder`);
+  else if (wait) toastError("Your songs could not be moved, they stay where they are. Rescan tries again");
+  else if (failed) toastError(failed === 1 ? "One song could not be moved, it stays in the old folder" : "Some songs could not be moved, they stay in the old folder");
   if (!wait) dropFolders(d, d.folders.filter((f) => f.moving));
 }
 
