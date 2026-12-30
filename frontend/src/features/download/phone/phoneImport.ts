@@ -16,7 +16,8 @@ import { useMeta } from "@/stores/downloadMeta";
 import { useImportPrefs } from "@/stores/importPrefs";
 import { usePhoneImport } from "@/stores/phoneImport";
 import { openReview } from "@/stores/importReview";
-import { phoneDoc } from "@/api/local/db";
+import { needFolder } from "@/features/library/needFolder";
+import { alreadyHere } from "./alreadyHere";
 import { openFileAtOnce } from "../source/actions";
 import { deleteOriginals } from "./deleteOriginals";
 
@@ -55,8 +56,9 @@ export async function openPhoneFile(f: Pick<ScannedFile, "uri" | "name">) {
 export async function savePhoneFile(): Promise<boolean> {
   const f = usePhoneImport.getState().file;
   if (!f) return false;
+  if (!(await needFolder())) return false;
   // The same file already in the Music Folder (picked from it, or saved before): a second copy only when asked for.
-  const same = (await phoneDoc()).tracks.find((t) => t.name.replace(/ \(\d+\)(\.[^.]+)$/, "$1") === f.name && t.size === f.size);
+  const same = await alreadyHere(f);
   if (same && !(await confirm({
     title: `Save "${same.tags?.title || same.name}" again?`,
     description: "The same file is in your library already. This saves a second copy.",
@@ -86,13 +88,14 @@ export async function savePhoneFile(): Promise<boolean> {
 }
 
 /** Several files: the review first (tags known here: Ready or Needs Details; in the phone's own library, a file of
- *  the same name and size as one already there shows as Already in Library). */
+ *  that is there already shows as Already in Library). */
 export async function reviewPhoneFiles(files: ScannedFile[]) {
-  const have = isPhoneLibrary() ? new Set((await phoneDoc()).tracks.map((t) => `${t.name}|${t.size}`)) : new Set<string>();
+  const have = new Set<string>();
+  if (isPhoneLibrary()) for (const f of files) if (await alreadyHere(f)) have.add(f.uri);
   openReview(
     files.map((f) => ({
       key: f.uri, path: f.name, size: f.size,
-      state: have.has(`${f.name}|${f.size}`) ? "already" as const : f.title?.trim() && f.artist?.trim() ? "ready" as const : "needs" as const,
+      state: have.has(f.uri) ? "already" as const : f.title?.trim() && f.artist?.trim() ? "ready" as const : "needs" as const,
     })),
     {
       asIs: async (keys) => { const on = new Set(keys); await importPhoneFiles(files.filter((f) => on.has(f.uri))); },
@@ -105,6 +108,7 @@ export async function reviewPhoneFiles(files: ScannedFile[]) {
 /** Several files at once: straight into the library as they are; `later` (Review Later, a skipped
  *  file) puts them in Unresolved instead; `quiet` says nothing. */
 export async function importPhoneFiles(files: Pick<ScannedFile, "uri" | "name">[], later = false, quiet = false) {
+  if (isPhoneLibrary() && !quiet && !(await needFolder(files.length))) return;
   const done: string[] = [];
   const failed: string[] = [];
   let same = 0;

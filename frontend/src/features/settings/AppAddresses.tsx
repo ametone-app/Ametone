@@ -5,7 +5,8 @@ import { ReorderList } from "@/app/ReorderList";
 import { addAddress, moveAddress, pickAddress, removeAddress, useAddresses, type AddressCheck } from "@/api/addresses";
 import { serverLink } from "@/api/server";
 import { useConfig } from "@/app/configStore";
-import { addressNote, resolveAddress } from "@/util/address";
+import { resolveAddress } from "@/util/address";
+import { AddressLine } from "@/features/connect/AddressLine";
 import { getExtraHeaders } from "@/api/extraHeaders";
 import type { KeyValueRow } from "my-you-eye";
 import { GroupHeading } from "@/app/GroupHeading";
@@ -129,7 +130,7 @@ function AddForm({ initial, onDone }: { initial: string; onDone: () => void }) {
         onKeyDown={(e) => { if (e.key === "Enter") void add(); if (e.key === "Escape") onDone(); }}
       />
       <ExtraHeaders rows={rows} onChange={setRows} />
-      <p className={`m-0 min-h-4 text-xs ${error ? "text-danger" : "text-muted"}`}>{error || addressNote(text) || "It is checked first: it must lead to this server."}</p>
+      <p className={`m-0 min-h-4 text-xs ${error ? "text-danger" : "text-muted"}`}>{error || <AddressLine typed={text} rest="It is checked first: it must lead to this server." />}</p>
       <div className="flex justify-end gap-2">
         <Button variant="ghost" size="sm" onClick={onDone}>Cancel</Button>
         <Button size="sm" loading={busy} disabled={!text.trim()} onClick={() => void add()}>Add Proxy</Button>

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { addressNote, resolveAddress } from "@/util/address";
+import { resolveAddress } from "@/util/address";
+import { AddressLine } from "@/features/connect/AddressLine";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Input, SettingsRow } from "my-you-eye";
 import { getSettings, patchSettings, settingsKey } from "@/api";
@@ -44,7 +45,7 @@ function Row() {
     }
   };
   return (
-    <SettingsRow label="Public Address" controlWidth="lg" description={<Desc>{s.locked ? `Set by ${s.env} on the server` : (draft !== null && addressNote(value)) || "Every share link uses it"}</Desc>}>
+    <SettingsRow label="Public Address" controlWidth="lg" description={<Desc>{s.locked ? `Set by ${s.env} on the server` : <AddressLine typed={draft ?? ""} rest="Every share link uses it" />}</Desc>}>
       <span className="flex w-full items-center gap-2">
         <Input size="sm" className="min-w-0 flex-1" aria-label="Public address" placeholder="e.g. music.example.com" disabled={s.locked} value={value} onChange={(e) => setDraft(e.target.value)} />
         <Button size="sm" variant="secondary" loading={busy} disabled={s.locked || draft === null || draft === saved} onClick={() => void save()}>Save</Button>

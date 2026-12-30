@@ -68,7 +68,7 @@ export const changePassword = (current: string, next: string, app = false) =>
 /** Your own username; the account and all it has stay. */
 export const changeName = (name: string) => apiPost<AuthUser>("/auth/name", { name });
 /** Your own account, with everything of yours on the server. */
-export const removeMe = (password: string) => apiPost<{ ok: boolean }>("/auth/remove", { password });
+export const removeMe = (password: string) => apiPost<{ ok: boolean; done?: boolean }>("/auth/remove", { password });
 
 const SAID = "ametone.device.said";
 /** Signed in before devices had an id: say it once for this server's account (an older server answers 404). */
@@ -88,4 +88,4 @@ export const listUsers = () => apiGet<{ users: AuthUser[] }>("/auth/users");
 export const addUser = (name: string, password: string, role: Role) => apiPost<AuthUser>("/auth/users", { name, password, role });
 export const editUser = (id: string, patch: { role?: Role; password?: string; name?: string }) =>
   apiPatch<AuthUser>(`/auth/users/${encodeURIComponent(id)}`, patch);
-export const removeUser = (id: string) => apiDelete<{ ok: boolean }>(`/auth/users/${encodeURIComponent(id)}`);
+export const removeUser = (id: string) => apiDelete<{ ok: boolean; done?: boolean }>(`/auth/users/${encodeURIComponent(id)}`);

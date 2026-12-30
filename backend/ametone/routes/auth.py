@@ -226,9 +226,9 @@ def remove_me(request: Request, response: Response, body: dict = Body(...)):
     if not _guard(auth.check_password, u["id"], str(body.get("password") or ""), client_address(request)):
         raise HTTPException(status_code=400, detail="The password is wrong.")
     from .. import leaving
-    _guard(leaving.remove, u["id"])
+    done = _guard(leaving.remove, u["id"])
     response.delete_cookie(COOKIE, path="/")
-    return {"ok": True}
+    return {"ok": True, "done": done}
 
 
 @router.post("/auth/device")
@@ -292,5 +292,5 @@ def remove_user(uid: str, request: Request):
     if u and u["id"] == uid:
         raise HTTPException(status_code=400, detail="You cannot remove your own account.")
     from .. import leaving
-    _guard(leaving.remove, uid)
-    return {"ok": True}
+    done = _guard(leaving.remove, uid)
+    return {"ok": True, "done": done}

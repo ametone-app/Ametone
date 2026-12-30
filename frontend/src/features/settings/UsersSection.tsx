@@ -54,7 +54,7 @@ export function UsersSection({ meId }: { meId: string }) {
     <SettingsSection align="center" controlSize="auto" title="Users" description="People who can sign in to this server">
       {(data?.users ?? []).map((u) => {
         const you = u.id === meId;
-        const remove = () => void confirm({ title: `Remove ${u.name}?`, description: "Their playlists and stats go. All songs stay.", confirmLabel: "Remove", destructive: true }).then(async (ok) => { if (ok) await run(() => removeUser(u.id)); });
+        const remove = () => void confirm({ title: `Remove ${u.name}?`, description: "Their playlists and stats go. All songs stay.", confirmLabel: "Remove", destructive: true }).then(async (ok) => { if (ok) await run(async () => { if ((await removeUser(u.id)).done === false) toastInfo("Account removed", "Some of its data takes a little longer."); }); });
         const setRole = (r: string) => void run(() => editUser(u.id, { role: r as Role }));
         // Each person's picture before the name, as in the header; no role line under it, the role
         // menu says what each role does.

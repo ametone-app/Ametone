@@ -12,20 +12,25 @@ const AT_ONCE = 40;
 
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 
-/** SHA-1 of the pieces that end 0, 1 and 3 MB before the audio's end, those the file is long enough for. */
-async function tails(t: PhoneTrack): Promise<string[]> {
-  const url = fileSrc(t.uri);
+/** Reads parts of a phone file; the whole of it once when the phone gives no parts. */
+export function reader(uri: string, size: number) {
+  const url = fileSrc(uri);
   let whole: Blob | null = null;
-  const read = async (from: number, to: number) => {
+  return async (from: number, to: number) => {
     if (!whole) {
       const r = await fetch(url, { headers: { Range: `bytes=${from}-${to - 1}` } });
       const b = await r.blob();
       if (r.status === 206 && b.size === to - from) return b.arrayBuffer();
-      if (b.size !== t.size) throw new Error("the phone did not give the file");
+      if (b.size !== size) throw new Error("the phone did not give the file");
       whole = b;
     }
     return whole.slice(from, to).arrayBuffer();
   };
+}
+
+/** SHA-1 of the pieces that end 0, 1 and 3 MB before the audio's end, those the file is long enough for. */
+async function tails(t: PhoneTrack): Promise<string[]> {
+  const read = reader(t.uri, t.size);
   const mark = new Uint8Array(await read(t.size - 128, t.size - 125)); // "TAG": an old tag at the very end
   const end = t.size - (String.fromCharCode(...mark) === "TAG" ? 128 : 0);
   const out: string[] = [];

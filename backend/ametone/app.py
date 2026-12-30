@@ -84,6 +84,8 @@ async def lifespan(app: FastAPI):
     import_queue.init(CACHE_ROOT)  # links sent for import before a restart go on
     from .details import pending
     pending.init(CACHE_ROOT)  # so does a search for details
+    from . import leaving
+    leaving.start()  # what removed accounts left behind
     yield
     from . import writeback
     stats.flush()  # the listens of the last seconds too

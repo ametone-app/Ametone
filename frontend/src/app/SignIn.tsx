@@ -10,7 +10,8 @@ import { ExtraHeaders, saveRowsToDevice } from "@/features/settings/ExtraHeaders
 import { APP_BUILD } from "./appBuild";
 import { agreeToLeave, forgetOldServer, isSameServer, sameServerAt } from "./changeServer";
 import { closeConnectPage, switchToPhoneLibrary, useConnect } from "./connect";
-import { addressNote, resolveAddress } from "@/util/address";
+import { resolveAddress } from "@/util/address";
+import { AddressField } from "@/features/connect/AddressLine";
 import { Logo } from "@/app/Logo";
 import { useBackToClose } from "@/util/useBackToClose";
 import { useConfig } from "./configStore";
@@ -103,9 +104,11 @@ export function SignIn() {
           </div>
           <form className="flex flex-col gap-4" onSubmit={(e) => void submit(e)}>
             {app && (
-              <FormField label="Server Address" hint={addressNote(server) || undefined}>
-                <Input inputMode="url" autoComplete="url" placeholder="e.g. music.example.com" value={server} onChange={(e) => setServer(e.target.value)} required />
-              </FormField>
+              <AddressField typed={server}>
+                <FormField label="Server Address">
+                  <Input inputMode="url" autoComplete="url" placeholder="e.g. music.example.com" value={server} onChange={(e) => setServer(e.target.value)} required />
+                </FormField>
+              </AddressField>
             )}
             {app && (
               <Collapsible title={<span className="text-sm">Extra Headers (Optional)</span>}>

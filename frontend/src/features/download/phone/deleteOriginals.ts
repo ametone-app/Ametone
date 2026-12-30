@@ -1,5 +1,7 @@
-// After a confirmed import, delete the originals when Delete After Import is on: Android asks once per batch, the
-// desktop app deletes files (never inside the library folder). A browser never gets here.
+// After a confirmed import, delete the originals when Delete After Import is on, never one inside the Music Folder or the
+// library folder. Android asks once per batch, the desktop app deletes files. A browser never gets here.
+import { phoneDoc } from "@/api/local/db";
+import { musicFolder } from "@/api/local/library";
 import { phonePlugin } from "@/api/local/native";
 import { desktop } from "@/app/desktop";
 import { toastError, toastInfo } from "@/app/toast";
@@ -27,8 +29,12 @@ export async function deleteOriginals(uris: string[]) {
       return;
     }
     if (!p) return;
-    const r = await p.deleteFiles({ uris });
-    const all = uris.length - r.gone.length;
+    const folder = await musicFolder();
+    const own = new Set((await phoneDoc()).tracks.map((t) => t.uri));
+    uris = uris.filter((u) => !own.has(u));
+    if (!uris.length) return;
+    const r = await p.deleteFiles({ uris, ...(folder ? { keepIn: folder.uri } : {}) });
+    const all = uris.length - r.gone.length - (r.kept?.length ?? 0);
     if (all && !(r.cancelled && !r.uris.length)) say(r.uris.length, all);
   } catch (e) {
     toastFail("The originals were not deleted", "Delete originals failed", e);

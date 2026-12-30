@@ -14,15 +14,16 @@ export function RemoveMe({ admin, onClose }: { admin: boolean; onClose: () => vo
   const only = admin && users?.filter((u) => u.role === "admin").length === 1;
   const remove = async () => {
     setBusy(true);
+    let gone: { done?: boolean };
     try {
-      await removeMe(text);
+      gone = await removeMe(text);
     } catch (e) {
       setBusy(false);
       // toast-passthrough: the server says that the password is wrong, or how long to wait
       return toastError(serverSaid(e, "The account was not removed"));
     }
     onClose();
-    toastInfo("Account removed");
+    toastInfo("Account removed", gone.done === false ? "Some of its data takes a little longer." : undefined);
     await signOutHere();
   };
   return (

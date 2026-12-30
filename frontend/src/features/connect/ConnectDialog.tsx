@@ -9,7 +9,8 @@ import { toastFail } from "@/app/toastFail";
 import type { KeyValueRow } from "my-you-eye";
 import { BackTitle } from "@/features/library/AddTracksDialog";
 import { ExtraHeaders, headersInput } from "@/features/settings/ExtraHeaders";
-import { addressNote, resolveAddress } from "@/util/address";
+import { resolveAddress } from "@/util/address";
+import { AddressField } from "@/features/connect/AddressLine";
 import { connectStep, finishConnect, says, type ConnectState } from "./says";
 import { closeConnect, useConnectServer, type Step } from "./store";
 
@@ -141,9 +142,11 @@ function Open() {
             <DialogBody className="flex flex-col gap-4">
               {step === "address" ? (
                 <>
-                  <FormField label="Server Address" hint={addressNote(address) || undefined}>
-                    <Input autoFocus inputMode="url" autoComplete="url" placeholder="music.example.com" disabled={busy} value={address} onChange={(e) => setAddress(e.target.value)} />
-                  </FormField>
+                  <AddressField typed={address}>
+                    <FormField label="Server Address">
+                      <Input autoFocus inputMode="url" autoComplete="url" placeholder="music.example.com" disabled={busy} value={address} onChange={(e) => setAddress(e.target.value)} />
+                    </FormField>
+                  </AddressField>
                   {problem && <Problem text={says(problem)} />}
                   <Collapsible title={<span className="text-sm">Extra Headers</span>} open={headers} onOpenChange={setHeaders}>
                     <div className="pt-2"><ExtraHeaders rows={rows} onChange={setRows} /></div>

@@ -46,6 +46,12 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Settings: the text under Reaction is one line; its (i) says what it moves.
 
 ### Fixed
+- Phone: **Delete After Import** never deletes a song inside your Music Folder, also when you save one again.
+- Phone: Save without a Music Folder asks you to choose one, then saves the song. Before, it only said that it failed.
+- Phone: two different songs with the same file name and size were called the same file.
+- A server's address on the internet made of numbers uses https, and http outside your home shows a warning.
+- Removing an account: what cannot be deleted at once is tried again until it is gone. Restart the server for this.
+- Privacy names the search for radio stations and links to the full policy.
 - Pages on a phone no longer slide sideways with Clear.
 - Browse: the name under New Album, Artist or Genre stands on the same line as the others.
 - Glass Darkness makes the glass darker; with Clear it made it brighter.

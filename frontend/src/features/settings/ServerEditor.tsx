@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { addressNote, resolveAddress } from "@/util/address";
+import { resolveAddress } from "@/util/address";
+import { AddressLine } from "@/features/connect/AddressLine";
 import { Trash2 } from "lucide-react";
 import { Button, Input, StatusDot } from "my-you-eye";
 import { testServer, type ServerCheck, type ServerEntry, type ServerInput } from "@/api";
@@ -54,7 +55,7 @@ export function ServerEditor({ entry, onSave, onRemove, onCancel, onDone }: Prop
       <label className="flex min-w-0 flex-col gap-1 text-xs text-muted">
         Address
         <Input size="sm" autoFocus={!entry} value={url} placeholder="e.g. music.example.com" onChange={(e) => setUrl(e.target.value)} autoComplete="off" />
-        {addressNote(url) && <span>{addressNote(url)}</span>}
+        <AddressLine typed={url} />
       </label>
       <ExtraHeaders rows={rows} onChange={setRows} />
       {!!entry?.fixed_headers?.length && (

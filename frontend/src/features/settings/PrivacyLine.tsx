@@ -9,6 +9,7 @@ const TEXT: { icon: typeof Globe; title: string; text: string; list?: [string, s
   { icon: LockKeyhole, title: "On the way", text: "The connection to your server is encrypted when its address starts with https." },
   { icon: Globe, title: "Other services", text: "Contacted only by these features:", list: [
     ["Radio", "The station you play"],
+    ["Station Search", "Radio Browser, an open list"],
     ["Metadata", "Open music databases"],
     PLAY_BUILD ? ["Internet Archive", "What you search or open there"] : ["Plugins", "Their sources and updates"],
   ] },
@@ -33,6 +34,7 @@ export function PrivacyLine() {
                   {list && <dl className="m-0 mt-1.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 leading-snug">{list.map(([k, v]) => <div key={k} className="contents"><dt className="text-fg">{k}</dt><dd className="m-0 text-muted">{v}</dd></div>)}</dl>}</div>
               </div>
             ))}
+            <a href="https://github.com/sadigaxund/Ametone/blob/latest/docs/guide/privacy.md" target="_blank" rel="noreferrer" className="self-start rounded-ui-sm text-sm text-primary hover:underline">Full Privacy Policy</a>
           </div>
         </DialogContent>
       </Dialog>

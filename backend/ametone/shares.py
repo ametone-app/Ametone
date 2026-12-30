@@ -345,28 +345,34 @@ def delete(token: str) -> None:
             pass
 
 
-def delete_owner(owner: str, first: bool = False) -> list:
+def delete_owner(owner: str, first: bool = False, also=lambda token: None) -> None:
     """An account was removed (leaving.py): every link it made ends at once and goes, with its pictures and its numbers
-    (`first`: those without an owner too). Returns their tokens."""
+    (`first`: those without an owner too). The entries go last, so a try that failed finds them again."""
     if not owner:
-        return []
+        return
     with _lock:
         doc = _load()
         mine = {owner, "", None} if first else {owner}
         gone = [s["token"] for s in doc["shares"] if s.get("owner") in mine]
         had = [doc.get("totals", {}).pop(o or "", None) for o in mine]
         if not gone and not any(had):
-            return []
-        doc["shares"] = [s for s in doc["shares"] if s.get("owner") not in mine]
+            return
+        for s in doc["shares"]:
+            if s.get("owner") in mine and not s.get("ended"):
+                s["ended"] = int(time.time())
         _save()
     for token in gone:
+        also(token)
         for path in _pictures(token):
             try:
                 if path:
                     writeback.remove(path)
             except FileNotFoundError:
                 pass
-    return gone
+    with _lock:
+        doc = _load()
+        doc["shares"] = [s for s in doc["shares"] if s["token"] not in gone]
+        _save()
 
 
 def take_out_track(track_id: str) -> list:

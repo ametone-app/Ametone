@@ -296,7 +296,8 @@ def last_admin(uid: str) -> bool:
         return [u["id"] for u in _load()["users"] if u["role"] == "admin"] == [uid]
 
 
-def delete_user(uid: str) -> None:
+def delete_user(uid: str, first: bool = False) -> None:
+    """The account and its sessions go; what it leaves behind is noted in the same write (leaving.py)."""
     with _lock:
         doc = _load()
         u = next((u for u in doc["users"] if u["id"] == uid), None)
@@ -308,6 +309,28 @@ def delete_user(uid: str) -> None:
         doc["users"].remove(u)
         doc["sessions"] = [s for s in doc["sessions"] if s["user"] != uid]
         _drop_pairs(uid)
+        doc.setdefault("leaving", []).append({"id": uid, "first": first, "left": None})
+        _save()
+
+
+def leaving() -> list:
+    """Removed accounts whose data is not all gone: {id, first, left: the parts (None: any)}."""
+    with _lock:
+        return [dict(e) for e in _load().get("leaving") or []]
+
+
+def still_leaving(uid: str, left: list) -> None:
+    """What is left of a removed account; nothing: it is forgotten."""
+    with _lock:
+        doc = _load()
+        keep = [e for e in doc.get("leaving") or [] if e["id"] != uid or left]
+        for e in keep:
+            if e["id"] == uid:
+                e["left"] = left
+        if keep:
+            doc["leaving"] = keep
+        else:
+            doc.pop("leaving", None)
         _save()
 
 

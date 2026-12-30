@@ -178,7 +178,7 @@ def main() -> int:
             return out
         songs = sorted(f for f in os.listdir(lib) if f.endswith(".mp3"))
         check("Ben's things are on the disk before", len(left(ben_id, ben_pl, sh["token"])) >= 5, left(ben_id, ben_pl, sh["token"]))
-        check("Ben removes the account", b.post("/auth/remove", json={"password": "password-ben"}).json() == {"ok": True})
+        check("Ben removes the account", b.post("/auth/remove", json={"password": "password-ben"}).json() == {"ok": True, "done": True})
         check("and is signed out, for good", b.get("/library").status_code == 401 and login("benno") == 401)
         check("the link ends", httpx.get(f"{base}/share/{sh['token']}/api/info").status_code == 404)
         time.sleep(6)
@@ -193,7 +193,7 @@ def main() -> int:
         a.put("/fx-presets", json={"eq": [{"name": "Ann EQ", "bands": [1, 0, 0, 0, 0]}], "looks": [], "looks_order": [], "looks_hidden": []})
         sh2 = a.post("/shares", json={"kind": "favorites", "ref": "", "title": "Ann Shares", "duration": "24h"}).json()
         time.sleep(7)
-        check("the first admin removes the account", a.post("/auth/remove", json={"password": "password-ann"}).json() == {"ok": True})
+        check("the first admin removes the account", a.post("/auth/remove", json={"password": "password-ann"}).json() == {"ok": True, "done": True})
         time.sleep(6)
         rest = left(old_pl, sh2["token"], "Old Pin", "Ann EQ", '"favorite": true')
         check("nothing of the first admin is left either", rest == [], rest)
