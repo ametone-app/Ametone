@@ -1,7 +1,7 @@
 """Shared playback across devices (playback.py): events stream and the handover."""
 from fastapi import APIRouter, Body, Query, Request
 from fastapi.responses import JSONResponse, StreamingResponse
-from .. import accounts, playback, playback_control
+from .. import accounts, playback, playback_control, playback_together
 from ..store import _require_library
 
 router = APIRouter()
@@ -19,12 +19,13 @@ def _refused(r: playback.Room) -> JSONResponse:
 
 @router.get("/playback/events")
 async def playback_events(request: Request, device: str = Query(...), name: str = Query(""), kind: str = Query(""),
-                          alone: bool = Query(False), takes: bool = Query(False), controls: bool = Query(False)):
+                          alone: bool = Query(False), takes: bool = Query(False), controls: bool = Query(False), together: bool = Query(False)):
     """Shared playback: the state on connect, then every change (server-sent events), with a ping every 15 s.
     `alone`: a device with its own player, which hears only the library's news;
-    `takes`: and the music others send it, `controls`: and their presses (also a device of the shared player)."""
+    `takes`: and the music others send it, `controls`: and their presses (also a device of the shared player);
+    `together`: it can play along with others (playback_together.py)."""
     _require_library()
-    stream = playback.events_alone(_room(), device, request.is_disconnected, name, kind, takes, controls) if alone else playback.events(_room(), device, name, kind, request.is_disconnected, controls)
+    stream = playback.events_alone(_room(), device, request.is_disconnected, name, kind, takes, controls) if alone else playback.events(_room(), device, name, kind, request.is_disconnected, controls, together)
     return StreamingResponse(stream, media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
@@ -99,6 +100,28 @@ async def playback_controlled(payload: dict = Body(...)):
     """What a controlled device plays, for those controlling it. `watched`: how many are there."""
     _require_library()
     return {"watched": playback_control.state(_room(), str(payload.get("device") or ""), payload)}
+
+
+@router.post("/playback/together")
+async def playback_together_choose(payload: dict = Body(...)):
+    """Which devices (`with`) play along with the active one; none: it plays alone."""
+    _require_library()
+    ids = payload.get("with")
+    return playback_together.choose(_room(), str(payload.get("device") or ""), ids if isinstance(ids, list) else [])
+
+
+@router.post("/playback/beat")
+async def playback_beat(payload: dict = Body(...)):
+    """Where exactly the leading device is, for those playing along."""
+    _require_library()
+    playback_together.beat(_room(), str(payload.get("device") or ""), payload)
+    return {"ok": True}
+
+
+@router.get("/playback/clock")
+async def playback_clock():
+    """The clock of devices playing together, in ms."""
+    return {"t": playback_together.clock()}
 
 
 @router.post("/playback/received")

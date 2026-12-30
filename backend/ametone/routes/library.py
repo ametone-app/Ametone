@@ -6,7 +6,7 @@ import shutil
 from fastapi import APIRouter, BackgroundTasks, Body, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 from typing import Optional
-from .. import accounts, changes, compact, covers, dupes, envelope, folder, history, library_files, merge, repairs, stats, trash, writeback
+from .. import accounts, changes, compact, covers, dupes, envelope, exact as exact_copy, folder, history, library_files, merge, repairs, stats, trash, writeback
 from ..render import clean_effects, find_original, merge_effects, get_audio_duration, read_cover, reprocess_from_original, true_format
 from ..own_tmp import own_tmp
 from ..config import DOWNLOAD_DIR, HOT_DIR, META_DIR, ORIGINALS_DIR, PLAYLISTS_DIR, db, log
@@ -825,9 +825,11 @@ def library_envelope(audio_id: int, spectrum: int = Query(0)):
 
 
 @router.get("/library/{audio_id}/audio")
-def library_audio(audio_id: int, request: Request, q: Optional[str] = Query(None), t: Optional[str] = Query(None)):
+def library_audio(audio_id: int, request: Request, q: Optional[str] = Query(None), t: Optional[str] = Query(None),
+                  exact: bool = Query(False)):
     """A saved track's audio, seekable, with the media type from its extension. `q=compact` serves the Opus copy when
-    ready (`X-Ametone-Quality` says which); `t`, the track_id, decides when the numeric id is an older one."""
+    ready (`X-Ametone-Quality` says which); `t`, the track_id, decides when the numeric id is an older one. `exact`: in a form a browser
+    places exactly (exact.py)."""
     _require_library()
     detail = db.get_audio_detail(db.id_for(audio_id, t))
     if not detail or not detail.get("rel_path"):
@@ -851,6 +853,11 @@ def library_audio(audio_id: int, request: Request, q: Optional[str] = Query(None
             path = hot
     except OSError:
         pass
+    if exact and path.lower().endswith(".mp3"):
+        same = exact_copy.copy_of(path, detail.get("track_id") or str(audio_id), compact.version(detail) or "")
+        if same:
+            _note_served(detail, "ssd" if path.startswith(HOT_DIR) else "hdd", path, request)
+            return FileResponse(same, media_type=exact_copy.MIME, headers={"X-Ametone-Quality": "original"})
     mime = {"flac": "audio/flac", "wav": "audio/wav", "mp3": "audio/mpeg"}.get(
         os.path.splitext(path)[1].lower().lstrip("."), "audio/mpeg")
     _note_served(detail, "ssd" if path.startswith(HOT_DIR) else "hdd", path, request)

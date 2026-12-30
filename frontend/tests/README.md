@@ -31,6 +31,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `media-play-check.mjs`: PLY-45 and PLY-59, Play on the headphones, a computer that leaves Standalone, and what both devices show after a hand-over.
 - `browse-pictures-check.mjs`: LIB-86, no frame without a picture when Browse's group changes, also the first time and after a memory cleanup. Own backend.
 - `player-heading-check.mjs [folder for pictures]`: PLY-20, the line over the title names the device that plays or is controlled, and nothing moves. Own backend, computer and phone sizes.
+- `play-together-check.mjs`: PLY-73, the same music on several devices: the boxes in Play On, the same place through Next, a jump, Pause and the next song.
 - `player-elsewhere-check.mjs`: PLY-21, every control on one device acts on the one that has the player; Play On, the headset, the sleep timer, a device that is gone, asleep or older. Own backend, muted.
 - `remote-control-check.mjs`: PLY-59, a phone controls a Standalone device: connecting, every control, restart, every way it ends.
 - `press-at-once-check.mjs`: PLY-52, presses on tracks and player buttons with the server 150 ms away: on screen at once, the sound from the beginning, never two devices for long, both pressed at once. Own backend, Chromium.

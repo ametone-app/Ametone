@@ -102,6 +102,7 @@
   },
   "GET /library/{audio_id}/audio": {
    "path:audio_id": true,
+   "query:exact": false,
    "query:q": false,
    "query:t": false
   },
@@ -124,13 +125,15 @@
    "query:url": true
   },
   "GET /pins": {},
+  "GET /playback/clock": {},
   "GET /playback/events": {
    "query:alone": false,
    "query:controls": false,
    "query:device": true,
    "query:kind": false,
    "query:name": false,
-   "query:takes": false
+   "query:takes": false,
+   "query:together": false
   },
   "GET /playback/list": {},
   "GET /playlists": {
@@ -331,6 +334,7 @@
    "path:audio_id": true
   },
   "POST /opened-file": {},
+  "POST /playback/beat": {},
   "POST /playback/cancel": {},
   "POST /playback/close": {},
   "POST /playback/control": {},
@@ -340,6 +344,7 @@
   "POST /playback/send": {},
   "POST /playback/started": {},
   "POST /playback/take": {},
+  "POST /playback/together": {},
   "POST /playback/transfer": {},
   "POST /playlists": {},
   "POST /playlists/reorder": {},

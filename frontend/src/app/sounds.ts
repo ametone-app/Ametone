@@ -4,14 +4,15 @@ import { create } from "zustand";
 import { APP_BUILD } from "@/app/appBuild";
 import { silentLoop } from "@/util/silentLoop";
 
-export type Sound = "player" | "preview" | "phone" | "study" | "background";
+export type Sound = "player" | "together" | "preview" | "phone" | "study" | "background";
 
 /** What each pauses as it starts. Background Sound pauses nothing: it waits while any other sounds (`othersSound`). */
 const PAUSES: Record<Sound, Sound[]> = {
-  player: ["phone", "preview", "study"],
-  preview: ["player", "phone"],
-  phone: ["player", "preview"],
-  study: ["player", "phone", "preview"],
+  player: ["together", "phone", "preview", "study"],
+  together: ["player", "phone", "preview"], // playing along with another device
+  preview: ["player", "together", "phone"],
+  phone: ["player", "together", "preview"],
+  study: ["player", "together", "phone", "preview"],
   background: [],
 };
 
@@ -37,7 +38,7 @@ interface State {
 export const useSounds = create<State>(() => ({ on: [], reserved: false, away: false }));
 
 /** Background Sound waits for these; the player says itself whether it plays, also on another device. */
-export const othersSound = (s = useSounds.getState()) => s.reserved || s.on.some((n) => n !== "background" && n !== "player");
+export const othersSound = (s = useSounds.getState()) => s.reserved || s.on.some((n) => n !== "background" && n !== "player" && n !== "together");
 export const reserveSound = (reserved: boolean) => { if (useSounds.getState().reserved !== reserved) useSounds.setState({ reserved }); };
 /** Short sounds (the bell, the drop) are not made while the system has the sound. */
 export const soundAway = () => useSounds.getState().away;

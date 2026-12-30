@@ -36,7 +36,7 @@ export default tseslint.config(
   },
   {
     files: [
-      "src/app/sounds.ts", "src/api/local/measure.ts", "src/features/player/engine.ts", "src/features/player/output.ts",
+      "src/app/sounds.ts", "src/api/local/measure.ts", "src/features/player/engine.ts", "src/features/player/together/along.ts", "src/features/player/output.ts",
       "src/features/ambient/voice.ts", "src/features/study/sound.ts", "src/features/study/silence.ts",
       "src/features/download/preview/player.ts", "src/features/download/phone/phonePlay.ts", "src/features/download/phone/meter.ts",
     ],

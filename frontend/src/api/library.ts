@@ -242,6 +242,10 @@ export const audioUrl = (it: Pick<LibraryItem, "id" | "updated_at" | "audio_at" 
   return mediaUrl(`${GUEST ? guestPath(`/api/audio/${it.id}`) : `/library/${it.id}/audio`}?v=${enc(GUEST ? it.updated_at || "" : audioVersion(it))}&t=${enc(trackKey(it) || "")}`);
 };
 
+/** The server's audio in a form the browser finds every place in exactly: an MP3 repacked, everything else as it is. */
+export const exactAudioUrl = (it: Pick<LibraryItem, "id" | "updated_at" | "audio_at" | "track_id">) =>
+  mediaUrl(`/library/${it.id}/audio?v=${enc(audioVersion(it))}&t=${enc(trackKey(it) || "")}&exact=1&net=1`);
+
 /** What a row, the player and the lock screen show for a tag the file does not have: display only,
  *  the tag stays empty. The same words Browse uses for its group of tracks without a value. */
 export const NO_TITLE = "No Title";

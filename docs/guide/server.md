@@ -174,6 +174,20 @@ it: the line over the title says "Playing on" and its name.
 
 For music of its own on one device, at the same time, turn on Settings › Playback › **Standalone** there.
 
+### The Same Music on Several Devices
+
+1. Play something, open the full player and press the speaker button, **Play On**.
+2. Press **Several Devices**, the last row, and tick the devices that should play.
+
+They play the same song at the same moment, also with Bluetooth headphones or speakers. A device you tick joins after a
+second or two. Every button works from any of your devices and acts on all of them. Take a tick away and that device
+stops; press **Several Devices** again and only one plays on.
+
+- Open Ametone on each device first, and press anywhere on the page once: browsers let a page sound only after that.
+- Crossfade rests while several devices play.
+- A song that is only on your phone plays on your phone alone.
+- If one speaker seems late, pause and play once. Some speakers and TVs add a delay they do not report.
+
 ## One Device as the Remote
 
 A phone or a browser can also control a device that has **Standalone** on, for example a TV. Both are signed in to the

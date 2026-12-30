@@ -1,5 +1,7 @@
 // One long-lived AudioContext output for desktops: on Linux each new output stream blocks drawing for up to a second.
 // Phones and Firefox keep the plain element, unless Crossfade is on, which routes every element through its own gain.
+import { APP_BUILD } from "@/app/appBuild";
+
 let ctx: AudioContext | null = null;
 let idleTimer: ReturnType<typeof setTimeout> | undefined;
 const gains = new Map<HTMLAudioElement, { src: MediaElementAudioSourceNode; gain: GainNode }>();
@@ -77,6 +79,14 @@ export function routeForFade(els: HTMLAudioElement[]): boolean {
   if (typeof window === "undefined" || !("AudioContext" in window) || forced() === "plain") return false;
   route(els);
   return els.every((el) => gains.has(el));
+}
+
+/** Several devices play the same (PLY-73): only on the shared output is a place exact, on phones too. Other browsers than
+ *  Chromium say its delay wrong or stop it in the background. A page nobody has pressed anything on could not open it. */
+export function routeTogether(els: HTMLAudioElement[]) {
+  if (!chromium() || forced() === "plain" || !("AudioContext" in window) || !(APP_BUILD || navigator.userActivation?.hasBeenActive)) return;
+  route(els);
+  wakeOutput();
 }
 
 /** The element's gain on the shared output, and the clock it runs on; null while it plays on its own. */

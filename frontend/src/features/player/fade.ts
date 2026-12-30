@@ -1,6 +1,7 @@
 import { usePlayer } from "@/stores/playerStore";
 import { getAudio, soundsHere } from "./engine";
 import { wakeOutput } from "./output";
+import { group } from "./together/group";
 
 /** Ramp an audio element's volume linearly. Timers instead of animation frames: a background tab gets no frames. */
 export function fadeTo(el: HTMLAudioElement, target: number, ms: number, alive: () => boolean = () => true): Promise<void> {
@@ -28,7 +29,7 @@ let gen = 0;
 let fadingOut = false;
 
 /** Playing as far as a press is concerned: a track fading out after Pause counts as paused. */
-export const audibleIntent = (el: HTMLAudioElement) => !el.paused && !fadingOut;
+export const audibleIntent = (el: HTMLAudioElement) => group.waiting || (!el.paused && !fadingOut);
 /** It plays here or is about to, and is not fading out after Pause. */
 export const soundIntent = () => soundsHere() && (getAudio().paused || !fadingOut);
 
@@ -37,6 +38,10 @@ const unseen = () => typeof document !== "undefined" && document.visibilityState
 
 export function softPause(el: HTMLAudioElement) {
   const my = ++gen;
+  if (group.waiting) {
+    group.waiting = false;
+    usePlayer.getState().patch({ playing: false });
+  }
   if (el.paused) return;
   usePlayer.getState().patch({ playing: false }); // the button answers at the press, not after the fade
   if (unseen()) {

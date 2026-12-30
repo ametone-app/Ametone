@@ -34,6 +34,7 @@ FEATURES = [
     "same-audio",       # POST /library/same: which songs hold the same audio as a file on the phone (PHN-52)
     "stats-recent",     # GET /stats/recent: the last 30 days per track, for a list's Stats window (LIB-84)
     "own-account",      # POST /auth/name and /auth/remove: your own username, and your account removed with all of it (SET-59)
+    "together",         # `together` on /playback/events, POST /playback/together and /beat, GET /playback/clock, `exact` on a track's audio (PLY-73)
     "user-picture",     # PUT /auth/users/{id}/picture: an admin sets another account's picture (SET-55)
 ]
 

@@ -2,6 +2,7 @@
 // fades on the AudioContext's clock. Page hidden or output not running: the next track starts at "ended".
 import { freshGain, gainOf, routeForFade } from "./output";
 import { useCrossfade } from "./crossfadePrefs";
+import { group } from "./together/group";
 
 let elements: () => HTMLAudioElement[] = () => [];
 /** engine.ts hands over its two elements once they exist. */
@@ -18,7 +19,7 @@ export function prepareCrossfade() {
  *  without a click starts suspended and would silence the track. */
 export function fadeWindow(el: HTMLAudioElement): number {
   const secs = useCrossfade.getState().seconds;
-  if (!secs || pending || tail || el.paused || document.visibilityState !== "visible") return 0;
+  if (!secs || group.lead || pending || tail || el.paused || document.visibilityState !== "visible") return 0;
   const d = el.duration;
   if (!Number.isFinite(d) || d <= 0) return 0;
   const left = d - el.currentTime;

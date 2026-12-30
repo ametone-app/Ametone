@@ -32,8 +32,7 @@ export function updateMetadata(track: LibraryItem | null = usePlayer.getState().
   }
 }
 
-export function updatePosition() {
-  const el = getAudio();
+export function updatePosition(el = getAudio()) {
   if (!el.duration || !Number.isFinite(el.duration) || getMediaOwner() === "study") return;
   nativeUpdate({ position: el.currentTime, duration: el.duration });
   if (!supported() || !navigator.mediaSession.setPositionState) return;
@@ -117,8 +116,8 @@ export function giveBackSession() {
   markPaused();
 }
 
-export function markPaused() {
+export function markPaused(el = getAudio()) {
   if (getMediaOwner() === "study") return;
-  nativeUpdate({ playing: false, position: getAudio().currentTime });
+  nativeUpdate({ playing: false, position: el.currentTime });
   if (supported() && getMediaOwner() === "library") navigator.mediaSession.playbackState = "paused";
 }

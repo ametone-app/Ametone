@@ -1,7 +1,7 @@
 // The connection for shared playback: opened, watched and opened again until the server is back (PLY-44).
 import { useAway } from "@/api/away";
 import { isPhoneLibrary, mediaUrl } from "@/api/server";
-import type { ControlledState, SentMusic, SharedState } from "@/api";
+import type { Beat, ControlledState, SentMusic, SharedState } from "@/api";
 import { deviceKind, deviceName } from "./device";
 import { soundsHere } from "./engine";
 import { bindEar, nativeListen } from "./nativePlayback";
@@ -11,6 +11,8 @@ import { playsSeparately, useSeparate } from "./separate";
 import { onControl, startControlled } from "./controlled";
 import { onControlled, startControlling } from "./controlling";
 import { receiveMusic } from "./send";
+import { onBeat, startAlong } from "./together/along";
+import { startLead } from "./together/lead";
 import { onLibrary } from "./libraryNews";
 import { beginAge, isOver, noteTime } from "./age";
 import { useConfig } from "@/app/configStore";
@@ -58,6 +60,8 @@ export function startShared() {
   watching = true;
   startControlling();
   startControlled();
+  startLead();
+  startAlong();
   startNews();
   bindEar((event, data) => handlers[event]?.(data), () => {
     resting = true;
@@ -84,6 +88,7 @@ function open() {
   const q = new URLSearchParams({ device: me, name: deviceName(), kind: deviceKind() });
   const alone = playsSeparately();
   q.set("controls", "1");
+  if (!alone) q.set("together", "1");
   if (alone) { q.set("alone", "1"); q.set("takes", "1"); }
   const url = mediaUrl(`/playback/events?${q}`);
   nativeListen(url, me);
@@ -126,6 +131,7 @@ function open() {
     if (!isOver(m.now) || m.do === "hello" || m.do === "connect" || m.do === "leave") onControl(m);
   });
   on("controlled", (text) => onControlled(JSON.parse(text) as ControlledState));
+  on("beat", (text) => onBeat(JSON.parse(text) as Beat));
   on("pause", (text) => { if ((JSON.parse(text) as { device: string }).device === me) void stopHere(); });
   on("ping", (text) => {
     pings = true;

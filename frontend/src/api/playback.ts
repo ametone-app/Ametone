@@ -3,7 +3,7 @@ import { apiGet, apiPost } from "./client";
 
 /** Shared playback across devices; the server's view, as every device sees it. */
 /** `controls`: presses for it can be sent there (an older app does not hear them). */
-export interface SharedDevice { id: string; name: string; kind: string; online: boolean; controls?: boolean }
+export interface SharedDevice { id: string; name: string; kind: string; online: boolean; controls?: boolean; together?: boolean }
 export interface SharedState {
   version: number;
   active: string | null;
@@ -33,6 +33,8 @@ export interface SharedState {
   ack?: Record<string, number>;
   sleep?: "off" | number | "eot";
   sleepLeft?: number;
+  /** The devices that play along with the active one (PLY-73); an older server has none. */
+  with?: string[];
   /** Nothing has played for an hour: a device that opens keeps its own last track. */
   stale?: boolean;
   devices: SharedDevice[];
@@ -100,7 +102,7 @@ export const sendMusic = (body: object) => apiPost<{ ok: boolean }>("/playback/s
 export const musicReceived = (body: { id: string; ok: boolean }) => apiPost("/playback/received", body).catch(() => {});
 
 /** POST that also returns the 409 body (the current state) instead of throwing. No state: the server gave no answer. */
-export async function postShared(path: "report" | "take" | "started" | "cancel" | "transfer" | "close", body: object): Promise<{ ok: boolean; state: SharedState | null }> {
+export async function postShared(path: "report" | "take" | "started" | "cancel" | "transfer" | "close" | "together", body: object): Promise<{ ok: boolean; state: SharedState | null }> {
   try {
     const r = await Promise.race([silence(), serverFetch(`/playback/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })]);
     const json: unknown = await r.json().catch(() => null);
@@ -109,3 +111,18 @@ export async function postShared(path: "report" | "take" | "started" | "cancel" 
     return { ok: false, state: null };
   }
 }
+
+/** Where exactly the leading device is: `pos` (s) heard at `at` (ms on the server's clock). `next`: what follows by itself. */
+export interface Beat {
+  track_id: string | null;
+  pos: number;
+  at: number;
+  playing: boolean;
+  /** Measured, not a start only planned yet. */
+  sure: boolean;
+  next: string | null;
+}
+export const sendBeat = (device: string, b: Beat) =>
+  serverFetch("/playback/beat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ device, ...b }) }).catch(() => {});
+/** The clock all devices go by (ms). */
+export const askClock = async () => ((await (await serverFetch("/playback/clock")).json()) as { t: number }).t;

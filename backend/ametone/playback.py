@@ -26,7 +26,7 @@ class Room:
         self.state: dict = {"version": 0, "active": None, "incoming": None, "ask": None, "at": 0.0, "position": 0.0,
                             "playing": False, "track_id": None, "pos": 0, "order": [], "queue": [], "shuffle": False,
                             "repeat": "off", "label": "", "duration": 0.0, "list_version": 0, "closed": None, "pressed": 0.0,
-                            "played_at": 0.0, **REPORT_START}
+                            "played_at": 0.0, "with": [], **REPORT_START}  # `with`: who plays along (playback_together.py)
         self.list: list = []
         self.devices: dict = {}
         self.streams: dict = {}    # open events streams: asyncio.Queue -> device id
@@ -73,7 +73,7 @@ def _online(r: Room, dev_id: Optional[str]) -> bool:
 
 def snapshot(r: Room) -> dict:
     """The state every device sees (without the play list itself)."""
-    devices = [{"id": k, "name": d["name"], "kind": d["kind"], "online": _online(r, k), "controls": d.get("controls", False)} for k, d in r.devices.items()]
+    devices = [{"id": k, "name": d["name"], "kind": d["kind"], "online": _online(r, k), "controls": d.get("controls", False), "together": d.get("together", False)} for k, d in r.devices.items()]
     s = r.state
     sounding = s["playing"] and _online(r, s["active"])  # one that vanished while playing is not playing
     stale = bool(s["track_id"]) and not sounding and _now() - (s["played_at"] or s["at"]) > STALE_S
@@ -168,7 +168,9 @@ def started(r: Room, device: str, data: dict) -> dict:
     inc = r.state["incoming"]
     if not inc or inc["device"] != device:
         raise Refused()
-    r.state["active"], r.state["incoming"] = device, None
+    s = r.state  # one that played along goes on with the others; any other device that takes the music plays alone
+    s["with"] = [k for k in s["with"] if k != device] if not s["active"] or device in s["with"] else []
+    s["active"], s["incoming"] = device, None
     _apply(r, {"pressed": _now(), **REPORT_START, **data})  # an older app says nothing of these
     r.devices[device]["reported"] = _now()
     _bump(r)
@@ -192,7 +194,7 @@ def close(r: Room, device: str) -> dict:
     and `closed` set, so the device making the sound stops and one that starts later does not bring the track back."""
     _seen(r, device)
     r.state.update(track_id=None, playing=False, pos=0, order=[], queue=[], label="", duration=0.0, position=0.0,
-                   at=_now(), closed=_now(), pressed=_now(), incoming=None, ask=None)
+                   at=_now(), closed=_now(), pressed=_now(), incoming=None, ask=None, **{"with": []})
     r.list = []
     r.state["list_version"] += 1
     _bump(r)
@@ -205,6 +207,7 @@ def leave(r: Room, device: str) -> None:
     if r.devices.pop(device, None) is None:
         return
     s = r.state
+    s["with"] = [k for k in s["with"] if k != device]
     if s["active"] == device:
         if s["playing"]:
             s.update(position=s["position"] + _now() - s["at"], at=_now())
@@ -258,6 +261,9 @@ def _tick(r: Room) -> None:
     if act and not _online(r, r.state["active"]) and _now() - act["seen"] > STALE_S:
         _let_go(r, r.state["active"])
         changed = True
+    there = [k for k in r.state["with"] if _online(r, k)]
+    if there != r.state["with"]:
+        r.state["with"], changed = there, True
     online = tuple(_online(r, k) for k in r.devices)
     if online != r.last_online:
         r.last_online, changed = online, True
@@ -332,11 +338,11 @@ async def events_alone(r: Room, device: str, disconnected, name: str = "", kind:
         _broadcast(r)
 
 
-async def events(r: Room, device: str, name: str, kind: str, disconnected, controls: bool = False):
+async def events(r: Room, device: str, name: str, kind: str, disconnected, controls: bool = False, together: bool = False):
     """Server-sent events: the state now, then every change, and a ping. `disconnected()` is the request's check."""
     d = _seen(r, device, name, kind)
     d["streams"] += 1
-    d["controls"] = controls
+    d["controls"], d["together"] = controls, together
     q: asyncio.Queue = asyncio.Queue()
     r.streams[q] = device
     _ensure_watch()
