@@ -7,9 +7,10 @@ On its own, the Android app is a player and tag editor for one Music Folder on t
    <!-- Template until the app is on Google Play: the link opens its store page once it is published. -->
    <a href="https://play.google.com/store/apps/details?id=io.github.sadigaxund.ametone"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="64"></a>
 
-2. Open Library and **Choose Music Folder**. The app reads the folder's files and their tags; a new folder asks once
+2. The first start asks where your music is: choose **On This Phone** and pick the folder. **Look Around First** leaves it for
+   later: Library › **Choose Music Folder**. The app reads the folder's files and their tags; a new folder asks once
    whether to **Add**, **Review** or **Review Later** (Unresolved).
-   On a device without a folder picker, such as a Fire TV, this button is greyed: connect to a server instead
+   On a device without a folder picker, such as a Fire TV, this choice is greyed: connect to a server instead
    ([On a TV](android-with-server.md#on-a-tv)).
 3. Play, edit tags (written into the files), make playlists and Favorites. A file without a title is called by
    its file name.

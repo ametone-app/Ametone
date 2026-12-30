@@ -18,6 +18,7 @@ import { APP_BUILD } from "@/app/appBuild";
 import { isPhoneLibrary } from "@/api/server";
 import { FindSetting } from "./FindSetting";
 import { ServerStorageSection } from "./ServerStorageSection";
+import { PrivacyLine } from "./PrivacyLine";
 import { StorageSection } from "./StorageSection";
 
 interface Entry {
@@ -38,9 +39,9 @@ function VersionLine() {
     return c.owner_version ?? c.server_version ?? (desktop || isPhoneLibrary() ? undefined : c.version);
   });
   return (
-    <p className="m-0 text-center text-xs text-muted tabular-nums">
-      Client {__AMETONE_VERSION__}{server ? ` · Server ${server}` : ""}
-    </p>
+    <div className="flex items-center justify-center text-xs text-muted tabular-nums">
+      <span className="pr-1">Client {__AMETONE_VERSION__}{server ? ` · Server ${server}` : ""} ·</span><PrivacyLine />
+    </div>
   );
 }
 

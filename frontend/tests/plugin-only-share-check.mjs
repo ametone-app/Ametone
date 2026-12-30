@@ -87,7 +87,7 @@ try {
   check(!(await p.evaluate(() => window.said)).some((t) => /could not play/.test(t)), "and not only that the preview could not play", await p.evaluate(() => window.said));
   await p.context().close();
   p = await share(tokens.listener, "https://one.test/track/7");
-  check(await said(p, /can only listen, so it cannot import links/), "a Listener is told so", await p.evaluate(() => window.said));
+  check(await said(p, /You cannot import links\s*Your account can only listen/), "a Listener is told so", await p.evaluate(() => window.said));
   check(!p.asked.some((u) => /^\/(search|source-|preview|info)/.test(u)), "and nothing is asked of the server for it", p.asked);
   await p.context().close();
 } finally {

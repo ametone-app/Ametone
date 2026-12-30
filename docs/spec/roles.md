@@ -26,6 +26,7 @@ Who may see and do what. The server enforces it (`need()` in `backend/ametone/ap
 | Library, Browse, search, filter, sort, play, queue | Yes | Yes | Yes |
 | Your playlists, Favorites, pins, stats, stories | Yes | Yes | Yes |
 | Your own picture, username, password, devices; Remove Account | Yes | Yes | Yes |
+| Privacy, at the end of Settings | Yes | Yes | Yes |
 | Study, with the time studied per account | Yes | Yes | Yes |
 | Your Looks and EQ profiles | Yes | Yes | Yes |
 | Share links: make (from a list or the + on Shared), edit, Keep Up to Date, end | Yes | Yes | Yes |

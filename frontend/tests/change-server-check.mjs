@@ -111,7 +111,7 @@ try {
   const dialog = p.getByRole("alertdialog").or(p.getByRole("dialog"));
   await dialog.getByText("Change server?").waitFor();
   const said = (await dialog.first().innerText()).replace(/\s+/g, " ");
-  check(/Offline copies from 127\.0\.0\.1:\d+ are removed from this phone \(\d+ MB\)\./.test(said), `it says what goes: ${said}`);
+  check(/Downloads from 127\.0\.0\.1:\d+ are removed from this phone \(\d+ MB\)\./.test(said), `it says what goes: ${said}`);
   check(/1 change could not be sent/.test(said), "and what could not be sent");
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   await dialog.getByRole("button", { name: "Cancel" }).click();

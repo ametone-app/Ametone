@@ -35,6 +35,7 @@ import { Capsule } from "./going/Capsule";
 import { GoingOn } from "./going/GoingOn";
 import { startStretch } from "./stretch";
 import { FirstStart } from "./FirstStart";
+import { useWelcome, Welcome } from "./Welcome";
 import { AddToSheet } from "@/features/library/AddToSheet";
 import { NewPlaylistName } from "@/features/library/NewPlaylistName";
 import { MenuSheet } from "@/features/library/MenuSheet";
@@ -103,6 +104,7 @@ function Shell() {
   const connecting = useConnect((s) => s.open);
   const waiting = useConfig((s) => s.waiting);
   const firstStart = useConfig((s) => !!s.config?.auth?.setup);
+  const welcome = useWelcome(view !== "library" || linkOnly);
   // Nothing but the background until the server has answered: the screens below would ask a
   // server still on its setup card or sign-in for lists it refuses. A reload keeps "ready", so this is the first load.
   if (!known && !noServer && !connecting)
@@ -130,6 +132,13 @@ function Shell() {
       <div className="relative isolate min-h-full bg-bg text-fg">
         <Backdrop />
         <SignIn />
+      </div>
+    );
+  if (welcome)
+    return (
+      <div className="relative isolate min-h-full bg-bg text-fg">
+        <Backdrop />
+        <Welcome />
       </div>
     );
   return (

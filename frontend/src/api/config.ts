@@ -7,6 +7,8 @@ export interface AppConfig {
   library?: ({ mode: "local" | "none" | "phone" } | { mode: "remote"; server: string | null; online: boolean; addresses: string[] }) & {
     /** Its music folder cannot be reached (a drive that is not connected). */
     away?: boolean;
+    /** The phone's own library, with nothing in it yet (the first start, app/Welcome.tsx). */
+    fresh?: boolean;
   };
   /** The server makes Compact (Opus) copies, so `?q=compact` can be asked for. */
   compact?: boolean;

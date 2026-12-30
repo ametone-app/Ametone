@@ -2,7 +2,6 @@ import { moved, showNow } from "@/app/showNow";
 import { APP_BUILD } from "@/app/appBuild";
 import type { SelectionKind } from "@/stores/selection";
 import { isPhoneLibrary } from "@/api/server";
-import { chooseMusicFolder } from "@/api/local/changeFolder";
 import { NO_FOLDER_PICKER, usePickers } from "@/api/local/pickers";
 import { openConnect } from "@/app/connect";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -12,8 +11,8 @@ import { ReorderList } from "@/app/ReorderList";
 import { RowWindow } from "@/app/RowWindow";
 import { ListMusic, Music, SearchX } from "lucide-react";
 import { reorderPlaylistTracks, type LibraryItem, type PlaylistDetail, type PlaylistSummary } from "@/api";
-import { toastError, toastInfo } from "@/app/toast";
-import { toastFail } from "@/app/toastFail";
+import { toastError } from "@/app/toast";
+import { firstFolder } from "./firstFolder";
 import { useRoute } from "@/app/router";
 import { useListUi } from "@/stores/libraryUi";
 import { playlistKey } from "./data";
@@ -66,7 +65,7 @@ function Zero({ v, libraryCount }: Pick<Props, "v" | "libraryCount">) {
         action={
           <span className="flex flex-wrap justify-center gap-2">
             {/* The phone's one Music Folder, the same as Settings › Library: picking another replaces it. */}
-            <Button variant="primary" disabled={!canChoose} onClick={() => void chooseMusicFolder().then((n) => { if (n !== null) toastInfo(n ? `Added ${n} track${n === 1 ? "" : "s"}` : "Music Folder chosen", n ? undefined : "It has no music yet."); return qc.invalidateQueries(); }).catch((e: unknown) => toastFail("Could not use that folder", "Choose Music Folder failed", e))}>Choose Music Folder</Button>
+            <Button variant="primary" disabled={!canChoose} onClick={() => void firstFolder(qc)}>Choose Music Folder</Button>
             <Button variant="secondary" onClick={openConnect}>Connect to a Server</Button>
           </span>
         }

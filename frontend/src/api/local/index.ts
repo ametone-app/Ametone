@@ -15,6 +15,9 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const fail = (status: number, detail: string) => json({ detail }, status);
 const stamp = () => new Date().toISOString().slice(0, 19);
 
+/** Nothing on this phone yet: no Music Folder, no song, and the first page (app/started.ts) not seen. */
+const fresh = async () => !localStorage.getItem("ametone.started") && (await phoneDoc().then((d) => !d.folders.length && !d.tracks.length, () => false));
+
 /** Answer one API call from the phone library. */
 export async function phoneFetch(method: string, pathAndQuery: string, body: unknown): Promise<Response> {
   const url = new URL(pathAndQuery, "http://phone");
@@ -23,7 +26,7 @@ export async function phoneFetch(method: string, pathAndQuery: string, body: unk
   const key = `${method} /${a ?? ""}`;
 
   if (key === "GET /config") {
-    return json({ version: __AMETONE_VERSION__, browser_download_mode: false, save_directory: null, library: { mode: "phone" }, sources: [], auth: { enabled: false, user: null } });
+    return json({ version: __AMETONE_VERSION__, browser_download_mode: false, save_directory: null, library: { mode: "phone", ...(await fresh() && { fresh: true }) }, sources: [], auth: { enabled: false, user: null } });
   }
   const d = await phoneDoc();
   const items = () => d.tracks.map(asItem);
