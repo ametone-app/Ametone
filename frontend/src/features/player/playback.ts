@@ -112,7 +112,7 @@ function closeHere() {
   el.pause();
   el.removeAttribute("src");
   el.load(); // lets go of the stream
-  patch({ track: null, playing: false, loading: false, list: [], contextLabel: "", queue: [], order: [], pos: 0, history: [], historyPos: [], expanded: false });
+  patch({ track: null, playing: false, loading: false, list: [], contextLabel: "", queue: [], order: [], pos: 0, history: [], historyPos: [], expanded: false, showQueue: false });
   usePlayerTime.setState({ currentTime: 0, duration: 0 });
   clearResume();
   modesOff();

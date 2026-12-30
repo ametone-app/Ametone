@@ -74,6 +74,24 @@ for (const [name, opts] of [["computer", { viewport: { width: 1280, height: 800 
     await presses(up, 1, { busy: 0 });
     check((await up.getAttribute("aria-pressed")) === was, "and one press puts it back");
   }
+  if (name === "phone") { // PLY-12: Up Next is closed whenever the player is opened
+    await p.locator("[data-pick-index] [data-row-main]").first().tap();
+    await p.getByRole("button", { name: /^More actions for Track/ }).nth(3).tap();
+    await p.getByRole("dialog").getByRole("button", { name: /Queue/ }).first().tap();
+    await sleep(800);
+    await p.getByRole("button", { name: "Open Player" }).first().click();
+    const sheet = p.locator("[role=dialog][data-player]"), up = sheet.locator("[data-queue-toggle]");
+    await up.waitFor();
+    await sleep(600);
+    await up.click();
+    await until(async () => (await up.getAttribute("aria-pressed")) === "true", 2000);
+    check((await up.getAttribute("aria-pressed")) === "true", "phone: Up Next opens in the player");
+    await p.keyboard.press("Escape");
+    await sheet.waitFor({ state: "detached" });
+    await p.getByRole("button", { name: "Open Player" }).first().click();
+    await up.waitFor();
+    check((await up.getAttribute("aria-pressed")) === "false", "and is closed when the player is opened again");
+  }
   await ctx.close();
 }
 await browser.close();

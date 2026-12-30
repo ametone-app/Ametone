@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { AmbientBackdrop, Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "my-you-eye";
 import { usePlayer } from "@/stores/playerStore";
 import { useBackToClose } from "@/util/useBackToClose";
@@ -15,6 +15,7 @@ export function PlayerSheet() {
   const close = () => patch({ expanded: false });
   const press = useRef<{ x: number; y: number } | null>(null);
   useBackToClose(open, close);
+  useLayoutEffect(() => { if (open) patch({ showQueue: false }); }, [open, patch]); // Up Next starts closed (PLY-12)
   return (
     <Drawer open={open} onOpenChange={(expanded) => patch({ expanded })}>
       <DrawerContent
