@@ -11,6 +11,9 @@ shows on the page read-only.
 | | `PREVIEW_CACHE_GB` | `2` | Space for rendered effect previews. |
 | | `LIBRARY_WRITE_DELAY` | `15` | Minutes small edits (titles, plays, playlists) wait on the cache disk before they reach the music disk together; sooner when it is awake anyway. `0` writes each at once. |
 | | `LIBRARY_WRITE_BATCH` | `50` | Write the waiting edits once this many have collected. |
+| | `UPLOAD_MAX_GB` | `4` | The largest file the server takes in one upload. |
+| | `TAG_SEPARATOR` | `;` | The sign between several values of one field (artists, genres). |
+| | `PUBLIC_URL` | none | The address people outside your home use, for share links (`https://music.example.com`). |
 | | `REMOTE_URLS` | none | Use another Ametone server's library: its addresses, tried in order, comma-separated. This server is then a client: it serves its own web page only, and apps and other servers connect to the library's server instead. |
 | | `REMOTE_ACCESS_ID`, `REMOTE_ACCESS_SECRET` | none | A Cloudflare Access service token for those addresses. |
 | | `AMETONE_REMOTE_HEADERS_FILE` | none | Extra headers per address from a file ([Set Up From Files](setup-from-files.md)). |
@@ -19,6 +22,7 @@ shows on the page read-only.
 | | `AMETONE_NO_PLUGIN_UPDATE` | `0` | `1` skips looking for plugin updates (a server without internet). |
 | | `AMETONE_ALLOW_PLUGIN_INSTALL` | `0` | `1` lets Settings › Plugins add, update and remove plugins from any device (that runs code on the server; until an admin exists it is allowed only from the server's own machine). |
 | | `AMETONE_SETUP_CODE` | random | The first start's one-time code. Without it a new one is printed in the log at every start. |
+| | `AMETONE_ALLOW_REMOTE_SETUP` | `0` | `1` lets the first admin be made from an address outside your home. |
 | | `AMETONE_ADMIN_USER`, `AMETONE_ADMIN_PASSWORD` or `AMETONE_ADMIN_PASSWORD_FILE` | none | The admin at the first start, no setup card ([Set Up From Files](setup-from-files.md)). |
 | | `AMETONE_AUTH` | on | `off`: no accounts and no setup card (for a server that stays at home). An admin can still be made in Settings › Account. |
 | | `AMETONE_ALLOWED_HOSTS` | none | With sign-in off the server answers only on home names (IP addresses, `localhost`, single names, `.local`, `.lan`, `.home.arpa`, `.internal`) and its Public Address. List other names here, comma-separated. |

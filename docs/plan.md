@@ -119,6 +119,12 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [x] The texts of the (i) hints and of longer lines under settings are laid out to be read at a glance, by one short rule for all after the look and the rules in `.dev/astra-library/` (`BRIEF.md`, `info-phone.jpg`, the version Unified).
 - [x] Questions before something goes, all alike: the title names the thing, one line says what goes, the button repeats the action, red when it takes something away. Red is missing for removing a user, overwriting a song, Disconnect and removing a plugin; Without a question, as today: Discard in the list of searches and one's own background picture, both easily done again.
 
+**Settings texts, second round** (waits for the pick of the mockups)
+- [ ] The line under a setting fits one line on a phone and has no full stop; what does not fit goes behind the (i). The texts are shorter everywhere, and hints may look different from each other (rows with small pictures, a value set apart, one short sentence).
+- [ ] The box of a hint ends where its longest line ends, and stands out from the page on every surface.
+- [ ] Usage legend: Smart. A hint for Smart Downloads. The setup code has its own hint.
+- [ ] A plugin from the environment keeps its one line.
+
 **Study, agreed.**
 
 - [x] The pencil stands at the time's upper right corner, like a small mark on it, its distance growing with the digits, in the tab and full screen, phone and computer. The time stays in the middle, the pencil keeps its size. With it: STY-01.

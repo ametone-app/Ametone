@@ -1,15 +1,23 @@
 /* The list's toolbar (LIB-85): search, Filters, sort, direction and heart in one box with thin lines between them; on a phone
    search is the upper line. Its controls draw no box of their own; what is pressed keeps its colour. */
-[data-toolbar] { --tool-line: var(--color-border); padding: 0.1875rem; border: 1px solid var(--color-border); border-radius: var(--radius-ui); background: var(--color-surface); }
+[data-toolbar] { --tool-line: var(--color-border); --tool-corner: calc(var(--radius-ui) - 1px); border: 1px solid var(--color-border); border-radius: var(--radius-ui); background: var(--color-surface); }
 [data-toolbar]:has([data-in-page]) { position: relative; z-index: var(--z-overlay); }
-[data-toolbar] input[type="search"], html[data-glass] #app-main [data-toolbar] input[type="search"] { border-color: transparent; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-toolbar] input[type="search"], html[data-glass] #app-main [data-toolbar] input[type="search"] { height: 2.375rem; border-color: transparent; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 [data-toolbar-tools] > * + * { border-inline-start: 1px solid var(--tool-line); }
-[data-toolbar] :is([data-toolbar-tools] > div > button, [data-toolbar-tools] > span > button, [data-sort] button):not([aria-pressed="true"]) { border-color: transparent !important; box-shadow: none !important; }
+/* As my-you-eye's ButtonGroup with one outline: the lines go from wall to wall, a part fills its place up to them, and only
+   the box's own corners are round. What is on is tinted. */
+[data-toolbar] :is([data-toolbar-tools] > div > button, [data-toolbar-tools] > span > button, [data-sort] button) { height: 2.375rem; border-color: transparent !important; border-radius: 0; box-shadow: none !important; filter: none; scale: none !important; }
 [data-toolbar] :is([data-toolbar-tools] > div > button, [data-toolbar-tools] > span > button, [data-sort] button):not([aria-pressed="true"], :hover, [aria-expanded="true"]) { background: transparent !important; }
+[data-toolbar] :is([data-toolbar-tools] > div > button, [data-toolbar-tools] > span > button, [data-sort] button):is([aria-pressed="true"], [aria-expanded="true"]) { background: var(--color-primary-soft) !important; color: var(--color-primary) !important; }
+[data-toolbar-tools] > :last-child button { border-end-end-radius: var(--tool-corner) !important; }
 @media (width < 40rem) {
-  [data-toolbar-tools] { margin-top: 0.1875rem; padding-top: 0.1875rem; border-top: 1px solid var(--tool-line); }
+  [data-toolbar-tools] { border-top: 1px solid var(--tool-line); }
+  [data-toolbar-tools] > :first-child > button { border-end-start-radius: var(--tool-corner) !important; }
 }
-@media (width >= 40rem) { [data-toolbar-tools] { border-inline-start: 1px solid var(--tool-line); } }
+@media (width >= 40rem) {
+  [data-toolbar-tools] { border-inline-start: 1px solid var(--tool-line); }
+  [data-toolbar-tools] > :last-child button { border-start-end-radius: var(--tool-corner) !important; }
+}
 /* On glass the box is what the search field was. */
 html[data-glass] [data-toolbar] { --tool-line: rgb(255 255 255 / 0.13); border-color: var(--glass-line); background: rgb(14 17 26 / max(var(--glass-page), 0.62)); }
 html[data-glass="tint"] [data-toolbar] { background: oklch(0.26 0.068 var(--glass-hue) / max(var(--glass-page), 0.62)); }

@@ -21,7 +21,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Settings on a computer: the list of sections is on a card beside the first one and stays there.
 - Library: a list's actions have words under their icons, the same on a phone and a computer; what has no room is behind More.
 - Library: one line under a list's name says its tracks and length. Press it for Stats: size, plays, listening time and a graph of the last 30 days. Restart the server for the graph.
-- Library: search, filters, sort and the heart are one bar.
+- Library: search, filters, sort and the heart are one bar; what is on is tinted.
 - Up Next rises from below the player's controls, and the cover and the buttons keep their size: the player scrolls to the list.
 - Library on a phone: your lists slide in from the left, from the icon beside Library. Swipe them to the left to close them.
 - Phone: choosing another Music Folder asks whether your songs move along. Songs you leave behind keep their plays, Favorite and playlist places and get them back when their files are found again; before, all of that was lost.
@@ -38,6 +38,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Settings: the text under Reaction is one line; its (i) says what it moves.
 
 ### Fixed
+- Glass Darkness makes the glass darker; with Clear it made it brighter.
+- A Shared list that ends says when under its name, so the line fits on a phone; its tracks and length are in Stats.
 - Favorites without a track said "No tracks match" and offered to clear a filter nobody had set.
 - Up Next is closed whenever the player is opened.
 - Browse no longer blinks when you switch between Albums, Artists, Genres and Years.

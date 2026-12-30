@@ -89,6 +89,13 @@ try {
       return { boxed: parseFloat(getComputedStyle(t).borderTopWidth) > 0, own: inner.filter((b) => !clear(getComputedStyle(b).borderTopColor) && parseFloat(getComputedStyle(b).borderTopWidth) > 0).map((b) => b.getAttribute("aria-label") ?? b.type), out: inner.some((b) => { const r = b.getBoundingClientRect(); return r.left < q.left || r.right > q.right || r.top < q.top || r.bottom > q.bottom; }) };
     });
     check(bar.boxed && !bar.own.length && !bar.out, `${tag}: the toolbar is one box, nothing in it has its own ${JSON.stringify(bar.own)}`);
+    const level = await p.evaluate(() => {
+      const see = (q, r = document) => [...r.querySelectorAll(q)].filter((e) => e.checkVisibility()), mid = (e) => { const r = e.getBoundingClientRect(); return r.y + r.height / 2; };
+      const row = see('[aria-label="List actions"]')[0], play = mid(see('button[aria-label^="Play "]', row.parentElement)[0]), t = see("[data-toolbar]")[0].getBoundingClientRect();
+      const heart = see("[data-toolbar-tools] > :last-child button")[0].getBoundingClientRect();
+      return { icons: Math.max(...see("button svg", row).map((s) => Math.abs(mid(s) - play))), gap: Math.max(t.right - heart.right, t.bottom - heart.bottom) };
+    });
+    check(level.icons < 0.6 && level.gap <= 1.1, `${tag}: the icons are level with Play (${level.icons.toFixed(2)} px off), a part of the toolbar fills its place (${level.gap.toFixed(2)} px left)`);
 
     if (phone) {
       for (const [what, name] of [["a track", /^More actions for/]]) {

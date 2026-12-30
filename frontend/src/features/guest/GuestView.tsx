@@ -96,7 +96,7 @@ export function GuestView() {
         stats={[
           { label: "Tracks", value: String(items.length) },
           { label: "Length", value: fmtTotal(total) },
-          { label: "Ends In", value: ended ? "Ended" : left || "No end", hl: !ended, inLine: true, words: ended ? "Ended" : left ? `ends in ${left}` : "no end" },
+          { label: "Ends In", value: ended ? "Ended" : left || "No end", hl: !ended, inLine: ended || !!left, words: ended ? undefined : `Ends in ${left}` },
         ]}
         actions={[listHeart(list, () => void guestHeartList())]}
       />

@@ -27,7 +27,8 @@ export function HeaderStats({ stats, days, keep }: Props) {
   const [open, setOpen] = useState(false);
   const { from, press } = useOpensFrom();
   const known = stats.filter((s) => s.value);
-  const line = known.filter((s) => s.inLine ?? (s.label === "Tracks" || s.label === "Length"));
+  // A list that ends says only that: with the tracks and the length beside it, the line was too long for a phone.
+  const own = known.filter((s) => s.inLine), line = own.length ? own : known.filter((s) => s.label === "Tracks" || s.label === "Length");
   const words = line.map((s) => <span key={s.label} className={`whitespace-nowrap ${s.hl ? "text-primary" : ""}`}>{s.words ?? (s.label === "Tracks" ? `${s.value} track${s.value === "1" ? "" : "s"}` : s.value)}</span>)
     .flatMap((w, i) => (i ? [<span key={`d${i}`} aria-hidden>·</span>, w] : [w]));
   const progress = <Progress keep={keep} dot={words.length > 0} />;

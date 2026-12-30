@@ -28,7 +28,7 @@ export function sharedStats(s: ShareLink, tracks: LibraryItem[]): Stat[] {
   return [
     { label: "Tracks", value: String(tracks.length) },
     { label: "Length", value: fmtTotal(tracks.reduce((t, it) => t + (it.duration || 0), 0)) },
-    { label: s.state === "ended" ? "State" : "Ends In", value: left === "∞" ? "No end" : left, hl: s.state === "live", inLine: left !== "∞", words: s.state === "live" ? `ends in ${left}` : left },
+    { label: s.state === "ended" ? "State" : "Ends In", value: left === "∞" ? "No end" : left, hl: s.state === "live", inLine: left !== "∞", words: s.state === "live" ? `Ends in ${left}` : left },
     { label: "Opens", value: String(s.opens) },
     { label: "Listeners", value: String(s.listeners) },
     { label: "Listened", value: fmtListen(s.seconds) },

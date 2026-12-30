@@ -133,7 +133,7 @@ export function LinkView({ link: given }: { link: GuestLink }) {
         stats={[
           { label: "Tracks", value: String(items.length) },
           { label: "Length", value: fmtTotal(total) },
-          { label: "Ends In", value: left(info.ends_at), hl: !ended, inLine: true, words: info.ends_at && !ended ? `ends in ${left(info.ends_at)}` : left(info.ends_at).toLowerCase() },
+          { label: "Ends In", value: left(info.ends_at), hl: !ended, inLine: !!info.ends_at, words: ended ? undefined : `Ends in ${left(info.ends_at)}` },
         ]}
         actions={[
           { label: saved ? "Remove from Shared with Me" : "Save to Shared with Me", short: saved ? "Saved" : "Save", pressed: !!saved, icon: <Bookmark aria-hidden className={saved ? "fill-current text-primary" : undefined} />, onSelect: toggleSave },

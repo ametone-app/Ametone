@@ -1,7 +1,7 @@
 /* Settings › Display › Surfaces (features/surface): html[data-glass] is frosted, clear or tint. Frosted draws one line around
    a surface; bent glass (data-bending) has no line at all. What is inside the cards: glass-parts.css. */
 @property --away { syntax: "<number>"; inherits: true; initial-value: 0; }
-html[data-glass] { --glass-rgb: 20 22 32; --glass-blur: 14px; --glass-line: rgb(255 255 255 / 0.13); --glass-lit: 1; --glass-muted: oklch(0.8 0.025 257); }
+html[data-glass] { --glass-rgb: calc(20 - 8 * var(--glass-dark, 0)) calc(22 - 8 * var(--glass-dark, 0)) calc(32 - 11 * var(--glass-dark, 0)); --glass-blur: 14px; --glass-line: rgb(255 255 255 / 0.13); --glass-lit: 1; --glass-muted: oklch(0.8 0.025 257); }
 html[data-glass="clear"] { --glass-rgb: 14 16 24; --glass-blur: 1px; }
 html[data-glass="tint"] {
   --glass-blur: 5px;
@@ -19,9 +19,9 @@ html[data-glass] [data-pane]::before {
   background: rgb(var(--glass-rgb) / var(--glass-page));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25); backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
 }
-html[data-glass="tint"] [data-pane]::before { background: oklch(0.21 0.055 var(--glass-hue) / var(--glass-page)); }
+html[data-glass="tint"] [data-pane]::before { background: oklch(calc(0.21 - 0.05 * var(--glass-dark, 0)) 0.055 var(--glass-hue) / var(--glass-page)); }
 html[data-glass] :is([data-pane="bar"], [data-pane="island"], [data-pane="queue"])::before { background: rgb(var(--glass-rgb) / var(--glass-over)); }
-html[data-glass="tint"] :is([data-pane="bar"], [data-pane="island"], [data-pane="queue"])::before { background: oklch(0.21 0.055 var(--glass-hue) / var(--glass-over)); }
+html[data-glass="tint"] :is([data-pane="bar"], [data-pane="island"], [data-pane="queue"])::before { background: oklch(calc(0.21 - 0.05 * var(--glass-dark, 0)) 0.055 var(--glass-hue) / var(--glass-over)); }
 html[data-glass] [data-pane="bar"] { --pane-r: 0px; }
 html[data-glass] [data-pane="queue"] { --pane-r: 0 0 0 var(--radius-ui-lg); }
 html[data-glass] [data-pane="island"] { --pane-r: var(--radius-island); }
@@ -33,9 +33,9 @@ html[data-glass] [data-pane] > div > [aria-hidden].-z-10, html[data-glass] [data
 html[data-bending] [data-rim] { position: absolute; z-index: -1; pointer-events: none; }
 html[data-bending] {
   --glass-line: transparent; --glass-lit: 0; --glass-muted: oklch(0.87 0.02 257);
-  --edge-out: 0 8px 24px -6px rgb(0 0 0 / calc(0.45 * (1 - min(var(--away), 1)))); --glass-tint: rgb(52 58 78 / var(--glass-bent)); --glass-blur: 2px;
+  --edge-out: 0 8px 24px -6px rgb(0 0 0 / calc(0.45 * (1 - min(var(--away), 1)))); --glass-tint: rgb(calc(52 - 40 * var(--glass-dark, 0)) calc(58 - 44 * var(--glass-dark, 0)) calc(78 - 57 * var(--glass-dark, 0)) / var(--glass-bent)); --glass-blur: 2px;
 }
-html[data-bending][data-glass="tint"] { --glass-tint: oklch(0.29 0.07 var(--glass-hue) / var(--glass-bent)); --glass-blur: 5px; }
+html[data-bending][data-glass="tint"] { --glass-tint: oklch(calc(0.29 - 0.13 * var(--glass-dark, 0)) 0.07 var(--glass-hue) / var(--glass-bent)); --glass-blur: 5px; }
 html[data-bending] :is([data-pane], [data-float]) { box-shadow: var(--edge-out); }
 html[data-bending] :is([data-pane], [data-float-glass], [data-search-field], .going:is([data-open], [data-named], [data-message]))::before {
   content: ""; position: absolute; z-index: -1; inset: -16px; clip-path: inset(16px round var(--pane-r, var(--radius-ui))); pointer-events: none;

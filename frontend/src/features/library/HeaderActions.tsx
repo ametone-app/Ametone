@@ -81,8 +81,9 @@ export function HeaderActions({ title, actions, more = [], danger, head }: { tit
   const n = extra || all.length > room.fits ? Math.min(all.length, room.fits - 1) : all.length;
   const over = [...all.slice(n), ...rest];
   const slot = { width: `${room.wide ? SLOT.wide : SLOT.narrow}rem` }, look = room.wide ? "h-13 text-xs" : "h-12 text-[0.6875rem]";
+  // Lower by half of the word and its gap: the middle of the icons is the middle of Play.
   return (
-    <div ref={box} role="group" aria-label="List actions" className="-ml-1 flex min-w-0 flex-1 items-center gap-0.5 @lg:-ml-3 @lg:gap-1">
+    <div ref={box} role="group" aria-label="List actions" className={`relative -ml-1 flex min-w-0 flex-1 items-center gap-0.5 @lg:-ml-3 @lg:gap-1 ${room.wide ? "top-2.5" : "top-[0.64rem]"}`}>
       {all.slice(0, n).map((a) => <Action key={a.label} a={a} className={look} style={slot} />)}
       {(over.length > 0 || extra) && <More title={title} over={over} danger={danger} head={head} className={look} style={slot} />}
     </div>

@@ -44,9 +44,10 @@ export function useSurfaceLook() {
     s.setProperty("--glass-page", darker(Math.max(page, opacityFor(picture ? bright : LOOKS_BRIGHT)), dark).toFixed(3));
     s.setProperty("--glass-over", darker(Math.max(over, opacityFor(COVER_BRIGHT)), dark).toFixed(3));
     s.setProperty("--glass-bent", darker(BENT, dark).toFixed(3));
+    s.setProperty("--glass-dark", String(dark));
     s.setProperty("--glass-calm", calm(picture ? bright : LOOKS_BRIGHT).toFixed(3));
     s.setProperty("--glass-hue", hue.toFixed(1));
-    return () => ["--glass-page", "--glass-over", "--glass-bent", "--glass-calm", "--glass-hue"].forEach((v) => s.removeProperty(v));
+    return () => ["--glass-page", "--glass-over", "--glass-bent", "--glass-dark", "--glass-calm", "--glass-hue"].forEach((v) => s.removeProperty(v));
   }, [look, dark, picture, bright, hue]);
   const ground = useGround();
   useEffect(() => {
