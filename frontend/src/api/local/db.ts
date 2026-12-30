@@ -2,6 +2,7 @@
 // written back shortly after each change.
 import type { PlaylistDetail } from "../playlists";
 import type { PhoneTrashed } from "./trash";
+import type { Copy } from "./links";
 import type { Left } from "./places";
 import type { Pin } from "../pins";
 import { readDoc, writeDoc } from "./docStore";
@@ -70,7 +71,9 @@ export interface PhoneDoc {
   fx: unknown;
   stats: PhoneStats;
   seen: string[];
-  /** Uploaded phone files: server track_id -> the phone track it came from, as it was then. */
+  /** Server (its id) -> server track id -> the phone song that is it (links.ts). */
+  copies?: Record<string, Record<string, Copy>>;
+  /** The same as an older version noted it, without the server: checked with the next list (links.ts). */
   links?: Record<string, { phone: string; size: number; updated_at: string }>;
   /** Deleted tracks, their files in the Music Folder's .trash for 30 days (trash.ts). */
   trash?: PhoneTrashed[];

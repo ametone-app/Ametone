@@ -24,7 +24,7 @@ import { SourceHeader } from "./SourceHeader";
 import { SourcesSidebar } from "./SourcesSidebar";
 import { TrackList, TrackListSkeleton } from "./TrackList";
 import { useVisible } from "./useVisible";
-import { usePhoneFolders, usePhoneItems } from "./phoneFolders";
+import { asThere, usePhoneFolders, usePhoneItems } from "./phoneFolders";
 import { isPhoneLibrary } from "@/api/server";
 
 /** In the toolbar's place while a playlist is reordered. */
@@ -48,7 +48,7 @@ function SourceList({ source, data, manual }: ListProps) {
   // A phone folder lists all its files, the ones waiting in Unresolved too.
   // On a server, a folder's rows are the phone's own tracks.
   const phoneRows = usePhoneItems(source.type === "folder" && !isPhoneLibrary());
-  const all = useMemo(() => (source.type !== "folder" ? data.items : isPhoneLibrary() ? [...data.items, ...data.unresolved] : phoneRows), [source.type, data.items, data.unresolved, phoneRows]);
+  const all = useMemo(() => (source.type !== "folder" ? data.items : isPhoneLibrary() ? [...data.items, ...data.unresolved] : phoneRows.map(asThere)), [source.type, data.items, data.unresolved, phoneRows]);
   const v = useVisible(source, all);
   const folders = usePhoneFolders();
   const canReorder = v.manualOrder && !v.narrowed && v.visible.length > 1;

@@ -277,7 +277,7 @@ _ADMIN = [(set(m.split()), re.compile(p)) for m, p in (
 _LISTENER = [(set(m.split()), re.compile(p)) for m, p in (
     ("GET HEAD", r"^/library(/sizes|/originals/[^/]+|/(?!repairs$|trash$)[^/]+(/(audio|cover|envelope))?)?$"),
     ("PATCH", r"^/library/[^/]+/favorite$"),
-    ("POST", r"^/library/[^/]+/played$"),
+    ("POST", r"^/library/([^/]+/played|same)$"),
     ("GET HEAD", r"^/(covers/[^/]+|users/[^/]+/picture|suggestions|cache-plan|cache/status|download-file)$"),
     ("GET HEAD", r"^/facets(/kept|/.+/cover)?$"),
     ("GET HEAD POST", r"^/playlists$"),

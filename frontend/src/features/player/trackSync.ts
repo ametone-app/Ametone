@@ -7,6 +7,7 @@ import { queryClient } from "@/app/queryClient";
 import { usePlayer } from "@/stores/playerStore";
 import { followStat } from "./engine";
 import { trackKey } from "@/util/trackKey";
+import { twinOf } from "@/api/local/links";
 
 const state = () => usePlayer.getState();
 const patch = (p: Parameters<ReturnType<typeof state>["patch"]>[0]) => state().patch(p);
@@ -28,6 +29,7 @@ export function updateTrack(id: number, fn: (t: LibraryItem) => LibraryItem) {
 export function updateEverywhere(id: number, fn: (t: LibraryItem) => LibraryItem) {
   updateTrack(id, fn);
   queryClient.setQueryData<{ items: LibraryItem[] }>(["library"], (d) => d && { ...d, items: d.items.map((t) => mapTrack(t, id, fn)) });
+  if (id < 0) queryClient.setQueryData<LibraryItem[]>(["phone-folders", "items"], (d) => d?.map((t) => mapTrack(t, id, fn)));
 }
 
 /** After the library list is fetched: refresh the player's copies and drop queued tracks that are gone; a deleted track
@@ -54,12 +56,15 @@ export async function toggleFavorite(track: LibraryItem | null = state().track) 
   if (GUEST) return void guestHeart(track); // a guest's heart counts on the link, never on the owner's Favorites
   if (track.share) return heartLinkTrack(track); // someone else's link opened in the app: the same, as this device
   const next = !track.favorite;
-  // At once in the player and the library list; the server's refusal flips both back.
-  updateEverywhere(track.id, (t) => ({ ...t, favorite: next }));
+  // At once in the player and the library list; the server's refusal flips both back. A Music Folder song the server has
+  // is a Favorite there (PHN-53).
+  const there = twinOf(track)?.id, ids = there === undefined ? [track.id] : [track.id, there];
+  const show = (on: boolean) => { for (const id of ids) updateEverywhere(id, (t) => ({ ...t, favorite: on })); };
+  show(next);
   try {
-    await setFavorite(track.id, next);
+    await setFavorite(there ?? track.id, next);
   } catch {
-    updateEverywhere(track.id, (t) => ({ ...t, favorite: !next }));
+    show(!next);
     toastError("Could not update favorite");
   }
 }

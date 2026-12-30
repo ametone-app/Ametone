@@ -11,12 +11,15 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ### Changed
 - Phone: choosing another Music Folder asks whether your songs move along. Songs you leave behind keep their plays, Favorite and playlist places and get them back when their files are found again; before, all of that was lost.
+- Phone beside a server: the two libraries stay apart. An upload takes the song alone, no playlists or Favorites. A song the server has counts there, also when played from the Music Folder; one only on the phone counts on the phone. Restart the server for this.
 - Settings: the text under Reaction is one line; its (i) says what it moves.
 
 ### Fixed
 - Phone: when the app could not read its own library once, the next change replaced it with an empty one: playlists, Favorites, plays and stats were gone. It is read again now, never written over, and a copy is kept every day.
 - Phone: a new file in the place of a deleted song could get its id, so Restore gave two songs one id. Every song keeps its own.
 - Phone: a backup file's Trash is checked before it is taken over, so Empty Trash can only delete what is really there.
+- Phone beside a server: the phone's file could play for another recording with the same title and length. It plays now only when both hold the same audio.
+- Phone: the listening time of the last song could be lost when the app was closed right after it.
 - Empty Trash beside a server says how many songs go on the server and how many on the phone. Who is no admin can empty the phone's own.
 - Find a Setting with Tinted or Clear surfaces: its list opened behind the cards, so a click on a result did nothing.
 - Find a Setting: going to a section no longer draws a thick line around it.

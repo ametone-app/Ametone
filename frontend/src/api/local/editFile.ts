@@ -1,8 +1,9 @@
 // The phone editor's Save: the edit, then the file itself.
 import { toastFail } from "@/app/toastFail";
 import type { LibraryPatch } from "../library";
-import { saveSoon, type PhoneTrack } from "./db";
+import { phoneDoc, saveSoon, type PhoneTrack } from "./db";
 import { holdFile } from "./fileHold";
+import { sameAfterEdit } from "./links";
 import { phonePlugin, type FileTags } from "./native";
 import { dropWhole } from "./whole";
 
@@ -45,6 +46,7 @@ async function writeIntoFile(t: PhoneTrack, cover?: string) {
     t.tags = { title: g.title, subtitle: g.subtitle, artists: g.artists, album: g.album, albums: g.albums, genres: g.genres, year: g.year, custom: g.custom };
     delete t.edit;
     t.size = r.size;
+    sameAfterEdit(await phoneDoc(), t);
     saveSoon();
   } catch (e) {
     toastFail("Saved in the app, but the file could not be changed", "Writing tags failed", e);

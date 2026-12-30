@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { APP_BUILD } from "@/app/appBuild";
 import { phoneDoc } from "@/api/local/db";
 import { asItem, folderKey } from "@/api/local/library";
+import { twinOf } from "@/api/local/links";
 import type { LibraryItem } from "@/api";
 
 export interface FolderEntry { key: string; uri: string; name: string; count: number }
@@ -19,6 +20,12 @@ export function usePhoneFolders(): FolderEntry[] {
     },
   });
   return phone ? (data ?? []) : [];
+}
+
+/** A Music Folder song the server has: its heart and plays are the account's (PHN-53). */
+export function asThere(t: LibraryItem): LibraryItem {
+  const s = twinOf(t);
+  return s ? { ...t, favorite: s.favorite, play_count: s.play_count, last_played: s.last_played, listened: s.listened, skips: s.skips, recent_plays: s.recent_plays } : t;
 }
 
 /** The phone's tracks as library rows beside a server's library: negative ids, so they never mix

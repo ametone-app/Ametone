@@ -3,7 +3,7 @@
 import type { LibraryPatch } from "../library";
 import type { PlaylistBody, PlaylistDetail } from "../playlists";
 import type { StatsRange } from "../stats";
-import { phoneDoc, saveSoon } from "./db";
+import { phoneDoc, saveSoon, saveNow } from "./db";
 import { editTrack } from "./editFile";
 import { asItem, resolveTracks, setAside } from "./library";
 import { buildReport, recordListen } from "./report";
@@ -71,7 +71,7 @@ export async function phoneFetch(method: string, pathAndQuery: string, body: unk
   if (key === "PUT /fx-presets") { d.fx = body; saveSoon(); return json(body); }
   if (key === "GET /facets") return json({});
   if (key === "GET /stats") return json(buildReport(d, (url.searchParams.get("range") as StatsRange) || "month", items()));
-  if (key === "POST /stats" && b === "listen") { recordListen(d, body as Parameters<typeof recordListen>[1]); return json({ ok: true }); }
+  if (key === "POST /stats" && b === "listen") { recordListen(d, body as Parameters<typeof recordListen>[1]); await saveNow(); return json({ ok: true }); }
   if (key === "POST /stats" && b === "ambience") return json({ ok: true });
   if (key === "GET /suggestions") {
     const field = url.searchParams.get("field") || "artist", q = (url.searchParams.get("q") || "").toLowerCase();

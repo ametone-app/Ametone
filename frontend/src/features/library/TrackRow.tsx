@@ -23,7 +23,6 @@ import { paths } from "./route";
 import { toggleFav } from "./trackActions";
 import { useRowSelect } from "./select/useRowSelect";
 import { fmtDuration } from "@/util/format";
-import { trackKey } from "@/util/trackKey";
 
 interface Props {
   item: LibraryItem;
@@ -59,7 +58,7 @@ export const TrackRow = memo(function TrackRow({ item, list, index, contextLabel
   const serverAway = useUnreachable(); // away, or opened from memory and the server not answered yet (0.8 s)
   const kept = useOffline((st) => !st.known || st.here.has(item.id));
   // A track uploaded from this phone plays from its file; phone tracks (negative ids) are local.
-  const unavailable = (serverAway || folderAway) && !kept && item.id > 0 && !(APP_BUILD && linkedFile(trackKey(item)));
+  const unavailable = (serverAway || folderAway) && !kept && item.id > 0 && !(APP_BUILD && linkedFile(item));
   const onlyHere = useControlling((s) => !!s.device) && !onOthersToo(item); // the controlled device cannot play it
   const lost = !!item.missing && !kept; // its file is not found (LIB-62); a copy on this device still plays
   // Select in the row's menu starts selecting; on a computer also Ctrl-click or Shift-click.

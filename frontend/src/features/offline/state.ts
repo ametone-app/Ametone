@@ -11,7 +11,6 @@ import { makePlan, type Plan } from "./plan";
 import { useOfflinePrefs, type OfflinePrefs } from "./prefs";
 import { publish } from "./publish";
 import type { StoredFile, Why } from "./store";
-import { trackKey } from "@/util/trackKey";
 
 export const facts = {
   items: [] as LibraryItem[],
@@ -48,7 +47,7 @@ function planFor(chosen: OfflinePrefs) {
   for (const k of prefs.kept) if (k.kind === "playlist") playlists[k.key] = knownPlaylist(k.key) ?? playlists[k.key]!;
   const made = makePlan({
     items, playlists, sizes, compactSizes, prefs, autoOrder: facts.autoOrder ?? [...here.keys()],
-    onPhone: APP_BUILD ? (it) => !!linkedFile(trackKey(it)) : undefined,
+    onPhone: APP_BUILD ? (it) => !!linkedFile(it) : undefined,
     ahead: aheadIds(), aheadQuality: facts.compact && chosen.streamingQuality === "compact" ? "compact" : "original",
   });
   return { made, items, stored, here };

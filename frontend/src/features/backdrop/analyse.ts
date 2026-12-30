@@ -7,7 +7,6 @@ import { linkedFile } from "@/api/local/links";
 import type { Analysis } from "./music";
 import { SR, type CoreResult } from "./analysisCore";
 import type { ToAnalyse } from "./analyseWorker";
-import { trackKey } from "@/util/trackKey";
 
 const DB = "ametone-analysis";
 const STORE = "tracks";
@@ -60,7 +59,7 @@ function fileOf(track: LibraryItem): string | undefined {
   // Beside a server the phone's tracks carry negative ids (features/library/phoneFolders.ts).
   const id = isPhoneLibrary() ? track.id : -track.id;
   const own = loadedDoc()?.tracks.find((t) => t.id === id);
-  return own?.uri ?? linkedFile(trackKey(track))?.uri;
+  return own?.uri ?? linkedFile(track)?.uri;
 }
 
 /** The file decoded by the app a piece at a time, each piece handed to the worker and dropped. */

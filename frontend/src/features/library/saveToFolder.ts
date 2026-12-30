@@ -1,6 +1,6 @@
 // Save to Music Folder: a server track's original becomes a file in this phone's Music Folder, with its current details
 // and a link to the track. It plays from there, is not kept offline twice and stays when the app leaves the server.
-import { audioUrl, getLibrarySizes, type LibraryItem } from "@/api";
+import { audioUrl, audioVersion, getLibrarySizes, type LibraryItem } from "@/api";
 import { phoneDoc, saveSoon } from "@/api/local/db";
 import { chooseMusicFolder } from "@/api/local/changeFolder";
 import { musicFolder, trackFrom } from "@/api/local/library";
@@ -20,7 +20,7 @@ import { trackKey } from "@/util/trackKey";
 export const canSaveToFolder = () => APP_BUILD && !isPhoneLibrary() && !!phonePlugin();
 
 /** Server tracks of `items` not in the Music Folder yet. */
-export const notInFolder = (items: LibraryItem[]) => items.filter((it) => it.id > 0 && !linkedFile(trackKey(it)));
+export const notInFolder = (items: LibraryItem[]) => items.filter((it) => it.id > 0 && !linkedFile(it));
 
 
 let running = false;
@@ -65,7 +65,7 @@ export async function saveToFolder(items: LibraryItem[], what: string) {
         const d = await phoneDoc();
         const t = trackFrom(d, folder, file);
         d.tracks.push(t);
-        link(d, trackKey(it), t);
+        link(d, trackKey(it), t, audioVersion(it));
         saveSoon();
         saved++;
       } catch (e) {

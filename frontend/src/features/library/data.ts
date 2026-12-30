@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { getPlaylist, listLibrary, listPlaylists, type LibraryItem, type PlaylistDetail, type PlaylistSummary } from "@/api";
 import { syncLibrary } from "@/features/player";
 import { queryClient } from "@/app/queryClient";
+import { besideServer } from "@/api/library";
+import { syncLinks } from "@/api/local/links";
 
 export const libraryKey = ["library"] as const;
 export const playlistsKey = ["playlists"] as const;
@@ -24,6 +26,7 @@ export function useLibrary() {
   // Keep the player's copies (favorite, stats, updated_at) and queue in step after every fetch.
   useEffect(() => {
     if (all) syncLibrary(all);
+    if (all && besideServer()) noteCopies(all);
   }, [all]);
   const split = useMemo(() => {
     const items: LibraryItem[] = [];
@@ -32,6 +35,13 @@ export function useLibrary() {
     return { items, unresolved };
   }, [all]);
   return { ...split, status: shownStatus(query), error: query.error, refetch: query.refetch };
+}
+
+let copies: ReturnType<typeof setTimeout> | undefined;
+/** Which of the server's songs the Music Folder holds, noted a moment after each list (PHN-52). */
+function noteCopies(all: LibraryItem[]) {
+  clearTimeout(copies);
+  copies = setTimeout(() => void syncLinks(all).then((changed) => { if (changed) void queryClient.invalidateQueries({ queryKey: ["phone-folders"] }); }, (e: unknown) => console.warn("Comparing the Music Folder with the server failed", e)), 800);
 }
 
 const NONE: PlaylistSummary[] = [];

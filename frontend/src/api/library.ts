@@ -235,7 +235,7 @@ export const audioUrl = (it: Pick<LibraryItem, "id" | "updated_at" | "audio_at" 
   if (it.file) return fileSrc(it.file.uri);
   if (it.share) return linkAudioUrl(it.share, it.updated_at || ""); // someone else's link
   // A track uploaded from this phone plays from the phone's file.
-  const own = APP_BUILD ? linkedFile(trackKey(it)) : undefined;
+  const own = APP_BUILD ? linkedFile(it) : undefined;
   if (own) return fileSrc(own.uri);
   // Guests keep updated_at: their audio is cached for a year at the edge, and a re-tagged file under the same address
   // could mix two versions' byte ranges there. Everyone else: the audio version, so a tag edit keeps offline copies.

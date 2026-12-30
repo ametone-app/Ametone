@@ -115,6 +115,7 @@
  "POST /library/repairs/retry": "editor",
  "POST /library/resolve": "editor",
  "POST /library/rewrite-separator": "admin",
+ "POST /library/same": "listener",
  "POST /library/set-aside": "editor",
  "POST /library/trash/empty": "admin",
  "POST /library/trash/{track_id}/restore": "editor",

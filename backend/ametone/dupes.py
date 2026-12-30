@@ -35,6 +35,32 @@ def full_hash(path: str) -> str:
     return h.hexdigest()
 
 
+_BACK = (0, 1 << 20, 3 << 20)
+
+
+def same_sound(path: str, tails: list) -> bool:
+    """Whether `path` ends in the same audio: `tails` are SHA-1s of the 64 KB pieces that end 0, 1 and 3 MB before the
+    end (frontend/src/api/local/sameAudio.ts). Tags stand at the front, so written details change nothing."""
+    if not tails or len(tails) > len(_BACK):
+        return False
+    try:
+        with open(path, "rb") as fh:
+            end = fh.seek(0, os.SEEK_END)
+            if end > 128:
+                fh.seek(end - 128)
+                if fh.read(3) == b"TAG":
+                    end -= 128
+            for back, want in zip(_BACK, tails):
+                if end < back + _EDGE:
+                    return False
+                fh.seek(end - back - _EDGE)
+                if hashlib.sha1(fh.read(_EDGE)).hexdigest() != want:
+                    return False
+    except OSError:
+        return False
+    return True
+
+
 class Index:
     """The library's audio files by size, built once per import request."""
 

@@ -4,9 +4,7 @@ import { uploadTracks, uploadedAs } from "@/api/local/links";
 import { during } from "@/app/going/going";
 import { queryClient } from "@/app/queryClient";
 import { toastError, toastInfo } from "@/app/toast";
-import { toastFail } from "@/app/toastFail";
 import { libraryKey } from "./data";
-import { carryLists } from "./carryLists";
 
 /** Is this phone track (a row beside the server's library, negative id) already on the server? */
 export function onServer(trackId: string): boolean {
@@ -19,12 +17,7 @@ export async function uploadPhone(ids: number[]) {
   const many = ids.length;
   const r = await during({ kind: "upload", title: many === 1 ? "Uploading 1 Track" : `Uploading ${many} Tracks`, progress: 0 }, (step) =>
     uploadTracks(ids, (at, note) => step({ note, progress: (at / many) * 100, ...(many > 1 ? { title: `Uploading ${at + 1} of ${many}` } : {}) })));
-  // Their phone playlists and Favorites come along (carryLists.ts); a failure there leaves the upload itself done.
-  await carryLists(r.pairs.map((x) => x.phone)).catch((e: unknown) => {
-    toastFail("Uploaded, but the playlists and Favorites did not follow", "Carry lists failed", e);
-    return { favorites: 0, playlists: 0 };
-  });
-  // full-refetch: several phone tracks were uploaded, with their playlists and Favorites.
+  // full-refetch: several phone tracks were uploaded.
   await queryClient.invalidateQueries();
   if (r.sent) toastInfo(`Uploaded ${r.sent} track${r.sent === 1 ? "" : "s"} to the server`);
   if (r.errors.length) {

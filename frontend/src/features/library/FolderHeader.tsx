@@ -1,9 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { isPhoneLibrary } from "@/api/server";
 import { useCanEdit } from "@/app/configStore";
-import { linkMatches } from "@/api/local/links";
-import { useLibrary } from "./data";
 import { onServer, uploadPhone } from "./uploadPhone";
 import { CloudUpload, RefreshCw, Smartphone } from "lucide-react";
 import type { LibraryItem } from "@/api";
@@ -40,11 +38,6 @@ export function FolderHeader({ id, tracks, all, loading }: { id: string; tracks:
   // On a server: which of these files the server has, and Upload for the rest.
   const server = !isPhoneLibrary();
   const canEdit = useCanEdit();
-  const serverItems = useLibrary().items;
-  useEffect(() => {
-    // full-refetch: linked phone files to any number of server tracks (the phone's lists, read on the device).
-    if (server && serverItems.length) void linkMatches(serverItems).then((n) => { if (n) void queryClient.invalidateQueries(); });
-  }, [server, serverItems]);
   const up = server ? all.filter((t) => onServer(t.track_id)).length : 0;
   const [sending, setSending] = useState(false);
   // The files' own sizes, as Settings counts them; the server's list of sizes knows nothing of them.

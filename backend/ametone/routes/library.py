@@ -281,6 +281,21 @@ def _import_folder_image(raw: str, data: bytes) -> None:
         out.write(data)
 
 
+@router.post("/library/same")
+def library_same(payload: dict = Body(...)):
+    """Which of these songs hold the same audio as a file on the phone (dupes.same_sound). Answers {same: [track_id]}."""
+    _require_library()
+    same = []
+    rows = {it.get("track_id"): it for it in db.get_library()}
+    for f in (payload.get("files") or [])[:200]:
+        it = rows.get(str(f.get("track_id"))) if isinstance(f, dict) else None
+        tails = f.get("tails") if it else None
+        if it and it.get("rel_path") and isinstance(tails, list) and all(isinstance(x, str) for x in tails) \
+                and dupes.same_sound(os.path.join(DOWNLOAD_DIR, it["rel_path"]), tails):
+            same.append(it["track_id"])
+    return {"same": same}
+
+
 @router.post("/library/import/check")
 def library_import_check(payload: dict = Body(...)):
     """Which of these files are in the library already, by the page's fingerprint (dupes.fingerprint), so nothing is

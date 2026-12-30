@@ -8,9 +8,12 @@ import { guestFetch, shareOf, type GuestLink } from "@/features/guest/link";
 import type { LibraryItem } from "@/api";
 import { isHere } from "@/features/offline/useStoredIds";
 import { trackKey } from "@/util/trackKey";
+import { twinOf } from "@/api/local/links";
 
 interface Listen {
   trackId: string;
+  /** Whose it is, from its beginning: a change of the server in between does not move it (PHN-53). */
+  to: string;
   seconds: number;
   played: boolean;
   finished: boolean;
@@ -34,7 +37,7 @@ export function beginListen(track: LibraryItem, compact: boolean, autoplay = tru
   if (track.file) return; // an opened file is in no stats
   const stored = isHere(track.id);
   cur = {
-    trackId: trackKey(track), seconds: 0, played: false, finished: false,
+    trackId: trackKey(twinOf(track) ?? track), to: GUEST ? "" : here(), seconds: 0, played: false, finished: false,
     source: stored ? "device" : compact ? "compact" : "server",
     started: autoplay ? performance.now() : null, ttfs: null, last: null, duration: 0, position: 0,
     link: track.share ? shareOf(track.share) : undefined,
@@ -130,7 +133,7 @@ export function endListen(beacon = false) {
     void flushLinkListens();
     return;
   }
-  writeQueue([...readQueue(), { to: GUEST ? "" : here(), body }]);
+  writeQueue([...readQueue(), { to: l.to || (GUEST ? "" : here()), body }]);
   void flushListens(beacon);
 }
 

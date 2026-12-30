@@ -17,6 +17,10 @@ on the phone: it joins the list of addresses.
 **Import** runs on the server, with effects and source plugins. Tracks in the phone's Music Folder can be uploaded to
 the server from their menu (**Upload and Add to…**, **Upload and Share**).
 
+**Two libraries:** the phone's and the server's each keep their own playlists, Favorites and stats. An upload sends the
+song alone. While you are connected, a song that is also on the server counts there, wherever you play it; a song only
+on the phone counts on the phone. When both hold the same audio, the phone's file plays and nothing is streamed.
+
 **Trash:** songs deleted on the server and on the phone are listed together, each marked. Empty Trash says how many go
 where; who is no admin on the server empties only the phone's.
 

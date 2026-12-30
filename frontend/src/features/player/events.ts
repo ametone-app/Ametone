@@ -1,6 +1,7 @@
 import { isLinkId } from "@/features/guest/link";
 // Wires the audio element to the store, media session, resume state and play stats. Run once.
 import { markPlayed } from "@/api";
+import { twinOf } from "@/api/local/links";
 import { toastError } from "@/app/toast";
 import { usePlayer, usePlayerTime } from "@/stores/playerStore";
 import { addSound, soundStarts, soundStops } from "@/app/sounds";
@@ -29,10 +30,12 @@ function countPlay(id: number) {
   disarmStat();
   listenCounted();
   if (isLinkId(id)) return; // someone else's link (the play counts there, through the listen report) or an opened file
-  markPlayed(id)
+  const track = usePlayer.getState().track, there = track?.id === id ? twinOf(track)?.id : undefined;
+  markPlayed(there ?? id)
     .then((stats) => {
       // The server's count, in the player and the library list (VIS-25: no whole-list download per play).
-      updateEverywhere(id, (t) => ({ ...t, play_count: stats.play_count, last_played: stats.last_played, recent_plays: (t.recent_plays ?? 0) + 1 }));
+      for (const n of there === undefined ? [id] : [id, there])
+        updateEverywhere(n, (t) => ({ ...t, play_count: stats.play_count, last_played: stats.last_played, recent_plays: (t.recent_plays ?? 0) + 1 }));
     })
     .catch(() => {});
 }
