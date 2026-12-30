@@ -60,8 +60,9 @@ export function loadTrack(track: LibraryItem, opts: { autoplay: boolean; startAt
   startAt = opts.startAt ?? null;
   looking = true;
   opening = opts.autoplay;
+  const known = usePlayer.getState().track?.id === track.id ? usePlayerTime.getState().duration : 0;
   usePlayer.getState().patch({ track, loading: true });
-  usePlayerTime.setState({ currentTime: 0, duration: 0 });
+  usePlayerTime.setState({ currentTime: startAt ?? 0, duration: track.duration || known }); // until the sound says its own
   const compact = streamCompact();
   beginListen(track, compact, opts.autoplay);
   const url = audioUrl(track);

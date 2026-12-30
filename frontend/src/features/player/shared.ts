@@ -229,7 +229,8 @@ function mirror(s: SharedState) {
   setBorrowed(!!usePlayer.getState().track);
   if (s.played_at) noteUsed((s.played_at - offset) * 1000);
   lapseModes();
-  const tick = () => usePlayerTime.setState({ currentTime: Math.min(sharedPosition(s), s.duration || Infinity), duration: s.duration });
+  const length = s.duration || usePlayer.getState().track?.duration || 0; // it says none while it loads the track
+  const tick = () => usePlayerTime.setState({ currentTime: Math.min(sharedPosition(s), length || Infinity), duration: length });
   tick();
   stopTicker();
   if (sharedPlaying(s)) ticker = setInterval(tick, 500);

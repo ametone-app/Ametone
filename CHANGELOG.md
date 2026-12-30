@@ -28,6 +28,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Settings: the text under Reaction is one line; its (i) says what it moves.
 
 ### Fixed
+- The position slider no longer falls to the start for a moment when the music moves to another device. A jump glides there.
 - Phone: when the app could not read its own library once, the next change replaced it with an empty one: playlists, Favorites, plays and stats were gone. It is read again now, never written over, and a copy is kept every day.
 - Phone: a new file in the place of a deleted song could get its id, so Restore gave two songs one id. Every song keeps its own.
 - Phone: a backup file's Trash is checked before it is taken over, so Empty Trash can only delete what is really there.

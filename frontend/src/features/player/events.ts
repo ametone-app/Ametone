@@ -6,7 +6,7 @@ import { toastError } from "@/app/toast";
 import { usePlayer, usePlayerTime } from "@/stores/playerStore";
 import { addSound, soundStarts, soundStops } from "@/app/sounds";
 import { getMediaOwner } from "@/util/mediaOwner";
-import { allAudio, borrowed, disarmStat, getArmedStatId, getAudio, onAudio, soundsHere } from "./engine";
+import { allAudio, audioPosition, borrowed, disarmStat, getArmedStatId, getAudio, onAudio, soundsHere } from "./engine";
 import { fadeWindow, prepareCrossfade, requestFade, takeFadeRequest } from "./crossfade";
 import { claimSession, markPaused, updateMetadata, updatePosition } from "./mediaSession";
 import { hasNextAuto, setSleep, step, updateEverywhere } from "./playback";
@@ -132,7 +132,7 @@ export function initPlayer() {
     const audible = audibleIntent(el);
     if (audible !== usePlayer.getState().playing && usePlayer.getState().track) patch({ playing: audible });
     if (!el.duration) return;
-    usePlayerTime.setState({ currentTime: el.currentTime, duration: el.duration });
+    usePlayerTime.setState({ currentTime: audioPosition(), duration: el.duration });
     updatePosition();
     listenTime(el.currentTime, el.duration, !el.paused);
     // Crossfade: the last seconds start the next track over this one's end (crossfade.ts); else "ended" cuts.

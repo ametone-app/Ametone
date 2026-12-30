@@ -1,25 +1,16 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { SeekBar as Bar } from "my-you-eye";
-import { usePlayerTime } from "@/stores/playerStore";
+import { holdPlaceShown, useShownTime } from "./place";
 import { seek } from "./playback";
 import { fmtDuration } from "@/util/format";
 
 /** Seek bar with elapsed and total time. Scrubbing moves only the playhead; the seek happens on release, and the playhead
- *  holds there until playback reports the new position. */
+ *  holds there until playback reports the new position (place.ts, which glides over every other jump). */
 export function SeekBar() {
-  const currentTime = usePlayerTime((s) => s.currentTime);
-  const duration = usePlayerTime((s) => s.duration);
+  const currentTime = useShownTime((s) => s.currentTime);
+  const duration = useShownTime((s) => s.duration);
   const [drag, setDrag] = useState<number | null>(null);
-  const [hold, setHold] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (hold === null) return;
-    const t = setTimeout(() => setHold(null), 1500); // never hold forever (seek failed, track changed)
-    return () => clearTimeout(t);
-  }, [hold]);
-  if (hold !== null && Math.abs(currentTime - hold) < 1) setHold(null); // playback caught up
-
-  const value = drag ?? hold ?? currentTime;
+  const value = drag ?? currentTime;
   return (
     // The track keeps the quiet secondary colour here, over a cover; the lighter slider track is for cards.
     <div className="flex min-w-0 flex-col gap-1 [--color-slider-track:var(--color-secondary)]">
@@ -29,7 +20,7 @@ export function SeekBar() {
         onValueChange={setDrag}
         onValueCommit={(v) => {
           setDrag(null);
-          setHold(v);
+          holdPlaceShown(v);
           seek(Math.min(Math.max(0, v), duration));
         }}
       />

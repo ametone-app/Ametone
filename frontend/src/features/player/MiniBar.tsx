@@ -4,7 +4,8 @@ import { ControlLine, DisconnectButton } from "./ControlLine";
 import { TitleMarquee } from "./TitleMarquee";
 import { X } from "lucide-react";
 import { artistText, trackTitle } from "@/api";
-import { usePlayer, usePlayerTime } from "@/stores/playerStore";
+import { usePlayer } from "@/stores/playerStore";
+import { useShownTime } from "./place";
 import { PlayerCover } from "./PlayerCover";
 import { PlayPauseButton, StepButtons } from "./Transport";
 import { CloseTip } from "./CloseTip";
@@ -13,7 +14,7 @@ import { useSwipeAway } from "./useSwipeAway";
 
 /** Playback-position sweep behind the bar content. */
 function ProgressSweep() {
-  const pct = usePlayerTime((s) => (s.duration ? (s.currentTime / s.duration) * 100 : 0));
+  const pct = useShownTime((s) => (s.duration ? (s.currentTime / s.duration) * 100 : 0));
   return (
     <div
       aria-hidden

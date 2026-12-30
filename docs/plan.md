@@ -77,8 +77,8 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 **Position slider, agreed.**
 
-- [ ] The slider never falls to 0 while a track loads that goes on somewhere else in it (`loadTrack` in `engine.ts` sets position and length to 0; seen on a switch between devices): it keeps the known position and length until the sound reports its own.
-- [ ] One rule in the slider for every other cause: a larger jump that is not the listener's own drag glides there shortly, a small correction does not show, a new track starts at its beginning. None in Performance Mode. Guard: the slider's value in every frame through a switch in both directions, playing and paused, a reconnect and a change of address.
+- [x] The slider never falls to 0 while a track loads that goes on somewhere else in it (`loadTrack` in `engine.ts` sets position and length to 0; seen on a switch between devices): it keeps the known position and length until the sound reports its own.
+- [x] One rule in the slider for every other cause: a larger jump that is not the listener's own drag glides there shortly, a small correction does not show, a new track starts at its beginning. None in Performance Mode. Guard: the slider's value in every frame through a switch in both directions, playing and paused, a reconnect and a change of address.
 
 **Playing on other devices, agreed.**
 
