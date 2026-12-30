@@ -122,7 +122,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 **Settings texts, second round, agreed.**
 - [x] Short lines, shorter hints with small pictures, their box, the Usage legend, the setup code's own hint, the sound cards, Music Folder, Metadata in Privacy, the note of a plugin from the environment (SET-02, VIS-57).
 - [x] The environment variables: they lock their setting as before; a wrong value is said in Settings and in the log, an unknown name in the log; secrets from files; what the page saves survives an emptied cache; one table in the guide (SRV-21).
-- [ ] Waits for a pick: text over a busy picture.
+- [ ] Text over your own picture: two switches in place of Readability, one that lets text and icons be light or dark to suit the picture behind them, one that softens the picture only behind content and leaves empty areas sharp. All five tabs, phone and computer. Waits for a pick: the names, what today's two choices become, lettering that changes while scrolling.
 
 **Crossfade with the screen off, agreed.**
 - [x] In the Android app songs fade into each other with the screen off; an output that stops mid-fade leaves the next song at full volume; measured on Waydroid (PLY-41).
