@@ -157,7 +157,8 @@ export interface TrashItem {
 export type TrashList = { items: TrashItem[]; days: number };
 // Beside a server, the Android app's Trash also holds Music Folder files: one list, each item
 // going back to where it lives. A phone track's id starts with "ph".
-const besideServer = () => APP_BUILD && !isPhoneLibrary();
+/** The Android app beside a server: two libraries, two Trashes. */
+export const besideServer = () => APP_BUILD && !isPhoneLibrary();
 const phoneCall = async <T>(method: string, path: string): Promise<T> => {
   const r = await phoneFetch(method, path, undefined);
   const v = (await r.json()) as T & { detail?: string };
@@ -182,8 +183,9 @@ export const restoreTrack = (trackId: string) => onPhone(trackId)
 export const deleteForever = (trackId: string) => onPhone(trackId)
   ? phoneCall<unknown>("DELETE", `/library/trash/${encodeURIComponent(trackId)}`)
   : apiDelete<unknown>(`/library/trash/${encodeURIComponent(trackId)}`);
-export async function emptyTrash() {
-  const r = await apiPost<{ deleted: number }>("/library/trash/empty");
+/** `server` false: only the phone's own. */
+export async function emptyTrash(server = true) {
+  const r = server ? await apiPost<{ deleted: number }>("/library/trash/empty") : { deleted: 0 };
   if (besideServer()) r.deleted += (await phoneCall<{ deleted: number }>("POST", "/library/trash/empty").catch(() => ({ deleted: 0 }))).deleted;
   return r;
 }

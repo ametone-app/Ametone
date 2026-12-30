@@ -1,6 +1,6 @@
 // A backup file of the phone library (Q1): everything in the app's own document (folders, tag
 // edits, playlists, Favorites, plays, pins, stats). The music files are not in it; they stay in their folders.
-import { phoneDoc, replaceDoc, type PhoneDoc } from "./db";
+import { phoneDoc, replaceDoc, saveSoon, type PhoneDoc, type PhoneTrack } from "./db";
 import { scanFolder } from "./library";
 import { phonePlugin } from "./native";
 
@@ -16,14 +16,35 @@ export async function exportBackup(): Promise<boolean> {
   return !!r.uri;
 }
 
-/** Replace the phone library with a backup, then read its folders again. Folders the app may not read are named; picking
- *  one again keeps its plays and edits. */
-function ownPlace(uri: unknown): boolean {
+function ownFolder(uri: unknown): boolean {
   if (typeof uri !== "string") return false;
   if (uri.startsWith("content://")) return true;
-  return uri.startsWith("file://") && /\/files\/library\/[^/]+(\/|$)/.test(uri) && !uri.includes("/../") && !uri.includes("%2e%2e");
+  return uri.startsWith("file://") && /\/files\/library\/[^/]+(\/|$)/.test(uri) && !climbs(uri);
 }
 
+const plain = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
+const climbs = (s: string) => /(^|[/:])\.\.(\/|$)/.test(plain(s));
+
+/** `uri` lies in the folder `folder`. */
+const inside = (folder: string, uri: unknown): uri is string =>
+  typeof uri === "string" && !climbs(uri) && plain(uri).startsWith(`${plain(folder).replace(/\/+$/, "")}/`);
+
+/** The songs and the Trash of a backup file that lie in its own Music Folder. The file is only text: it must not point the
+ *  app at other files, nor list a song as deleted (SEC-39). */
+function checked(doc: PhoneDoc): PhoneDoc {
+  const folders = (Array.isArray(doc.folders) ? doc.folders : []).filter((f) => ownFolder(f?.uri));
+  const known = new Set(folders.map((f) => f.uri));
+  const own = (t?: PhoneTrack) => !!t && known.has(t.folder) && inside(t.folder, t.uri) && typeof t.track_id === "string" && typeof t.rel === "string" && !climbs(t.rel);
+  const tracks = doc.tracks.filter(own);
+  const songs = new Set(tracks.map((t) => t.uri)), ids = new Set(tracks.map((t) => t.track_id));
+  const trash = (Array.isArray(doc.trash) ? doc.trash : []).filter((t) => own(t?.track) && inside(t.track.folder, t.uri) && !songs.has(t.uri) && !ids.has(t.track.track_id) && Number.isFinite(t.at))
+    .map((t) => ({ ...t, places: t.places ?? {}, links: t.links ?? {} }));
+  const nextId = Math.max(0, Number(doc.nextId) - 1 || 0, ...[...tracks, ...trash.map((t) => t.track)].map((t) => t.id || 0)) + 1;
+  return { ...doc, folders, tracks, trash, nextId, retired: Array.isArray(doc.retired) ? doc.retired.filter((x) => typeof x === "string") : [] };
+}
+
+/** Replace the phone library with a backup, then read its folders again. Folders the app may not read are named; picking
+ *  one again keeps its plays and edits. */
 export async function importBackup(file: File): Promise<{ tracks: number; unreadable: string[] }> {
   let text: string;
   try {
@@ -38,12 +59,7 @@ export async function importBackup(file: File): Promise<{ tracks: number; unread
     throw new Error("That file is not an Ametone backup.");
   }
   if (parsed.kind !== KIND || !parsed.doc || !Array.isArray(parsed.doc.tracks)) throw new Error("That file is not an Ametone backup.");
-  // Only places this app could have made itself: a folder picked in the system picker (content:) or one it copied
-  // in (file: under its own files/library). A backup file is just text: it must not point the app at other paths.
-  const folders = (Array.isArray(parsed.doc.folders) ? parsed.doc.folders : []).filter((f) => ownPlace(f?.uri));
-  const keep = new Set(folders.map((f) => f.uri));
-  const tracks = parsed.doc.tracks.filter((t) => keep.has(t?.folder) && ownPlace(t?.uri));
-  const d = await replaceDoc({ ...parsed.doc, folders, tracks });
+  const d = await replaceDoc(checked(parsed.doc));
   const unreadable: string[] = [];
   for (const f of d.folders) {
     try {
@@ -52,5 +68,7 @@ export async function importBackup(file: File): Promise<{ tracks: number; unread
       unreadable.push(f.name);
     }
   }
+  const here = new Set(d.tracks.map((t) => t.uri)); // what the folder holds is not deleted
+  if (d.trash?.some((t) => here.has(t.uri))) { d.trash = d.trash.filter((t) => !here.has(t.uri)); saveSoon(); }
   return { tracks: d.tracks.length, unreadable };
 }

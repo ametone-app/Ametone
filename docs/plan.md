@@ -364,7 +364,7 @@ The Android app on Google Play, without ads. Start on the owner's word.
   - Only songs cross, by Upload and Save to Music Folder. Playlists and Favorites no longer go along with an upload (`carryLists.ts` goes, PHN-09), and there is no other way to copy them.
   - While connected, a song the server has counts there, also when played from the Music Folder's list; one only on the phone counts on the phone.
   - The phone's file plays for a server song only when it is surely the same, never by title and length; the note that a file is on the server names the server and ends when the song is gone there.
-  - Repairs: a deleted song's id is not given to a new file; a backup file's Trash is checked before it is taken over (SEC-39); Empty Trash beside a server says what it empties.
+  - [x] Repairs: a deleted song's id is not given to a new file (PHN-50); a backup file's Trash is checked before it is taken over (SEC-39); Empty Trash beside a server says what it empties (PHN-27).
   - Android's own backup: measured on a phone; when it is too large, only the phone's document is in it.
 - [ ] **Changing the Music Folder** (agreed): the new folder is read first and its files matched with the known songs. When some are missing in it, one question, "Move Your Songs Too?", with Leave and Move side by side; the × cancels and keeps the old folder. Songs left behind leave the Library and the playlists but are remembered with their plays, Favorite and playlist places, and come back when their file is found again; never into Unresolved. Totals never change. Today `removeFolder` (`api/local/library.ts`) drops them.
 - [x] **The phone's data is never replaced by an empty one** (PHN-49).

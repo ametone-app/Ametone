@@ -9,7 +9,7 @@ import { measureMissing } from "./measure";
 
 const now = () => new Date().toISOString().slice(0, 19);
 
-function hash(s: string): string {
+export function hash(s: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
   return (h >>> 0).toString(36).padStart(7, "0");
@@ -45,11 +45,13 @@ function tagsOf(f: ScannedFile): PhoneTrack["tags"] {
   };
 }
 
-/** A new track's id, by its file's place. A track that came from there and is elsewhere now keeps that id (LIB-60). */
-function newId(d: PhoneDoc, folder: string, rel: string): string {
+/** A new track's id, by its file's place. The id of a song that is elsewhere now, in the Trash or deleted for good is
+ *  never given again (LIB-60, PHN-50). */
+export function newId(d: PhoneDoc, folder: string, rel: string): string {
+  const taken = new Set([...d.tracks.map((t) => t.track_id), ...(d.trash ?? []).map((t) => t.track.track_id), ...(d.retired ?? [])]);
   for (let n = 0; ; n++) {
     const id = `ph${folder}${hash(n ? `${rel}\u0000${n}` : rel)}`;
-    if (!d.tracks.some((t) => t.track_id === id)) return id;
+    if (!taken.has(id)) return id;
   }
 }
 

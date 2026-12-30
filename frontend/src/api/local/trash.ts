@@ -2,6 +2,7 @@
 // answers the same calls as the server's Trash (trash.py).
 import type { PhoneDoc, PhoneTrack } from "./db";
 import { saveSoon } from "./db";
+import { hash, newId } from "./library";
 import { phonePlugin } from "./native";
 
 export const TRASH_DAYS = 30;
@@ -23,6 +24,8 @@ const fail = (status: number, detail: string) => json({ detail }, status);
 const now = () => Math.floor(Date.now() / 1000);
 const daysLeft = (t: PhoneTrashed) => Math.max(0, TRASH_DAYS - Math.floor((now() - t.at) / DAY));
 
+const retire = (d: PhoneDoc, ids: string[]) => { d.retired = [...new Set([...(d.retired ?? []), ...ids])]; };
+
 /** Move `t` to the Trash. */
 export async function trashTrack(d: PhoneDoc, t: PhoneTrack): Promise<Response> {
   const p = phonePlugin();
@@ -30,6 +33,7 @@ export async function trashTrack(d: PhoneDoc, t: PhoneTrack): Promise<Response> 
     for (const pl of d.playlists) pl.track_ids = pl.track_ids.filter((id) => id !== t.track_id);
     if (d.links) for (const [k, l] of Object.entries(d.links)) if (l.phone === t.track_id) delete d.links[k];
     d.tracks = d.tracks.filter((x) => x !== t);
+    retire(d, [t.track_id]);
     saveSoon();
     return json({ deleted: true });
   }
@@ -67,6 +71,7 @@ async function forever(d: PhoneDoc, items: PhoneTrashed[]): Promise<boolean> {
   // A file already gone (removed by hand, say) leaves the list too; one Android kept stays listed.
   const away = new Set([...(r?.uris ?? []), ...(r?.gone ?? [])]);
   if (!away.size) return false;
+  retire(d, (d.trash ?? []).filter((t) => away.has(t.uri)).map((t) => t.track.track_id));
   d.trash = (d.trash ?? []).filter((t) => !away.has(t.uri));
   saveSoon();
   return true;
@@ -103,6 +108,8 @@ export async function trashCall(d: PhoneDoc, method: string, id: string | undefi
       return fail(409, e instanceof Error ? e.message : String(e));
     }
     const track = { ...t.track, uri };
+    // An older version gave the id to a file that took its place: that one keeps it.
+    if (d.tracks.some((x) => x.track_id === track.track_id)) track.track_id = newId(d, hash(track.folder), track.rel);
     d.tracks.push(track);
     for (const pl of d.playlists) {
       const at = t.places[String(pl.id)];

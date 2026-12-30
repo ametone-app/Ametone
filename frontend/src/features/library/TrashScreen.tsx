@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RotateCcw, Trash2, X } from "lucide-react";
-import { emptyTrash, listTrash, type TrashItem } from "@/api";
+import { besideServer, emptyTrash, listTrash, type TrashItem } from "@/api";
 import { confirm } from "@/app/confirm";
 import { useCanEdit, useIsAdmin } from "@/app/configStore";
 import { toastError, toastInfo } from "@/app/toast";
@@ -51,10 +51,13 @@ export function TrashScreen() {
     const ok = await confirm({ title: `Delete "${t.title}" for good?`, description: "The track and its files are deleted for good.", confirmLabel: "Delete for Good", destructive: true });
     if (ok) void forgetNow([t]).then((no) => { if (no.length) toastError("Could not delete the track for good"); });
   };
+  // Beside a server, only an admin empties its Trash; the phone's own is always its owner's (PHN-27).
+  const beside = besideServer(), phone = items.filter((t) => t.where === "phone").length;
+  const goes = admin ? items.length : phone;
   const empty = async () => {
-    const ok = await confirm({ title: "Empty the Trash?", description: "These tracks and their files are deleted for good.", confirmLabel: "Empty Trash", destructive: true });
+    const ok = await confirm({ title: "Empty the Trash?", description: beside ? whatGoes(goes - phone, phone) : "These tracks and their files are deleted for good.", confirmLabel: "Empty Trash", destructive: true });
     if (ok) void run(async () => {
-      const left = items.length - (await emptyTrash()).deleted;
+      const left = goes - (await emptyTrash(admin)).deleted;
       if (left > 0) toastError(left === 1 ? "One file could not be deleted, it stays in the Trash" : "Some files could not be deleted, they stay in the Trash");
     });
   };
@@ -64,9 +67,9 @@ export function TrashScreen() {
       <ListHeader
         crumbs={[library]} kind="Built-in" info={`Deleted tracks wait here ${days} days, then go for good. Restore puts one back where it was.`} title="Trash"
         stats={trashStats(items)} cover={null} fallbackIcon={<Trash2 aria-hidden />} tracks={[]} noShuffle noPlay
-        extra={admin && (
-          <BarButton label="Empty Trash" onClick={items.length ? () => void empty() : undefined}>
-            <Trash2 aria-hidden className={items.length ? undefined : "opacity-40"} />
+        extra={(admin || beside) && (
+          <BarButton label="Empty Trash" onClick={goes ? () => void empty() : undefined}>
+            <Trash2 aria-hidden className={goes ? undefined : "opacity-40"} />
           </BarButton>
         )}
       />
@@ -112,6 +115,14 @@ function TrashEntry({ t, index, list, mixed, canEdit, admin, onRestore, onForeve
     </div>
     </RowContextMenu>
   );
+}
+
+const songs = (n: number) => (n === 1 ? "1 song" : `${n} songs`);
+
+/** What Empty Trash takes beside a server, and where. */
+function whatGoes(server: number, phone: number) {
+  const where = [server && `${songs(server)} on the server`, phone && (server ? `${phone} on this phone` : `${songs(phone)} on this phone`)].filter(Boolean).join(" and ");
+  return `${where} ${server + phone === 1 ? "is" : "are"} deleted for good.`;
 }
 
 /** Tracks, the space they take, and when the oldest goes for good. */

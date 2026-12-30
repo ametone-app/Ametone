@@ -68,6 +68,8 @@ export interface PhoneDoc {
   links?: Record<string, { phone: string; size: number; updated_at: string }>;
   /** Deleted tracks, their files in the Music Folder's .trash for 30 days (trash.ts). */
   trash?: PhoneTrashed[];
+  /** Ids of songs deleted for good: no other file gets one (PHN-50). */
+  retired?: string[];
 }
 
 const empty = (): PhoneDoc => ({

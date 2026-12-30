@@ -62,7 +62,7 @@ A protection that is not in the code is not written here.
 
 - **SEC-37** The page is the app's own copy; it loads no page from elsewhere. It may speak plain HTTP, for servers at home.
 - **SEC-38** The sign-in token, the media key and the extra headers are kept in the app's own storage, which other apps cannot read. They are not encrypted beyond what the phone does for every app.
-- **SEC-39** Android's backup holds the phone library only: no sign-in, no headers. The library's own backup file has neither, and an imported one cannot point the app at other files.
+- **SEC-39** Android's backup holds the phone library only: no sign-in, no headers. The library's own backup file has neither, and an imported one cannot point the app at other files: only songs and deleted songs that lie in its own Music Folder are taken over. Guard: `phone-trash-check.mjs`.
 - **SEC-40** Only the main screen, the headphones' buttons and shared links reach the app from outside. A link or file from another app is opened as a share link, a link for Import or an audio file, nothing else.
 - **SEC-41** A file is changed or deleted only in the Music Folder the person chose, or after Android's own question.
 - **SEC-42** Changing servers leaves nothing of one with the other: remembered lists are kept per server and sign-in, and a new server starts with no address or token of the old. Extra headers stay stored under the address they were entered for, and the old sign-in until its server has ended it (SEC-06).

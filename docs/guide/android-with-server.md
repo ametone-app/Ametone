@@ -17,6 +17,9 @@ on the phone: it joins the list of addresses.
 **Import** runs on the server, with effects and source plugins. Tracks in the phone's Music Folder can be uploaded to
 the server from their menu (**Upload and Add to…**, **Upload and Share**).
 
+**Trash:** songs deleted on the server and on the phone are listed together, each marked. Empty Trash says how many go
+where; who is no admin on the server empties only the phone's.
+
 **Offline:** Settings › Storage & Offline chooses what the phone keeps (Favorites, playlists, the most played). A blue arrow marks a track that is on the phone, an orange one a track that waits for space, Wi-Fi or the server. When the budget is full, the end of the bar turns orange and Waiting says how much is missing. Lowering the budget asks first when that removes 500 MB or more. Downloads pause while the phone has 1 GB free or less.
 A track kept with its playlist, album, artist or Favorites says so in
 its menu ("Kept with …"); to let it go, stop keeping that list or take the track out of it. While
