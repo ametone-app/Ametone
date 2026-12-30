@@ -41,11 +41,10 @@ export function ImportButton({ className, saving, onClick }: { className: string
   ];
   return (
     <Button
-      type="button" size="sm" variant="primary" className={`relative overflow-hidden ${className}`} data-save data-state={shown}
+      type="button" size="sm" variant="primary" className={className} progress={saving ? pct : undefined} data-save data-state={shown}
       disabled={up !== null || lookingUp} aria-disabled={saving || undefined} aria-live="polite" onClick={() => { if (!saving) onClick(); }}
     >
-      {saving && <span aria-hidden className="save-rest" style={{ left: `${pct}%` }} />}
-      <span className="relative grid">
+      <span className="grid">
         {labels.map((l) => (
           <span key={l.key} aria-hidden={l.key !== shown} className={`col-start-1 row-start-1 flex items-center justify-center gap-inline tabular-nums ${l.key === shown ? "" : "invisible"}`}>
             {l.body}

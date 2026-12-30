@@ -24,13 +24,9 @@ export interface SheetModel {
   note?: ReactNode;
 }
 
-const useSheet = create<{ open: boolean; n: number; s: SheetModel | null; from: HTMLElement | null }>(() => ({ open: false, n: 0, s: null, from: null }));
-/** The press that opens a sheet counts as one beside the last sheet, while that still slides away: it closes nothing. */
-let opening = false;
+const useSheet = create<{ open: boolean; s: SheetModel | null; from: HTMLElement | null }>(() => ({ open: false, s: null, from: null }));
 export function openMenuSheet(s: SheetModel) {
-  opening = true;
-  setTimeout(() => { opening = false; });
-  useSheet.setState((was) => ({ open: true, n: was.n + 1, s, from: document.activeElement instanceof HTMLElement ? document.activeElement : null }));
+  useSheet.setState({ open: true, s, from: document.activeElement instanceof HTMLElement ? document.activeElement : null });
 }
 const close = () => useSheet.setState({ open: false });
 /** For an action that opens another sheet: once this one has slid away. */
@@ -42,13 +38,12 @@ export const useSheetMenus = () => useMediaQuery("(max-width: 40rem)");
 /** Every menu on a phone (LIB-73): name and red button on top, the rare actions as boxes, the frequent ones at the thumb. An
  *  action, Back or a drag down closes it. */
 export function MenuSheet() {
-  const { open, n, s } = useSheet();
+  const { open, s } = useSheet();
   useBackToClose(open, close);
   // The panel with the lists goes too: what opens now never lies over it.
   const act = (a: MenuAction) => () => { close(); showLists(false); a.onSelect(); };
   return (
-    // A new one each time: opened again while it slides away, its dark layer would lie over it.
-    <Drawer key={n} open={open} onOpenChange={(o) => { if (!o && !opening) close(); }}>
+    <Drawer open={open} onOpenChange={(o) => { if (!o) close(); }}>
       <DrawerContent
         side="bottom" dragArea="content" size="auto" showClose={false} aria-describedby={undefined}
         // Back to the button it was opened from (it has no trigger of its own).

@@ -104,8 +104,7 @@ html[data-stretch], html[data-stretch] body, html[data-stretch] #app-main { over
 
 /* The full-window player (features/player/FullPlayer.tsx): the page steps aside, so only the fog stays behind it.
    Up Next slides in from the right. */
-/* The full-screen player: no line around it (sadigaxund/my-you-eye#227) and as wide as the window (#228). */
-[role="dialog"][data-player] { border-width: 0; max-width: none; }
+/* The full-screen player has no round corners on a wide window. */
 @media (min-width: 40rem) { [role="dialog"][data-player] { border-radius: 0; } }
 
 /* Every tag looks the same: a little lighter than its field, with a thin outline, on every surface. */
@@ -114,7 +113,7 @@ html[data-stretch], html[data-stretch] body, html[data-stretch] #app-main { over
 }
 
 /* The part of Import's Save that is still to do: the button's colour, darker. */
-.save-rest { position: absolute; inset-block: 0; right: 0; background: color-mix(in oklab, var(--color-bg) 45%, transparent); transition: left var(--duration-normal) linear; } /* costly: one button */
+[data-save] { --button-progress-cover: var(--color-bg); }
 
 /* A field whose text glides (app/GlideText.tsx): the drawn text lies where the field's own is, which shows while it is typed in. */
 .glide-field { --glide-end: 5.25rem; }
@@ -136,8 +135,6 @@ html[data-stretch], html[data-stretch] body, html[data-stretch] #app-main { over
 [data-tag-row] [data-tag-text] { align-self: center; padding: 0.375rem 0.5rem 0.375rem calc(0.75rem + 1px); font-size: var(--text-xs); line-height: 1rem; overflow-wrap: anywhere; color: var(--color-muted); pointer-events: none; z-index: 1; }
 [data-tag-row] [data-tag-name] input:not(:focus) { color: transparent !important; }
 [data-tag-row] [data-tag-name]:has(input:focus) [data-tag-text] { visibility: hidden; }
-/* The tag field's own input takes no room until it is used (sadigaxund/my-you-eye#226). */
-[data-tag-row] .flex-wrap > input:not(:focus):not(:only-child) { min-width: 0; width: 0; flex: 0 0 0; margin-inline-start: -0.25rem; }
 [data-tag-row] > button { color: var(--color-muted); }
 [data-tag-row] > button:is(:hover, :focus-visible) { color: var(--color-fg); }
 .full-player-queue { bottom: var(--top-end); transform: translateX(100%); transition: transform var(--duration-slow) var(--ease-standard); }

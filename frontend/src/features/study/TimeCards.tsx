@@ -1,5 +1,5 @@
 import { Clock, Flame } from "lucide-react";
-import { Button, Popover, PopoverContent, PopoverTrigger } from "my-you-eye";
+import { BarChart, Button, Popover, PopoverContent, PopoverTrigger, ProgressRing } from "my-you-eye";
 import { Box, fmtLong } from "@/features/stats/parts";
 import { bestHour, streak, today, useStudyLog, week } from "./log";
 import { useStudyPrefs } from "./prefs";
@@ -8,7 +8,6 @@ import { useStudy } from "./session";
 
 /** "1 h 15", "45 min", "2 h". */
 const short = (min: number) => (min < 60 ? `${min} min` : min % 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}` : `${min / 60} h`);
-const R = 44, ROUND = 2 * Math.PI * R;
 
 /** The day against its goal, days in a row and the best hours. */
 export function TodayCard() {
@@ -27,16 +26,10 @@ export function TodayCard() {
       }
     >
       <div className="flex flex-1 items-center gap-5">
-        <div role="img" aria-label={`${short(min)} of ${short(goal)}, ${d.r} ${d.r === 1 ? "round" : "rounds"}`} className="relative grid size-28 shrink-0 place-items-center">
-          <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
-            <circle cx="50" cy="50" r={R} fill="none" strokeWidth="7" className="stroke-fg/15" />
-            {part > 0 && <circle cx="50" cy="50" r={R} fill="none" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${part * ROUND} ${ROUND}`} className="stroke-primary" />}
-          </svg>
-          <span className="flex flex-col items-center">
-            <b className="text-lg leading-tight tabular-nums">{short(min)}</b>
-            <span className="text-xs text-muted">{d.r} {d.r === 1 ? "round" : "rounds"}</span>
-          </span>
-        </div>
+        <ProgressRing
+          size="lg" className="shrink-0" value={part * 100} label={`${short(min)} of ${short(goal)}, ${d.r} ${d.r === 1 ? "round" : "rounds"}`}
+          center={<><b className="text-lg leading-tight tabular-nums">{short(min)}</b><span className="text-xs text-muted">{d.r} {d.r === 1 ? "round" : "rounds"}</span></>}
+        />
         <div className="flex min-w-0 flex-col gap-3 text-sm">
           <span className="flex items-center gap-2.5"><Flame aria-hidden className="size-4 shrink-0 text-warning" /><span><b>{n} {n === 1 ? "day" : "days"}</b> in a row</span></span>
           <span className="flex items-center gap-2.5"><Clock aria-hidden className="size-4 shrink-0 text-primary" /><span>{best == null ? "Best hours: not yet known" : <>Best from <b>{best} to {(best + 2) % 24}</b></>}</span></span>
@@ -49,17 +42,13 @@ export function TodayCard() {
 /** This week's days as bars, Monday first. */
 export function WeekCard() {
   const days = useStudyLog((s) => s.days);
-  const w = week(days), most = Math.max(60, ...w.map((d) => d.s)), sum = w.reduce((a, d) => a + d.s, 0);
+  const w = week(days), sum = w.reduce((a, d) => a + d.s, 0);
   return (
     <Box title="This Week" right={<b className="text-[0.9375rem] tabular-nums">{fmtLong(sum)}</b>}>
-      <ul aria-label="Time per day" className="m-0 grid min-h-28 flex-1 list-none grid-cols-7 gap-2 p-0">
-        {w.map((d, i) => (
-          <li key={i} aria-label={`${d.day.toLocaleDateString("en", { weekday: "long" })}: ${fmtLong(d.s)}`} className="flex flex-col items-stretch gap-1.5">
-            <span className="flex flex-1 items-end"><span className={`block w-full rounded-ui-sm ${d.s ? "bg-primary" : "bg-fg/15"}`} style={{ height: d.s ? `max(0.375rem, ${(d.s / most) * 100}%)` : "0.375rem" }} /></span>
-            <span aria-hidden className={`text-center text-xs ${d.today ? "font-semibold" : "text-muted"}`}>{d.day.toLocaleDateString("en", { weekday: "narrow" })}</span>
-          </li>
-        ))}
-      </ul>
+      <BarChart
+        bare className="flex-1" categories={w.map((d) => d.day.toLocaleDateString("en", { weekday: "narrow" }))} categoryLabels={w.map((d) => d.day.toLocaleDateString("en", { weekday: "long" }))}
+        series={[{ label: "Studied", data: w.map((d) => d.s), token: "primary" }]} current={w.findIndex((d) => d.today)} valueFormat={fmtLong}
+      />
     </Box>
   );
 }

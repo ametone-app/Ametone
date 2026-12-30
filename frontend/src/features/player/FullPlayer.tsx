@@ -27,7 +27,7 @@ export function FullPlayer() {
   return (
     <Drawer open={open} onOpenChange={(o) => { if (!o) close(); }}>
       <DrawerContent
-        data-player
+        data-player bordered={false} width="full"
         side="bottom" dragArea="content" size="screen" showClose={false} grabber={false} aria-describedby={undefined}
         className="full-player"
         // The sheet itself takes the focus, so the ⌄ tooltip does not pop up on every open; closing gives it back.

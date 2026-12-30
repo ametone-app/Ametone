@@ -22,7 +22,7 @@ export function PlayerSheet() {
   return (
     <Drawer open={open} onOpenChange={(expanded) => patch({ expanded })}>
       <DrawerContent
-        data-player
+        data-player bordered={false} width="full"
         side="bottom" size="full" showClose={false} grabber={false} aria-describedby={undefined}
         // The sheet itself takes the focus: a file can open it without a tap, and the hidden Minimize Player would show.
         onOpenAutoFocus={(e) => e.preventDefault()}

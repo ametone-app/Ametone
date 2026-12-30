@@ -1,10 +1,10 @@
-// Pictures the server said do not exist, and those seen, whatever size was asked for (a changed track has a new address):
+// Pictures the server said do not exist, whatever size was asked for (a changed track has a new address):
 // one place for every list, group and player.
 import { trackCoverUrl } from "./library";
 
 /** The address without its size: a picture is there in every size or in none. */
 const whole = (url: string) => url.replace(/([?&])(s|f)=[^&]*(?=&|$)/g, "$1").replace(/[?&]+$/, "").replace(/([?&])&+/g, "$1");
-const none = new Set<string>(["data:,"]), seen = new Set<string>();
+const none = new Set<string>(["data:,"]);
 export const noPicture = (url: string) => none.has(whole(url));
 
 const asking = new Map<string, Promise<boolean>>();
@@ -28,13 +28,9 @@ export const trackPicture = (...a: Parameters<typeof trackCoverUrl>) => {
   return noPicture(url) ? "" : url;
 };
 
-/** To show under a larger one while that loads: only an address that worked before, or a broken picture would flash. */
-export const seenPicture = (url: string) => (url.startsWith("blob:") || seen.has(url) ? url : "");
-
-/** Once: every track picture on the page that loads or fails is noted. */
+/** Once: every track picture on the page that fails is noted. */
 export function noteMissingPictures() {
   const src = (e: Event) => (e.target instanceof HTMLImageElement ? e.target.getAttribute("src") ?? "" : "");
-  document.addEventListener("load", (e) => { const url = src(e); if (/\/covers?(\/|\?)/.test(url)) seen.add(url); }, true);
   document.addEventListener("error", (e) => {
     const url = src(e);
     if (/\/(cover\/\d+|\d+\/cover)\?/.test(url)) void pictureGone(url);

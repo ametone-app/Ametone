@@ -20,7 +20,6 @@ import "./styles/performance.css";
 import { App } from "./app/App";
 import { TooOld } from "./app/TooOld";
 import { GUEST } from "./app/guest";
-import { startFadeEdges } from "./app/fadeEdges";
 import { GuestApp } from "./features/guest/GuestApp";
 import { ErrorBoundary } from "./app/ErrorBoundary";
 import { registerServiceWorker } from "./app/registerSw";
@@ -35,7 +34,6 @@ import { phoneDoc } from "./api/local/db";
 import { toastError } from "./app/toast";
 import { loadPickers } from "./api/local/pickers";
 import { noteMissingPictures } from "./api/noPicture";
-import { flingSheets } from "./app/sheetFling";
 import { startSteadyPress } from "./app/steadyPress";
 import { warmSheets } from "./app/warmSheets";
 import { watchAddresses } from "./api/addresses";
@@ -49,7 +47,6 @@ import { installOpenLinks } from "./app/openLinks";
 import { startLeftSignIns } from "./app/leftSignIns";
 
 noteMissingPictures();
-flingSheets();
 warmSheets();
 startSteadyPress();
 applyUiScale(); // before the first paint, so the UI never jumps size
@@ -75,7 +72,6 @@ createRoot(root).render(
   </StrictMode>,
 );
 
-startFadeEdges(); // a scroller's faded edge grows with what is hidden past it
 if (!GUEST) pauseOffScreen();
 if (!GUEST) startPlayerLive(); // a track with no analysis is measured as it plays
 if (!APP_BUILD && !GUEST) registerServiceWorker();

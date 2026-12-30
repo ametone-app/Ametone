@@ -21,7 +21,7 @@ wiki at each release.
 
 - [HTTPS](https.md): when you need it, and three ways to get it (Cloudflare, Tailscale, your own domain).
 - [Reaching the Server From Outside](cloudflare.md): a Cloudflare Tunnel, sign-in, share links and caching.
-- [Set Up From Files](setup-from-files.md): the admin account and extra headers from files, no setup card.
+- [Set Up From Files](setup-from-files.md): the admin account, secrets and extra headers from files, no setup card.
 - [Configuration](configuration.md): every setting and environment variable.
 - [Backup and Restore](backup-and-restore.md): what to keep, and how to bring it back.
 - [Privacy](privacy.md): what stays with you, and who is contacted when.

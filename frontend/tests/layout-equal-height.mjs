@@ -30,7 +30,7 @@ async function start(viewport) {
 const real = (page) => page.locator('[data-card="metadata"] section[aria-label="Custom tags"] input[aria-label="Tag key"]').count();
 async function tagsTo(page, n) {
   while ((await real(page)) < n) {
-    await page.locator('[data-card="metadata"]').getByRole("button", { name: "Add", exact: true }).click();
+    await page.locator('[data-card="metadata"]').getByRole("button", { name: "Add Tag", exact: true }).click();
   }
 }
 const ROW = 40; // one custom-tag row incl. its gap, px

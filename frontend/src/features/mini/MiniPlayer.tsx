@@ -32,7 +32,7 @@ function Head({ title, sub, heart }: { title: string; sub: string; heart?: React
 
 const Blank = () => <div className="grid aspect-square w-full place-items-center rounded-ui bg-secondary text-muted"><Music aria-hidden className="size-1/4" /></div>;
 
-/** The library's tooltips are drawn in the app's own window: here a button's name is the system's tooltip instead. */
+/** While the app's own window is hidden the library's tooltips do not open here (my-you-eye#241): a button's name is the system's tooltip instead. */
 const ownNames = (e: PointerEvent | FocusEvent) => {
   const button = (e.target as Element).closest("button");
   if (!button || ("buttons" in e && e.buttons)) return;

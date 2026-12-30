@@ -6,7 +6,7 @@ it among your lists (the icon beside Library opens them).
 1. Install the app ([Android App](android.md)) and open Settings › Library › Server › **Connect** (or the sign-in screen at the first start).
 2. Enter the server's address. With sign-in on, sign in with your password, or **Use a Code**: on a signed-in device
    open Settings › Account › **Connect a Device** and type the code it shows (it lasts 5 minutes).
-3. Add the server's other addresses in Settings › Library › **Proxies** with the + (home first, internet second); the app uses the first
+3. Add the server's other addresses in Settings › Library › **Server** with the + (home first, internet second); the app uses the first
    that answers. Behind Cloudflare Access, give an address its **Extra Headers**.
 
 To use another server, open the ⋮ beside Server in Settings › Library and press **Change Server**. The app stays on the one it has until the new one

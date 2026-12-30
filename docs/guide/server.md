@@ -77,16 +77,17 @@ keep the disk from filling up.
 
 ### Two Folders
 
-- **`/music`**, the library: your audio files and the hidden `.ametone/` folder (details, playlists, accounts, stats).
-- **`/cache`**, the working folder: the index database, settings changed on the Settings page, installed plugins,
-  the server's id, edits waiting to be written, and copies (hot, Compact, previews).
+- **`/music`**, the library: your audio files and the hidden `.ametone/` folder (details, playlists, accounts, stats, a copy of
+  the settings without its secrets).
+- **`/cache`**, the working folder: the index database, installed plugins, the server's id, edits waiting to be written,
+  and copies (hot, Compact, previews).
 
 They are apart for a library on a big, slow disk (an HDD or a NAS share) with the cache on an SSD: the database stays
 fast, small edits wait on the SSD so the music disk can sleep (`LIBRARY_WRITE_DELAY`), and favourite tracks play from
 hot copies without waking it.
 
 **Library on an SSD already?** Keep both volumes anyway, side by side on the same disk (`./music`, `./cache`): without
-`/cache` the settings, plugins and the server's id live inside the container and are lost when it is recreated (an
+`/cache` the plugins and the server's id live inside the container and are lost when it is recreated (an
 update), and the apps then see a new server. Ametone notices the shared disk and makes no hot copies;
 `LIBRARY_WRITE_DELAY: "0"` writes edits at once, since there is no disk to let sleep.
 
@@ -215,14 +216,13 @@ Tracks that are only on your phone are greyed meanwhile, because the other devic
 On a slow device turn on **Performance Mode**, at the top of Settings › Display. It turns off the background, the rain,
 blur, the light around the small player and animations. Your choices are greyed and come back when you turn it off.
 
-
 **Find a setting**, beside the page's name in Settings, finds one by its name or by what you would call it, such as
 "space" or "wallpaper".
 
 Settings › Display holds how the app looks on this device: the background (or your own picture), the colour, the rain,
-and **Surfaces**, how the bars, menus, cards, player and buttons look. **Solid** is plain. **Frosted**, the default, blurs what is behind,
-**Clear** is glass that bends it towards its edges, without an outline (in the Android and desktop apps, Chrome and Edge; it needs a fast phone, and is not there on a TV; menus and windows show the page behind them too, and **Glass Darkness** makes them calmer), and **Tinted** is glass in the
-**Colour** chosen above it, its buttons, the search field and the row under the pointer too, and the page behind takes a little of it. Rain and Ripples are off until you turn them on, and **Rain Angle** sets which way the rain falls. The glass is always dark enough to read; **Glass Darkness** makes it darker. **Island Light** is the light around the small player at the bottom: off, still,
+and **Surfaces**, how the bars, menus, cards, player and buttons look. **Solid** is plain. **Frosted**, the default, blurs what is behind.
+**Tinted** is glass in the **Colour** chosen above it, its buttons, the search field and the row under the pointer too, and the page behind takes a little of it.
+**Clear** is glass that bends what is behind towards its edges, without an outline (in the Android and desktop apps, Chrome and Edge; it needs a fast phone, and is not there on a TV; menus and windows show the page behind them too, and **Glass Darkness** makes them calmer). Rain and Ripples are off until you turn them on, and **Rain Angle** sets which way the rain falls. The glass is always dark enough to read; **Glass Darkness** makes it darker. **Island Light** is the light around the small player at the bottom: off, still,
 breathing, or brighter on the beats of the song. **Reaction** sets how strongly the background and this light move with the music.
 
 With your own picture, **Readability** keeps text easy to read. **Sections** gives each part of a page dark or light text, whichever suits

@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { Meter } from "my-you-eye";
 import { GroupHeading } from "@/app/GroupHeading";
 import { fmtBytes } from "./format";
@@ -34,11 +33,9 @@ export function OfflineMeter({ kept, auto, waiting, budget, phoneFree }: Props) 
         <span className={`font-semibold tabular-nums ${full ? "text-warning" : ""}`}>{fmtBytes(used)} of {fmtBytes(budget)}</span>
         {phoneFree != null && <span className="truncate text-xs text-muted">Phone: {fmtBytes(phoneFree)} free</span>}
       </div>
-      {/* The library's Meter has no warning tone: its first chart colour is that here. */}
       <Meter
-        style={{ "--color-chart-1": "var(--color-warning)" } as CSSProperties}
         label="Download Space Used" max={Math.max(budget, used)} valueFormat={fmtBytes} remainderLabel="Budget Left" segmentShape="round"
-        items={[{ label: "Downloads", value: kept, tone: "primary" }, { label: "Smart Downloads", value: auto, tone: "muted" }, { label: "Waiting", value: full ? left : 0, tone: "chart-1" }]}
+        items={[{ label: "Downloads", value: kept, tone: "primary" }, { label: "Smart Downloads", value: auto, tone: "muted" }, { label: "Waiting", value: full ? left : 0, tone: "warning" }]}
       />
       <dl className="relative m-0 grid grid-cols-2 gap-x-6 gap-y-1.5 pt-1 text-xs text-muted sm:gap-x-10">
         <i aria-hidden className="absolute bottom-0 left-1/2 top-1 w-px bg-border" />

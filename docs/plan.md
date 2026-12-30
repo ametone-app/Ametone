@@ -133,12 +133,11 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 - [x] The pencil stands at the time's upper right corner, like a small mark on it, its distance growing with the digits, in the tab and full screen, phone and computer. The time stays in the middle, the pencil keeps its size. With it: STY-01.
 
-**my-you-eye 2026.12.9, the last item before a release.** After everything above, since those changes touch the same parts.
-
-- [ ] The workarounds go and the library's own parts take over: the grown fade (#231), a quick swipe (#238), the broken picture (#239), opening again while closing (#240), lists and tooltips in the small window (#241), the sheet's outline and full width (#227, #228), the empty line in tag fields (#226), text that does not fit (#232), Save with progress (#233), the ring, the number stepper, tiles and bare bars in Study (#234 to #237), Meter's warning colour and columns (#229, #230).
-- [ ] Nothing looks different: old against new in pictures, computer and phone, all four surfaces. Where the library's part looks or behaves differently, ours stays and is written down.
-- [ ] Known to differ, each to be tried first: the undone part of Save is lighter, not darker (#233, a token gives ours); a field's text does not glide on focus (#232); the full width is a prop of its own (#228); a swiped sheet tells the app only once it is off the screen, and comes back when the app takes longer than about 0.1 s (#238: PLY-68, press times, on a real phone); windows, sheets and dragging stay with the main window (#241).
-- [ ] What these builds miss in the library is noted meanwhile and offered as issues at the end.
+**my-you-eye 2026.12.9, the last item before a release.**
+- [x] The library's own parts take over: the grown fade, the quick swipe, the broken picture, opening again while closing, the sheet's outline and full width, the empty line in tag fields, Save with progress, Study's ring and bars, Meter's warning colour. Nothing looks different on any surface, computer and phone.
+- [x] Ours stays where the library's looks or behaves differently: the number stepper, the sound tiles, the gliding text, the legends in columns, the names in the small window.
+- [ ] On a real phone: the quick swipe of a sheet (PLY-68) and the press times.
+- [ ] The gaps found meanwhile are offered as issues.
 
 **After the next release, to be talked about.**
 
