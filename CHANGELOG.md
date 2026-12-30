@@ -9,6 +9,10 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+## [2026.12.40] - 2026-12-31
+
+Restart the server after updating, and update the apps: playing on several devices at once, the 30-day graph and Remove Account need both.
+
 ### Added
 - Android app: the first start asks where your music is: On This Phone, On My Server, or Look Around First.
 - **Privacy**, at the end of Settings: what stays with you, and which features contact others. The guide has the long form.
