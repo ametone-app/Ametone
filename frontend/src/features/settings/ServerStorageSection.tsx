@@ -28,7 +28,7 @@ export function ServerStorageSection() {
       ]
     : [];
   return (
-    <SettingsSection align="center" controlSize="auto" title="Server Storage" description="On the machine that holds the library.">
+    <SettingsSection align="center" controlSize="auto" title="Server Storage" description="On the machine that holds the library">
       {/* The meters and the first size row share one block: no divider between them. */}
       <div>
       <div className="flex min-w-0 flex-col gap-3 py-3">
@@ -44,14 +44,14 @@ export function ServerStorageSection() {
         ))}
       </div>
       {data?.same_drive ? (
-        <SettingsRow label={<InfoLabel info="Copies of the tracks you play most, on a faster drive. The cache is on the same drive as the library, so they would not help.">Hot Copies</InfoLabel>} controlWidth="auto" description={<Desc>The cache is on the library&apos;s drive.</Desc>}><span className="text-sm text-muted">Off</span></SettingsRow>
+        <SettingsRow label={<InfoLabel info="Copies of the tracks you play most, on a faster drive. The cache is on the same drive as the library, so they would not help.">Hot Copies</InfoLabel>} controlWidth="auto" description={<Desc>The cache is on the library&apos;s drive</Desc>}><span className="text-sm text-muted">Off</span></SettingsRow>
       ) : (
-        <SettingRow settingKey="hot_cache_gb" label="Hot Copies" help="Copies in the Cache, so the library drive can sleep." onSaved={refresh} short />
+        <SettingRow settingKey="hot_cache_gb" label="Hot Copies" help="Lets the library drive sleep" onSaved={refresh} short />
       )}
       </div>
-      <SettingRow settingKey="preview_cache_gb" label="Preview Cache Size" help="Oldest previews go first." onSaved={refresh} short />
-      <SettingRow settingKey="upload_max_gb" label="Largest Upload" help="The largest file this server takes in one upload." onSaved={refresh} short />
-      <SettingRow settingKey="library_write_delay" label="Library Write Delay" help="Lets the library drive sleep." info="Changes are saved right away and written to the music drive together a little later, so it can rest. This is the longest they wait. 0 writes each one at once." onSaved={refresh} short />
+      <SettingRow settingKey="preview_cache_gb" label="Preview Cache Size" help="Oldest previews go first" onSaved={refresh} short />
+      <SettingRow settingKey="upload_max_gb" label="Largest Upload" help="For one file" onSaved={refresh} short />
+      <SettingRow settingKey="library_write_delay" label="Library Write Delay" help="The longest a change waits" info="Changes are saved right away and reach the library drive together, so it can rest. 0 writes each one at once." onSaved={refresh} short />
       {data?.writes && <LibraryChangesRow writes={data.writes} />}
       <MaintenanceRows />
     </SettingsSection>

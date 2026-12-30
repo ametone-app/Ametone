@@ -53,6 +53,11 @@ try {
         };
       });
       seen.add(what);
+      const loose = info && await pop.evaluate((o) => { // the box ends where its longest line does
+        const range = document.createRange(), q = o.getBoundingClientRect(); let right = 0;
+        for (const e of o.querySelectorAll("p, dt, dd, [data-hint-art]")) { range.selectNodeContents(e); for (const c of range.getClientRects()) right = Math.max(right, c.right); }
+        return right ? Math.round(q.right - right) : 0;
+      });
       const L = Math.max(12, m.card?.l ?? 0), R = Math.min(m.w - 12, m.card?.r ?? m.w), mid = m.card ? (m.card.l + m.card.r) / 2 : m.w / 2, left = (m.at.l + m.at.r) / 2 < mid;
       const why = [];
       if (m.pop.l < 7 || m.pop.r > m.w - 7 || m.pop.t < 0 || m.pop.b > m.h) why.push("at the screen's edge");
@@ -63,6 +68,7 @@ try {
       if (!starts && !field) why.push("does not start at its button");
       if (m.list && m.bare.length) why.push(`no icon: ${m.bare.join(", ")}`);
       if (!m.red) why.push("the red line is not alone, last and set apart");
+      if (loose > 24) why.push(`${loose} px empty at its right`);
       if (why.length) wrong.push(`${what}: ${why.join("; ")} (${JSON.stringify({ at: m.at, pop: m.pop, card: m.card })})`);
       if (shots && why.length) await p.screenshot({ path: path.join(shots, `${tag}-${seen.size}.png`) });
       await p.keyboard.press("Escape");
@@ -74,6 +80,10 @@ try {
       await p.goto(`${app.base}/#/${hash}`);
       await sleep(1300);
       const n = await p.locator(buttons).count();
+      if (hash === "settings" && tag !== "small phone") {
+        const long = await p.evaluate(() => [...document.querySelectorAll("#app-main [data-control-width] span.block.text-xs")].filter((e) => e.checkVisibility() && e.getBoundingClientRect().height > 22).map((e) => e.textContent));
+        check(!long.length, `${tag}: every setting's line fits one line${long.map((l) => `\n      ${l}`).join("")}`);
+      }
       for (let i = 0; i < n; i++) {
         const b = p.locator(buttons).nth(i);
         const label = (await b.getAttribute("aria-label").catch(() => null)) ?? "a menu", key = `${hash}: ${label.slice(0, 50)}`;

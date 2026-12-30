@@ -15,8 +15,7 @@ import { InfoLabel } from "./InfoLabel";
 import { PluginLogDialog } from "./PluginLogDialog";
 import { PluginRows } from "./PluginRows";
 
-const ADD_INFO =
-  "Type a plugin's package name to install it from PyPI (the public Python package index), or paste a Git or zip link.\nIt joins your plugins only when the install works. Ametone lists or recommends none.";
+const ADD_INFO = "• Name: installs it from PyPI\nor\n• Link: installs it from Git or a zip";
 
 /** After Restart Now: wait for the server, then load its config and lists again in place, so the music plays on. */
 async function waitForServer() {
@@ -69,7 +68,7 @@ export function PluginsSection() {
 
   if (!data)
     return (
-      <SettingsSection align="center" controlSize="auto" title="Plugins" description="Add sources for Import.">
+      <SettingsSection align="center" controlSize="auto" title="Plugins" description="Add sources for Import">
         <p className="m-0 text-sm text-muted">
           {error ? `Could not load the plugins (${error instanceof Error ? error.message : String(error)}). A server older than this page has no plugins yet: restart it after updating.` : "Loading…"}
         </p>
@@ -101,7 +100,7 @@ export function PluginsSection() {
   return (
     <SettingsSection align="center" controlSize="auto" title="Plugins" description={`Add sources for Import.${data.check_off ? "" : " Checked for updates when the server starts."}`}>
       {data.restart_needed && (
-        <SettingsRow label="Restart Needed" controlWidth="auto" description={<Desc>Plugin changes apply after a restart.</Desc>}>
+        <SettingsRow label="Restart Needed" controlWidth="auto" description={<Desc>Plugin changes apply after a restart</Desc>}>
           <Button variant="primary" size="sm" disabled={!data.can_install} onClick={() => void restart()}>Restart Now</Button>
         </SettingsRow>
       )}
@@ -109,7 +108,7 @@ export function PluginsSection() {
         label={<InfoLabel info={ADD_INFO}>Add Plugin</InfoLabel>}
         controlWidth="auto"
         // Why it is off, and what turns it on.
-        description={<Desc>{data.can_install ? "Runs on the server with full access." : !auth?.enabled ? "Turn on sign-in under Account to add plugins from here." : "Only an admin can add plugins."}</Desc>}
+        description={<Desc>{data.can_install ? "Runs on the server with full access" : !auth?.enabled ? "Turn on sign-in under Account to add plugins" : "Only an admin can add plugins"}</Desc>}
       >
         {/* On a phone the field takes the rest of the full-width line beside Install (layout A). */}
         <span className="flex items-center gap-2">

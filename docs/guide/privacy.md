@@ -16,7 +16,7 @@ Only these features contact somebody else. Like every website, those see the int
 |---|---|---|---|
 | Radio in [Study](study.md) | The station you play | Nothing but the request | Your device |
 | Search for a station | [Radio Browser](https://www.radio-browser.info/), an open list | The words you type | Your device |
-| [Search Details](server.md#search-details-and-history) | The open databases MusicBrainz, Cover Art Archive and Wikidata | The title, artist and album you look up | The server |
+| [Metadata](server.md#search-details-and-history) (Search Details) | The open databases MusicBrainz, Cover Art Archive and Wikidata | The title, artist and album you look up | The server |
 | [Plugins](plugins.md) | Each plugin's own source, such as the Internet Archive | Your search or link | The server |
 | Updates of plugins | GitHub and PyPI, when the server starts and every 12 hours | The plugins' names | The server |
 

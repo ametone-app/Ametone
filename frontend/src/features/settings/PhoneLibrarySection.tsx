@@ -57,7 +57,7 @@ export function PhoneLibrarySection() {
   };
 
   const music = (
-      <SettingsRow label="Music Folder" controlWidth="auto" description={<Desc>{!has.folder ? `${NO_FOLDER_PICKER} ${phone ? "Connect to a server to play your music." : "Your music comes from the server."}` : folder ? (data?.lost ? `${folder.name} · The app can no longer read it. Choose the folder again.` : `${(data?.count ?? 0).toLocaleString()} track${data?.count === 1 ? "" : "s"}${data?.bytes ? ` · ${fmtSize(data.bytes)}` : ""}`) : "Your music on this phone, and where imports go. Files stay where they are."}</Desc>}>
+      <SettingsRow label={<InfoLabel info={"Imported songs go there too.\nYour files stay where they are."}>Music Folder</InfoLabel>} controlWidth="auto" description={<Desc>{!has.folder ? `${NO_FOLDER_PICKER} ${phone ? "Connect to a server to play your music." : "Your music comes from the server."}` : folder ? (data?.lost ? `${folder.name} · The app can no longer read it. Choose the folder again.` : `${(data?.count ?? 0).toLocaleString()} track${data?.count === 1 ? "" : "s"}${data?.bytes ? ` · ${fmtSize(data.bytes)}` : ""}`) : "Your music on this phone"}</Desc>}>
         <Button variant="secondary" size="sm" loading={busy === "add"} disabled={!!busy || !has.folder}
           onClick={() => void run("add", async () => {
             const n = await chooseMusicFolder();
@@ -73,7 +73,7 @@ export function PhoneLibrarySection() {
 
   if (!phone) {
     return (
-      <SettingsSection align="center" controlSize="auto" title="Library" description="Where your tracks and playlists live.">
+      <SettingsSection align="center" controlSize="auto" title="Library" description="Where your tracks and playlists live">
         {music}
         <ServerRow />
         <PublicAddressRow />
@@ -83,16 +83,16 @@ export function PhoneLibrarySection() {
     );
   }
   return (
-    <SettingsSection align="center" controlSize="auto" title="Library" description="On this phone.">
+    <SettingsSection align="center" controlSize="auto" title="Library" description="On this phone">
       {music}
       <ServerRow />
       <DailyStoriesRow />
       {folder && (
-        <SettingsRow label="Rescan" controlWidth="auto" description={<Desc>Read new, changed and removed files.</Desc>}>
+        <SettingsRow label="Rescan" controlWidth="auto" description={<Desc>Read new, changed and removed files</Desc>}>
           <Button variant="secondary" size="sm" loading={busy === "scan"} disabled={!!busy} onClick={() => void run("scan", rescanAll)}><RefreshCw aria-hidden /> Rescan</Button>
         </SettingsRow>
       )}
-      <SettingsRow label={<InfoLabel info={BACKUP_INFO}>Backup</InfoLabel>} controlWidth="auto" description={<Desc>{has.save && has.get ? "Playlists, Favorites, plays and tag edits." : "This device has no file picker for backups."}</Desc>}>
+      <SettingsRow label={<InfoLabel info={BACKUP_INFO}>Backup</InfoLabel>} controlWidth="auto" description={<Desc>{has.save && has.get ? "Playlists, Favorites, plays, tag edits" : "This device has no file picker for backups"}</Desc>}>
         <div className="flex gap-2">
           <Button variant="secondary" size="sm" loading={busy === "export"} disabled={!!busy || !has.save}
             onClick={() => void run("export", async () => { if (await exportBackup()) toastInfo("Backup saved"); })}>

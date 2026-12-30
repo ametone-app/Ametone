@@ -15,7 +15,7 @@ export function useDeviceNameInAccount() {
 export function DeviceNameRow() {
   const [name, setName] = useState(() => (deviceName() === defaultName() ? "" : deviceName()));
   return (
-    <SettingsRow label="This Device's Name" description={<Desc>Shown in every player&apos;s device list.</Desc>}>
+    <SettingsRow label="This Device's Name" description={<Desc>Shown in every player&apos;s device list</Desc>}>
       <Input
         size="sm" aria-label="This device's name" placeholder={defaultName()} value={name}
         onChange={(e) => setName(e.target.value)}

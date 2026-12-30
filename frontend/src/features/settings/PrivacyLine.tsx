@@ -9,7 +9,7 @@ const TEXT: { icon: typeof Globe; title: string; text: string; list?: [string, s
   { icon: LockKeyhole, title: "On the way", text: "The connection to your server is encrypted when its address starts with https." },
   { icon: Globe, title: "Other services", text: "Contacted only by these features:", list: [
     ["Radio", "The station you play"],
-    ["Search Details", "Open music databases"],
+    ["Metadata", "Open music databases"],
     PLAY_BUILD ? ["Internet Archive", "What you search or open there"] : ["Plugins", "Their sources and updates"],
   ] },
   // Only the Android app's own library is in Android's backup.

@@ -1,10 +1,14 @@
 """Runtime settings: environment variable > <cache root>/settings.json > default, read on every use. A setting set by
-its variable is locked in the page."""
+its variable is locked in the page. With a library a copy without the secrets is kept in .ametone/settings.json, for a
+cache folder that was emptied."""
 import json
+import math
 import os
 import threading
 from dataclasses import dataclass
 from typing import Optional, Union
+
+from . import environment
 
 Value = Union[float, str]
 
@@ -71,6 +75,7 @@ SPECS: dict[str, Spec] = {
 }
 
 _path: Optional[str] = None
+_copy: Optional[str] = None
 _lock = threading.Lock()
 
 
@@ -81,9 +86,40 @@ def private_file(path: str):
     return os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8")
 
 
-def init(cache_root: str) -> None:
-    global _path
+def init(cache_root: str, library: Optional[str] = None) -> None:
+    """Without settings in the cache folder, those kept beside the library come back."""
+    global _path, _copy
     _path = os.path.join(cache_root, "settings.json")
+    _copy = os.path.join(library, ".ametone", "settings.json") if library else None
+    if not _copy or os.path.exists(_path):
+        return
+    try:
+        with open(_copy, encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            _store(data)
+    except (OSError, ValueError):
+        pass
+
+
+def _store(data: dict) -> None:
+    tmp = _path + ".tmp"
+    with private_file(tmp) as f:  # may hold secrets (settings of kind "secret")
+        json.dump(data, f, indent=2)
+    os.replace(tmp, _path)
+
+
+def keep_copy() -> None:
+    """The copy beside the library follows the settings (writeback.py must be set up)."""
+    from . import folder, writeback
+    if not _copy or not os.path.exists(_path or ""):
+        return
+    data = {k: v for k, v in _file().items() if k in SPECS and SPECS[k].kind != "secret"}
+    try:
+        if writeback.read_json(_copy) != data:
+            writeback.write_json(_copy, data, mode=0o600)
+    except (OSError, folder.FolderAway):
+        pass  # followed at the next change or start
 
 
 def _file() -> dict:
@@ -98,15 +134,28 @@ def _file() -> dict:
 
 
 def _env(spec: Spec) -> Optional[Value]:
-    raw = os.environ.get(spec.env, "").strip()
+    return _read_env(spec)[0]
+
+
+def _read_env(spec: Spec) -> tuple[Optional[Value], str]:
+    """(the variable's value, what is wrong with it): no number is not used, one outside the limits becomes the nearest."""
+    raw = environment.secret(spec.env) if spec.kind == "secret" else os.environ.get(spec.env, "").strip()
     if not raw:
-        return None
+        return None, ""
     if spec.kind != "number":
-        return raw
+        return raw, ""
     try:
-        return float(raw)
+        v = float(raw)
     except ValueError:
-        return None  # an unreadable environment value is ignored
+        v = math.nan
+    if not math.isfinite(v):
+        return None, f"{spec.env} is not a number, so it is not used"
+    near = min(max(v, spec.min), spec.max)
+    return near, "" if near == v else f"{spec.env} goes from {spec.min:g} to {spec.max:g}, so {near:g} is used"
+
+
+def problems() -> list[str]:
+    return [f"{p}." for p in (_read_env(s)[1] for s in SPECS.values()) if p]
 
 
 def _valid(spec: Spec, value) -> bool:
@@ -150,7 +199,7 @@ def describe() -> list[dict]:
     stored = _file()
     out = []
     for key, spec in SPECS.items():
-        env = _env(spec)
+        env, problem = _read_env(spec)
         source = "env" if env is not None else "file" if key in stored else "default"
         value = get(key)
         if spec.kind == "secret":
@@ -158,7 +207,7 @@ def describe() -> list[dict]:
         out.append({
             "key": key, "value": value, "kind": spec.kind, "source": source, "locked": env is not None, "env": spec.env,
             "default": spec.default, "min": spec.min, "max": spec.max, "unit": spec.unit,
-            "label": spec.label, "help": spec.help,
+            "label": spec.label, "help": spec.help, "problem": problem,
         })
     return out
 
@@ -188,8 +237,6 @@ def update(changes: dict) -> list[dict]:
                 data.pop(key, None)
             else:
                 data[key] = value.strip() if isinstance(value, str) else float(value)
-        tmp = _path + ".tmp"
-        with private_file(tmp) as f:  # may hold secrets (settings of kind "secret")
-            json.dump(data, f, indent=2)
-        os.replace(tmp, _path)
+        _store(data)
+        keep_copy()
     return describe()

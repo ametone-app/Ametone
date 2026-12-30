@@ -1,5 +1,6 @@
 import { Settings2 } from "lucide-react";
 import { Button, Label, Popover, PopoverContent, PopoverTrigger } from "my-you-eye";
+import { SEPARATOR_ART, SEPARATOR_INFO } from "@/features/settings/hintArt";
 import { InfoLabel } from "@/features/settings/InfoLabel";
 import { DeleteAfterSwitch } from "@/features/download/phone/DeleteAfterSwitch";
 import { SeparatorField, useCanSetSeparator } from "./SeparatorField";
@@ -29,7 +30,7 @@ export function AdvancedPopover({ side = "top", deleteAfter = false, separator =
       <PopoverContent side={side} {...from} className="w-64 max-w-[calc(100vw-2rem)]">
         {/* The explanation in an (i) beside the name, not a paragraph under the field. */}
         {canSeparate && <div className="flex flex-col gap-y-1.5">
-          <InfoLabel info="When a field has several values, for example two artists, they are saved in the file with this sign between them.">
+          <InfoLabel info={SEPARATOR_INFO} art={SEPARATOR_ART}>
             <Label htmlFor="advanced-tag-separator">Tag Separator</Label>
           </InfoLabel>
           <SeparatorField id="advanced-tag-separator" />

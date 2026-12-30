@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from .body_limit import ANYONE, SIGNED_IN, BodyLimit
 from . import compact, preview_chunks, remote, stats
 from . import __version__
-from . import folder as _folder
+from . import environment, folder as _folder
 from fastapi.exception_handlers import http_exception_handler
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from .packed import PackedFiles
@@ -156,9 +156,9 @@ app = FastAPI(
     version=__version__,
     lifespan=lifespan,
     # The API pages (/docs, /redoc, /openapi.json) map every route for anyone who reaches the server: only on request.
-    docs_url="/docs" if os.environ.get("AMETONE_API_DOCS") == "1" else None,
-    redoc_url="/redoc" if os.environ.get("AMETONE_API_DOCS") == "1" else None,
-    openapi_url="/openapi.json" if os.environ.get("AMETONE_API_DOCS") == "1" else None,
+    docs_url="/docs" if environment.switch("AMETONE_API_DOCS") else None,
+    redoc_url="/redoc" if environment.switch("AMETONE_API_DOCS") else None,
+    openapi_url="/openapi.json" if environment.switch("AMETONE_API_DOCS") else None,
 )
 
 

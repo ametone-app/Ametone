@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { MenuLines } from "@/app/MenuLines";
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, Spinner, Switch } from "my-you-eye";
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigger, Spinner, Switch } from "my-you-eye";
 import { GroupHeading } from "@/app/GroupHeading";
 import { ArrowUpCircle, FileText, Info, MoreVertical, Trash2, X } from "lucide-react";
 import type { PluginsStatus } from "@/api";
 
-/** Where it comes from, said only for the ones that cannot be removed here. */
-const MANAGED = { env: "From AMETONE_PLUGINS", added: "", server: "Installed with the server" } as const;
+/** Why it cannot be removed here, under Remove in its menu. */
+const MANAGED = { env: "Set by AMETONE_PLUGINS on the server", added: "", server: "Installed with the server" } as const;
 const norm = (n: string) => n.toLowerCase().replace(/[-_.]+/g, "-");
 
 interface Props {
@@ -26,8 +26,8 @@ const TONE: Record<Tone, string> = { calm: "", update: "font-medium text-primary
 
 /** One plugin: name and version, its source, its state in plain words (coloured only when there is something to do), a ⋮
  *  menu and the switch. */
-function Row({ name, version, source, state, tone = "calm", note, actions, slot, dim }: {
-  name: string; version?: string; source?: string; state?: string; tone?: Tone; note?: string; actions?: Action[]; slot: ReactNode; dim?: boolean;
+function Row({ name, version, source, state, tone = "calm", note, actions, why, slot, dim }: {
+  name: string; version?: string; source?: string; state?: string; tone?: Tone; note?: string; actions?: Action[]; why?: string; slot: ReactNode; dim?: boolean;
 }) {
   const fade = dim ? "opacity-60" : "";
   const shown = (actions ?? []).filter(Boolean);
@@ -52,6 +52,7 @@ function Row({ name, version, source, state, tone = "calm", note, actions, slot,
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <MenuLines lines={shown} />
+            {why && <DropdownMenuLabel className="max-w-56 pt-0"><span className="text-xs font-normal text-muted">{why}</span></DropdownMenuLabel>}
           </DropdownMenuContent>
         </DropdownMenu>
       )}
@@ -82,9 +83,8 @@ export function PluginRows({ data, onRemove, onUpdate, onDismiss, onDetails, onS
       {none && <p className="m-0 pb-3 text-xs text-muted">None yet, so Import takes audio files only.</p>}
       {shown.map((p) => {
         const problem = broken.get(norm(p.package));
-        const remove: Action | null = p.managed === "added"
-          ? { label: "Remove", icon: <Trash2 aria-hidden />, destructive: true, disabled: busy || !can, onSelect: () => onRemove(p.package) }
-          : null;
+        const why = p.fixed ? "Version set by AMETONE_PLUGINS on the server" : MANAGED[p.managed];
+        const remove: Action = { label: "Remove", icon: <Trash2 aria-hidden />, destructive: true, disabled: busy || !can || p.managed !== "added", onSelect: () => onRemove(p.package) };
         const details: Action | null = can ? { label: "Details", icon: <FileText aria-hidden />, onSelect: () => onDetails(p.package) } : null;
         if (problem)
           return (
@@ -92,7 +92,7 @@ export function PluginRows({ data, onRemove, onUpdate, onDismiss, onDetails, onS
               key={p.package} name={p.package} version={p.version}
               state="Failed to Load" tone="bad"
               note="It stopped with an error at start"
-              actions={[details, remove].filter((a): a is Action => !!a)}
+              actions={[details, remove].filter((a): a is Action => !!a)} why={why}
               slot={offSwitch(p.package)}
             />
           );
@@ -109,8 +109,7 @@ export function PluginRows({ data, onRemove, onUpdate, onDismiss, onDetails, onS
             source={loaded ? p.sources.map((x) => x.name).join(", ") : "Installed"}
             state={!loaded ? "Restart Needed" : p.latest ? `Update to ${p.latest}` : p.up_to_date ? "Up to Date" : undefined}
             tone={!loaded ? "warn" : p.latest ? "update" : "calm"}
-            note={p.fixed ? "Version set in AMETONE_PLUGINS" : MANAGED[p.managed]}
-            actions={[update, notes, remove].filter((a): a is Action => !!a)}
+            actions={[update, notes, remove].filter((a): a is Action => !!a)} why={why}
             dim={loaded && !p.sources.some((s) => s.enabled)}
             slot={loaded
               ? p.sources.map((s) => <Switch key={s.id} size="sm" aria-label={`Use ${s.name}`} checked={s.enabled} onCheckedChange={(on) => onSource(s.id, on)} />)

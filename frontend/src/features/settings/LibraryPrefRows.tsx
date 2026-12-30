@@ -4,9 +4,10 @@ import { useStartView } from "@/features/library/startView";
 import { setDailyStories, useDailyStories } from "@/features/stats/stories/prefs";
 import { Desc } from "./Desc";
 import { DeviceNameRow, useDeviceNameInAccount } from "./DeviceNameRow";
+import { SEPARATOR_ART, SEPARATOR_INFO } from "./hintArt";
 import { InfoLabel } from "./InfoLabel";
 import { StartViewPicker } from "./StartViewPicker";
-import { SeparatorField, useCanSetSeparator } from "@/features/metadata/SeparatorField";
+import { SeparatorField, useCanSetSeparator, useSeparatorLock } from "@/features/metadata/SeparatorField";
 
 /** Daily Stories and Library Opens On: the first rows of Settings › Library. */
 export function DailyStoriesRow() {
@@ -16,10 +17,10 @@ export function DailyStoriesRow() {
   if (!library) return null;
   return (
     <>
-      <SettingsRow label={<InfoLabel info="Full screen, on the first open of the day. They are always in Stats too.">Daily Stories</InfoLabel>} controlWidth="auto" description={<Desc>On the first open of the day.</Desc>}>
+      <SettingsRow label={<InfoLabel info="Full screen, on the first open of the day. They are always in Stats too.">Daily Stories</InfoLabel>} controlWidth="auto" description={<Desc>On the first open of the day</Desc>}>
         <Switch aria-label="Daily Stories" size="sm" checked={stories} onCheckedChange={setDailyStories} />
       </SettingsRow>
-      <SettingsRow label="Library Opens On" description={<Desc>Also where the logo takes you.</Desc>}>
+      <SettingsRow label="Library Opens On" description={<Desc>Also where the logo takes you</Desc>}>
         <StartViewPicker value={start} />
       </SettingsRow>
     </>
@@ -31,13 +32,13 @@ export function DailyStoriesRow() {
 export function LibraryPrefRows() {
   const library = useServerSaveMode();
   const nameInAccount = useDeviceNameInAccount();
-  const can = useCanSetSeparator();
+  const can = useCanSetSeparator(), lock = useSeparatorLock();
   if (!library) return null;
   return (
     <>
       {can && <SettingsRow
-        label={<InfoLabel info={"When a field has several values, for example two artists, they are saved in the file with this sign between them.\nWhen you change it, Ametone asks whether to write your tracks again."}>Tag Separator</InfoLabel>}
-        controlWidth="auto" description={<Desc>For the whole library.</Desc>}
+        label={<InfoLabel info={SEPARATOR_INFO} art={SEPARATOR_ART}>Tag Separator</InfoLabel>}
+        controlWidth="auto" description={<Desc>{lock ? `Set by ${lock} on the server` : "For the whole library"}</Desc>}
       >
         {/* Up to 5 characters: a small box beside the label at every width. */}
         <div className="w-20" data-short><SeparatorField /></div>

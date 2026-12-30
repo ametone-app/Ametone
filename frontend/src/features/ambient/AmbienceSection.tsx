@@ -7,6 +7,7 @@ import { Desc } from "@/features/settings/Desc";
 import { playDoneSound } from "./done";
 import { pickMix, setAmbientOn, useAmbient } from "./engine";
 import { mixById, MIXES } from "./mixes";
+import { MixSounds } from "./MixSounds";
 import { setAmbientPrefs, useAmbientPrefs, type DoneSound, type PlayOrder } from "./prefs";
 import { InfoLabel } from "@/features/settings/InfoLabel";
 import { analyserNode } from "./voice";
@@ -51,10 +52,10 @@ export function AmbienceSection() {
     return () => ro.disconnect();
   }, []);
   return (
-    <SettingsSection align="center" controlSize="auto" title="Ambience" description="This device only.">
+    <SettingsSection align="center" controlSize="auto" title="Ambience" description="This device only">
       {/* Background Sound and its mixes read as one block, with no lines around the mixes. */}
       <div className="!border-b-0 pb-2">
-      <SettingsRow label={<InfoLabel info="It stops when you play music and comes back when you pause.">Background Sound</InfoLabel>} controlWidth="auto" description={<Desc>Rain and water while no music plays.</Desc>}>
+      <SettingsRow label={<InfoLabel info="It stops when you play music and comes back when you pause.">Background Sound</InfoLabel>} controlWidth="auto" description={<Desc>Rain and water while no music plays</Desc>}>
         <Switch aria-label="Background Sound" size="sm" checked={prefs.on} onCheckedChange={setAmbientOn} />
       </SettingsRow>
       <div className="flex min-w-0 flex-col gap-3 pt-2">
@@ -97,7 +98,7 @@ export function AmbienceSection() {
                 }
                 title={m.name}
                 badge={<span className="flex"><Badge size="sm" variant="primary" tone="soft">{m.tag}</Badge></span>}
-                description={m.line}
+                description={<MixSounds sounds={m.sounds} />}
                 footer={
                   <LevelMeter
                     className="-mt-2"
@@ -113,7 +114,7 @@ export function AmbienceSection() {
         </ScrollArea>
       </div>
       </div>
-      <SettingsRow label={<InfoLabel info="At full volume, whatever the volume above. Only while no music plays.">Completion Sound</InfoLabel>} controlWidth="auto" description={<Desc>A water drop when an import or download is done.</Desc>}>
+      <SettingsRow label={<InfoLabel info="A water drop at full volume, also for an import. Only while no music plays.">Completion Sound</InfoLabel>} controlWidth="auto" description={<Desc>When a download is done</Desc>}>
         {/* Choosing Tap plays it once, so it can be heard (no separate play button). */}
         <span data-short>
         <SegmentedControl<DoneSound>

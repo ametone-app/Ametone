@@ -57,25 +57,25 @@ export function LibrarySection() {
   }
 
   return (
-    <SettingsSection align="center" controlSize="auto" title="Library" controlWidth="lg" description="Where your tracks and playlists live.">
+    <SettingsSection align="center" controlSize="auto" title="Library" controlWidth="lg" description="Where your tracks and playlists live">
       {/* The web client talks to its server at another address, like the app: the same address list. */}
       {REMOTE_PAGE && !desktop && <AppAddresses />}
       <DailyStoriesRow />
       {/* Full width of the section's control column, so it lines up with Change Folder below. */}
       {desktop && (
-        <SettingsRow label="Location" description={<Desc>Switching restarts the app.</Desc>}>
+        <SettingsRow label="Location" description={<Desc>Switching restarts the app</Desc>}>
           <SegmentedControl<Where> size="md" fullWidth aria-label="Library location" options={WHERE} value={where}
             onValueChange={(v) => void switchTo(v)} />
         </SettingsRow>
       )}
       {!desktop && (!remote || !admin) ? null : where === "computer" ? (
-        <SettingsRow label="Music Folder" description={<Desc>{dir ?? "No folder chosen yet."}</Desc>}>
+        <SettingsRow label="Music Folder" description={<Desc>{dir ?? "No folder chosen yet"}</Desc>}>
           <Button variant={dir ? "secondary" : "primary"} size="sm" loading={busy} onClick={() => void choose()}>
             {dir ? "Change Folder…" : "Choose Folder…"}
           </Button>
         </SettingsRow>
       ) : desktop && !remote ? (
-        <SettingsRow label="Server" controlWidth="auto" description={<Desc>Not connected yet.</Desc>}>
+        <SettingsRow label="Server" controlWidth="auto" description={<Desc>Not connected yet</Desc>}>
           <Button variant="primary" size="sm" onClick={() => connectToServer()}>Connect to Server</Button>
         </SettingsRow>
       ) : (

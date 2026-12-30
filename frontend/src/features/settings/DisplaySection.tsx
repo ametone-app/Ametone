@@ -18,7 +18,7 @@ import { InfoLabel } from "./InfoLabel";
 
 const SCALE_OPTIONS = UI_SCALES.map((v) => ({ value: v, label: v === "auto" ? "Auto" : `${v}%` }));
 
-const PERFORMANCE = "Turns off the background, rain, blur and animations, so a slow device reacts faster. Your choices come back when you turn it off.";
+const PERFORMANCE = "Turns off the background, rain, blur and motion. Your choices come back after.";
 
 /** Rows Performance Mode overrides: greyed in place with their choices. */
 function Overridden({ on, children }: { on: boolean; children: ReactNode }) {
@@ -35,21 +35,21 @@ export function DisplaySection() {
   const look = useBackdrop();
   const plain = usePerformance((s) => s.on);
   return (
-    <SettingsSection align="center" controlSize="auto" title="Display" controlWidth="lg" description="This device only.">
+    <SettingsSection align="center" controlSize="auto" title="Display" controlWidth="lg" description="This device only">
       {/* One control width through the section: selectors fill it; switches and Library Opens On keep their size.
           20rem, not 18: five equal cells must fit "100%" at the smaller Auto sizes (.dev/port/my-you-eye-notes.md). */}
-      <SettingsRow label={<InfoLabel info={PERFORMANCE}>Performance Mode</InfoLabel>} controlWidth="auto" description={<Desc>For slow devices. No background, blur or motion.</Desc>}>
+      <SettingsRow label={<InfoLabel info={PERFORMANCE}>Performance Mode</InfoLabel>} controlWidth="auto" description={<Desc>For slow devices</Desc>}>
         <Switch aria-label="Performance Mode" size="sm" checked={plain} onCheckedChange={setPerformance} />
       </SettingsRow>
       {!phone && (
-        <SettingsRow label="Interface Size" description={<Desc>Auto is larger on wide screens.</Desc>}>
+        <SettingsRow label="Interface Size" description={<Desc>Auto is larger on wide screens</Desc>}>
           <SegmentedControl<UiScale> fullWidth size="sm" aria-label="Interface size" options={SCALE_OPTIONS} value={scale} onValueChange={setUiScale} />
         </SettingsRow>
       )}
       {/* One block per subject; lines only between the blocks. */}
       <Overridden on={plain}>
         <div>
-          <SettingsRow label={<InfoLabel info="Off when your system asks for less motion. Cards stay solid, so text in them reads the same on every look.">Background</InfoLabel>} controlWidth="auto" description={<Desc>Behind the page.</Desc>}>
+          <SettingsRow label={<InfoLabel info="Off when your system asks for less motion. Cards stay solid, so text in them reads the same on every look.">Background</InfoLabel>} controlWidth="auto" description={<Desc>Behind the page</Desc>}>
             <span />
           </SettingsRow>
           <LookPicker value={look.look} />
@@ -61,13 +61,13 @@ export function DisplaySection() {
       <Overridden on={plain}>
         <div><SurfaceRows /><IslandLightRow /><ReactionRow /></div>
         <div>
-          <SettingsRow label={<InfoLabel info="Off when your system asks for less motion.">Rain</InfoLabel>} description={<Desc>Falls behind the page.</Desc>}>
+          <SettingsRow label={<InfoLabel info="Off when your system asks for less motion.">Rain</InfoLabel>} description={<Desc>Falls behind the page</Desc>}>
             <SegmentedControl<RainLevel> fullWidth size="sm" aria-label="Rain" options={RAIN_OPTIONS} value={rain} onValueChange={setRain} />
           </SettingsRow>
-          <SettingsRow label="Rain Angle" description={<Desc>Which way it falls.</Desc>}>
+          <SettingsRow label="Rain Angle" description={<Desc>Which way it falls</Desc>}>
             <Slider size="sm" className={rain === "off" ? "opacity-50" : ""} aria-label="Rain Angle" min={-45} max={45} step={1} value={look.rainAngle} disabled={rain === "off"} formatValue={leans} onValueChange={(rainAngle) => setBackdrop({ rainAngle })} />
           </SettingsRow>
-          <SettingsRow label={<InfoLabel info="With Steady rain only.">Ripples</InfoLabel>} controlWidth="auto" description={<Desc>Drops landing along the bottom.</Desc>}>
+          <SettingsRow label={<InfoLabel info="With Steady rain only.">Ripples</InfoLabel>} controlWidth="auto" description={<Desc>Drops landing along the bottom</Desc>}>
             <Switch aria-label="Ripples" size="sm" checked={ripplesOn(rain, look.ripples)} disabled={rain !== "steady"} onCheckedChange={(ripples) => setBackdrop({ ripples })} />
           </SettingsRow>
         </div>

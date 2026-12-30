@@ -3,10 +3,9 @@
 ## What to Keep
 
 - **The music folder, `.ametone/` included.** It is the whole library: the audio files, and in `.ametone/` each
-  track's details and original, playlists, accounts and sign-ins (`auth.json`), stats, share links, pins, Looks and the
-  Trash. Back it up like any folder (restic, Borg, rsync, your NAS's snapshots).
-- **From the cache folder, three things:** `settings.json` (what you changed on the Settings page), `server_id` (the
-  apps know the server by it) and `plugins/` (or keep `AMETONE_PLUGINS` in your Compose file, and they reinstall). The
+  track's details and original, playlists, accounts and sign-ins (`auth.json`), stats, share links, pins, Looks, the
+  Trash and what you changed on the Settings page (`settings.json`). Back it up like any folder (restic, Borg, rsync, your NAS's snapshots).
+- **From the cache folder, two things:** `server_id` (the apps know the server by it) and `plugins/` (or keep `AMETONE_PLUGINS` in your Compose file, and they reinstall). The
   rest (the index, hot, Compact and preview copies) is rebuilt from the library, so backing up the whole cache is
   fine but not needed.
 
@@ -24,7 +23,7 @@ For a complete copy, stop the server first (a normal stop writes everything that
 
 ```sh
 docker stop ametone
-# copy the music folder, and from the cache folder settings.json, server_id and plugins/
+# copy the music folder, and from the cache folder server_id and plugins/
 docker start ametone
 ```
 
@@ -37,7 +36,7 @@ A copy or snapshot of a running server is fine too: at worst it misses the chang
 ## Restore
 
 1. Put the music folder back where it was, owned by the same user (`PUID`, `PGID`): `chown -R 1000:1000 music`.
-2. Put back `settings.json`, `server_id` and `plugins/` into the cache folder, if you kept them.
+2. Put back `server_id` and `plugins/` into the cache folder, if you kept them.
 3. Start the server. The index rebuilds itself from `.ametone/` on the first request.
 
 If `.ametone/auth.json` comes back damaged or unreadable (another owner, a partial copy), Ametone keeps sign-in on and

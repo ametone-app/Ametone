@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { Meter } from "my-you-eye";
 import { GroupHeading } from "@/app/GroupHeading";
 import { fmtBytes } from "./format";
+import { USAGE_ART } from "./hintArt";
 
 interface Props {
   kept: number;
@@ -13,13 +14,8 @@ interface Props {
   phoneFree: number | null;
 }
 
-const USAGE = [
-  "Downloads: music you chose to download.",
-  "Smart Downloads: music Ametone downloads by itself.",
-  "Budget Left: what is left of your Download Budget, not of the device's space.",
-  "Waiting: downloads that do not fit in the budget.",
-];
-const PHONE = "Phone: the free space of the whole phone. Downloads pause at 1 GB.";
+const USAGE = ["• Downloads: you picked them", "• Smart: Ametone picked them", "• Budget Left: still free for music", "• Waiting: does not fit the budget"];
+const PHONE = "• Phone: free on the whole phone, downloads pause at 1 GB";
 
 /** Storage & Offline usage: one bar against the budget, filled to its end in the warning colour while tracks wait for
  *  space. The four numbers under it are always there. */
@@ -27,13 +23,13 @@ export function OfflineMeter({ kept, auto, waiting, budget, phoneFree }: Props) 
   const used = kept + auto, left = Math.max(0, budget - used), full = waiting > 0;
   const numbers = [
     { label: "Downloads", value: kept, dot: "bg-primary" },
-    { label: "Smart Downloads", value: auto, dot: "bg-muted" },
+    { label: "Smart", value: auto, dot: "bg-muted" },
     { label: "Budget Left", value: left, dot: "border border-muted" },
     { label: "Waiting", value: waiting, dot: full ? "bg-warning" : "border border-muted", tone: full ? "text-warning" : "" },
   ];
   return (
     <div className="flex min-w-0 flex-col gap-1.5 py-3">
-      <GroupHeading title="Usage" level={3} className="" info={[...USAGE, ...(phoneFree != null ? [PHONE] : [])].join("\n")} />
+      <GroupHeading title="Usage" level={3} className="" info={[...USAGE, ...(phoneFree != null ? [PHONE] : [])].join("\n")} art={USAGE_ART} />
       <div className="flex min-w-0 items-baseline justify-between gap-3 text-sm">
         <span className={`font-semibold tabular-nums ${full ? "text-warning" : ""}`}>{fmtBytes(used)} of {fmtBytes(budget)}</span>
         {phoneFree != null && <span className="truncate text-xs text-muted">Phone: {fmtBytes(phoneFree)} free</span>}

@@ -17,6 +17,11 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ### Changed
 - Surfaces: Clear is the last choice, after Tinted.
+- Settings: the hints behind (i) are shorter, some with small pictures, and their box stands out from the page. The line under a setting fits one line on a phone.
+- Background Sound: each mix shows what it is made of with small signs.
+- Plugins from `AMETONE_PLUGINS`: the ⋮ menu says why one cannot be removed there.
+- Environment variables: a wrong value or an unknown name is said in the log, and a wrong value on the Settings page too; every on/off variable takes the same words (`AMETONE_NO_PLUGIN_UPDATE=0` now means off); `REMOTE_ACCESS_SECRET_FILE` and `AMETONE_SETUP_CODE_FILE` read a secret from a file.
+- What you change on the Settings page is also kept beside the library, so an emptied cache folder does not lose it.
 - Several devices on one account: the player's buttons and the songs you press act on the device that has the music, instead of bringing it to you. Play On › This device brings it here; when the other device is off or asleep, Play goes on here. The small line over the title says which device plays. The sleep timer shows on every device. Restart the server and update your apps for this.
 - Your own picture as the background keeps its brightness, and text on it is easy to read. Readability has two choices: **Sections** (dark text on light parts, light text on dark parts) and **Highlights** (always light text; bright parts of the picture get darker). Band, Shade and their sliders are gone. Dim starts at 0.
 - Settings on a computer: the list of sections is on a card beside the first one and stays there.

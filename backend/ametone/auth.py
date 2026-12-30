@@ -13,7 +13,7 @@ import time
 import uuid
 from typing import Optional
 
-from . import throttle
+from . import environment, throttle
 
 BROWSER_DAYS = 90
 APP_DAYS = 365
@@ -193,13 +193,10 @@ def enabled() -> bool:
         return bool(doc.get("locked")) or any(u["role"] == "admin" for u in doc["users"])
 
 
-_OFF = ("off", "0", "false", "no")
-
-
 def open_mode() -> bool:
     """No accounts on purpose: AMETONE_AUTH=off, "Continue without accounts" at the first start, or the desktop app's
     own server. Without one of these and without an admin, the server shows only its first-start setup."""
-    if os.environ.get("AMETONE_AUTH", "").strip().lower() in _OFF or os.environ.get("AMETONE_LAUNCH_TOKEN"):
+    if not environment.switch("AMETONE_AUTH") or os.environ.get("AMETONE_LAUNCH_TOKEN"):
         return True
     with _lock:
         doc = _load()
@@ -395,7 +392,7 @@ _setup_code: Optional[str] = None
 def setup_code() -> str:
     global _setup_code
     if _setup_code is None:
-        given = "".join(ch for ch in os.environ.get("AMETONE_SETUP_CODE", "").upper() if ch.isalnum())
+        given = "".join(ch for ch in environment.secret("AMETONE_SETUP_CODE").upper() if ch.isalnum())
         _setup_code = given or "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(8))
     return _setup_code
 

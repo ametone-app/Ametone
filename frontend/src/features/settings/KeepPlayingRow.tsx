@@ -15,7 +15,7 @@ export function KeepPlayingRow() {
   return (
     <SettingsRow
       label={<InfoLabel info={INFO}>Keep Playing When Closed</InfoLabel>} controlWidth="auto"
-      description={<Desc>{!can ? "Your desktop shows no app icons in its bar. GNOME needs the AppIndicator extension." : st?.on ? "The music plays on; the icon opens a small player." : "Off: closing the window ends Ametone."}</Desc>}
+      description={<Desc>{!can ? "Your desktop shows no app icons in its bar. GNOME needs the AppIndicator extension." : st?.on ? "The music plays on; the icon opens a small player" : "Off: closing the window ends Ametone"}</Desc>}
     >
       <Switch
         aria-label="Keep Playing When Closed" size="sm" checked={!!st?.on} disabled={!st || (!can && !st.on)}

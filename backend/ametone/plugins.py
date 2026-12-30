@@ -10,6 +10,8 @@ import threading
 import time
 from typing import Optional
 
+from . import environment
+
 _root = ""
 _lock = threading.Lock()
 job: dict = {"state": "idle", "message": "", "at": 0.0, "package": ""}  # the running/last pip build, for Settings › Plugins
@@ -338,7 +340,7 @@ _OLD_DEFAULT_SPECS = {"ametone-archive": (
 
 
 def _seed_defaults() -> None:
-    if os.environ.get("AMETONE_NO_DEFAULT_PLUGINS", "").strip().lower() in ("1", "true", "yes"):
+    if environment.switch("AMETONE_NO_DEFAULT_PLUGINS"):
         return
     st = state()
     moved = False

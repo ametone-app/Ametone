@@ -5,13 +5,13 @@ import os
 from typing import Optional
 import tempfile
 import threading
-from . import __version__, folder, writeback, pins, taken, accounts, auth, shares, covers, envelope, fx_presets, plugins, remote, settings, sources
+from . import __version__, folder, writeback, pins, taken, accounts, auth, shares, covers, envelope, environment, fx_presets, plugins, remote, settings, sources
 from .database import AudioMetadataDB
 
 
 # Match uvicorn's log line style AND colors so app + server logs are uniform
 # (e.g. a green "INFO:     Library index: ...").
-logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper())
+logging.basicConfig(level=environment.log_level())
 
 
 try:
@@ -137,7 +137,7 @@ UI_DIR = os.path.abspath(os.environ.get("AMETONE_UI_DIR") or os.path.join(_REPO_
 DIST_DIR = UI_DIR
 # SERVE_UI=0: an API-only server for the apps (desktop, Android); the web app is not served at "/". Share pages
 # (/share/*) still work: they carry their own files.
-SERVE_UI = os.environ.get("SERVE_UI", "1").strip().lower() not in ("0", "false", "no")
+SERVE_UI = environment.switch("SERVE_UI")
 
 
 # Root-level files shipped in frontend/public (manifest, icons) when serving the built UI.
@@ -194,7 +194,8 @@ def ensure_cache_dirs():
     os.makedirs(HOT_DIR, exist_ok=True)
 
 
-settings.init(CACHE_ROOT)
+settings.init(CACHE_ROOT, os.path.abspath(os.path.expanduser(ENV_SAVE_DIR)) if ENV_SAVE_DIR else None)
+environment.report(log, settings.problems())
 
 
 remote.init(CACHE_ROOT)
@@ -288,6 +289,7 @@ if not BROWSER_DOWNLOAD_MODE:
 
 fx_presets.configure(None if BROWSER_DOWNLOAD_MODE else DOWNLOAD_DIR, CACHE_ROOT)
 writeback.configure(None if BROWSER_DOWNLOAD_MODE else DOWNLOAD_DIR, CACHE_ROOT)
+settings.keep_copy()
 auth.configure(None if BROWSER_DOWNLOAD_MODE else DOWNLOAD_DIR, CACHE_ROOT)
 shares.configure(None if BROWSER_DOWNLOAD_MODE else DOWNLOAD_DIR)
 pins.configure(None if BROWSER_DOWNLOAD_MODE else DOWNLOAD_DIR)

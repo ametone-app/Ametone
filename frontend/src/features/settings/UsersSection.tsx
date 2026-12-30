@@ -51,7 +51,7 @@ export function UsersSection({ meId }: { meId: string }) {
   };
 
   return (
-    <SettingsSection align="center" controlSize="auto" title="Users" description="People who can sign in to this server.">
+    <SettingsSection align="center" controlSize="auto" title="Users" description="People who can sign in to this server">
       {(data?.users ?? []).map((u) => {
         const you = u.id === meId;
         const remove = () => void confirm({ title: `Remove ${u.name}?`, description: "Their playlists and stats go. All songs stay.", confirmLabel: "Remove", destructive: true }).then(async (ok) => { if (ok) await run(() => removeUser(u.id)); });
@@ -87,7 +87,7 @@ export function UsersSection({ meId }: { meId: string }) {
       {locking && <PasswordDialog name={locking.name} onClose={() => setLocking(null)} save={(password) => run(() => editUser(locking.id, { password }), "Password changed, they are signed out everywhere")} />}
       <div className="flex min-w-0 flex-col gap-2 py-3">
         <span className="text-sm font-medium">Add User</span>
-        <span className="text-muted"><Desc>They can change the password later.</Desc></span>
+        <span className="text-muted"><Desc>They can change the password later</Desc></span>
         <span className={ADD_GRID}>
           <Input size="sm" className="w-full" aria-label="Username" placeholder="Username" autoCapitalize="none" value={name} onChange={(e) => setName(e.target.value)} />
           <Input size="sm" type="password" className="w-full" aria-label="Password" placeholder="Password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />

@@ -26,7 +26,7 @@ export function OwnName({ name }: { name: string }) {
     }
   };
   return (
-    <SettingsRow label="Username" description={<Desc>What you sign in with.</Desc>}>
+    <SettingsRow label="Username" description={<Desc>What you sign in with</Desc>}>
       <Input
         size="sm" aria-label="Username" autoCapitalize="none" autoComplete="username" spellCheck={false} maxLength={32} value={text}
         onChange={(e) => setText(e.target.value)}

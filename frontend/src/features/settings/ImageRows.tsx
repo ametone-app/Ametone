@@ -36,7 +36,7 @@ export function ImageRows() {
   };
   return (
     <>
-      <SettingsRow controlSize="wide" label="Image" description={<Desc>Kept on this device.</Desc>}>
+      <SettingsRow controlSize="wide" label="Image" description={<Desc>Kept on this device</Desc>}>
         {/* Two equal halves the width of the controls below. */}
         <div className="grid grid-cols-2 gap-2">
           <Button variant="secondary" size="sm" className={data.has ? "w-full" : "col-span-2 w-full"} loading={busy} onClick={() => input.current?.click()}><ImagePlus aria-hidden /> {data.has ? "Change" : "Choose Image"}</Button>
@@ -48,22 +48,22 @@ export function ImageRows() {
       </SettingsRow>
       {data.has && (
         <>
-          <SettingsRow label={<InfoLabel info={FIT_INFO}>Fit</InfoLabel>} description={<Desc>How it covers the screen.</Desc>}>
+          <SettingsRow label={<InfoLabel info={FIT_INFO}>Fit</InfoLabel>} description={<Desc>How it covers the screen</Desc>}>
             <SegmentedControl<ImageFit> fullWidth size="sm" aria-label="Fit" options={FIT_OPTIONS} value={p.fit} onValueChange={(fit) => setImagePrefs({ fit })} />
           </SettingsRow>
           {p.fit === "fill" && (
-            <SettingsRow controlSize="wide" label="Position" description={<Desc>{p.zoom > 1.01 || p.zoom < 0.99 ? `Zoomed ${p.zoom > 1 ? p.zoom.toFixed(1) : p.zoom.toFixed(2)}×.` : "The part of the image in view."}</Desc>}>
+            <SettingsRow controlSize="wide" label="Position" description={<Desc>{p.zoom > 1.01 || p.zoom < 0.99 ? `Zoomed ${p.zoom > 1 ? p.zoom.toFixed(1) : p.zoom.toFixed(2)}×` : "The part of the image in view"}</Desc>}>
               <Button variant="secondary" size="sm" className="w-full" onClick={() => setAdjusting(true)}><Move aria-hidden /> Adjust…</Button>
             </SettingsRow>
           )}
           {adjusting && <AdjustImage info={data} onClose={() => setAdjusting(false)} />}
-          <SettingsRow label="Blur" description={<Desc>Softens the picture.</Desc>}>
+          <SettingsRow label="Blur" description={<Desc>Softens the picture</Desc>}>
             <Slider size="sm" snap="release" aria-label="Blur" min={0} max={40} step={2} value={p.blur} onValueCommit={(blur) => setImagePrefs({ blur })} />
           </SettingsRow>
-          <SettingsRow label="Dim" description={<Desc>Darkens the whole picture.</Desc>}>
+          <SettingsRow label="Dim" description={<Desc>Darkens the whole picture</Desc>}>
             <Slider size="sm" snap="release" aria-label="Dim" min={0} max={0.9} step={0.05} value={p.shade} formatValue={pct} onValueChange={(shade) => setImagePrefs({ shade })} />
           </SettingsRow>
-          <SettingsRow label={<InfoLabel info={READ_INFO}>Readability</InfoLabel>} description={<Desc>How text stands out from the picture.</Desc>}>
+          <SettingsRow label={<InfoLabel info={READ_INFO}>Readability</InfoLabel>} description={<Desc>How text stands out from the picture</Desc>}>
             <SegmentedControl<Reading> fullWidth size="sm" aria-label="Readability" options={READ_OPTIONS} value={p.reading} onValueChange={(reading) => setImagePrefs({ reading })} />
           </SettingsRow>
         </>

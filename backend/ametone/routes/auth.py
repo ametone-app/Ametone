@@ -3,7 +3,7 @@ import base64
 import os
 from fastapi import APIRouter, Body, HTTPException, Request, Response
 from fastapi.responses import FileResponse
-from .. import auth, throttle
+from .. import auth, environment, throttle
 from ..config import BROWSER_DOWNLOAD_MODE, remote_mode
 from ..throttle import client_address
 
@@ -118,7 +118,7 @@ def _first_start(request: Request, body: dict) -> None:
     """Who may decide a fresh server's sign-in: someone on its network, with the setup code from its log."""
     # A fresh server reachable from the internet must not be claimed by a stranger: the first admin is made from this
     # machine or its network (AMETONE_ALLOW_REMOTE_SETUP=1 allows it from anywhere).
-    if not throttle.is_local(request) and os.environ.get("AMETONE_ALLOW_REMOTE_SETUP") != "1":
+    if not throttle.is_local(request) and not environment.switch("AMETONE_ALLOW_REMOTE_SETUP"):
         raise HTTPException(status_code=403, detail="Do this from your home network (or set AMETONE_ALLOW_REMOTE_SETUP=1 on the server).")
     # And the one-time code from the server's log (auth.setup_code); the desktop app's own server needs none.
     if not os.environ.get("AMETONE_LAUNCH_TOKEN"):

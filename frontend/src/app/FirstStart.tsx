@@ -3,6 +3,7 @@ import { Button, Card, CardContent, FormField, Input } from "my-you-eye";
 import { openServer, setServerLink, setupAuth } from "@/api";
 import { Logo } from "@/app/Logo";
 import { InfoTip } from "@/features/settings/InfoLabel";
+import { SETUP_CODE_INFO } from "@/features/settings/setupCode";
 import { useConfig } from "./configStore";
 import { isAppShell } from "./SignIn";
 
@@ -63,7 +64,7 @@ export function FirstStart() {
             <FormField label="Setup Code">
               <Input
                 autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="From the server's log" value={code} onChange={(e) => setCode(e.target.value)} required
-                trailing={<InfoTip info="Printed in the server's log each time it starts: docker logs with your container's name, or the terminal running Ametone. It keeps anyone else on your network from setting up the server first." />}
+                trailing={<InfoTip info={SETUP_CODE_INFO} />}
               />
             </FormField>
             {error && <p role="alert" className="m-0 text-sm text-danger">{error}</p>}

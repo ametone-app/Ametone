@@ -1,12 +1,13 @@
 """Newest releases of the installed plugins, looked up at start and every CHECK_EVERY_S (GitHub releases or tags, PyPI),
 never installed by themselves. AMETONE_NO_PLUGIN_UPDATE turns it off."""
 import json
-import os
 import re
 import threading
 import time
 import urllib.error
 import urllib.request
+
+from . import environment
 
 CHECK_EVERY_S = 12 * 3600
 MAX_BYTES = 2_000_000
@@ -22,7 +23,7 @@ _PLAIN = re.compile(r"^([A-Za-z0-9._-]+)\s*(?:==\s*([A-Za-z0-9._+!-]+))?$")
 
 
 def off() -> bool:
-    return bool(os.environ.get("AMETONE_NO_PLUGIN_UPDATE"))
+    return environment.switch("AMETONE_NO_PLUGIN_UPDATE")
 
 
 def version_key(v: str) -> tuple:

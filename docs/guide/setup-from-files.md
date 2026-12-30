@@ -56,4 +56,6 @@ The headers file, for a server with `REMOTE_URLS: https://music.example`:
 { "https://music.example": { "CF-Access-Client-Id": "<id>.access", "CF-Access-Client-Secret": "<secret>" } }
 ```
 
+The other secrets can come from files as well: `REMOTE_ACCESS_SECRET_FILE` and `AMETONE_SETUP_CODE_FILE`.
+
 Every other setting is an environment variable too: [Configuration](configuration.md).

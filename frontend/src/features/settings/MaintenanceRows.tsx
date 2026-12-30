@@ -47,12 +47,12 @@ export function MaintenanceRows() {
 
   return (
     <>
-      <SettingsRow label="Look for New Files" controlWidth="auto" description={<Desc>Adds untracked audio, subfolders included.</Desc>}>
+      <SettingsRow label="Look for New Files" controlWidth="auto" description={<Desc>Files added outside Ametone</Desc>}>
         <Button variant="secondary" size="sm" className="w-20" loading={job === "scan"} disabled={job !== null} onClick={() => void discover()}>
           Look
         </Button>
       </SettingsRow>
-      <SettingsRow label={<InfoLabel info="Rebuilds the search index from each track's metadata file. Audio files are never touched.">Rebuild Index</InfoLabel>} controlWidth="auto" description={<Desc>Rereads every track&apos;s metadata file.</Desc>}>
+      <SettingsRow label={<InfoLabel info="Rebuilds the search index from each track's metadata file. Audio files are never touched.">Rebuild Index</InfoLabel>} controlWidth="auto" description={<Desc>Rereads every track&apos;s metadata file</Desc>}>
         <Button variant="secondary" size="sm" className="w-20" loading={job === "rebuild"} disabled={job !== null} onClick={() => void rebuild()}>
           Rebuild
         </Button>

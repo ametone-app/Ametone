@@ -17,6 +17,7 @@ import { PairRow } from "./PairRow";
 import { PasswordDialog } from "./PasswordDialog";
 import { RemoveMe } from "./RemoveMe";
 import { UsersSection } from "./UsersSection";
+import { SETUP_CODE_INFO } from "./setupCode";
 import { InfoLabel, InfoTip } from "./InfoLabel";
 import { DeviceNameRow } from "./DeviceNameRow";
 import { SignedInDevices } from "./SignedInDevices";
@@ -44,7 +45,7 @@ function NewAccountForm({ heading, submitLabel, onSubmit }: { heading?: ReactNod
       {/* The one-time code the server prints in its log at the start (auth.py); the desktop app's own server needs none. */}
       {!desktop && (
         <FormField label="Setup Code">
-          <Input autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="From the server's log" value={code} onChange={(e) => setCode(e.target.value)} required />
+          <Input autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="From the server's log" value={code} onChange={(e) => setCode(e.target.value)} required trailing={<InfoTip info={SETUP_CODE_INFO} />} />
         </FormField>
       )}
       <FormField label="Username"><Input autoComplete="username" autoCapitalize="none" placeholder="Letters, digits, . _ -" pattern="[A-Za-z0-9._\-]+" value={name} onChange={(e) => setName(e.target.value)} required /></FormField>
@@ -72,11 +73,11 @@ export function AccountSection() {
 
   if (!auth.enabled)
     return (
-      <SettingsSection align="center" controlSize="auto" title="Sign-In" description="Sign-in is off, so anyone who can reach this server can use it.">
+      <SettingsSection align="center" controlSize="auto" title="Sign-In" description="Sign-in is off, so anyone who can reach this server can use it">
         <NewAccountForm
           // The (i) on the form's own heading, where it is seen (SettingsSection's title takes text only).
           heading={
-            <InfoLabel info={"The first account turns sign-in on: from then on every device signs in. It is an admin, who changes the server and adds people and plugins.\nThe setup code is in the server's log, new at each start (docker logs, or the terminal running it)."}>
+            <InfoLabel info="From then on every device signs in. The admin changes the server and adds people.">
               Create the Admin Account
             </InfoLabel>
           }
@@ -126,7 +127,7 @@ export function AccountSection() {
           </span>
         </div>
         {own && <OwnName key={me.name} name={me.name} />}
-        <SettingsRow label="Password" controlWidth="auto" description={<Desc>Changing it signs out your other devices.</Desc>}>
+        <SettingsRow label="Password" controlWidth="auto" description={<Desc>Changing it signs out your other devices</Desc>}>
           <Button variant="secondary" size="sm" onClick={() => setAsk("password")}>Change</Button>
         </SettingsRow>
         <DeviceNameRow />

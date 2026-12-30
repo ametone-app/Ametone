@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, type PointerEvent, type ReactNode } from "rea
 import { create } from "zustand";
 import { Info } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "my-you-eye";
-import { HintText } from "@/app/HintText";
+import { HintText, type HintArt } from "@/app/HintText";
 import { useOpensFrom } from "@/app/towardsMiddle";
 
 /** Touch screens have no hover: there the (i) opens and closes on a tap. */
@@ -14,18 +14,18 @@ const closeInfo = (id: string) => useOpenInfo.setState((s) => (s.id === id ? { i
 
 /** A setting's name with an (i) for the longer explanation. The (i) is its own button, so a tap on it never toggles the
  *  label's switch. */
-export function InfoLabel({ children, info }: { children: ReactNode; info: string }) {
+export function InfoLabel({ children, info, art }: { children: ReactNode; info: string; art?: HintArt }) {
   return (
     <span className="inline-flex items-center gap-1.5">
       {children}
-      <InfoTip info={info} />
+      <InfoTip info={info} art={art} />
     </span>
   );
 }
 
 /** The (i) alone: opens on hover, on focus and on a tap, laid out by `HintText`. `children` replaces the (i) (a role badge).
  *  `popup`: what it shows instead of the text; that one opens by a press only, since it has something to press. */
-export function InfoTip({ info, children, popup }: { info: string; children?: ReactNode; popup?: ReactNode }) {
+export function InfoTip({ info, art, children, popup }: { info: string; art?: HintArt; children?: ReactNode; popup?: ReactNode }) {
   // Shared, not each its own: the trigger keeps its tap to itself (the row must not react), so an open popup never
   // hears a tap on another (i) and stayed open beside it.
   const id = useId();
@@ -40,7 +40,7 @@ export function InfoTip({ info, children, popup }: { info: string; children?: Re
     <Popover open={open} onOpenChange={(on) => (on ? show() : closeInfo(id))}>
       <PopoverTrigger asChild>
         <button
-          type="button" aria-label={info} data-hit data-info className={children ? "relative inline-flex shrink-0" : "relative -m-1 inline-flex shrink-0 p-1 text-muted"}
+          type="button" aria-label={info.replace(/^[•=] /gm, "")} data-hit data-info className={children ? "relative inline-flex shrink-0" : "relative -m-1 inline-flex shrink-0 p-1 text-muted"}
           // A mouse has it open already: the click that follows leaves it so.
           onClick={(e) => { e.stopPropagation(); if (open && !popup && !touch()) e.preventDefault(); }}
           onPointerDown={press.onPointerDown}
@@ -58,7 +58,7 @@ export function InfoTip({ info, children, popup }: { info: string; children?: Re
         onOpenAutoFocus={(e) => { if (!popup) e.preventDefault(); }} onCloseAutoFocus={(e) => e.preventDefault()}
         onPointerEnter={() => clearTimeout(wait.current)} onPointerLeave={leave}
       >
-        {popup ?? <HintText text={info} />}
+        {popup ?? <HintText text={info} art={art} />}
       </PopoverContent>
     </Popover>
   );

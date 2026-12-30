@@ -119,15 +119,10 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [x] The texts of the (i) hints and of longer lines under settings are laid out to be read at a glance, by one short rule for all after the look and the rules in `.dev/astra-library/` (`BRIEF.md`, `info-phone.jpg`, the version Unified).
 - [x] Questions before something goes, all alike: the title names the thing, one line says what goes, the button repeats the action, red when it takes something away. Red is missing for removing a user, overwriting a song, Disconnect and removing a plugin; Without a question, as today: Discard in the list of searches and one's own background picture, both easily done again.
 
-**Settings texts, second round** (waits for the pick of the mockups)
-- [ ] The line under a setting fits one line on a phone and has no full stop; what does not fit goes behind the (i). The texts are shorter everywhere, and hints may look different from each other (rows with small pictures, a value set apart, one short sentence).
-- [ ] The box of a hint ends where its longest line ends, and stands out from the page on every surface.
-- [ ] Usage legend: Smart. A hint for Smart Downloads. The setup code has its own hint.
-- [ ] Agreed as drawn: Performance Mode, Reaction, Stop When Idle For, Smart Downloads, Usage with its legend, Admin Account, the sizes, Download Budget, Look for New Files, the sound cards with small signs.
-- [ ] Agreed too: the box of a hint follows the surface, lighter and denser than the cards (B); Colour, Surfaces and Island Light with their pictures, the last one moving; Crossfade with its drawing; Add Plugin with "or".
-- [x] Clear is the last of the surfaces: Solid, Frosted, Tinted, Clear; the same order in the hint.
-- [ ] Agreed too: the Tag Separator's hint ends with two examples (a sign that splits well, one that splits a name) and "Pick a sign that no name contains."; Music Folder says "Your music on this phone", the rest in its (i).
-- [ ] Waits for a pick: Metadata in Privacy, the note of a plugin from the environment, text over a busy picture (today, softened, or softened only behind the lists; no Highlights, no boxes), how the environment variables work.
+**Settings texts, second round, agreed.**
+- [x] Short lines, shorter hints with small pictures, their box, the Usage legend, the setup code's own hint, the sound cards, Music Folder, Metadata in Privacy, the note of a plugin from the environment (SET-02, VIS-57).
+- [x] The environment variables: they lock their setting as before; a wrong value is said in Settings and in the log, an unknown name in the log; secrets from files; what the page saves survives an emptied cache; one table in the guide (SRV-21).
+- [ ] Waits for a pick: text over a busy picture.
 
 **Crossfade with the screen off, agreed.**
 - [ ] The fade no longer asks whether the page is on screen (`fadeWindow` in `features/player/crossfade.ts`) but whether the shared output runs and the next song is ready; else the next song starts at the end of this one, as today. First in the Android app; a browser gets it only after its own test.

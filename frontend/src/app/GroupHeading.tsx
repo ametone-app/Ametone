@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { HintArt } from "@/app/HintText";
 import { InfoLabel } from "@/features/settings/InfoLabel";
 
 /** A MediaRow's insets (a 1 px border, then 6 px before its picture and 4 px after its ⋮), so a heading's word starts where
@@ -12,6 +13,7 @@ interface Props {
   title: string;
   /** A longer explanation behind an (i). */
   info?: string;
+  art?: HintArt;
   /** Icon buttons at its end; one with words only where no icon says it. */
   action?: ReactNode;
   level?: 2 | 3;
@@ -20,11 +22,11 @@ interface Props {
 }
 
 /** The one small heading over a list that shares its card or bar with other things (VIS-48). */
-export function GroupHeading({ title, info, action, level = 2, className = ROW_INSET }: Props) {
+export function GroupHeading({ title, info, art, action, level = 2, className = ROW_INSET }: Props) {
   const H = level === 2 ? "h2" : "h3";
   return (
     <div data-group-heading className={`flex min-h-7 min-w-0 items-center justify-between gap-2 ${className}`}>
-      <H className="m-0 min-w-0 text-xs font-medium uppercase tracking-wider text-muted">{info ? <InfoLabel info={info}>{title}</InfoLabel> : title}</H>
+      <H className="m-0 min-w-0 text-xs font-medium uppercase tracking-wider text-muted">{info ? <InfoLabel info={info} art={art}>{title}</InfoLabel> : title}</H>
       {action && <span className="flex shrink-0 items-center gap-1">{action}</span>}
     </div>
   );

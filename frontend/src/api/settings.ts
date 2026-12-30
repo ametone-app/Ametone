@@ -6,6 +6,8 @@ interface SettingBase {
   /** Set by an environment variable: shown read-only. */
   locked: boolean;
   env: string;
+  /** What is wrong with the variable's value, "" when nothing is (older servers do not say). */
+  problem?: string;
   unit: string;
   label: string;
   help: string;

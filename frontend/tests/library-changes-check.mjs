@@ -10,11 +10,11 @@ process.on("uncaughtException", async (e) => { console.error(e); await srv.stop(
 const browser = await chromium.launch({ args: ["--mute-audio"] });
 const none = { files: 0, file_updates: 0, failed_files: 0, failed_updates: 0, last_flush: null }, now = Math.floor(Date.now() / 1000);
 const STATES = [
-  ["never", none, /None yet/, /Never written so far\./],
-  ["first ones wait", { ...none, files: 2 }, /2 waiting/, /Never written so far\./],
-  ["waiting", { ...none, files: 3, file_updates: 1, last_flush: now }, /4 waiting/, /All were last written today, /],
-  ["failed", { ...none, files: 3, file_updates: 2, failed_updates: 1, last_flush: now - 9 * 86400 }, /1 failed · 4 waiting/, /music files did not take.*tries again\. All were last written \D*\d/],
-  ["written", { ...none, last_flush: now }, /All written/, /^(?!.*tries again).*last written today, /],
+  ["never", none, /None yet/, /Never written so far/],
+  ["first ones wait", { ...none, files: 2 }, /2 waiting/, /Never written so far/],
+  ["waiting", { ...none, files: 3, file_updates: 1, last_flush: now }, /4 waiting/, /Last written \d/],
+  ["failed", { ...none, files: 3, file_updates: 2, failed_updates: 1, last_flush: now - 9 * 86400 }, /1 failed · 4 waiting/, /music files did not take.*tries again\. Last written \D*\d/],
+  ["written", { ...none, last_flush: now }, /All written/, /^(?!.*tries again).*Last written \d/],
 ];
 for (const phone of [true, false]) {
   const ctx = await newContext(browser, { viewport: phone ? { width: 390, height: 844 } : { width: 1366, height: 850 }, hasTouch: phone, isMobile: phone, serviceWorkers: "block" });

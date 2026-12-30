@@ -48,7 +48,7 @@ tags, or PyPI), and Settings › Plugins shows the new version with What's New a
 
 A plugin listed in `AMETONE_PLUGINS` without a version (a package name or a repo's address) gets the same **Update**
 button, and the server keeps the release you picked through restarts. One listed with a version stays on it, and
-Settings says so: a package as `name==1.2.0`, a repo as a release's zip
+**Remove** in its ⋮ menu is greyed out and says so: a package as `name==1.2.0`, a repo as a release's zip
 (`https://github.com/<owner>/<repo>/archive/refs/tags/v1.2.0.zip`). Change the version there and restart: the server
 installs it, then restarts once more by itself to use it.
 

@@ -33,7 +33,7 @@ export function PairRow() {
     <SettingsRow
       label={<InfoLabel info="On the other device choose Use a Code when it asks to sign in, type this server's address and the code. It works once, for 5 minutes.">Connect a Device</InfoLabel>}
       controlWidth="auto"
-      description={<Desc>{live ? `Type it on the other device. Ends in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}.` : "Sign in a phone with a code."}</Desc>}
+      description={<Desc>{live ? `Type it on the other device. Ends in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}.` : "Sign in a phone with a code"}</Desc>}
     >
       {/* The code in a field with its copy button; on a phone the field fills the line. */}
       <span className="flex min-w-0 items-center gap-2">

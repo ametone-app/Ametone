@@ -48,8 +48,8 @@ export function StorageSection() {
   });
   if (here) {
     return (
-      <SettingsSection align="center" controlSize="auto" title="Storage & Offline" description="This device only.">
-        <SettingsRow label="Offline Playback" description={<Desc>Your music is on this device already.</Desc>}>
+      <SettingsSection align="center" controlSize="auto" title="Storage & Offline" description="This device only">
+        <SettingsRow label="Offline Playback" description={<Desc>Your music is on this device already</Desc>}>
           <span className="text-sm text-muted">Always</span>
         </SettingsRow>
       </SettingsSection>
@@ -57,7 +57,7 @@ export function StorageSection() {
   }
   if (!available) {
     return (
-      <SettingsSection align="center" controlSize="auto" title="Storage & Offline" description="This device only.">
+      <SettingsSection align="center" controlSize="auto" title="Storage & Offline" description="This device only">
         <SettingsRow controlWidth="auto" label={<InfoLabel info="Your browser stores music only for addresses that start with https. Playing at home works without it.">Downloads</InfoLabel>} description={<Desc>Music plays from the server as usual. Downloading needs Ametone on HTTPS.</Desc>}>
           <span className="text-sm text-muted">Not Available Here</span>
         </SettingsRow>
@@ -80,25 +80,25 @@ export function StorageSection() {
 
   return (
     <SettingsSection
-      align="center" controlSize="auto" title="Storage & Offline" description="This device only." actionsInline
+      align="center" controlSize="auto" title="Storage & Offline" description="This device only" actionsInline
       actions={<Button variant="secondary" size="sm" disabled={used === 0} onClick={() => void removeAll()}>Clear</Button>}
     >
       <div className="flex min-w-0 flex-col">
         <OfflineMeter kept={usage.kept} auto={usage.auto} waiting={missing} budget={prefs.budgetGb * 1024 ** 3} phoneFree={phoneFree.data ?? null} />
       </div>
-      <SettingsRow label="Download Budget" controlWidth="auto" description={<Desc>Your downloads first, then Smart Downloads.</Desc>}>
+      <SettingsRow label="Download Budget" controlWidth="auto" description={<Desc>Space for music on this device</Desc>}>
         <BudgetInput value={prefs.budgetGb} onChange={(gb) => void setBudget(gb)} />
       </SettingsRow>
-      <SettingsRow label="Download Quality" controlWidth="auto" description={<Desc>{compact ? "For everything downloaded to this device." : "Compact needs ffmpeg with Opus on the server."}</Desc>}>
+      <SettingsRow label="Download Quality" controlWidth="auto" description={<Desc>{compact ? "For everything on this device" : "Compact needs ffmpeg with Opus on the server"}</Desc>}>
         <Choice value={prefs.offlineQuality} options={QUALITY} label="Download quality" disabled={!compact} onChange={(offlineQuality) => prefs.set({ offlineQuality })} />
       </SettingsRow>
-      <SettingsRow label="Streaming Quality" controlWidth="auto" description={<Desc>For tracks not on this device.</Desc>}>
+      <SettingsRow label="Streaming Quality" controlWidth="auto" description={<Desc>For tracks not on this device</Desc>}>
         <Choice value={prefs.streamingQuality} options={STREAMING} label="Streaming quality" disabled={!compact} onChange={(streamingQuality) => prefs.set({ streamingQuality })} />
       </SettingsRow>
-      <SettingsRow label="Download On" controlWidth="auto" description={<Desc>Phones only.</Desc>}>
+      <SettingsRow label="Download On" controlWidth="auto" description={<Desc>Phones only</Desc>}>
         <Choice value={prefs.downloadOn} options={NETWORK} label="Download on" onChange={(downloadOn) => prefs.set({ downloadOn })} />
       </SettingsRow>
-      <SettingsRow label="Smart Downloads" controlWidth="auto" description={<Desc>Favorites, then most played, then recent.</Desc>}>
+      <SettingsRow label={<InfoLabel info={"• Downloads: you pick songs and lists\n• Smart Downloads: Ametone fills the rest"}>Smart Downloads</InfoLabel>} controlWidth="auto" description={<Desc>Favorites, most played, then recent</Desc>}>
         <Switch aria-label="Smart Downloads" size="sm" checked={prefs.autoCopies} onCheckedChange={(autoCopies) => prefs.set({ autoCopies, autoCopiesChosen: true })} />
       </SettingsRow>
       <KeptList />

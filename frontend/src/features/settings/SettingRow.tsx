@@ -59,10 +59,10 @@ export function SettingRow({ settingKey, onSaved, label: labelOverride, help: he
     void save(v);
   };
 
-  const locked = s.locked ? `Set by the ${s.env} environment variable.` : "";
   // The default lives in the (i) hint; typing it is the reset.
-  const more = [info, `Default: ${s.default} ${s.unit}.`, locked].filter(Boolean).join(" ");
-  const description = short ? s.help : [s.help, locked].filter(Boolean).join(" ");
+  const more = [info, `= Default: ${s.default} ${s.unit}`, s.locked && `= Set by: ${s.env}`].filter(Boolean).join("\n");
+  // A variable that cannot be used says so in place of the help.
+  const description = s.problem || s.help;
   return (
     // A short number field stays beside its label at every width.
     <SettingsRow

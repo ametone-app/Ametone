@@ -3,7 +3,7 @@ from this machine or with AMETONE_ALLOW_PLUGIN_INSTALL=1. Turning a source on or
 import ipaddress
 import os
 from fastapi import APIRouter, Body, HTTPException, Request
-from .. import plugins
+from .. import environment, plugins
 
 router = APIRouter()
 
@@ -13,7 +13,7 @@ def may_install(request: Request) -> bool:
     if auth.enabled():  # sign-in is on: admins, from anywhere
         u = getattr(request.state, "user", None)
         return bool(u and u["role"] == "admin")
-    if os.environ.get("AMETONE_ALLOW_PLUGIN_INSTALL", "").strip().lower() in ("1", "true", "yes"):
+    if environment.switch("AMETONE_ALLOW_PLUGIN_INSTALL"):
         return True
     # Through a proxy or tunnel on this machine (cloudflared, nginx) the internet would arrive from loopback: a request
     # that carries a forwarding header is never this machine (installing runs code on the server).

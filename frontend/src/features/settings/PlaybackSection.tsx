@@ -4,12 +4,14 @@ import { prepareCrossfade } from "@/features/player/crossfade";
 import { IDLE_CHOICES, setIdleStop, useIdleStop } from "@/features/player/idleStop";
 import { setSeparate, useCanSeparate, useSeparate } from "@/features/player/separate";
 import { Desc } from "./Desc";
+import { CROSSFADE_ART } from "./hintArt";
 import { InfoLabel } from "./InfoLabel";
 import { KeepPlayingRow } from "./KeepPlayingRow";
 
 const OPTIONS = CROSSFADE_CHOICES.map((s) => ({ value: String(s), label: s ? `${s} s` : "Off" }));
 const IDLE = IDLE_CHOICES.map((h) => ({ value: String(h), label: h ? `${h} h` : "Off" }));
 
+const CROSSFADE = "The next song fades in while this one fades out.\nWith the screen off, songs follow each other without a fade.";
 const SEPARATE = "Gives this device its own player, for several people on one account: a TV at home, a car. Nobody gets cut off.\nPlaylists, Favorites and stats stay shared.\nTo control it from another device, pick it in that device's Play On list.";
 
 /** Settings › Playback: Crossfade as chips, full width under the label on a phone, and Play Separately. */
@@ -19,11 +21,11 @@ export function PlaybackSection() {
   const canSeparate = useCanSeparate();
   const hours = useIdleStop((s) => s.hours);
   return (
-    <SettingsSection align="center" controlSize="auto" title="Playback" description="This device only.">
+    <SettingsSection align="center" controlSize="auto" title="Playback" description="This device only">
       <SettingsRow
-        label={<InfoLabel info={"One track fades into the next.\nOnly while the app is on screen. Behind a locked screen or another app, the next track starts after this one ends."}>Crossfade</InfoLabel>}
+        label={<InfoLabel info={CROSSFADE} art={CROSSFADE_ART}>Crossfade</InfoLabel>}
         controlWidth="auto"
-        description={<Desc>{seconds ? "The next track fades in as this one ends." : "Off: each track ends, then the next starts."}</Desc>}
+        description={<Desc>One song fades into the next</Desc>}
       >
         <SegmentedControl
           size="sm" aria-label="Crossfade length" options={OPTIONS} value={String(seconds)}
@@ -34,9 +36,9 @@ export function PlaybackSection() {
         />
       </SettingsRow>
       <SettingsRow
-        label={<InfoLabel info={"For when you fall asleep without a sleep timer. The music fades out and the page goes black.\nAny touch, key or headset press starts the count again. The first touch on the black page only wakes it."}>Stop When Idle For</InfoLabel>}
+        label={<InfoLabel info="Any touch, key or headset press starts the count again.">Stop When Idle For</InfoLabel>}
         controlWidth="auto"
-        description={<Desc>{hours ? "Then the music fades out and stops." : "Off: the music plays on."}</Desc>}
+        description={<Desc>Then the music fades out</Desc>}
       >
         <SegmentedControl size="sm" aria-label="Stop when idle for" options={IDLE} value={String(hours)} onValueChange={(v) => setIdleStop(Number(v))} />
       </SettingsRow>
