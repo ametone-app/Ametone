@@ -1,6 +1,6 @@
 // Tracks of the phone library: folders scanned into tracks, the user's edits, Favorites and plays.
 import type { LibraryItem } from "../library";
-import { phoneDoc, saveSoon, type PhoneDoc, type PhoneFolder, type PhoneTrack } from "./db";
+import { phoneDoc, saveNow, saveSoon, type PhoneDoc, type PhoneFolder, type PhoneTrack } from "./db";
 import { phonePlugin, type ScannedFile } from "./native";
 import { pruneLinks } from "./links";
 import { comeBack } from "./places";
@@ -140,7 +140,7 @@ export async function answerFolder(uri: string, addAll: boolean): Promise<number
     else { t.held = true; held.push(t.id); }
   }
   delete f.ask;
-  saveSoon();
+  await saveNow(); // an answer is kept at once: it is not asked twice
   return held;
 }
 

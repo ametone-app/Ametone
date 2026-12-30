@@ -113,7 +113,7 @@ try {
   check((await paths()).join() === ["New/Rock/b.mp3", "New/Rock/c.mp3", "New/a.mp3", "New/d.mp3", "New/e.mp3", "New/n.mp3"].sort().join(), `the files are in the new folder, in their subfolders (${await paths()})`);
   check(d.tracks.every((t) => t.uri.includes("primary%3ANew")) && d.tracks.length === 6, "and the songs point there");
   await open("library");
-  check(/1 Track in "New"/.test(await p.locator("body").innerText()), "only the folder's own new song is asked about");
+  check(/1 Track Found in "New"/.test(await p.locator("body").innerText()), "only the folder's own new song is asked about");
 
   // A song deleted before the change is restored into the folder there is now.
   await start();

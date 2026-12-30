@@ -15,7 +15,21 @@ export interface Going {
   button?: { label: string; busy?: boolean; onClick: () => void };
   /** What a press on the line opens under it. */
   more?: ReactNode;
+  /** A decision that waits: named once beside the mark, then shown with its buttons (NTC-09). */
+  ask?: Ask;
 }
+
+export interface Ask {
+  /** Its few words beside the mark. */
+  name: string;
+  /** Under its title while it is folded up. */
+  short: string;
+  /** What Details adds. */
+  details?: string;
+  buttons: AskButton[];
+}
+/** `leaves`: a dialog or another page opens, so the capsule closes first. */
+export interface AskButton { label: string; look?: "primary" | "ghost"; disabled?: boolean; leaves?: boolean; onClick: () => unknown }
 
 /** Work this page started and waits for (uploads, long work on the server). */
 export interface Task { key: string; kind: "upload" | "files" | "index" | "plugin"; title: string; note?: string; progress?: number }

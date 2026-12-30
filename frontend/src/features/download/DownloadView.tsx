@@ -10,7 +10,6 @@ import { EffectsPanel } from "./effects/EffectsPanel";
 import { PreviewPanel } from "./preview/PreviewPanel";
 import { usePreviewEngine } from "./preview/usePreviewEngine";
 import { SourcePanel } from "./source/SourcePanel";
-import { SetupBanner } from "@/features/settings/SetupPrompt";
 
 /** `#/download`: pick a source, preview effects, edit metadata, export. */
 export function DownloadView() {
@@ -32,7 +31,6 @@ export function DownloadView() {
   if (!loaded) return APP_BUILD ? <PhoneSourcePanel /> : <SourcePanel />;
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <SetupBanner />
       <PreviewPanel />
       {/* LAYOUT RULE (locked): the two cards are always equal height — see AGENTS.md "Layout rules" and
           frontend/tests/layout-equal-height.mjs. Do not use items-start here. */}

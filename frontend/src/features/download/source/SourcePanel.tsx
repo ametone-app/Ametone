@@ -1,6 +1,5 @@
 import { canDeleteOriginals } from "../phone/deleteOriginals";
 import { DeleteAfterSwitch } from "../phone/DeleteAfterSwitch";
-import { SetupBanner } from "@/features/settings/SetupPrompt";
 import { ChooseFolder, FolderDrop } from "@/features/library/folderImport";
 import { useServerSaveMode } from "@/app/configStore";
 import { FileDrop } from "my-you-eye";
@@ -24,7 +23,6 @@ export function SourcePanel() {
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-4">
       {!dropHidden && <PageDrop library={library} />}
-      <SetupBanner />
       {/* Search above Files: a search hides Files (until its field is emptied), and with Files on top the search card jumped
           up the page each time. */}
       <SourceSearchCard />

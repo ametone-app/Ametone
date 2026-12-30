@@ -5,25 +5,31 @@ import { Button, Progress, Tooltip } from "my-you-eye";
 import { GroupHeading } from "@/app/GroupHeading";
 import { useBackToClose } from "@/util/useBackToClose";
 import { useGoingOpen, useGoings, wholeProgress, type Going } from "./going";
+import { AskRow } from "./AskRow";
 import { CapsuleMessage, MessageText } from "./CapsuleMessage";
 import { useMessages } from "./messages";
-
-/** Library Away says its name once, this long. */
-const NAME_MS = 4000;
+import { NONE, useNamed, useOrder, useSteady } from "./timing";
 
 export function Capsule() {
-  const all = useGoings((s) => s.all);
+  const now = useGoings((s) => s.all), asks = now.filter((g) => g.ask);
   const message = useMessages((s) => s.now);
-  const shown = useSteady(all.length > 0);
-  const [open, setOpen] = useState(false);
+  const shown = useSteady(now.length > 0, asks.length > 0);
+  const [open, setOpen] = useState(false), [folded, setFolded] = useState<Record<string, boolean>>({});
   const box = useRef<HTMLDivElement>(null), hit = useRef<HTMLButtonElement>(null), list = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(0);
-  const up = open && shown;
+  const up = open && shown, all = useOrder(now, up);
   const close = useCallback(() => {
     setOpen(false);
     if (list.current?.contains(document.activeElement)) hit.current?.focus({ preventScroll: true });
   }, []);
   useBackToClose(up, close);
+  // The last decision is made and nothing else goes on: it closes. A line that went took the focus along.
+  const decided = useRef(false), keys = now.map((g) => g.key).join(" ");
+  useEffect(() => {
+    if (up && decided.current && !keys) close();
+    else if (up && document.activeElement === document.body) list.current?.focus({ preventScroll: true });
+    decided.current = asks.length > 0;
+  }, [up, keys, asks.length, close]);
   useEffect(() => {
     useGoingOpen.setState({ open: up });
     if (!up) return;
@@ -41,7 +47,11 @@ export function Capsule() {
     o.observe(el);
     return () => o.disconnect();
   }, []);
-  const away = all.some((g) => g.key === "library"), named = useNamed(shown && away) && !up && !message;
+  // What it says beside the mark for a moment: again only for a new one.
+  const away = now.some((g) => g.key === "library"), name = away ? "Library Away" : asks.length > 1 ? `${asks.length} Items Need Attention` : (asks[0]?.ask?.name ?? "");
+  const named = useNamed(shown ? [away ? "library" : "", ...asks.map((g) => g.key)].filter(Boolean) : NONE) && !!name && !up && !message;
+  const word = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => { if (name) box.current?.style.setProperty("--name-w", `${Math.ceil(word.current!.scrollWidth) + 32}px`); }, [name]);
   const style = { "--going-h": `${height}px`, "--going-fill": `${wholeProgress(all)}%` } as CSSProperties;
   return (
     <>
@@ -51,7 +61,7 @@ export function Capsule() {
         data-needs={all.some((g) => g.needs) || undefined} data-message={(!!message && !up) || undefined} className="going" style={style}
       >
         <i aria-hidden className="going-fill" />
-        <span aria-hidden={!named} className="going-name">Library Away</span>
+        <span aria-hidden={!named} role="status" className="going-name"><span ref={word}>{name}</span></span>
         <CapsuleMessage message={up ? null : message} box={box} />
         <div
           ref={list} role={up ? "dialog" : undefined} data-in-page aria-label="Going On" tabIndex={-1} inert={!up}
@@ -61,28 +71,19 @@ export function Capsule() {
             <Tooltip content="Close"><Button type="button" variant="ghost" size="icon-sm" aria-label="Close" className="-me-1.5" onClick={close}><X aria-hidden /></Button></Tooltip>
           } />
           <ul className="m-0 flex max-h-[min(60dvh,28rem)] min-h-0 list-none flex-col overflow-y-auto overscroll-contain p-0">
-            {all.map((g) => <Line key={g.key} g={g} onLeave={close} />)}
+            {all.map((g) => g.ask
+              ? <AskRow key={g.key} g={g} folds={all.length > 1} open={folded[g.key] !== undefined ? !folded[g.key] : g.key === all.find((x) => x.ask)?.key} onOpen={(on) => setFolded({ ...folded, [g.key]: !on })} onLeave={close} />
+              : <Line key={g.key} g={g} onLeave={close} />)}
             {!all.length && <li className="py-2 text-sm text-muted">All done.</li>}
           </ul>
           {up && message && <div key={message.id} className="shrink-0 border-t border-border-subtle pt-3"><MessageText m={message} /></div>}
         </div>
       </div>
       {shown && !up && !message && (
-        <button ref={hit} type="button" className="going-hit" data-named={named || undefined} aria-label="Show What Is Going On" aria-expanded={false} onClick={() => setOpen(true)} />
+        <button ref={hit} type="button" className="going-hit" data-named={named || undefined} aria-label={asks.length ? `${name}. Show What Is Going On` : "Show What Is Going On"} aria-expanded={false} onClick={() => setOpen(true)} />
       )}
     </>
   );
-}
-
-/** True for the first seconds after `on` begins. */
-function useNamed(on: boolean) {
-  const [over, setOver] = useState(false);
-  useEffect(() => {
-    if (!on) return;
-    const t = setTimeout(() => setOver(true), NAME_MS);
-    return () => { clearTimeout(t); setOver(false); };
-  }, [on]);
-  return on && !over;
 }
 
 function Line({ g, onLeave }: { g: Going; onLeave: () => void }) {
@@ -113,17 +114,4 @@ function Line({ g, onLeave }: { g: Going; onLeave: () => void }) {
       {more && g.more}
     </li>
   );
-}
-
-const COME_MS = 3000, GO_MS = 3000;
-
-/** Short work and short breaks do not show: it comes after 3 s and goes 3 s after the last one ended. */
-function useSteady(on: boolean): boolean {
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    if (on === shown) return;
-    const t = setTimeout(() => setShown(on), on ? COME_MS : GO_MS);
-    return () => clearTimeout(t);
-  }, [on, shown]);
-  return shown;
 }

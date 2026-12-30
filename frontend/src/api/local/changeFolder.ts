@@ -163,7 +163,7 @@ export async function chooseMusicFolder(initial?: string): Promise<number | null
     if (!answer) { letGo(d, folder.uri); return null; }
     d.folders = [...d.folders.filter((f) => f !== folder), folder];
     const fresh = takeFiles(d, folder, files, others());
-    // New songs in it: the Library asks once what to do with them (FolderQuestion.tsx).
+    // New songs in it: the capsule asks once what to do with them (features/library/folderQuestion.ts).
     if (!same && fresh.length) folder.ask = fresh;
     if (answer === "move") {
       for (const f of rest) f.moving = true;

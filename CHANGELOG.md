@@ -17,6 +17,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - The same music on several devices at once: Play On › **Several Devices**, then tick where it plays. Restart the server for this, and update the apps.
 
 ### Changed
+- Notices that wait for you (new tracks in your Music Folder, a folder that cannot be opened, an update that is needed, setting up the desktop app, restored stats) are in the small mark under the tabs, which turns amber. They no longer push the page down.
 - Surfaces: Clear is the last choice, after Tinted.
 - Settings: the hints behind (i) are shorter, some with small pictures, and their box stands out from the page. The line under a setting fits one line on a phone.
 - Background Sound: each mix shows what it is made of with small signs.

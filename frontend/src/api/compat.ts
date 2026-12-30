@@ -1,5 +1,5 @@
 // Client/server compatibility (SRV-34): the range of the server's `api` number this page works with (outside it
-// CompatBanner says who needs the update), and `features`, whose absence hides what needs them.
+// the capsule says who needs the update, app/going/asks.tsx), and `features`, whose absence hides what needs them.
 import type { AppConfig } from "./config";
 
 /** The server `api` numbers this page works with. Raise `max` with the server's number when this page is updated

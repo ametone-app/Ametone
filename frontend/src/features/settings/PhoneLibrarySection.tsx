@@ -6,7 +6,7 @@ import { Button, SettingsRow, SettingsSection } from "my-you-eye";
 import { isPhoneLibrary } from "@/api/server";
 import { phoneDoc } from "@/api/local/db";
 import { chooseMusicFolder, rescanAll } from "@/api/local/changeFolder";
-import { lostMusicFolder } from "@/api/local/library";
+import { lostMusicFolder, folderQuestion } from "@/api/local/library";
 import { NO_FOLDER_PICKER, usePickers } from "@/api/local/pickers";
 import { exportBackup, importBackup } from "@/api/local/backup";
 import { confirm } from "@/app/confirm";
@@ -64,7 +64,7 @@ export function PhoneLibrarySection() {
             if (n === null) return;
             if (!n) toastInfo("Music Folder chosen", "It has no music yet.");
             else if (folder) toastInfo("Music Folder changed");
-            else toastInfo(`Added ${n} track${n === 1 ? "" : "s"}`);
+            else if (!(await folderQuestion())) toastInfo("Music Folder chosen"); // new tracks: the capsule asks
           })}>
           <FolderOpen aria-hidden /> {folder ? "Change Folder" : "Choose Folder"}
         </Button>

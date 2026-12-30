@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { Button } from "my-you-eye";
-import { Library, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { create } from "zustand";
 import { useConfig } from "@/app/configStore";
 import { desktop } from "@/app/desktop";
-import { chooseFolder, ConnectDialog } from "@/features/connect/ConnectDialog";
-import { askWhere, connectToServer, signInAgain, useConnectServer } from "@/features/connect/store";
+import { ConnectDialog } from "@/features/connect/ConnectDialog";
+import { askWhere, signInAgain, useConnectServer } from "@/features/connect/store";
 
-// Desktop app without a library (no folder, no server): Where Is Your Music? on the very first start, then a banner on
-// the Import view until a library is set. Both can be skipped, and the banner's × hides it.
+// Desktop app without a library (no folder, no server): Where Is Your Music? on the very first start, then a reminder in
+// the capsule (app/going/asks.tsx) until a library is set. Both can be skipped.
 const ASKED = "ametone.setupAsked";
 const HIDDEN = "ametone.setupBannerHidden";
 
@@ -39,28 +38,15 @@ export function SetupDialog() {
   return <ConnectDialog />;
 }
 
-export function SetupBanner() {
-  const needs = useNeedsSetup();
-  const asking = useConnectServer((s) => s.open); // it shows once the dialog is closed
-  const [hidden, setHidden] = useState(() => store.get(localStorage, HIDDEN));
-  if (!needs || hidden || asking) return null;
-  return (
-    <div role="region" aria-label="Set up your library"
-      className="flex min-w-0 flex-wrap items-center gap-3 rounded-ui border border-border bg-surface px-4 py-3">
-      <Library aria-hidden className="size-5 shrink-0 text-muted" />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-sm font-semibold">Set up your library</span>
-        <span className="text-sm text-muted">Without one, downloads are only saved as files.</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <Button size="sm" variant="secondary" onClick={() => void chooseFolder()}>Folder on This Computer</Button>
-        <Button size="sm" variant="secondary" onClick={() => connectToServer()}>Ametone Server</Button>
-        {/* Hidden for good: Settings › Library is always there (it survives updates, like every choice here). */}
-        <Button size="icon-sm" variant="ghost" aria-label="Don't show again"
-          onClick={() => { store.set(localStorage, HIDDEN); setHidden(true); }}>
-          <X aria-hidden />
-        </Button>
-      </div>
-    </div>
-  );
+const useHidden = create<{ hidden: boolean }>(() => ({ hidden: store.get(localStorage, HIDDEN) }));
+
+/** The reminder in the capsule: no library yet, the dialog closed, and not hidden for good. */
+export function useSetupAsked() {
+  const needs = useNeedsSetup(), asking = useConnectServer((s) => s.open), hidden = useHidden((s) => s.hidden);
+  return needs && !hidden && !asking;
+}
+/** Hidden for good: Settings › Library is always there (it survives updates, like every choice here). */
+export function hideSetup() {
+  store.set(localStorage, HIDDEN);
+  useHidden.setState({ hidden: true });
 }

@@ -13,6 +13,7 @@ import { useOffline, type Why } from "@/features/offline/store";
 import { useOfflinePrefs } from "@/features/offline/prefs";
 import { keptKey } from "@/features/offline/plan";
 import { useRepairs } from "@/features/library/repairs";
+import { useAsks } from "./asks";
 import { useTasks, type Going, type Task } from "./going";
 
 const n = (count: number, one: string) => `${count} ${one}${count === 1 ? "" : "s"}`;
@@ -110,8 +111,8 @@ const TASK_ICON: Record<Task["kind"], typeof Search> = { upload: CloudUpload, fi
 
 export function useGoing(): Going[] {
   const canEdit = useCanEdit();
-  const away = useLibraryAway(), repairs = useRepairs(), imports = useImports(), searched = useSearched(), downloads = useDownloads(), changes = useChanges();
+  const away = useLibraryAway(), repairs = useRepairs(), imports = useImports(), searched = useSearched(), downloads = useDownloads(), changes = useChanges(), asks = useAsks();
   const tasks = useTasks((s) => s.tasks);
   const work = tasks.map(({ key, kind, title, note, progress }) => { const Icon = TASK_ICON[kind]; return { key, title, note, progress, icon: <Icon aria-hidden /> }; });
-  return [away, repairs, canEdit ? imports : null, canEdit ? searched : null, downloads, ...work, changes].filter((g) => !!g);
+  return [away, ...asks, repairs, canEdit ? imports : null, canEdit ? searched : null, downloads, ...work, changes].filter((g) => !!g);
 }

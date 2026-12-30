@@ -30,7 +30,6 @@ import { ShareDialog } from "@/features/share/ShareDialog";
 import { REMOTE_PAGE } from "./appBuild";
 import { useConnect } from "./connect";
 import { FolderAwayBanner } from "./FolderAwayBanner";
-import { CompatBanner } from "./CompatBanner";
 import { Capsule } from "./going/Capsule";
 import { GoingOn } from "./going/GoingOn";
 import { startStretch } from "./stretch";
@@ -39,8 +38,6 @@ import { useWelcome, Welcome } from "./Welcome";
 import { AddToSheet } from "@/features/library/AddToSheet";
 import { NewPlaylistName } from "@/features/library/NewPlaylistName";
 import { MenuSheet } from "@/features/library/MenuSheet";
-import { FolderAccessBanner } from "@/features/library/FolderAccessBanner";
-import { FolderQuestion } from "@/features/library/FolderQuestion";
 import { useAccent } from "@/features/backdrop/accent";
 import { useSurfaceLook } from "@/features/surface/useSurfaceLook";
 import { useLogoIcons } from "@/app/Logo";
@@ -149,9 +146,6 @@ function Shell() {
       <DailyStories />
       <main id="app-main" className="mx-auto max-w-[var(--shell-max-w)] px-3 pb-[var(--page-end)] pt-[calc(var(--topbar-h)+var(--spacing-safe-top)+1.5rem)] sm:px-6" ref={inkMain}>
         <SoftCopy />
-        <CompatBanner />
-        <FolderAccessBanner />
-        <FolderQuestion />
         <KeptPages
           view={view}
           ahead={settings}

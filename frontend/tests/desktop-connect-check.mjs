@@ -82,7 +82,9 @@ await page.keyboard.press("Escape");
 await dialog().waitFor({ state: "detached" });
 check((await mode()) === "none", "Esc closes it and leaves everything as it was");
 
-// The banner on Import opens it at the address. A code this time.
+// The notice in the capsule opens it at the address (NTC-09). A code this time.
+await page.locator(".going-hit").click();
+await sleep(450);
 await page.getByRole("button", { name: "Ametone Server" }).click();
 await address().fill(server.base);
 await button("Connect").click();
