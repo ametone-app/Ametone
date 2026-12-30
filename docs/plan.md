@@ -397,6 +397,8 @@ The Android app on Google Play, without ads. Start on the owner's word.
 - [x] **The Android app keeps its sign-in and extra headers encrypted** with a key of the phone's Keystore, not in the page's storage (`api/server.ts`, `api/extraHeaders.ts`).
 - [ ] **Closed test:** at least 12 testers for 14 days in a row, then the request for the public release. The guide's Google Play link is checked when the page is live. A trademark check on "Ametone" before that.
 
+- [ ] **Adaptive Text scrolls smoothly on a phone (BDP-14, VIS-50).** On a real phone the library scrolls at 59 frames a second without it and 32 to 35 with it, on Clear and Frosted alike; Soften Behind Text costs nothing. The page's own work hardly grows, so it is the drawing: without the edges around text and icons it is 44. Find a cheaper way that looks the same; a change of the look is the owner's choice.
+
 ## Performance Mode, Standalone and the phone as a remote
 
 - [x] **Performance Mode**, in Settings › Display, this device only. A row of its own, first in Display, with a switch and a short description. No automatic mode: only the user turns it on or off. On: no Background, Rain or Ripples, Surfaces solid, no blur, no moving bars, no gliding or fading. What it overrides is greyed in place and comes back when it is off; Interface Size and Colour stay usable. Off until the user turns it on, on every device: the app never decides. The bars that stand still by themselves on a small device move under this switch; VIS-42 (Background and Rain start off there) stays as it is.
