@@ -385,13 +385,13 @@ The Android app on Google Play, without ads. Start on the owner's word.
   - [ ] **The website, next round** (starts on the owner's word; what is marked (mockup) is drawn first, for phone and computer). A finding is looked for on every page, not only where it was seen:
     - Size on large screens: the page grows in one step only, 1.5 times from 2240 px, so on a window near 3800 px it fills less than half. It gets more steps by itself. No zoom control for visitors (recommended).
     - See It in Use: the list at the right ends with the film at the left, not below it. The film blinks for a moment when it first starts: find the cause, then fix it.
-    - From a File to a Song: the line under the title feels out of place (mockup).
+    - From a File to a Song: no line under the title; "Search" with its icon stands over the arrow, and under the song, at its left edge: "The details come from open music databases. You choose what to take."
     - Shape the Sound: the title at the left starts level with the top of the card at the right; the same for every section with two sides.
-    - Take It With You: the three texts end on one line; today the one with a link (How Sharing Works) hangs lower than the others (mockup).
-    - There Is More: the eight features need a form that holds them together, without looking like the cards that follow (mockup).
+    - Take It With You: the three texts end on one line; each name is itself the link, with a small arrow; no links below. The text about friends is shorter ("Send a playlist as a link. It opens in any browser."). The line under the title says the server is needed. The phones are whole.
+    - There Is More: the eight features the title at the left, two columns at the right, each an icon, a name and a text, with thin lines between the rows and none above the first.
     - "Your" everywhere, also in On My Phone, On My Computer, On My Server and the links to them; old links to these sections still work. The Android app's first screen too (On Your Server), and every other place in the app and the guide that says "my".
     - Install: a quiet separation between phone, computer and server.
-    - Links at the end of a docs page look like the way to the next page. They become a quiet "Related" part, and only what really belongs to the page stays (mockup).
+    - Links at the end of a docs page look like the way to the next page. Not as a "Related" list at the end: that was turned down (mockup of other ways).
     - A hint: its icon stands in the middle of the text's height.
     - Study's phone is a loop of 30 seconds in real time: the clock ticks and the bar fills.
     - Plugins: Music Only and the globe are shown in a picture of the search, not described in a sentence, and stand where searching is explained.
@@ -624,7 +624,8 @@ Left out, not decided: a line "What are you working on?" with subjects, and roun
 Ideas kept for later. Not started until the owner says so.
 
 - **`glob` 15 in the Android repository** (build only, through `@capacitor/cli`; four low and moderate advisories), with the next Android change: raise it on `main` by the steps in `docs/dependency-checks.md`, build the app, try it on Waydroid, then close the proposal.
-- **Minimal in three states** (after the next release, with all its customizations at once): Off, Minimal, Custom. Today's switch looks too much alike on and off, and nobody can have only a part of it. Custom opens the parts one by one, usable without the rest of Minimal, among the settings Display already has. Needs mockups.
+- **Minimal in three states** (after the next release, with all its customizations at once): Off, Full, Custom. Today's switch looks too much alike on and off, and nobody can have only a part of it. Custom opens the parts one by one, usable without the rest of Minimal, among the settings Display already has. Needs mockups.
+  - The layout stays as it is: every picture gives way to the icon the app already shows where there is none. Pictures go everywhere or nowhere. The parts of Custom stand in an even grid of equal buttons.
   - Lists: hide thumbnails, the length, the heart, the small signs under the title (on the server, downloaded).
   - Browse and the left panel: hide the number on each group, the numbers of tracks, what a Shared list shows at its right (time left).
   - The small player: hide the buttons at its right.
