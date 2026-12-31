@@ -381,6 +381,20 @@ The Android app on Google Play, without ads. Start on the owner's word.
   - [ ] Slow Device shows Minimal's own choices once "Minimal in three states" is built. Whether it also goes on the front page is said to the owner first.
   - [x] Online at ametone.com with GitHub Pages; the repositories are in the organization `ametone-app`, and every written address is the new one. The README and the app's Privacy link point to the site; the wiki is gone.
   - [ ] Google Play's text points to the site.
+  - [ ] **The website, next round** (starts on the owner's word; what is marked (mockup) is drawn first, for phone and computer). A finding is looked for on every page, not only where it was seen:
+    - Size on large screens: the page grows in one step only, 1.5 times from 2240 px, so on a window near 3800 px it fills less than half. It gets more steps by itself. No zoom control for visitors (recommended).
+    - See It in Use: the list at the right ends with the film at the left, not below it. The film blinks for a moment when it first starts: find the cause, then fix it.
+    - From a File to a Song: the line under the title feels out of place (mockup).
+    - Shape the Sound: the title at the left starts level with the top of the card at the right; the same for every section with two sides.
+    - Take It With You: that something needs one's own server is a small mark on the title with a note, not a sentence in the text (mockup).
+    - There Is More: the eight features need a form that holds them together, without looking like the cards that follow (mockup).
+    - "Your" everywhere, also in On My Phone, On My Computer, On My Server and the links to them; old links to these sections still work.
+    - Install: a quiet separation between phone, computer and server.
+    - Links at the end of a docs page look like the way to the next page. They become a quiet "Related" part, and only what really belongs to the page stays (mockup).
+    - A hint: its icon stands in the middle of the text's height.
+    - Study's phone is a loop of 30 seconds in real time: the clock ticks and the bar fills.
+    - Plugins: Music Only and the globe are shown in a picture of the search, not described in a sentence, and stand where searching is explained.
+    - Ambience on the front page is too crisp: rain.mp3 has far more treble than the app's "By the Window" (above 5 kHz it is 6 dB under the whole, that one 14 dB). Use `window.ogg` and its credit, listened to on the page.
 - [x] **Settings › Account, reworked:** the first line only informs (picture with pencil, name, role, the server's address; no "Signed in on this device"); then Username, Password (a button that opens a window), This Device's Name, Connect a Device, Signed-In Devices (this one first, four shown, Show All, and Sign Out All Sessions in place of Sign Out All Others); Users for admins, unchanged; at the end two buttons, Remove Account and Sign Out.
 - [x] **Remove Account** for everyone: one line ("Your playlists and stats go. All songs stay.") and the password. The account goes with its playlists, Shared lists, Favorites, stats and links; the music stays. The last admin cannot. An admin who removes somebody else removes the same (today the playlists and the stats file stay). Changing one's own username needs a route. The website says how to ask for removal. ROL-06, SEC, `roles_check.py`, the guide.
 - [ ] **A demo server anyone can look around in (later):** each visitor gets a copy of their own that is thrown away, so nobody sees another's changes and nothing piles up. It needs a real server; GitHub Pages only serves files.
@@ -615,6 +629,7 @@ Ideas kept for later. Not started until the owner says so.
   - The small player: hide the buttons at its right.
   - Motion: the logo's bars, the line that slides between tabs, opening Browse with its arrow at once.
   - Kept always: the ⋮ menu, because it holds every action whose button is hidden (Favorite too).
+  - On the website: a smooth film from the most customized look, which is stripped away part by part until the plain, fast Minimal is left.
 - **Forgotten favourites:** a list of songs that were played a lot and not for a long time.
 - **Repeat the last Study session:** its lengths and sound with one press.
 - **Podcasts:** set aside; how they would fit beside songs is open.
