@@ -34,7 +34,7 @@ function useHasWidth() {
 export function CalendarHeatmap({ calendar, word = "listened" }: { calendar: [string, number][]; word?: "listened" | "studied" }) {
   const weeks = useIsMobile() ? 26 : 53, { ref, has } = useHasWidth();
   return (
-    <Box title="Every Day This Year" note={`Minutes ${word}`}>
+    <Box title="Day by Day" note={`Minutes ${word}`}>
       <div ref={ref}>{has && <Calendar
         label={word === "studied" ? "Minutes Studied Every Day" : "Minutes Listened Every Day"} locale="en" values={calendar} weeks={weeks} max={Math.max(1, ...calendar.map(([, m]) => m))}
         valueFormat={(m) => (m ? `${m} min` : word === "studied" ? "No study" : "No listening")}

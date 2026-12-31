@@ -11,6 +11,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ### Changed
 - **Study:** the pencil for the lengths and rounds shows only before a session starts.
+- **Stats:** the calendar "Every Day This Year" is now called **Day by Day**, since it shows the last 12 months, and on a phone the last half year.
 
 ### Fixed
 - A press in the first seconds after opening Ametone no longer makes what opens stutter, for example **Study** at Start.
