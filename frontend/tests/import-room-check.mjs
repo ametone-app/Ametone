@@ -72,7 +72,7 @@ for (const [kind, view] of [["web", { width: 1280, height: 800 }], ["web", { wid
   await s.shot("many");
   const press = s.p.locator("[data-fold-press]"), box = await press.boundingBox();
   if (kind === "app") { await s.p.touchscreen.tap(box.x + 40, box.y + box.height / 2); await sleep(200); check((await s.p.evaluate(() => calls)).includes("files"), `${tag}: a tap on the folded row opens the file picker`); }
-  else { const chooser = s.p.waitForEvent("filechooser", { timeout: 3000 }).catch(() => null); await s.p.mouse.click(box.x + 40, box.y + box.height / 2); check(!!(await chooser), `${tag}: a press on the folded row opens the file picker`); }
+  else { const chooser = s.p.waitForEvent("filechooser", { timeout: 3000 }).catch(() => null); await sleep(150); await s.p.mouse.click(box.x + 40, box.y + box.height / 2); check(!!(await chooser), `${tag}: a press on the folded row opens the file picker`); }
   await s.watch(); await s.p.getByRole("button", { name: "Clear Search" }).filter({ visible: true }).click();
   await sleep(700);
   const back = await s.at(), m3 = await s.steps();

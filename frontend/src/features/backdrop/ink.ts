@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { LIGHT_CAP, type Grid } from "./inkMath";
 import type { PictureDone } from "./inkPicture";
 import { inkClear, inkNew, inkRest, inkOf, inkWhole } from "./inkText";
+import { holdRows } from "./inkGlide";
 import { softClear, softMove, softPlace, softPicture } from "./soft";
 
 /** `bright`: the brightest the picture gets (Surfaces makes its glass by it). `adjusting`: the picture is being placed,
@@ -17,26 +18,30 @@ let picture: { grid: Grid; adaptive: boolean; soft: boolean } | null = null;
 const later = { frame: 0, timer: 0 };
 /** How long nothing may have scrolled before the lettering changes, and how long after a change of the page. */
 const REST = 100, AFTER = 140;
-let moved = -REST, changed = false;
+/** Rows that came while it scrolled are measured by themselves; the whole page only once the glide is over. */
+const LATER = 800;
+let moved = -REST, changed = false, rows = false;
 const wait = (ms: number) => { clearTimeout(later.timer); later.timer = window.setTimeout(rested, ms); };
 const again = () => { changed = true; wait(AFTER); };
 function rested() {
   const since = performance.now() - moved;
-  if (since < REST) wait(REST - since);
-  else if (changed) settle(true);
-  else if (picture?.adaptive) inkRest(picture.grid);
+  if (since < REST) return wait(REST - since);
+  if (changed || !rows || !picture?.adaptive) { if (changed || rows) settle(true); else if (picture?.adaptive) inkRest(picture.grid); return; }
+  rows = false; changed = true;
+  inkRest(picture.grid);
+  wait(LATER);
 }
 const scrolled = () => {
   moved = performance.now();
   if (!picture || !main) return;
-  if (picture.adaptive) wait(REST);
+  if (picture.adaptive) { holdRows(); wait(REST); }
   if (picture.soft) later.frame ||= requestAnimationFrame(() => { later.frame = 0; if (picture?.soft) softMove(); });
 };
 const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(again);
 const nodes = typeof MutationObserver === "undefined" ? null : new MutationObserver((list) => {
   if (!picture || !main) return;
   if (picture.adaptive) inkNew(main, picture.grid, list);
-  again();
+  if (picture.adaptive && !picture.soft && performance.now() - moved < REST) { rows = true; wait(REST); } else again();
 });
 
 /** Behind the page, where the picture lies; and the page's own element. */
@@ -73,7 +78,7 @@ export function setPicture(done: PictureDone | null, adaptive = false) {
 /** Everything measured anew: after a new picture, page, size or list, or at rest. `soft`: tones glide. */
 export function settle(soft = false) {
   clearTimeout(later.timer);
-  changed = false;
+  changed = rows = false;
   if (under && (picture ? canvas.parentElement !== under : under.firstChild)) under.replaceChildren(...(picture ? [canvas] : []));
   if (!main) return;
   if (!picture) { if (main.dataset.ink) { inkClear(main); delete main.dataset.ink; delete main.dataset.adaptive; } softClear(); return; }

@@ -1,7 +1,7 @@
 // Adaptive Text (BDP-14): each group of text or icon that stands straight on the picture is light or dark by the part of
 // the picture behind it. Places are measured when the page changes; nothing changes while it scrolls, only at rest.
 import { DARK_ABOVE, type Grid } from "./inkMath";
-import { glide, still } from "./inkGlide";
+import { glide, holdRows, still } from "./inkGlide";
 import { tallest } from "./tallest";
 
 export type Ink = "light" | "dark";
@@ -74,14 +74,16 @@ function choose(g: Grid, soft: boolean, only?: Iterable<Element>) {
     const rim = ink === "dark" ? s.low < 0.5 : s.high > 0.36;
     if (ink !== b.ink || rim !== b.rim) changed.push({ el: el as HTMLElement, b, ink, rim, y: y + b.h / 2 });
   }
-  const write = () => {
-    for (const { el, b, ink, rim } of changed) {
-      b.ink = ink; b.rim = rim;
-      el.dataset.ink = ink;
-      if (rim) el.dataset.edge = ""; else delete el.dataset.edge;
-    }
+  const write = ({ el, b, ink, rim }: (typeof changed)[number]) => {
+    if (groups.get(el) !== b) return;
+    b.ink = ink; b.rim = rim;
+    el.dataset.ink = ink;
+    if (rim) el.dataset.edge = ""; else delete el.dataset.edge;
   };
-  if (soft) glide(changed.filter((c) => c.b.ink && c.y > 0 && c.y < H), write); else write();
+  const glides = changed.filter((c) => soft && c.b.ink && c.y > 0 && c.y < H);
+  for (const c of changed) if (!glides.includes(c)) write(c);
+  if (!only) holdRows();
+  if (glides.length) glide(glides.map((c) => ({ el: c.el, y: c.y, write: () => write(c) })));
 }
 
 /** The mean, darkest and brightest of the picture (as the eye sees it) behind a box, in shares of the screen. */
@@ -102,8 +104,11 @@ export function inkOf(main: HTMLElement, g: Grid, soft: boolean) {
   for (const el of [...groups.keys()]) if (!found.has(el)) drop(el);
   choose(g, soft);
 }
-/** The list came to rest elsewhere: the same groups, looked up anew. */
-export const inkRest = (g: Grid) => choose(g, true);
+/** The list came to rest elsewhere: the same groups, looked up anew; those of rows that left go. */
+export function inkRest(g: Grid) {
+  for (const el of [...groups.keys()]) if (!el.isConnected) drop(el);
+  choose(g, true);
+}
 /** Rows that just came get theirs before they are first drawn. */
 export function inkNew(main: HTMLElement, g: Grid, list: MutationRecord[]) {
   const fresh = new Set<Element>();
@@ -119,6 +124,6 @@ export function inkNew(main: HTMLElement, g: Grid, list: MutationRecord[]) {
   for (const root of roots) seen.push(...measure(root, main).keys());
   if (seen.length) choose(g, false, seen);
 }
-export const inkClear = (main: HTMLElement) => { for (const el of [...groups.keys()]) drop(el); main.querySelectorAll<HTMLElement>("[data-ink]").forEach(drop); };
+export const inkClear = (main: HTMLElement) => { holdRows(); for (const el of [...groups.keys()]) drop(el); main.querySelectorAll<HTMLElement>("[data-ink]").forEach(drop); };
 /** What stands bare on the page, with its places. */
 export const bareIn = (main: Element) => { const f = new Map<Element, DOMRect[]>(); find(main, main, f); return f; };
