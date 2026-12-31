@@ -275,6 +275,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 ### Agreed, not started
 
+- [ ] **The Android app's id is `com.ametone.app`,** before the first upload to Google Play: the app, share links that open it (`OpenInApp.tsx`), checks and scripts. An installed copy with the old id is another app: its library comes over with Export and Import.
 - [ ] **Songs added without the editor split at the Tag Separator too** (several files, a folder, Look for New Files): `adopt_file` in `backend/ametone/store.py` splits artists and genres only at `|`, so "Classical; Sonata" becomes one genre. It takes the library's separator, also as the track's own `delimiter`. The files are not changed, and songs already in the library stay as they are. A check with `;`, with another separator, with several real values, and with a value that holds a comma.
 - [x] **The Music Folder row says how much space it takes.** In Settings › Library of the Android app: "1,204 tracks · 8.1 GB", without the folder's name in front (the list's own header shows it). The sizes are known already (`size` of each track in `api/local/db.ts`). A folder that can no longer be read keeps its name in the message (`PhoneLibrarySection.tsx`, PHN-15).
 - [x] **The Music Folder list shows its Size beside a server too**, like every other list: Tracks, Length, On the Server, Size (`shownStats` in `FolderHeader.tsx` leaves it out). The sizes come from the phone's own tracks, not from the server's list of sizes. To check: the same number as in the Settings row, with and without a server.
@@ -380,6 +381,16 @@ The Android app on Google Play, without ads. Start on the owner's word.
     - The pictures of a moving background are short silent loops: the phone on Install, Aurora and Bars on Change the Look. A picture that does not move in the app stays a picture. With reduced motion all stand still.
     - A phone beside steps is placed by one rule on every page: it starts where the first step starts and is as tall as the steps, so nothing is empty above or below. The same for every other kind of picture; each kind is one part, used everywhere.
     - Slow Device shows Minimal's own choices once "Minimal in three states" is built. Whether it also goes on the front page is said to the owner first.
+  - [ ] **The docs, a pass over every page before it goes online.** What was found on some pages is looked for on all, and the lessons go into the rules (`docs/guide/README.md`, the site's `AGENTS.md`):
+    - A link that stands alone after a section gets a purpose: one part for "what comes next", the same everywhere.
+    - Android: a place for Google Play's button, marked as coming.
+    - Your Own Server: Admin is in the list of account types.
+    - Commands: one flag and its value per line, still right when copied. Long addresses in a configuration stand on lines of their own, still valid. No comment wraps into the next line; long code scrolls sideways.
+    - Running from source, the table of plugins (its title too: plain, general), the plugins' updates, share links behind Cloudflare, a plugin-only server, Add Music, Play Music, Covers and Details: no stacks of paragraphs. Short lead, then parts one can scan.
+    - All Settings stays pure configuration; its descriptions get shorter.
+    - Backups: whether `server_id` is needed, and what happens without it.
+    - Study's picture without the pencil.
+    - An important sentence is lifted out as a hint, by one part used sparingly.
   - [ ] Online with GitHub Pages, at ametone.com, on the owner's word. The repositories move to the organization `ametone-app` first.
   - [ ] After the move of the repositories: their new address in the README, the guide, the workflows, the packages, the app and the site; the check for plugin updates (`plugin_updates.py`) asks the new address, since it does not follow a moved one.
   - [ ] Once it is online: the wiki, `wiki.yml` and `guide_to_wiki.py` go; the README, the app's Privacy link and Google Play's text point to the site.
