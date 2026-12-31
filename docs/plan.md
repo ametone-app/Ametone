@@ -369,6 +369,11 @@ The Android app on Google Play, without ads. Start on the owner's word.
 - [x] **App bundle:** the release script in ametone-android also makes a signed `.aab`, with the existing signing key. The APK stays as it is.
 - [x] **Play version:** (PHN-54) a build switch that leaves out Settings › Plugins and the sources that come from a server's plugins, apart from the Internet Archive. Beside a server that has others, Import shows only that one and says nothing of the rest. The APK keeps everything.
 - [x] **First start of the Android app,** one screen, once, on a fresh install: Welcome to Ametone, one sentence, On This Phone, On My Server, Look Around First. The web page and the desktop app keep what they have. PHN-02.
+- [ ] **Seen on the phone and in Study** (starts on the owner's word):
+  - [ ] Empty Library with a Music Folder already chosen: it offers Choose Music Folder again (`TrackList.tsx` `Zero` does not ask whether there is one). Proposed: "No music in <folder> yet", with Import Files and Connect to a Server; Choose Music Folder only while there is none.
+  - [ ] Browse in an empty library: the group tabs and New are missing (`BrowseScreen.tsx` draws nothing without tracks). They stay, so groups can be made before the first song; the same on a server and a computer.
+  - [ ] A list's header while it loads says "– tracks · –" (`listMeta.ts` `useListStats` gives dashes for values not there yet). The line stays empty, in its room, until the numbers are known; the number of tracks shows where it is known.
+  - [ ] Study's lengths: a third digit widens the time, which moves the pencil and the open window with it (`Timer.tsx`, `Lengths.tsx`). While it is open nothing moves: the time keeps room for three digits, or the window hangs on the middle of the time.
 - [ ] **The website, ametone.com:** its own design with the parts of my-you-eye, in this order:
   - The front page, with short silent films of the real app over a sample library of openly licensed music, and a Credits page for it. Then the docs, then the demo below.
   - One documentation: the site's docs. Every guide page moves there in the design of its Install page (numbered steps, coloured code, pictures), which is locked. Its text stays in one place, `docs/guide/` in this repository, changed in the same commit as the feature. The wiki, its workflow and the site's links to GitHub go; the README and the app's Privacy link point to the site.
@@ -380,14 +385,14 @@ The Android app on Google Play, without ads. Start on the owner's word.
   - [x] **The docs, a pass over every page:** loops for what moves, one rule for a phone beside steps, one part for what comes next, one for a hint, shorter texts. The rules are in `docs/guide/README.md` and the site's `AGENTS.md`.
   - [x] Change the Look shows Minimal with Off and Full.
   - [x] "As Little as You Like" on the front page: the parts of Minimal go off one after the other while the app beside them gets emptier.
-  - [ ] The front page shorter: which sections go is the owner's pick. Good to Know stays as it is.
+  - [ ] The front page shorter: From a File to a Song goes. Shape the Sound keeps the picture of the effects. Good to Know stays as it is.
+  - [ ] The record's cover: a fine step is still seen in the light line under it in Zen. A quick fix only (the line drawn softer, or not as a hard shadow).
   - [x] Online at ametone.com with GitHub Pages; the repositories are in the organization `ametone-app`, and every written address is the new one. The README and the app's Privacy link point to the site; the wiki is gone.
   - [ ] Google Play's text points to the site.
   - [ ] The READMEs of ametone-archive and ametone-livemusic, a little nicer: what the source is and what music one finds there. Nothing about how it is made.
   - [ ] **The website, next round** (starts on the owner's word; what is marked (mockup) is drawn first, for phone and computer). A finding is looked for on every page, not only where it was seen:
     - Size on large screens: the page grows in one step only, 1.5 times from 2240 px, so on a window near 3800 px it fills less than half. It gets more steps by itself. No zoom control for visitors (recommended).
     - See It in Use: the list at the right ends with the film at the left, not below it. The film blinks for a moment when it first starts: find the cause, then fix it.
-    - From a File to a Song: no line under the title; "Search" with its icon stands over the arrow, and under the song, at its left edge: "The details come from open music databases. You choose what to take."
     - Shape the Sound: the title at the left starts level with the top of the card at the right; the same for every section with two sides.
     - Take It With You: the three texts end on one line; each name is itself the link, with a small arrow; no links below. The text about friends is shorter ("Send a playlist as a link. It opens in any browser."). The line under the title says the server is needed. The phones are whole.
     - There Is More: the title at the left, two columns at the right, each an icon, a name and a text, with thin lines between the rows and none above the first.
