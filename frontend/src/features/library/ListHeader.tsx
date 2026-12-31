@@ -29,6 +29,8 @@ export interface Stat {
   /** Also in the line under the name, in these words; Tracks and Length are there by themselves. */
   inLine?: boolean;
   words?: string;
+  /** The other numbers are not known yet. */
+  waits?: boolean;
 }
 
 interface Props {

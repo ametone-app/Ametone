@@ -1,6 +1,7 @@
 # Play Music
 
 Press a track and it plays from its beginning. Pause with the player's button, the logo or the Space key.
+[Other keys](keys.md) seek and skip.
 
 <!-- show: film-library -->
 
@@ -16,9 +17,6 @@ Press a track and it plays from its beginning. Pause with the player's button, t
 
 ## On Your Other Devices
 
-Your devices share one player when they use the same server and account. A song you add or a playlist you change shows up on
-the others within a few seconds.
-
-- **[Several Devices](several-devices.md):** move the music, play in several rooms, or use one device as the remote.
-- **[Without Internet](offline.md):** keep songs on the device.
-- **[Keyboard and TV Remote](keys.md):** every key.
+Your devices share one player when they use the same server and account. You can [move the music or play it in several
+rooms](several-devices.md), and [download songs](offline.md) for a trip. A song you add or a playlist you change shows
+up on the others within a few seconds.

@@ -7,19 +7,24 @@ import type { LibraryItem } from "@/api";
 
 export interface FolderEntry { key: string; uri: string; name: string; count: number }
 
-/** The phone's folders; empty outside the app. */
+const list = {
+  queryKey: ["phone-folders", "list"],
+  queryFn: async (): Promise<FolderEntry[]> => {
+    const d = await phoneDoc();
+    return d.folders.filter((f) => !f.moving).map((f) => ({ key: folderKey(f.uri), uri: f.uri, name: f.name, count: d.tracks.filter((t) => t.folder === f.uri).length }));
+  },
+};
+
+/** The phone's folders, in the app, on a server or not; empty outside it. */
 export function usePhoneFolders(): FolderEntry[] {
-  // In the app, on a server or not.
-  const phone = APP_BUILD;
-  const { data } = useQuery({
-    queryKey: ["phone-folders", "list"],
-    enabled: phone,
-    queryFn: async () => {
-      const d = await phoneDoc();
-      return d.folders.filter((f) => !f.moving).map((f) => ({ key: folderKey(f.uri), uri: f.uri, name: f.name, count: d.tracks.filter((t) => t.folder === f.uri).length }));
-    },
-  });
-  return phone ? (data ?? []) : [];
+  const { data } = useQuery({ ...list, enabled: APP_BUILD });
+  return APP_BUILD ? (data ?? []) : [];
+}
+
+/** The phone's one Music Folder; null without one, undefined until it is known. */
+export function useMusicFolder(enabled: boolean): FolderEntry | null | undefined {
+  const { data } = useQuery({ ...list, enabled: enabled && APP_BUILD });
+  return data && (data[data.length - 1] ?? null);
 }
 
 /** A Music Folder song the server has: its heart and plays are the account's (PHN-53). */

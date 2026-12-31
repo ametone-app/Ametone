@@ -1,6 +1,7 @@
 # Set Up From Files
 
 A server that starts ready, without the setup card. For Compose files in Git, NixOS or Ansible.
+[All Settings](configuration.md) has every other variable.
 
 ## The Admin Account
 
@@ -54,5 +55,3 @@ file like this one:
 ```
 
 These win over the ones in Settings, which shows their names only.
-
-- **[All Settings](configuration.md):** every other variable.

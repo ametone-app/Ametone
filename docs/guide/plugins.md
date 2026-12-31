@@ -1,7 +1,7 @@
 # Plugins
 
 A plugin gives Import a place to search and take links from. Without one, Ametone imports audio files and fetches no
-music from the internet.
+music from the internet. You can also [write one](writing-a-plugin.md).
 
 ## Available Plugins
 
@@ -59,5 +59,4 @@ Change the version there and restart to move on.
 Press **Remove** in its ⋮ menu. The Internet Archive goes the same way. Remove is grey for a plugin whose version is set in
 `docker-compose.yml`: delete its line there first.
 
-- **[Write a Plugin](writing-a-plugin.md):** add a source of your own.
-- **[Plugin settings](configuration.md#plugins):** no plugins at the first start, no looking for updates.
+[Two settings](configuration.md#plugins) start a server without any plugin and stop the look for new versions.

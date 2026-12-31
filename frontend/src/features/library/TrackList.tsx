@@ -14,6 +14,8 @@ import { reorderPlaylistTracks, type LibraryItem, type PlaylistDetail, type Play
 import { toastError } from "@/app/toast";
 import { firstFolder } from "./firstFolder";
 import { useRoute } from "@/app/router";
+import { useMusicFolder } from "./phoneFolders";
+import { paths } from "./route";
 import { useListUi } from "@/stores/libraryUi";
 import { playlistKey } from "./data";
 import { TrackRow } from "./TrackRow";
@@ -55,7 +57,25 @@ function Zero({ v, libraryCount }: Pick<Props, "v" | "libraryCount">) {
   const qc = useQueryClient();
   const { clearList } = useListUi();
   const canChoose = usePickers((p) => p.folder);
+  const folder = useMusicFolder(libraryCount === 0 && isPhoneLibrary());
   if (libraryCount === 0 && isPhoneLibrary()) {
+    if (folder === undefined) return null; // whether there is one is known a moment later
+    if (folder) {
+      const held = folder.count > 0;
+      return (
+        <EmptyState
+          icon={<Music aria-hidden />}
+          title={held ? "Your library is empty" : `No music in "${folder.name}" yet`}
+          description={held ? `The songs in "${folder.name}" wait in Unresolved.` : "Import songs, or connect to an Ametone server."}
+          action={
+            <span className="flex flex-wrap justify-center gap-2">
+              {held ? <Button variant="primary" onClick={() => go(paths.unresolved)}>Go to Unresolved</Button> : <Button variant="primary" onClick={() => go("import")}>Import Files</Button>}
+              <Button variant="secondary" onClick={openConnect}>Connect to a Server</Button>
+            </span>
+          }
+        />
+      );
+    }
     // The Android app without a server: an invitation, never a wall.
     return (
       <EmptyState

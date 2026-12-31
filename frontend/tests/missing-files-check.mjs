@@ -40,11 +40,11 @@ try {
     check(await until(() => mark.count()), `${size}: the mark appears by itself`);
     check(await p.getByText("1 track lost its file", { exact: true }).count() === 1, `${size}: and one message says so`);
     await shot(p, `${size}-list`);
-    if (phone) await mark.tap(); else await mark.hover();
-    await p.getByText(phone ? "File not found" : "File not found. Last seen at Bravo - Tester.mp3", { exact: true }).first().waitFor();
-    check(true, `${size}: ${phone ? "a tap" : "hovering"} says what it is`);
+    if (phone) await mark.tap(); else await mark.click();
+    await p.getByText("File not found", { exact: true }).filter({ visible: true }).first().waitFor();
+    check(true, `${size}: ${phone ? "a tap" : "a press"} says what it is`);
     await shot(p, `${size}-mark`);
-    if (phone) await p.keyboard.press("Escape"); else await p.mouse.move(2, 2);
+    await p.keyboard.press("Escape");
     await sleep(400);
 
     await p.getByRole("button", { name: "More actions for Bravo" }).click();
@@ -98,7 +98,7 @@ try {
       await p.reload();
       check(await until(() => banner.count()), `${size}: the folder away shows in the capsule`);
       await p.getByRole("button", { name: "Show What Is Going On" }).click();
-      check(await until(() => p.getByText("Can't reach the music folder").count()), `${size}: its line names the folder`);
+      check(await until(() => p.getByText("The music drive isn't connected").count()), `${size}: its line names the folder`);
       await p.keyboard.press("Escape");
       check(await p.getByRole("button", { name: /^File not found/ }).count() === 0, `${size}: nothing is marked missing`);
       await shot(p, `${size}-away`);

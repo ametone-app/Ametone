@@ -27,7 +27,7 @@ def cache_status(request: Request):
            "preview": {"used": preview_chunks.usage(), "budget": preview_chunks.cache_cap()}}
     if not auth.enabled() or auth.at_least(getattr(request.state, "user", None), "admin"):
         w = writeback.waiting()
-        out["writes"] = {k: w[k] for k in ("files", "file_updates", "failed_files", "failed_updates", "last_flush")}
+        out["writes"] = {k: w[k] for k in ("files", "file_updates", "failed_files", "failed_updates", "last_flush", "why")}
     return out
 
 

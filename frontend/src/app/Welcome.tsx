@@ -43,7 +43,7 @@ export function Welcome() {
       <div className="flex flex-col gap-3">
         <h2 className="m-0 text-center text-sm font-medium text-muted">Where is your music?</h2>
         <Choice icon={<FolderOpen aria-hidden />} title="On This Phone" text={canChoose ? "Choose the folder your music is in." : NO_FOLDER_PICKER} disabled={busy || !canChoose} onClick={() => void choose()} {...(canChoose && { "data-keys-first": "" })} />
-        <Choice icon={<Server aria-hidden />} title="On My Server" text="Connect to your Ametone server." disabled={busy} onClick={openConnect} {...(!canChoose && { "data-keys-first": "" })} />
+        <Choice icon={<Server aria-hidden />} title="On Your Server" text="Connect to your Ametone server." disabled={busy} onClick={openConnect} {...(!canChoose && { "data-keys-first": "" })} />
         <Button variant="ghost" className="self-center" disabled={busy} onClick={started}>Look Around First</Button>
       </div>
     </main>

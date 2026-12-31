@@ -13,7 +13,7 @@ export function MissingNote({ item }: { item: LibraryItem }) {
   );
 }
 
-/** The warning icon in place of the length: the text on hover, or on a tap on a touch screen. */
+/** The warning icon in place of the length: the note opens on a press. */
 export function MissingMark({ item }: { item: LibraryItem }) {
   return (
     <InfoTip info={`File not found. Last seen at ${item.rel_path}`} popup={<MissingNote item={item} />}>

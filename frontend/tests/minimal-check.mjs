@@ -24,7 +24,7 @@ await Promise.all([[1280, 800], [390, 844]].map(async ([width, height]) => {
   const seen = async () => ({ ...(await inLibrary()), ...island });
   /** The island, on Settings: beside the Library a computer shows the panel. */
   let island = {};
-  const lookAtIsland = async () => { island = await p.evaluate(() => { const q = (s) => [...document.querySelectorAll(s)].some((e) => e.checkVisibility()); return { light: q(".island-light"), buttons: q('[data-pane="island"] [data-island-end]') }; }); };
+  const lookAtIsland = async () => { island = await p.evaluate(() => { const q = (s) => [...document.querySelectorAll(s)].some((e) => e.checkVisibility()); return { light: q(".island-light"), buttons: q('[data-pane="island"] :is([data-island-end], [data-island-play])') }; }); };
   const inLibrary = () => p.evaluate(() => {
     const q = (s, r = document) => [...r.querySelectorAll(s)].filter((e) => e.checkVisibility()), at = document.querySelector('[data-page="library"]') ?? document;
     const row = q("[data-pick-index]", at)[0], root = document.documentElement;
@@ -54,7 +54,7 @@ await Promise.all([[1280, 800], [390, 844]].map(async ([width, height]) => {
   await goTo("#/settings/display");
   await lookAtIsland();
   const all = { ...first, ...island };
-  check(all.light && (phone || all.buttons), `${name}: off, the island is there (${JSON.stringify(all)})`);
+  check(all.light && all.buttons, `${name}: off, the island is there (${JSON.stringify(all)})`);
   const rows0 = await rows(), picks0 = await picks();
 
   // Custom starts with everything lit and nothing changed.
@@ -63,7 +63,7 @@ await Promise.all([[1280, 800], [390, 844]].map(async ([width, height]) => {
   check(lit.length === 12 && lit.every((x) => x === "true") && (await rows()) === rows0, `${name}: Custom starts with its 12 parts lit (${lit.length})`);
   await shot("custom");
   for (const k of Object.keys(LABELS)) {
-    if (k === "signs" || k === "actions" || (k === "buttons" && phone)) continue;
+    if (k === "signs" || k === "actions") continue;
     await part(k);
     if (["background", "glass", "light", "colour"].includes(k)) check((await rows()) !== rows0, `${name}, ${k}: its settings leave the page`);
     await lookAtIsland();

@@ -98,7 +98,7 @@ export function BrowseGrid({ items, field, onField, onOpen, open, onOpenChange }
         {/* Always there and always works: a row or a grid on every tab, whatever the count (the open/closed choice is shared by all tabs, so a tab under the row limit had no way back from a grid). */}
         <div className="ml-auto shrink-0">{toggle}</div>
       </div>
-      {tiles === 0 ? (
+      {tiles === 0 ? items.length > 0 && ( // an empty library says so itself, below
         <EmptyState icon={<LayoutGrid aria-hidden />} title="Nothing to group yet" description="No saved track has a value for this tag." />
       ) : (
         // One container for the row and the grid, so the cards stay and glide to their places (useFlip). The grid spreads to

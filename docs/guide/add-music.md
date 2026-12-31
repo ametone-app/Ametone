@@ -1,13 +1,14 @@
 # Add Music
 
-Everything comes in through the **Import** tab: files, folders, and links or searches from plugins.
+Everything comes in through the **Import** tab: files, folders, and links or searches from plugins. The Android app also
+[finds the music on the phone](android.md#bring-in-more-music).
 
 <!-- show: film-import -->
 
 ## Files and Folders
 
 1. **Drop your files on Files.** Or press it to choose them. **Choose Folder** takes a folder with its subfolders.
-2. **Pick what happens.** One file opens in the editor. For several, choose one of the three below.
+2. **Pick what happens.** One file opens in the [editor](details.md). For several, choose one of the three below.
 3. **Press Save.** The song is in your library.
 
 - **Add:** all of them go into the library as they are.
@@ -53,6 +54,3 @@ You can move, rename, edit and delete the music files while Ametone runs.
 - **New:** press **Look for New Files** in Settings › Server Storage.
 
 If the music folder itself is gone, such as a drive that is not connected, nothing changes until it is back.
-
-- **[Covers and Details](details.md):** find missing covers, albums and genres.
-- **[Android App](android.md#bring-in-more-music):** bring in music on the phone.

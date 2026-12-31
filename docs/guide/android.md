@@ -1,6 +1,7 @@
 # Android App
 
-Plays the music on your phone and edits its details. You need no server and no account.
+Plays the music on your phone and edits its details. You need no server and no account. It can also play
+[your server's library](android-with-server.md), and it runs [on a TV](keys.md#on-a-tv).
 
 ## Start
 
@@ -31,7 +32,8 @@ Import button beside its title adds it.
 
 ## Links
 
-These need a server with a [plugin](plugins.md). Paste a link into the search in Import, or share it to Ametone from another
+These need a server with a [plugin](plugins.md). A [server without a library](android-with-plugin-only-server.md) is enough:
+the music stays on the phone. Paste a link into the search in Import, or share it to Ametone from another
 app.
 
 ## Change the Music Folder
@@ -49,8 +51,3 @@ Press **Change Folder** in Settings › Library. For songs that are only in the 
 - **Export:** saves the same to a file. In Settings › Library, where **Import** brings it back.
 
 Back up the music files yourself.
-
-- **[Phone to a Server](android-with-server.md):** play your server's library, with audio effects.
-- **[Phone to a Plugin-Only Server](android-with-plugin-only-server.md):** effects and links, and the music stays on the
-  phone.
-- **[On a TV](keys.md#on-a-tv):** Android TV and Fire TV.

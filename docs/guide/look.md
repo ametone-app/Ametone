@@ -46,6 +46,7 @@ Some parts are not what you may expect:
 
 - **Heart:** Favorite is still in a song's ⋮ menu.
 - **List Buttons:** they go behind More.
+- **Player Buttons:** the small player keeps only Play on a computer and no button on a phone. A tap opens the full player.
 - **Animations:** sliding, opening and the moving bars. Background and Island Light have switches of their own.
 - **Settings of a part you turned off:** they leave Display until you turn it back on.
 
@@ -60,7 +61,7 @@ Some parts are not what you may expect:
 
 ## Questions
 
-- **Why is Clear not in my list?** Your browser or TV cannot draw it. Use the Android or Linux app, Chrome or Edge.
-- **Do my other devices change too?** No. Each device keeps its own look.
+- **Why is Clear not in the list?** Your browser or TV cannot draw it. Use the Android or Linux app, Chrome or Edge.
+- **Do other devices change too?** No. Each device keeps its own look.
 - **Where was that setting again?** Press **Find a Setting** beside the page's name in Settings and type what you would
   call it, such as "wallpaper".

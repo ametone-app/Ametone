@@ -26,7 +26,8 @@ with the mouse:
 
 ## On a TV
 
-The app runs on Android TV and Fire TV, best with a server, since a TV may have no folder picker.
+The app runs on Android TV and Fire TV, best with a server, since a TV may have no folder picker. You can also
+[control it from your phone](several-devices.md#one-device-as-the-remote).
 
 1. **Install the app's file on the TV.** Open it and enter the server's address.
 2. **Use a Code.** It is the least typing: on a device that is signed in, open Settings › Account ›
@@ -47,7 +48,5 @@ The app runs on Android TV and Fire TV, best with a server, since a TV may have 
 ## A Slow TV
 
 A small stick has little memory, so the background and rain start off there. Settings › Display turns them on. If it is
-still slow, set **Minimal** to Full at the top of Display. If Ametone closes right after it opens, open it again: that one time
-it starts without them.
-
-- **[One Device as the Remote](several-devices.md#one-device-as-the-remote):** control the TV from your phone.
+still slow, set **Minimal** to Full at the top of Display. If Ametone closes right after it opens, open it again: that
+one time it starts without them.

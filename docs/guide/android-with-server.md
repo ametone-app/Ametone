@@ -1,16 +1,16 @@
 # Phone to a Server
 
-The app plays your server's library and keeps songs for listening without it. The phone's own Music Folder stays, beside the
-other lists.
+The app plays your server's library and [keeps songs for listening without it](offline.md). The phone's own Music Folder
+stays, beside the other lists.
 
 ## Connect
 
-1. **Install the app.** Choose **On My Server** at the first start, or press **Connect** in Settings › Library later.
+1. **Install the app.** Choose **On Your Server** at the first start, or press **Connect** in Settings › Library later.
 2. **Enter the server's address.**
 3. **Sign in.** With your password or a code. **Connect a Device**, in Settings › Account of a device that is signed in,
    shows a code for 5 minutes.
-4. **Add its other addresses.** With + in Settings › Library › **Server**: home first, internet second. The app uses the
-   first that answers.
+4. **Add its other addresses.** With + in Settings › Library › **Server**: home first, [internet](https.md) second. The
+   app uses the first that answers.
 
 Behind Cloudflare Access, give the address its **Extra Headers**.
 
@@ -32,6 +32,3 @@ works.
 - **Changes not sent yet:** wait for the old server, and go there when you connect to it again.
 
 Another address of the same server changes nothing on the phone.
-
-- **[Without Internet](offline.md):** download songs, and what happens while the server is away.
-- **[From Outside Your Home](https.md):** use the server when you are not at home.

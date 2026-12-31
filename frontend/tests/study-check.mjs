@@ -79,6 +79,19 @@ async function run(name, size) {
 
   // Lengths.
   await btn("Change Lengths").click();
+  // The window stands under the middle of the time, also when the time gets a digit more.
+  const hangs = () => p.evaluate(() => {
+    const time = [...document.querySelectorAll(".player-time")].filter((e) => e.checkVisibility()).at(-1).getBoundingClientRect(), box = document.querySelector("[data-radix-popper-content-wrapper]").getBoundingClientRect();
+    return { left: box.left, off: (box.left + box.right - time.left - time.right) / 2, w: time.width };
+  });
+  await sleep(300);
+  const h1 = await hangs();
+  let presses = 0;
+  while (!/^\d{3}/.test(await time()) && presses < 40) { await btn("More Focus").click(); presses++; }
+  await sleep(300);
+  const h2 = await hangs();
+  say(Math.abs(h1.off) < 1 && Math.abs(h2.left - h1.left) < 1 && h2.w > h1.w, "the lengths stay under the middle of the time", JSON.stringify([h1, h2]));
+  while (presses-- > 0) await btn("Less Focus").click();
   await btn("More Focus").click();
   const more = await time();
   await btn("Less Focus").click();

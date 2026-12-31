@@ -24,8 +24,9 @@ cp -a music /path/to/backup/
 docker start ametone
 ```
 
-You can also copy while it runs, for example with restic, Borg or snapshots. Small edits wait up to 15 minutes before they
-are written, so the last few may be missing. **Library Changes** in Settings › Server Storage shows what waits.
+You can also copy while it runs, for example with restic, Borg or snapshots. Small edits wait up to 15 minutes before
+they are written, so the last few may be missing. **Library Changes** in Settings › Server Storage says Saved when all
+is written; press it to see what waits, and why something could not be written.
 
 ## Restore
 

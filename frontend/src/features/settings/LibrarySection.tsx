@@ -1,4 +1,4 @@
-import { DailyStoriesRow, LibraryPrefRows } from "./LibraryPrefRows";
+import { LibraryPrefRows, StartViewRow } from "./LibraryPrefRows";
 import { useIsServerAdmin, useRemoteLibrary, useServerSaveMode } from "@/app/configStore";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -60,7 +60,7 @@ export function LibrarySection() {
     <SettingsSection align="center" controlSize="auto" title="Library" controlWidth="lg" description="Where your tracks and playlists live">
       {/* The web client talks to its server at another address, like the app: the same address list. */}
       {REMOTE_PAGE && !desktop && <AppAddresses />}
-      <DailyStoriesRow />
+      <StartViewRow />
       {/* Full width of the section's control column, so it lines up with Change Folder below. */}
       {desktop && (
         <SettingsRow label="Location" description={<Desc>Switching restarts the app</Desc>}>

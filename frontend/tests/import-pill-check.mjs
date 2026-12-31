@@ -93,7 +93,7 @@ one = await mark();
 check(one.w === 48 && one.h === 6 && one.needs, "after 4 seconds only the amber mark is left", JSON.stringify(one));
 await hit(p).click();
 const list = p.getByRole("dialog", { name: "Going On" });
-check((await seen(list.getByText(/Can't reach the music folder/))) && (await list.getByRole("button", { name: "Retry" }).isVisible()), "a press names the folder and offers Retry");
+check((await seen(list.getByText(/The music drive isn't connected/))) && (await list.getByRole("button", { name: "Retry" }).isVisible()), "a press names the folder and offers Retry");
 await sleep(700);
 await shot(p, "away-details");
 await p.unroute("**/config");

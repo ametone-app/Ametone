@@ -1,11 +1,11 @@
 # Your Own Server
 
-One server holds your music, and every phone, computer and browser plays from it. You need Docker.
+One server holds your music, and every [phone](android-with-server.md), computer and browser plays from it. You need Docker.
 
 ## Install
 
-[On My Server](install.md#on-my-server) has the short file. This one also protects the machine, for a server that is always
-on.
+[On Your Server](install.md#on-your-server) has the short file. This one also protects the machine, for a server that is
+always on.
 
 1. **Save this as docker-compose.yml.** Set your music folder, and your user and group (`id -u` and `id -g` show them).
 
@@ -52,6 +52,8 @@ on.
 
 3. **Create the admin account.** From now on people sign in.
 
+It works in your home network now. To use it from anywhere, [give it an HTTPS address](https.md).
+
 **Continue without accounts** runs the server with no sign-in, for your home network only. You can still make an admin later
 in Settings › Account.
 
@@ -91,6 +93,8 @@ The end of Settings shows the version of the app you use and of the server. They
   playlists, accounts, stats.
 - **`/cache`:** working files, plugins, and the id the apps know the server by.
 
+Keep [a copy of the music folder](backup-and-restore.md).
+
 Put the music on a large disk and the cache on an SSD if you have both. The music disk can then sleep: small edits wait on
 the SSD, and favourite songs play from there. With one disk, keep them side by side.
 
@@ -100,6 +104,8 @@ the SSD, and favourite songs play from there. With one disk, keep them side by s
 - **`no-new-privileges`, `cap_drop`:** take away the rights a container does not need, so a mistake can do less harm.
 - **`cap_add`:** gives back the few that the start needs, to hand the folders to your user.
 - **`logging`:** keeps the log at 30 MB. Docker lets it grow forever otherwise.
+
+Cache sizes and everything else are in [All Settings](configuration.md).
 
 Changed `PUID` or `PGID` later? Hand both folders over once:
 
@@ -150,10 +156,3 @@ You need Python 3.11, Node.js 22 (or newer ones) and ffmpeg.
    pip install .
    python backend/main.py --save-dir ~/Music
    ```
-
-## Next Steps
-
-- **[From Outside Your Home](https.md):** reach the server from anywhere.
-- **[Backups](backup-and-restore.md):** keep a copy of the music folder.
-- **[Phone to a Server](android-with-server.md):** connect the Android app.
-- **[All Settings](configuration.md):** cache sizes and everything else.

@@ -49,7 +49,7 @@ export function MiniBar({ variant, onOpen }: { variant: "sheet" | "dock"; onOpen
       {sheet ? (
         <>
           <DisconnectButton />
-          <span data-no-swipe className="relative shrink-0"><PlayPauseButton bare /></span>
+          {!few && <span data-no-swipe data-island-play="" className="relative shrink-0"><PlayPauseButton bare /></span>}
         </>
       ) : (
         <>

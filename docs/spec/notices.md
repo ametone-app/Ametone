@@ -8,7 +8,7 @@ Code: `app/toast.ts`, `app/going/` (`messages.ts` which toast shows, `CapsuleMes
 
   | Line | Shows while | Button | More |
   |---|---|---|---|
-  | Library Away | the server does not answer (PHN-12), or it answers and its music folder is away (LIB-63) | Retry | which of the two it is, and what is shown meanwhile |
+  | Library Away | the server does not answer (PHN-12), or it answers and its music folder is away (LIB-63) | Retry | which of the two it is, and that only songs on this device play |
   | Decisions | someone has to choose (NTC-09) | their own | the first is open, further ones fold up |
   | 2 Songs Not in the Library Yet | their audio is saved, but not their record (SRV-44); editors and admins | Retry | that the audio is safe |
   | Importing 4 of 10, then "2 Tracks Not Imported" | the import queue works, or tracks could not be imported (IMP-81) | Stop, then Clear | a press opens the list: Now, Waiting, Not Imported with Try Again |
@@ -18,6 +18,7 @@ Code: `app/toast.ts`, `app/going/` (`messages.ts` which toast shows, `CapsuleMes
   | Looking for New Files, Rebuilding the Index, Installing a Plugin | the server works on something this page started | | |
   | 3 Changes Waiting | the library is away, or it is there and has not taken changes for 3 minutes (SRV-40) | | that they are safe and go by themselves |
 
+- **NTC-10** The text of a line takes at most two lines on a phone 390 px wide.
 - **NTC-03** Closed, it is a mark of 48 x 6 px without words, centred under the top bar on a phone and a computer. It fills with the progress of all that runs taken together, and is full when nothing says how far it is. The accent colour: it runs by itself. Amber: someone has to do something, or something cannot be reached. It is pressed on 76 x 28 px.
 - **NTC-04** It comes after 3 seconds of work and goes 3 seconds after the last one ended, so short work and short breaks do not show. When the library goes away it says "Library Away" once for 4 seconds, then only the amber mark is left. A decision does not wait 3 seconds. The app asks the server again and again by itself, and Retry asks at once.
 - **NTC-05** A press grows it into its list, "Going On", in the chosen surface; the page behind darkens a little. The ×, a press outside, Esc or Back shrink it back. Its colour comes back only when it is nearly the mark again, never on the large box; the same after a message. It never opens by itself, and a long list scrolls. With Minimal or reduced motion nothing grows or glides. Nothing on the page moves when it comes, opens or goes.

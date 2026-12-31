@@ -2,7 +2,7 @@
 
 Choose where your music is. You need only one of these, and you can add another later.
 
-## On My Phone
+## On Your Phone
 
 Android, without a server or an account.
 
@@ -13,11 +13,9 @@ Android, without a server or an account.
    <!-- show: google-play -->
 
 2. **Choose On This Phone.** Pick the folder with your music. Ametone reads what is in it.
-3. **Press a song.** It plays. The rest is there when you want it.
+3. **Press a song.** It plays. [Android App](android.md) tells how to bring in more.
 
-- **[Android App](android.md):** bring in more music, change the folder, backups.
-
-## On My Computer
+## On Your Computer
 
 Linux. The app brings everything it needs.
 
@@ -32,9 +30,9 @@ Linux. The app brings everything it needs.
 
 3. **Choose This Computer.** Pick your music folder. The library opens.
 
-- **[Linux App](desktop.md):** Flatpak, Nix, and where the app keeps its files.
+There is also a Flatpak and a Nix package: [Linux App](desktop.md).
 
-## On My Server
+## On Your Server
 
 One library for every device in the house. You need Docker.
 
@@ -69,5 +67,5 @@ One library for every device in the house. You need Docker.
    docker compose logs ametone
    ```
 
-- **[Your Own Server](server.md):** accounts, updates, and running it without Docker.
-- **[Phone to a Server](android-with-server.md):** connect the Android app.
+Then [connect your phone](android-with-server.md). [Your Own Server](server.md) has accounts, updates and a way without
+Docker.

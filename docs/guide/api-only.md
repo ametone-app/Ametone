@@ -1,6 +1,7 @@
 # API Only
 
-A server that answers the apps and shows no web page at its address. Shared playlists still open for guests.
+A server that answers the apps and shows no web page at its address. Shared playlists still open for guests, and
+the [web client](web-client.md) can bring the page from another host.
 
 1. **Add one line.** To the `docker-compose.yml` of [your server](server.md).
 
@@ -20,5 +21,3 @@ You can also [make the account from a file](setup-from-files.md).
 
 - **`AMETONE_API_DOCS=1`:** turns on the API pages at `/docs`, `/redoc` and `/openapi.json`.
 - **`/config`:** has `api` and `features`. `api` goes up only when a change breaks older clients. Check both.
-
-- **[Web Client](web-client.md):** the web page on another host.

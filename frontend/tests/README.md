@@ -40,7 +40,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `steady-press-check.mjs`: VIS-52, double presses on what opens in place, on a page kept busy; quick presses on Next. Own backend, Chromium.
 - `address-bar-check.mjs`: a phone browser's address bar hides, and no background moves (VIS-53).
 - `find-setting-check.mjs [folder]`: SET-57, Find a Setting by names and other words, keys, Back, roles, phone and computer. Own backend, Chromium.
-- `library-changes-check.mjs [folder]`: SRV-46, the row Library Changes in its five states, phone and computer. Own backend, Chromium.
+- `library-changes-check.mjs [folder]`: SRV-46, the button Library Changes and its window, in five states and with each reason, phone and computer. Own backend, Chromium.
 - `row-targets-check.mjs <demo url>`: VIS-16, real points around every row's buttons in three lists at two phone widths and four sizes on a tablet; LIB-56, the order of the big buttons.
 - `press-speed-check.mjs [computer|phone]`: VIS-51, the main presses of every screen timed with 1500 made-up tracks: within the limit and near the kept times in `press-times.json` (`KEEP=1` stores them; `ONLY=<words>` for some, `SKIP_LIMIT=1` only prints). Nothing else may run beside it. Own backend, ffmpeg, Chromium.
 - `style-speed-check.mjs`: VIS-50, VIS-51, slow style rules in the style files. Part of `npm run validate`.
@@ -94,7 +94,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `phone-trash-check.mjs <app build>`: PHN-27, PHN-50, SEC-39, the phone's Trash: ids, a backup's Trash, and Empty Trash beside a server.
 - `phone-folder-change-check.mjs <app build>`: PHN-51, another Music Folder: Move, Leave, cancel, no space, an interrupted move.
 - `two-libraries-check.mjs <app build>`: PHN-09, PHN-52, PHN-53, the phone's library beside two servers' (about 2 min). Own backends.
-- `first-start-phone-check.mjs <app build> [folder for screenshots]`: PHN-02, SET-61, the Android app's first start and the Privacy window.
+- `first-start-phone-check.mjs <app build> [folder for screenshots]`: PHN-02, SET-61, LIB-86, the Android app's first start, an empty Music Folder and the Privacy window.
 - `up-next-check.mjs`: PLY-72, every frame of Up Next opening and closing, on a phone and beside the Library.
 - `phone-apart-check.mjs <app build>`: PHN-09, connecting, signing out and removing an account leave the phone's library as it is.
 - `play-version-check.mjs <play build> <app build>`: PHN-54, the app for Google Play beside a server with several sources.

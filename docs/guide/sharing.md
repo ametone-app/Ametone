@@ -19,11 +19,11 @@ You set this up once.
 2. **Choose how long it works.** From 15 minutes to 7 days, **Once** for one guest, or **Forever**.
 3. **Send the link.** Guests get a copy of the list. With **Keep Up to Date** on, they always see it as it is now.
 
+For many guests at once, [let Cloudflare send the songs](cloudflare.md#share-links).
+
 ## What Guests Can Do
 
 They play the songs and give them hearts. They see that one list and nothing else of your library. They can save the files
 only if you allow it.
 
 > **Share only music you have the right to share,** such as your own or openly licensed songs.
-
-- **[Cloudflare Tunnel](cloudflare.md#share-links):** let Cloudflare send the songs, for many guests at once.

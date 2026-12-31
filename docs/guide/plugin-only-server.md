@@ -5,6 +5,7 @@ A server without a music folder. It does the work of an import and sends the fin
 - **It does:** effects, previews, links and search.
 - **In a browser:** the finished song is downloaded.
 - **In the Android app:** it goes into the phone's Music Folder.
+  [Connect the phone](android-with-plugin-only-server.md) once the server runs.
 - **It keeps:** nothing but its working files.
 
 ## Set It Up
@@ -39,7 +40,4 @@ The safety lines of [Your Own Server](server.md#install) work here too.
 ## Let Others Use It
 
 Add them in Settings › Users. They are Editors: there is nothing to listen to, so there are no Listeners. Each finished song
-goes to the person who made it.
-
-- **[Phone to a Plugin-Only Server](android-with-plugin-only-server.md):** connect the Android app.
-- **[From Outside Your Home](https.md):** reach it over HTTPS.
+goes to the person who made it. People who are not in your home network need [an HTTPS address](https.md).

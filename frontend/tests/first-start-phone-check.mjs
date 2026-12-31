@@ -1,4 +1,4 @@
-// PHN-02: the Android app's first start: one page, once, with On This Phone, On My Server and Look Around First; a song or link
+// PHN-02: the Android app's first start: one page, once, with On This Phone, On Your Server and Look Around First; a song or link
 // opened with the app comes first. SET-61: the Privacy window at the end of Settings.
 // Usage: VITE_APP=1 npx vite build --outDir <dir> --emptyOutDir; node frontend/tests/first-start-phone-check.mjs <dir> [folder for screenshots]
 import path from "node:path";
@@ -11,7 +11,7 @@ const site = await serveDir(dir);
 const browser = await chromium.launch({ args: ["--mute-audio"] });
 const file = { uri: "content://f/1", rel: "One.mp3", name: "One.mp3", size: 100, modified: 1, title: "Song One", artists: ["Ann"], duration: 100 };
 
-async function start({ size = { width: 390, height: 844 }, pickers = { folder: true, open: true, save: true, get: true }, hash = "#/library", old = false, pick = true } = {}) {
+async function start({ size = { width: 390, height: 844 }, pickers = { folder: true, open: true, save: true, get: true }, hash = "#/library", old = false, pick = true, music = true } = {}) {
   const ctx = await browser.newContext({ viewport: size, hasTouch: true, isMobile: size.width < 700 });
   await ctx.addInitScript(([pickers, pick, old, file]) => {
     localStorage.setItem("ametone.stories.seen", new Date().toLocaleDateString("en-CA"));
@@ -21,9 +21,9 @@ async function start({ size = { width: 390, height: 844 }, pickers = { folder: t
     globalThis.Capacitor = { convertFileSrc: (u) => u, isNativePlatform: () => true, Plugins: { AmetoneLibrary: {
       access: async () => ({ read: true, write: true }), pickers: async () => pickers, forget: async () => {},
       pickFolder: async () => (globalThis.pick ? { uri: "content://f", name: "Music" } : { uri: null }),
-      scan: async () => ({ files: [file] }), audioAccess: async () => ({ granted: false }), listAudio: async () => ({ files: [] }),
+      scan: async () => ({ files: file ? [file] : [] }), audioAccess: async () => ({ granted: false }), listAudio: async () => ({ files: [] }),
     } } };
-  }, [pickers, pick, old, file]);
+  }, [pickers, pick, old, music ? file : null]);
   const p = await ctx.newPage();
   p.setDefaultTimeout(8000);
   p.on("pageerror", (e) => check(false, `page error: ${e.message}`));
@@ -36,8 +36,8 @@ const shot = (p, name) => shots && p.screenshot({ path: path.join(shots, `${name
 let s = await start();
 check(await s.title.isVisible() && (await s.p.locator("[data-topbar]").count()) === 0, "a fresh install opens on the first page, without the tabs");
 await shot(s.p, "welcome");
-await s.p.getByRole("button", { name: /^On My Server/ }).click();
-check(await s.p.getByLabel("Server Address").isVisible(), "On My Server leads to the server's address");
+await s.p.getByRole("button", { name: /^On Your Server/ }).click();
+check(await s.p.getByLabel("Server Address").isVisible(), "On Your Server leads to the server's address");
 await s.p.goBack();
 await s.title.waitFor();
 await s.p.evaluate(() => { globalThis.pick = false; });
@@ -69,6 +69,15 @@ check(await box.evaluate((e) => e.scrollWidth <= e.clientWidth && e.getBoundingC
 await shot(s.p, "privacy");
 await s.p.keyboard.press("Escape");
 await box.waitFor({ state: "detached" });
+await s.ctx.close();
+
+// LIB-86: a folder without music: it is not asked for again, and Browse keeps its tabs.
+s = await start({ music: false });
+await s.p.getByRole("button", { name: /^On This Phone/ }).click();
+check(await s.p.getByText('No music in "Music" yet').waitFor().then(() => true, () => false), "an empty folder is named");
+check(!(await s.p.getByRole("button", { name: "Choose Music Folder" }).count()) && await s.p.getByRole("button", { name: "Import Files" }).isVisible() && await s.p.getByRole("button", { name: "Connect to a Server" }).isVisible(), "Import Files and Connect to a Server, no second folder");
+check(await s.p.getByText("Albums", { exact: true }).isVisible() && !(await s.p.getByText("Nothing to group yet").count()), "Browse keeps its tabs, with one message only");
+await shot(s.p, "empty-folder");
 await s.ctx.close();
 
 s = await start({ old: true });

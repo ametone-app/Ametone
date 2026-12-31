@@ -18,15 +18,8 @@ import { useTasks, type Going, type Task } from "./going";
 
 const n = (count: number, one: string) => `${count} ${one}${count === 1 ? "" : "s"}`;
 
-const when = (iso: string | null) => {
-  if (!iso) return "as last seen";
-  const d = new Date(iso), today = d.toDateString() === new Date().toDateString();
-  // "12:20 AM" never breaks.
-  return `from ${(today ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString([], { day: "numeric", month: "short" })).replace(/\s/g, "\u00a0")}`;
-};
-
 function useLibraryAway(): Going | null {
-  const { away, since } = useAway();
+  const { away } = useAway();
   const folder = useFolderAway();
   const [busy, setBusy] = useState(false);
   if (!away && !folder) return null;
@@ -36,9 +29,7 @@ function useLibraryAway(): Going | null {
   };
   return {
     key: "library", title: "Library Away", needs: true, icon: away ? <CloudOff aria-hidden /> : <HardDrive aria-hidden />, button: { label: "Retry", busy, onClick: retry },
-    note: away
-      ? `Can't reach the server. Showing your library ${when(since)}, and only tracks on this device play.`
-      : "Can't reach the music folder. The server answers, but not the drive with the music. Only tracks on this device play.",
+    note: `${away ? "Can't reach the server." : "The music drive isn't connected."} Only songs on this device play.`,
   };
 }
 
@@ -103,7 +94,7 @@ function useChanges(): Going | null {
   if (!count) return null;
   return {
     key: "changes", title: `${n(count, "Change")} Waiting`, icon: <CloudUpload aria-hidden />,
-    note: count === 1 ? "It is safe here and goes to the server by itself." : "They are safe here and go to the server by themselves.",
+    note: count === 1 ? "Safe on this device, sent by itself" : "Safe on this device, sent by themselves",
   };
 }
 

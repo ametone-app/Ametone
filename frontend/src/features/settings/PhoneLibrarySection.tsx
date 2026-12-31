@@ -1,4 +1,4 @@
-import { DailyStoriesRow, LibraryPrefRows } from "./LibraryPrefRows";
+import { LibraryPrefRows, StartViewRow } from "./LibraryPrefRows";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, FolderOpen, RefreshCw, Upload } from "lucide-react";
@@ -77,7 +77,7 @@ export function PhoneLibrarySection() {
         {music}
         <ServerRow />
         <PublicAddressRow />
-        <DailyStoriesRow />
+        <StartViewRow />
         <LibraryPrefRows />
       </SettingsSection>
     );
@@ -86,7 +86,7 @@ export function PhoneLibrarySection() {
     <SettingsSection align="center" controlSize="auto" title="Library" description="On this phone">
       {music}
       <ServerRow />
-      <DailyStoriesRow />
+      <StartViewRow />
       {folder && (
         <SettingsRow label="Rescan" controlWidth="auto" description={<Desc>Read new, changed and removed files</Desc>}>
           <Button variant="secondary" size="sm" loading={busy === "scan"} disabled={!!busy} onClick={() => void run("scan", rescanAll)}><RefreshCw aria-hidden /> Rescan</Button>

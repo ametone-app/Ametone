@@ -21,6 +21,7 @@ interface Props {
 }
 
 const LINE = "flex h-9 min-w-0 max-w-full items-center gap-1.5 text-sm text-muted";
+const CHART = <ChartNoAxesColumn aria-hidden className="size-4 shrink-0 text-primary" />;
 
 /** The line under a list's name (LIB-84): how many tracks and how long. With more to tell it opens a small window with all
  *  numbers and the last 30 days. */
@@ -34,12 +35,14 @@ export function HeaderStats({ stats, days, keep }: Props) {
     .flatMap((w, i) => (i ? [<span key={`d${i}`} aria-hidden>·</span>, w] : [w]));
   const progress = <Progress keep={keep} dot={words.length > 0} />;
   if (quiet) return <Progress keep={keep} dot={false} />;
+  // While it loads the line keeps its room, and what is known stands where it will stay.
+  if (stats.some((s) => s.waits)) return <div data-list-waits="" className={`${LINE} -ml-1 px-1`}>{words.length > 0 && <>{CHART}{words}</>}</div>;
   if (known.length <= line.length && !days?.length) return <div className={LINE}>{words}{progress}</div>;
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button" data-list-stats="" aria-label="Stats" {...press} className={`${LINE} -ml-1 w-fit cursor-pointer rounded-ui-sm px-1 hover:text-fg focus-visible:outline-2 focus-visible:outline-ring`}>
-          <ChartNoAxesColumn aria-hidden className="size-4 shrink-0 text-primary" />{words}{progress}
+          {CHART}{words}{progress}
         </button>
       </PopoverTrigger>
       <PopoverContent side="bottom" {...from} className="max-h-(--radix-popover-content-available-height) w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto p-0">

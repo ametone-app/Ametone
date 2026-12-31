@@ -121,7 +121,7 @@ export function ShareBackground({ value, onChange, pictureUrl }: { value: BgDraf
           <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
             <OptionSelect label="Background" className="w-full" options={LOOK_OPTIONS} value={value.look} onChange={(look) => onChange({ ...value, look: look as ShareLook })} />
             <Button variant="secondary" size="sm" className="min-w-40" onClick={() => void copy()}>
-              {copied ? <><Check aria-hidden /> Copied</> : <><Copy aria-hidden /> Copy My Display</>}
+              {copied ? <><Check aria-hidden /> Copied</> : <><Copy aria-hidden /> Copy Your Display</>}
             </Button>
           </div>
           {value.look === "waves" && (

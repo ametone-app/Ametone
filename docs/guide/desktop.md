@@ -63,7 +63,8 @@ pip install -r packaging/requirements.txt
 ## First Start
 
 Choose **This Computer** and your music folder, or **Ametone Server** for a [server's library](desktop-with-server.md).
-Settings › Library changes it later. Your files stay as they are.
+Settings › Library changes it later. Your files stay as they are, and
+the music folder is all you need to [back up](backup-and-restore.md).
 
 ## Open Audio Files
 
@@ -93,5 +94,3 @@ Two options for the start:
 
 - **`--performance`:** starts with Minimal on Full, for a slow computer.
 - **`--user-data-dir=<folder>`:** keeps the app's files in that folder, for a second copy beside the first.
-
-- **[Backups](backup-and-restore.md):** your music folder is the whole library.

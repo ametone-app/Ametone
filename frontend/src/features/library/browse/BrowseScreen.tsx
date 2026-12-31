@@ -16,10 +16,10 @@ import { FacetHero } from "./FacetHero";
 import { useFacetCovers } from "./useFacetCovers";
 
 /** Browse's cover row (opens into the full grid in place); the tracks follow below it in LibraryView. */
-export function BrowseBand({ items }: { items: ReturnType<typeof useLibrary>["items"] }) {
+export function BrowseBand({ items, loading }: { items: ReturnType<typeof useLibrary>["items"]; loading: boolean }) {
   const { go } = useRoute();
   const ui = useListUi();
-  if (items.length === 0) return null;
+  if (loading) return null;
   return (
     <BrowseGrid
       items={items}

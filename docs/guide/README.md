@@ -54,8 +54,8 @@ Written for somebody who has never used Ametone and wants to get one thing done.
 - **Something to know** is a list of names: the name in bold with a colon, then one or two short sentences.
 - **Paragraphs:** three lines at most, and never two in a row that could be a list. What only explains how Ametone works
   inside is left out.
-- **What comes next** ends a section or page: a list whose names are links in bold, each with what the reader finds there. A
-  link never stands alone on a line.
+- **A link** stands in the sentence it belongs to. No list of links at the end: the website adds the way to the next page.
+  A list whose names are links in bold is only for choosing one of them.
 - **A hint** is a quote that starts in bold (`> **Text.** More.`). One on a page, for what goes wrong when it is missed.
 - **Code:** one command or option and its value per line, right when copied. A comment has a line of its own. A line stays
   under 70 characters; long addresses go on lines of their own.

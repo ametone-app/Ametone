@@ -9,26 +9,29 @@ import { InfoLabel } from "./InfoLabel";
 import { StartViewPicker } from "./StartViewPicker";
 import { SeparatorField, useCanSetSeparator, useSeparatorLock } from "@/features/metadata/SeparatorField";
 
-/** Daily Stories and Library Opens On: the first rows of Settings › Library. */
-export function DailyStoriesRow() {
-  const library = useServerSaveMode();
+/** The last row of Settings › Library. */
+function DailyStoriesRow() {
   const stories = useDailyStories();
-  const start = useStartView((s) => s.view);
-  if (!library) return null;
   return (
-    <>
-      <SettingsRow label={<InfoLabel info="Full screen, on the first open of the day. They are always in Stats too.">Daily Stories</InfoLabel>} controlWidth="auto" description={<Desc>On the first open of the day</Desc>}>
-        <Switch aria-label="Daily Stories" size="sm" checked={stories} onCheckedChange={setDailyStories} />
-      </SettingsRow>
-      <SettingsRow label="Library Opens On" description={<Desc>Also where the logo takes you</Desc>}>
-        <StartViewPicker value={start} />
-      </SettingsRow>
-    </>
+    <SettingsRow label={<InfoLabel info="Full screen, on the first open of the day. They are always in Stats too.">Daily Stories</InfoLabel>} controlWidth="auto" description={<Desc>On the first open of the day</Desc>}>
+      <Switch aria-label="Daily Stories" size="sm" checked={stories} onCheckedChange={setDailyStories} />
+    </SettingsRow>
   );
 }
 
-/** This device's name, at the end of Settings › Library (in Account instead while sign-in is on). */
+/** The first row. */
+export function StartViewRow() {
+  const library = useServerSaveMode();
+  const start = useStartView((s) => s.view);
+  if (!library) return null;
+  return (
+    <SettingsRow label="Library Opens On" description={<Desc>Also where the logo takes you</Desc>}>
+      <StartViewPicker value={start} />
+    </SettingsRow>
+  );
+}
 
+/** The last rows of Settings › Library: Tag Separator, this device's name (in Account while sign-in is on), Daily Stories. */
 export function LibraryPrefRows() {
   const library = useServerSaveMode();
   const nameInAccount = useDeviceNameInAccount();
@@ -44,6 +47,7 @@ export function LibraryPrefRows() {
         <div className="w-20" data-short><SeparatorField /></div>
       </SettingsRow>}
       {!nameInAccount && <DeviceNameRow />}
+      <DailyStoriesRow />
     </>
   );
 }

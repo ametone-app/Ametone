@@ -2,6 +2,7 @@
 music disk together (batch size, delay, disk awake, stop, flush). An unreadable file is never written over."""
 from __future__ import annotations
 
+import errno
 import json
 import logging
 import os
@@ -125,8 +126,26 @@ def _all_written() -> None:
             pass
 
 
-def _failed(e: dict) -> None:
+_WHY = {"away": {errno.ENODEV, errno.ENXIO, errno.ENOTCONN, errno.ESTALE}, "full": {errno.ENOSPC, errno.EDQUOT},
+        "denied": {errno.EACCES, errno.EPERM}, "readonly": {errno.EROFS}, "drive": {errno.EIO}}
+
+
+def why(err: Optional[BaseException]) -> str:
+    """One word for why a write failed, never a path or the error's text; "" when it is none of these."""
+    for _ in range(8):  # an error raised for another one: the first that says something
+        if err is None:
+            break
+        no = getattr(err, "errno", None)
+        for word, numbers in _WHY.items():
+            if no in numbers:
+                return word
+        err = err.__cause__ or err.__context__
+    return ""
+
+
+def _failed(e: dict, err: BaseException) -> None:
     """Again later: after a minute, then twice as long each time."""
+    e["why"] = why(err)
     e["tries"] = e.get("tries", 0) + 1
     e["due"] = time.monotonic() + min(RETRY_MOST_S, RETRY_S * 2 ** (e["tries"] - 1))
 
@@ -398,9 +417,12 @@ def defer_job(key: str) -> None:
 
 
 def waiting() -> dict:
+    gone = folder.away(look=False)
     with _lock:
-        ages = [e["at"] for e in [*_pending.values(), *_jobs.values()]]
-        return {"files": len(_pending), "file_updates": len(_jobs),
+        all_ = [*_pending.values(), *_jobs.values()]
+        ages = [e["at"] for e in all_]
+        reasons = ["away"] if gone and all_ else [e["why"] for e in all_ if e.get("why")]
+        return {"why": reasons[0] if reasons else None, "files": len(_pending), "file_updates": len(_jobs),
                 "failed_files": sum(bool(e.get("tries")) for e in _pending.values()),
                 "failed_updates": sum(bool(e.get("tries")) for e in _jobs.values()), "last_flush": _last_flush,
                 "oldest_s": round(time.monotonic() - min(ages)) if ages else 0,
@@ -443,7 +465,7 @@ def flush(due_only: bool = False) -> int:
                 log.warning("Library file update for %s failed, it is tried again: %s", key, err)
                 with _lock:
                     if key in _jobs and _jobs[key]["rev"] == rev:
-                        _failed(_jobs[key])
+                        _failed(_jobs[key], err)
                 continue
             with _lock:
                 if key in _jobs and _jobs[key]["rev"] == rev:  # unless it was edited again meanwhile
@@ -461,7 +483,7 @@ def flush(due_only: bool = False) -> int:
             except OSError as err:
                 log.warning("Could not write %s, it is tried again: %s", path, err)
                 with _lock:
-                    _failed(e)
+                    _failed(e, err)
                 continue
             with _lock:
                 if _pending.get(path) is e:  # unless it changed again meanwhile

@@ -93,7 +93,7 @@ function SourceList({ source, data, manual }: ListProps) {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       {/* Browse has its cover row; every other list has the shared header. */}
-      {source.type === "all" ? <BrowseBand items={data.items} /> : <SourceHeader loading={loading} source={source} tracks={v.visible} all={v.all} playlist={v.playlist} onReorder={canReorder ? () => setReordering(true) : undefined} />}
+      {source.type === "all" ? <BrowseBand items={data.items} loading={loading} /> : <SourceHeader loading={loading} source={source} tracks={v.visible} all={v.all} playlist={v.playlist} onReorder={canReorder ? () => setReordering(true) : undefined} />}
       {reordering && canReorder ? <ReorderBar onDone={() => setReordering(false)} /> : <LibraryToolbar items={data.items} v={v} playlistOrder={v.playlist?.kind === "manual" || (v.playlist?.kind === "dynamic" && !!v.playlist.sort?.field)} />}
       {loading ? <TrackListSkeleton /> : <TrackList v={v} libraryCount={data.items.length} contextLabel={label} manualPlaylists={manual} reordering={reordering} />}
     </div>

@@ -94,7 +94,7 @@ function Line({ g, onLeave }: { g: Going; onLeave: () => void }) {
         <span className="min-w-0 truncate">{g.title}</span>
         {g.more && <ChevronDown aria-hidden className={`size-4 shrink-0 text-muted transition-transform ${more ? "rotate-180" : ""}`} />}
       </span>
-      {g.note && <span className={`text-xs text-muted ${g.needs ? "" : "truncate"}`}>{g.note}</span>}
+      {g.note && <span className={`text-xs text-muted ${g.needs ? "line-clamp-2" : "truncate"}`}>{g.note}</span>}
       {g.progress !== undefined && <Progress className="mt-1.5" size="xs" value={g.progress} aria-label={g.title} />}
     </span>
   );

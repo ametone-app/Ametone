@@ -9,6 +9,21 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+Update and restart the server to see why a change could not be written; everything else works with an older one.
+
+### Changed
+- **Library Changes** in Settings › Server Storage is a button with a light: Saved, Waiting or Failed. Press it to see when everything was last written, how much waits, and why something could not be written.
+- When the library cannot be reached, the message is shorter and says which it is: the server, or the music drive.
+- Daily Stories is the last row of Settings › Library.
+- Minimal's Player Buttons works on a phone too: the small player there has no Play button then, and a tap opens the full player.
+- The Android app's first start says On Your Server.
+
+### Fixed
+- An empty library keeps Browse's tabs and New Album, so you can make groups before the first song.
+- With a Music Folder chosen on the phone and no music in it yet, the Library asked for the folder again. It names the folder now and offers Import Files.
+- A list's header no longer shows dashes while it loads.
+- In Study, the window with the lengths no longer jumps when the time gets a third digit.
+
 ## [2027.1.0] - 2027-01-01
 
 Update and restart the server, and update the apps. On Android, a version before 2026.12.42 is another app: see there before you install this one.

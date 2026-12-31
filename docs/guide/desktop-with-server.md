@@ -5,10 +5,10 @@ server.
 
 ## Connect
 
-1. **Install the app.** [Linux App](desktop.md)
+1. **Install the app.** The [Linux App](desktop.md) comes in four forms; most people take the AppImage.
 2. **Choose Ametone Server.** At the first start, or later in Settings › Library.
 3. **Enter the server's address.** Behind a login proxy such as Cloudflare Access, open **Extra Headers** and add what it
-   asks for.
+   asks for. They can also come [from a file](setup-from-files.md#extra-headers).
 4. **Sign in.** With your password, or with a code from **Connect a Device** in Settings › Account of a device that is
    signed in.
 
@@ -21,5 +21,4 @@ that answers.
 
 To use a different server, remove the addresses and connect again.
 
-- **[Without Internet](offline.md):** keep songs on the computer.
-- **[Set Up From Files](setup-from-files.md):** extra headers from a file.
+When the server is away, [downloaded songs](offline.md) play on.

@@ -1,6 +1,7 @@
 """SRV-46: what the Server Storage page tells an admin about changes that wait for the library drive: never written, waiting,
 failed, written; no folder or name in it, and nothing for other roles.
 Usage: python backend/tests/library_changes_check.py"""
+import errno
 import os
 import sys
 import tempfile
@@ -41,19 +42,24 @@ with TestClient(app, base_url="http://localhost", client=("127.0.0.1", 5000)) as
     now = writes()
     check(now["last_flush"] is None and now["files"] >= 1 and not now["failed_files"], f"never written, some wait: {now}")
     real = w._write_now
-    w._write_now = lambda p, *x, **k: (_ for _ in ()).throw(OSError("read-only")) if p == a else real(p, *x, **k)
+    w._write_now = lambda p, *x, **k: (_ for _ in ()).throw(OSError(errno.ENOSPC, "secret-name: no space")) if p == a else real(p, *x, **k)
     w.flush()
     now = writes()
-    check(now["files"] == 1 and now["failed_files"] == 1 and now["last_flush"] is None, f"one failed: not a finished write: {now}")
+    check(now["files"] == 1 and now["failed_files"] == 1 and now["last_flush"] is None and now["why"] == "full", f"one failed: not a finished write, the drive is full: {now}")
+    check("secret" not in c.get("/cache/status", headers=boss).text, "the reason is a word, without a file name")
+    away = OSError(errno.ENXIO, "gone")
+    told = RuntimeError("could not tag")
+    told.__cause__ = away
+    check(w.why(told) == "away" and w.why(OSError(errno.EIO, "x")) == "drive" and w.why(ValueError("x")) == "", "the reason behind an error is found")
     w.write_text(os.path.join(lib, ".ametone", "b.json"), "{}")
     now = writes()
     check(now["files"] == 2 and now["failed_files"] == 1, f"one failed, one waits: {now}")
     w._write_now = real
     w.flush()
     now = writes()
-    check(not now["files"] and not now["failed_files"] and now["last_flush"], f"all written: {now}")
+    check(not now["files"] and not now["failed_files"] and now["last_flush"] and not now["why"], f"all written: {now}")
     body = c.get("/cache/status", headers=boss).text
-    check(root not in body and "secret" not in body and set(now) == {"files", "file_updates", "failed_files", "failed_updates", "last_flush"}, "no folder and no file name in the answer")
+    check(root not in body and "secret" not in body and set(now) == {"files", "file_updates", "failed_files", "failed_updates", "last_flush", "why"}, "no folder and no file name in the answer")
     for name in ("eddie", "lisa"):
         r = c.get("/cache/status", headers=user(c, name))
         check(r.status_code == 200 and "writes" not in r.json(), f"{name}: not told")
