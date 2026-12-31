@@ -275,6 +275,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 ### Agreed, not started
 
+- [ ] **Songs added without the editor split at the Tag Separator too** (several files, a folder, Look for New Files): `adopt_file` in `backend/ametone/store.py` splits artists and genres only at `|`, so "Classical; Sonata" becomes one genre. It takes the library's separator, also as the track's own `delimiter`. The files are not changed, and songs already in the library stay as they are. A check with `;`, with another separator, with several real values, and with a value that holds a comma.
 - [x] **The Music Folder row says how much space it takes.** In Settings › Library of the Android app: "1,204 tracks · 8.1 GB", without the folder's name in front (the list's own header shows it). The sizes are known already (`size` of each track in `api/local/db.ts`). A folder that can no longer be read keeps its name in the message (`PhoneLibrarySection.tsx`, PHN-15).
 - [x] **The Music Folder list shows its Size beside a server too**, like every other list: Tracks, Length, On the Server, Size (`shownStats` in `FolderHeader.tsx` leaves it out). The sizes come from the phone's own tracks, not from the server's list of sizes. To check: the same number as in the Settings row, with and without a server.
 - [x] **No system picker, no crash: what needs it is disabled, never hidden.** Fire OS has no folder picker, and Choose Music Folder crashes the Android app there. The app asks Android which pickers exist (folder, open file, save file) and tells the page once at start.
@@ -609,7 +610,7 @@ Left out, not decided: a line "What are you working on?" with subjects, and roun
 
 Ideas kept for later. Not started until the owner says so.
 
-- **Minimal in three states:** Off, Minimal, Custom. Today's switch looks too much alike on and off, and nobody can have only a part of it. Custom opens the parts one by one, usable without the rest of Minimal, among the settings Display already has. Needs mockups.
+- **Minimal in three states** (after the next release, with all its customizations at once): Off, Minimal, Custom. Today's switch looks too much alike on and off, and nobody can have only a part of it. Custom opens the parts one by one, usable without the rest of Minimal, among the settings Display already has. Needs mockups.
   - Lists: hide thumbnails, the length, the heart, the small signs under the title (on the server, downloaded).
   - Browse and the left panel: hide the number on each group, the numbers of tracks, what a Shared list shows at its right (time left).
   - The small player: hide the buttons at its right.
