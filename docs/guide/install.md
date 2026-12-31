@@ -21,7 +21,7 @@ Android, without a server or an account.
 
 Linux. The app brings everything it needs.
 
-1. **Download the AppImage.** It is in the [newest release](https://github.com/sadigaxund/Ametone/releases/latest)
+1. **Download the AppImage.** It is in the [newest release](https://github.com/ametone-app/Ametone/releases/latest)
    and runs on most Linux systems.
 2. **Start it.**
 

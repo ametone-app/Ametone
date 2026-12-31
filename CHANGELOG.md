@@ -9,6 +9,10 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Changed
+- Ametone has a website, https://ametone.com, with all the docs. The README and the Privacy window lead there, and the wiki is gone.
+- The repositories are now under https://github.com/ametone-app. Old addresses forward, and the Internet Archive plugin's address changes by itself.
+
 ## [2026.12.42] - 2026-12-31
 
 Update and restart the server, and update the apps. The Android app is a new app with a new id: see below before you install it.

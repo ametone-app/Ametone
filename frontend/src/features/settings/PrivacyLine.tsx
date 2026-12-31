@@ -34,7 +34,7 @@ export function PrivacyLine() {
                   {list && <dl className="m-0 mt-1.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 leading-snug">{list.map(([k, v]) => <div key={k} className="contents"><dt className="text-fg">{k}</dt><dd className="m-0 text-muted">{v}</dd></div>)}</dl>}</div>
               </div>
             ))}
-            <a href="https://github.com/sadigaxund/Ametone/blob/latest/docs/guide/privacy.md" target="_blank" rel="noreferrer" className="self-start rounded-ui-sm text-sm text-primary hover:underline">Full Privacy Policy</a>
+            <a href="https://ametone.com/docs/privacy/" target="_blank" rel="noreferrer" className="self-start rounded-ui-sm text-sm text-primary hover:underline">Full Privacy Policy</a>
           </div>
         </DialogContent>
       </Dialog>

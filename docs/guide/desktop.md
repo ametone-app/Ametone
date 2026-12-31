@@ -4,7 +4,7 @@ Plays the music in a folder on your computer. Nothing listens on the network.
 
 ## Install
 
-Everything is in the [newest release](https://github.com/sadigaxund/Ametone/releases/latest).
+Everything is in the [newest release](https://github.com/ametone-app/Ametone/releases/latest).
 
 ### AppImage
 
@@ -29,13 +29,13 @@ It opens your Music and Downloads folders by itself, and any other folder you pi
 Try it once:
 
 ```sh
-nix run github:sadigaxund/Ametone/latest#ametone-desktop
+nix run github:ametone-app/Ametone/latest#ametone-desktop
 ```
 
 Install it, and update it later:
 
 ```sh
-nix profile add github:sadigaxund/Ametone/latest#ametone-desktop
+nix profile add github:ametone-app/Ametone/latest#ametone-desktop
 nix profile upgrade ametone-desktop
 ```
 
@@ -43,7 +43,7 @@ In a flake:
 
 ```nix
 # inputs
-ametone.url = "github:sadigaxund/Ametone/latest";
+ametone.url = "github:ametone-app/Ametone/latest";
 
 # home.packages or environment.systemPackages
 inputs.ametone.packages.${pkgs.stdenv.hostPlatform.system}.default

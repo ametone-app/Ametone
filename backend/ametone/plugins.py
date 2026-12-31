@@ -326,7 +326,7 @@ def set_enabled(source_id: str, on: bool) -> None:
 # Plugins that come with Ametone, added once on the first start like an Add (removable for good; AMETONE_NO_DEFAULT_PLUGINS=1
 # skips them). Pinned to a release commit, so what runs is what was reviewed.
 DEFAULT_PLUGINS = {
-    "ametone-archive": "ametone-archive @ https://github.com/sadigaxund/ametone-archive/archive/74ea2ce4b285f7ee27a3e88ddc67619472e82032.zip",  # 1.6.0
+    "ametone-archive": "ametone-archive @ https://github.com/ametone-app/ametone-archive/archive/74ea2ce4b285f7ee27a3e88ddc67619472e82032.zip",  # 1.6.0
 }
 # Older pins of the same plugins, moved to the current one at start (a removed plugin stays removed).
 _OLD_DEFAULT_SPECS = {"ametone-archive": (
@@ -336,6 +336,7 @@ _OLD_DEFAULT_SPECS = {"ametone-archive": (
     "ametone-archive @ https://github.com/sadigaxund/ametone-archive/archive/0e67945680df8e32626e138ed5650c11f8b5926f.zip",  # 1.3.0
     "ametone-archive @ https://github.com/sadigaxund/ametone-archive/archive/2083d61dedf3206a820bb3445042e0aad303036a.zip",  # 1.4.0
     "ametone-archive @ https://github.com/sadigaxund/ametone-archive/archive/70a86654124bd394acb3c5e4409cc1c36a191eaa.zip",  # 1.5.0
+    "ametone-archive @ https://github.com/sadigaxund/ametone-archive/archive/74ea2ce4b285f7ee27a3e88ddc67619472e82032.zip",  # 1.6.0, before the repository moved
 )}
 
 

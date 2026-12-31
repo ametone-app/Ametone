@@ -6,7 +6,7 @@ signs in there.
 1. **Get the code.**
 
    ```sh
-   git clone https://github.com/sadigaxund/Ametone.git
+   git clone https://github.com/ametone-app/Ametone.git
    cd Ametone/frontend
    ```
 

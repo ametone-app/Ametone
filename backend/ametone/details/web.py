@@ -21,7 +21,7 @@ RETRY_NOW_S = (1.5, 3)      # the same while someone waits in the window
 BUSY_TRIES = 6              # "busy, come back in a second" is no failure until it was said this often in a row
 BUSY_TRIES_NOW = 15         # the same while someone waits: asked again as soon as the source allows, not later each time
 FAILS_TO_REST, REST_S, RESTS = 5, 120, 3
-AGENT = f"Ametone/{__version__} (https://github.com/sadigaxund/Ametone)"  # the app's own page, never the user's
+AGENT = f"Ametone/{__version__} (https://github.com/ametone-app/Ametone)"  # the app's own page, never the user's
 if os.environ.get("LOG_LEVEL", "").upper() != "DEBUG":
     logging.getLogger("httpx").setLevel(logging.WARNING)  # its request lines would name the songs
 

@@ -1,7 +1,7 @@
 # Write a Plugin
 
 A plugin is a small Python package with one class. Ametone draws all the screens, so you write no interface.
-[ametone-archive](https://github.com/sadigaxund/ametone-archive) is a complete example in one file.
+[ametone-archive](https://github.com/ametone-app/ametone-archive) is a complete example in one file.
 
 ## The Package
 

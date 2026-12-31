@@ -22,8 +22,8 @@
     </ul>
   </description>
   <launchable type="desktop-id">io.github.sadigaxund.Ametone.desktop</launchable>
-  <url type="homepage">https://github.com/sadigaxund/Ametone</url>
-  <url type="bugtracker">https://github.com/sadigaxund/Ametone/issues</url>
+  <url type="homepage">https://ametone.com/</url>
+  <url type="bugtracker">https://github.com/ametone-app/Ametone/issues</url>
   <content_rating type="oars-1.1"/>
   <categories>
     <category>AudioVideo</category>

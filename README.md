@@ -8,11 +8,11 @@
 
 [![Docker image](https://img.shields.io/docker/v/sakhund/ametone?sort=semver&style=flat-square&label=docker&color=38bdf8)](https://hub.docker.com/r/sakhund/ametone)
 [![Docker pulls](https://img.shields.io/docker/pulls/sakhund/ametone?style=flat-square&color=38bdf8)](https://hub.docker.com/r/sakhund/ametone)
-[![Linux desktop](https://img.shields.io/github/v/release/sadigaxund/Ametone?style=flat-square&label=linux%20desktop&color=38bdf8)](https://github.com/sadigaxund/Ametone/releases/latest)
-[![Android](https://img.shields.io/badge/android-Google%20Play%20%C2%B7%20soon-3ddc84?style=flat-square&logo=android&logoColor=white)](docs/guide/android.md)
+[![Linux desktop](https://img.shields.io/github/v/release/ametone-app/Ametone?style=flat-square&label=linux%20desktop&color=38bdf8)](https://github.com/ametone-app/Ametone/releases/latest)
+[![Android](https://img.shields.io/badge/android-Google%20Play%20%C2%B7%20soon-3ddc84?style=flat-square&logo=android&logoColor=white)](https://ametone.com/docs/android/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg?style=flat-square)](LICENSE)
 
-[Quick Start](#quick-start) • [What It Does](#what-it-does) • [Guide](docs/guide/README.md)
+[Quick Start](#quick-start) • [What It Does](#what-it-does) • [Docs](https://ametone.com/docs/) • [Website](https://ametone.com/)
 
 </div>
 
@@ -28,11 +28,11 @@ Ametone keeps your music as plain files in a folder you choose, and plays it on 
 
 | | | |
 |---|---|---|
-| **A server** | On a NAS or any Linux machine, with Docker. | [Set it up →](docs/guide/server.md) |
-| **The desktop app** | Linux: AppImage, Flatpak or Nix. | [Install it →](docs/guide/desktop.md) |
-| **The Android app** | On its own, or with your server. | [Get it →](docs/guide/android.md) |
+| **A server** | On a NAS or any Linux machine, with Docker. | [Set it up →](https://ametone.com/docs/server/) |
+| **The desktop app** | Linux: AppImage, Flatpak or Nix. | [Install it →](https://ametone.com/docs/desktop/) |
+| **The Android app** | On its own, or with your server. | [Get it →](https://ametone.com/docs/android/) |
 
-Every other setup, and every setting, is in the [guide](docs/guide/README.md).
+Every other setup, and every setting, is in the [docs](https://ametone.com/docs/).
 
 ## What It Does
 

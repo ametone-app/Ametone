@@ -9,14 +9,14 @@ music from the internet.
   Ametone.
 
   ```txt
-  https://github.com/sadigaxund/ametone-archive
+  https://github.com/ametone-app/ametone-archive
   ```
 
 - **Live Music Archive:** concert recordings by bands that allow taping and trading of their shows. They carry no formal
   licence and are for personal listening. Stream-only shows are left out.
 
   ```txt
-  https://github.com/sadigaxund/ametone-livemusic
+  https://github.com/ametone-app/ametone-livemusic
   ```
 
 **Music Only**, beside the search, leaves out audiobooks, radio and lectures. The globe in the empty search field opens the
@@ -38,8 +38,8 @@ List them in `docker-compose.yml`, one address per line. The server installs wha
 ```yaml docker-compose.yml
 environment:
   AMETONE_PLUGINS: >-
-    https://github.com/sadigaxund/ametone-archive
-    https://github.com/sadigaxund/ametone-livemusic
+    https://github.com/ametone-app/ametone-archive
+    https://github.com/ametone-app/ametone-livemusic
 ```
 
 ## Update a Plugin
