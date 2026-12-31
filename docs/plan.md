@@ -379,7 +379,8 @@ The Android app on Google Play, without ads. Start on the owner's word.
   - [x] Its code is in a repository of its own (`ametone-site`); the docs' text stays here and is fetched when the site is built. All docs pages are there.
   - [x] **The docs, a pass over every page:** loops for what moves, one rule for a phone beside steps, one part for what comes next, one for a hint, shorter texts. The rules are in `docs/guide/README.md` and the site's `AGENTS.md`.
   - [x] Change the Look shows Minimal with Off and Full.
-  - [ ] "As Little as You Like" on the front page: the parts of Minimal go off one after the other while the app beside them gets emptier (mockup made, two versions of the control; waits for the pick). The front page gets shorter for it.
+  - [x] "As Little as You Like" on the front page: the parts of Minimal go off one after the other while the app beside them gets emptier.
+  - [ ] The front page shorter: which sections go is the owner's pick. Good to Know stays as it is.
   - [x] Online at ametone.com with GitHub Pages; the repositories are in the organization `ametone-app`, and every written address is the new one. The README and the app's Privacy link point to the site; the wiki is gone.
   - [ ] Google Play's text points to the site.
   - [ ] The READMEs of ametone-archive and ametone-livemusic, a little nicer: what the source is and what music one finds there. Nothing about how it is made.
