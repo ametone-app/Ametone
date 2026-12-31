@@ -369,7 +369,9 @@ The Android app on Google Play, without ads. Start on the owner's word.
 - [x] **First start of the Android app,** one screen, once, on a fresh install: Welcome to Ametone, one sentence, On This Phone, On My Server, Look Around First. The web page and the desktop app keep what they have. PHN-02.
 - [ ] **The website, ametone.com:** its own design with the parts of my-you-eye, in this order:
   - The front page, with short silent films of the real app over a sample library of openly licensed music, and a Credits page for it. Then the docs, then the demo below.
-  - The guide stays in `docs/guide/`, changed in the same commit as the feature; the site is built from it.
+  - One documentation: the site's docs. Every guide page moves there in the design of its Install page (numbered steps, coloured code, pictures), which is locked. Its text stays in one place, `docs/guide/` in this repository, changed in the same commit as the feature. The wiki, its workflow and the site's links to GitHub go; the README and the app's Privacy link point to the site.
+  - The site has its own `AGENTS.md`: the design rules and a table of what to update when a part of the app changes. A release fails its check when a link leads nowhere or a page names a setting or button the app does not have; films and pictures are made anew by scripts from the sample library.
+  - Questions a reviewer would ask are on the front page: where music comes from, what is shared and by whom, what data is collected, how an account is deleted. What needs one's own server says so, with a link to its setup.
   - Everything goes out by itself: a change of the guide or the site on `main` checks and puts the site there; a release brings the new version to it.
   - It has the privacy policy, linked in the app's Settings, and how to delete an account. The app sends nothing to us; the site says what goes to the user's own server.
   - Still open: where it is hosted (Cloudflare or GitHub Pages) and where its code lives. The domain points to it only once it is there.
