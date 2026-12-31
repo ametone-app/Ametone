@@ -2,6 +2,7 @@ import { useRef, type ReactNode } from "react";
 import { ChevronRight, Shuffle } from "lucide-react";
 import { AmbientBackdrop, Image, Tooltip } from "my-you-eye";
 import type { LibraryItem } from "@/api";
+import { shownPicture, useHidden } from "@/app/minimal";
 import type { KeptItem } from "@/features/offline/prefs";
 import { playList, playShuffled } from "@/features/player";
 import { RoundPlay } from "@/features/player/RoundPlay";
@@ -67,7 +68,8 @@ interface Props {
 
 /** Header of every list (LIB-15, LIB-58): image, breadcrumb, name and the numbers, then the actions with a round Play at the
  *  right end. */
-export function ListHeader({ crumbs, kind, info, live, title, stats, days, sub, cover, round, fallbackIcon, tracks, keep, actions = [], more = [], danger, noShuffle, noPlay }: Props) {
+export function ListHeader({ crumbs, kind, info, live, title, stats, days, sub, cover: picture, round, fallbackIcon, tracks, keep, actions = [], more = [], danger, noShuffle, noPlay }: Props) {
+  const plain = useHidden("pictures"), quiet = useHidden("numbers"), cover = shownPicture(picture) || null;
   const n = tracks.length;
   const edge = useRef<HTMLElement>(null);
   useHeaderEdge(edge);
@@ -83,7 +85,7 @@ export function ListHeader({ crumbs, kind, info, live, title, stats, days, sub, 
   );
   return (
     <header ref={edge} data-pane="header" className="@container relative min-w-0 overflow-hidden rounded-ui border border-border">
-      <AmbientBackdrop src={cover || null} color="var(--color-primary)" className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 p-4 @lg:gap-x-5 @lg:p-5">
+      <AmbientBackdrop src={cover || null} color={plain ? "var(--color-surface)" : "var(--color-primary)"} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 p-4 @lg:gap-x-5 @lg:p-5">
         {live && (
           <div className="absolute right-3 top-3 z-10 grid size-8 place-items-center rounded-full bg-bg/50 text-primary">
             <InfoTip info={live}><FollowMark className="size-[1.125rem]" /></InfoTip>
@@ -121,7 +123,7 @@ export function ListHeader({ crumbs, kind, info, live, title, stats, days, sub, 
         <div className="relative col-span-2 flex min-h-13 items-center gap-2">
           <HeaderActions
             title={title} actions={[shuffle, download, ...actions]} more={[...more, saveFiles]} danger={danger}
-            head={{ title, sub: count ? `${count} track${count === "1" ? "" : "s"}` : undefined, cover, round, icon: fallbackIcon }}
+            head={{ title, sub: count && !quiet ? `${count} track${count === "1" ? "" : "s"}` : undefined, cover, round, icon: fallbackIcon }}
           />
           {!noPlay && (
             <Tooltip content="Play">

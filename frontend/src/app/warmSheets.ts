@@ -1,6 +1,6 @@
 // The first sheet after a start hitched: the graphics chip prepared its drawing while the sheet already moved. A sheet of
 // the same make is drawn once before, too faint to see (PLY-69).
-import { calm } from "./performance";
+import { calm } from "./minimal";
 
 const AFTER_MS = 1500, RISE_MS = 250;
 const FAINT = "0.004"; // one step of 255: drawn, not seen

@@ -1,5 +1,5 @@
 // How Adaptive Text changes at rest (BDP-14): the colour glides to the new tone, row after row from the top.
-import { calm } from "@/app/performance";
+import { calm } from "@/app/minimal";
 
 const MS = 350, EASE = "cubic-bezier(.2, .6, .2, 1)", STEP = 32, LAST = 250;
 /** When the colour is halfway between the two tones: with `EASE` that is early. */

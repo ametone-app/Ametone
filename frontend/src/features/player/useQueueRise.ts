@@ -1,7 +1,7 @@
 // Up Next in the small players (PLY-72): the list rises from below the controls and goes back the same way. The player
 // around it scrolls; the cover, the title and the controls keep their size.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { calm } from "@/app/performance";
+import { calm } from "@/app/minimal";
 import { usePlayer } from "@/stores/playerStore";
 
 const MS = 380;

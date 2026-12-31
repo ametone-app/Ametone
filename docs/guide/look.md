@@ -32,11 +32,22 @@ Two switches that keep words clear on your own picture.
 - **Adaptive Text:** dark letters on bright parts, light ones on dark parts. On at first.
 - **Soften Behind Text:** blurs the picture only where text stands. For busy pictures.
 
-## Slow Device
+## Less on the Screen
 
-Turn on Minimal. It stops the background, the rain, blur and motion, and brings your choices back when you turn it off.
+**Minimal**, at the top of Display, leaves things out. It also makes Ametone faster on a slow device. What you turn back on
+is as you had it.
+
+- **Full:** leaves out everything it can: pictures, numbers, extra buttons, animations, the background and glass.
+- **Custom:** you pick the parts. Everything is shown at first; press what you don't want.
 
 <!-- show: minimal -->
+
+Some parts are not what you may expect:
+
+- **Heart:** Favorite is still in a song's ⋮ menu.
+- **List Buttons:** they go behind More.
+- **Animations:** sliding, opening and the moving bars. Background and Island Light have switches of their own.
+- **Settings of a part you turned off:** they leave Display until you turn it back on.
 
 ## Smaller Settings
 

@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from "react";
 import { pageScroller } from "@/app/pageScroll";
-import { calm } from "@/app/performance";
+import { calm } from "@/app/minimal";
 
 const REST_MS = 140;
 

@@ -1,3 +1,4 @@
+import { shownPicture } from "@/app/minimal";
 import { Music } from "lucide-react";
 import { Button, Image, Progress } from "my-you-eye";
 import { GroupHeading } from "@/app/GroupHeading";
@@ -12,7 +13,7 @@ function Row({ it, children }: { it: QueueItem; children?: React.ReactNode }) {
   const working = it.state === "working", failed = it.state === "failed" || it.state === "notfound";
   return (
     <li className="flex min-w-0 items-center gap-3 px-1 py-1.5">
-      <Image src={it.thumbnail || "data:,"} alt="" aspect="square" radius="sm" fallback={<Music aria-hidden className="size-1/3" />} className="size-9 shrink-0" />
+      <Image src={shownPicture(it.thumbnail) || "data:,"} alt="" aspect="square" radius="sm" fallback={<Music aria-hidden className="size-1/3" />} className="size-9 shrink-0" />
       <div className="min-w-0 flex-1 text-sm">
         <p className="m-0 truncate font-medium">{it.title || it.url}</p>
         <p className={`m-0 text-xs text-muted ${failed ? "" : "truncate"}`}>{failed ? it.reason : it.author}</p>

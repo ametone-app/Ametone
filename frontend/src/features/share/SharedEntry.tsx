@@ -1,3 +1,4 @@
+import { shownPicture, useHidden } from "@/app/minimal";
 import { useState } from "react";
 import { EllipsisVertical, Heart, Link2 } from "lucide-react";
 import { Button, MediaRow } from "my-you-eye";
@@ -13,13 +14,14 @@ import { timeLeft } from "./links";
  *  and long-press). */
 export function SharedEntry({ s, active, onOpen }: { s: ShareLink; active: boolean; onOpen: () => void }) {
   const a = useSharedActions(s);
+  const left = useHidden("numbers") && s.state !== "ended" ? "" : timeLeft(s);
   const [menu, setMenu] = useState(false);
   const hold = useLongPress(() => setMenu(true));
   return (
     <div onContextMenu={(e) => { e.preventDefault(); setMenu(true); }} {...hold}>
       <MediaRow
       onSelect={onOpen}
-        size="sm" title={s.title} cover={shareImageUrl(s, 96)} meta={s.follow ? <span className="flex items-center gap-1.5"><FollowMark /> {timeLeft(s)}</span> : timeLeft(s)} active={active}
+        size="sm" title={s.title} cover={shownPicture(shareImageUrl(s, 96))} meta={s.follow ? <span className="flex items-center gap-1.5"><FollowMark /> {left}</span> : left || undefined} active={active}
         fallbackIcon={s.kind === "favorites" ? <Heart aria-hidden className="fill-current" /> : <Link2 aria-hidden />}
         className="min-w-0"
         muted={s.state === "ended"}

@@ -1,7 +1,7 @@
 // Puts the chosen Surfaces look on the page: the attributes and opacities glass.css draws with. Mounted once.
 import { grain } from "@/features/backdrop/grain";
 import { useEffect } from "react";
-import { usePerformance } from "@/app/performance";
+import { useHidden } from "@/app/minimal";
 import { useColour } from "@/features/backdrop/accent";
 import { useBackdrop } from "@/features/backdrop/prefs";
 import { useInk } from "@/features/backdrop/ink";
@@ -22,7 +22,7 @@ const BENT = 0.4;
 
 export function useSurfaceLook() {
   const { surface, dark } = useSurface();
-  const plain = usePerformance((s) => s.on);
+  const plain = useHidden("glass");
   const look = plain ? "solid" : drawn(surface);
   const picture = useBackdrop((s) => s.look === "image");
   const bright = useInk((s) => s.bright);

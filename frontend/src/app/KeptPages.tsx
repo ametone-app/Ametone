@@ -1,6 +1,7 @@
 import { memo, startTransition, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { settle } from "@/features/backdrop/ink";
 import { LOW_MEMORY } from "./lowMemory";
+import { useHidden } from "./minimal";
 import { pageScroller } from "./pageScroll";
 import { PageShown } from "./pageShown";
 import { PageScope, pageScope, type PageScopeValue, type ViewId } from "./router";
@@ -29,6 +30,12 @@ const Page = memo(
 export function KeptPages({ view, pages, ahead }: { view: ViewId; pages: Partial<Record<ViewId, () => ReactNode>>; ahead: boolean }) {
   const [seen, setSeen] = useState<ViewId[]>([]);
   if (KEPT.includes(view) && !seen.includes(view)) setSeen([...seen, view]);
+  // Pictures came or went: the pages out of sight are built anew, with or without them.
+  const plain = useHidden("pictures"), [builtPlain, setBuiltPlain] = useState(plain);
+  if (plain !== builtPlain) {
+    setBuiltPlain(plain);
+    setSeen(seen.filter((v) => v === view));
+  }
   const next = PREPARES && ahead ? AHEAD.find((v) => pages[v] && !seen.includes(v)) : undefined;
   useEffect(() => {
     if (!next) return;

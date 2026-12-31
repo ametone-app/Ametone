@@ -1,3 +1,4 @@
+import { useHidden } from "@/app/minimal";
 import { Button } from "my-you-eye";
 import { Island } from "@/app/Island";
 import { ControlLine, DisconnectButton } from "./ControlLine";
@@ -29,6 +30,7 @@ function ProgressSweep() {
  *  does not show): previous, play, next and Close. */
 export function MiniBar({ variant, onOpen }: { variant: "sheet" | "dock"; onOpen?: () => void }) {
   const track = usePlayer((s) => s.track);
+  const few = useHidden("buttons");
   // A swipe to either side closes the player and clears the queue (both ways).
   const { ref, ...swipe } = useSwipeAway<HTMLDivElement>(closePlayer);
   if (!track) return null;
@@ -53,16 +55,16 @@ export function MiniBar({ variant, onOpen }: { variant: "sheet" | "dock"; onOpen
         <>
           <ControlLine className="relative mr-2 max-w-64 rounded-full bg-primary-soft px-3 py-2" />
           <div className="relative flex shrink-0 items-center gap-2">
-            <StepButtons><PlayPauseButton size="icon-sm" /></StepButtons>
+            {few ? <PlayPauseButton size="icon-sm" /> : <StepButtons><PlayPauseButton size="icon-sm" /></StepButtons>}
             {/* Close: set apart by a divider so it is not hit for Next. */}
-            <span data-island-end="" className="flex items-center gap-2">
+            {!few && <span data-island-end="" className="flex items-center gap-2">
             <span aria-hidden className="mx-1 h-6 w-px bg-border" />
             <CloseTip>{(name) => (
               <Button type="button" variant="ghost-soft" shape="round" size="icon-sm" aria-label={name} onClick={closePlayer}>
                 <X aria-hidden />
               </Button>
             )}</CloseTip>
-            </span>
+            </span>}
           </div>
         </>
       )}

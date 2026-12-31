@@ -1,5 +1,5 @@
 import { SegmentedControl, SettingsRow, Slider } from "my-you-eye";
-import { usePerformance } from "@/app/performance";
+import { useHidden } from "@/app/minimal";
 import { setBackdrop, useBackdrop, type Colour } from "@/features/backdrop/prefs";
 import { Desc } from "./Desc";
 import { COLOUR_ART } from "./hintArt";
@@ -11,7 +11,7 @@ const COLOUR_INFO = "• Blue: Ametone's own\n• Cover: from the song that play
  *  From the Cover (the playing track's), RGB (round the colour wheel), or Custom. */
 export function AccentRows() {
   const accent = useBackdrop((s) => s.accent);
-  const still = usePerformance((s) => s.on);
+  const still = useHidden("motion");
   const hue = useBackdrop((s) => s.accentHue);
   const options: { value: Colour; label: string; disabled?: boolean }[] = [
     // Short, so four fit across a phone: Blue is Rain Blue, the app's own colour.

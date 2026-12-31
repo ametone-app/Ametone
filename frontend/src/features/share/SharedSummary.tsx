@@ -1,3 +1,4 @@
+import { shownPicture } from "@/app/minimal";
 import { useQuery } from "@tanstack/react-query";
 import { Heart, Link2 } from "lucide-react";
 import { MediaRow } from "my-you-eye";
@@ -61,7 +62,7 @@ export function SharedSummary({ range, items }: { range: StatsRange; items: Libr
             <b className="mb-1 text-sm text-muted">Most Listened Lists</b>
             {data.top_lists.length ? data.top_lists.map((s) => (
               // eslint-disable-next-line no-restricted-syntax -- the first 3
-              <MediaRow key={s.token} className={ROW} title={s.title || "Shared"} cover={shareImageUrl(s, 96)}
+              <MediaRow key={s.token} className={ROW} title={s.title || "Shared"} cover={shownPicture(shareImageUrl(s, 96))}
                 fallbackIcon={s.kind === "favorites" ? <Heart aria-hidden className="fill-current" /> : <Link2 aria-hidden />}
                 subtitle={`${s.state === "ended" ? "Ended · " : ""}${s.listeners} listener${s.listeners === 1 ? "" : "s"}${s.show_hearts ? ` · ${s.list_hearts ?? 0} ♥` : ""}`}
                 meta={fmtListen(s.seconds)} onSelect={() => navigate(paths.shared(s.token))} />

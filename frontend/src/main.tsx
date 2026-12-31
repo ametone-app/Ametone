@@ -17,7 +17,7 @@ import "./styles/player-frame.css";
 import "./styles/import.css";
 import "./styles/study.css";
 import "./styles/keys.css";
-import "./styles/performance.css";
+import "./styles/minimal.css";
 import { App } from "./app/App";
 import { TooOld } from "./app/TooOld";
 import { GUEST } from "./app/guest";

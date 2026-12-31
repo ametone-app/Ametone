@@ -1,0 +1,43 @@
+/* What Minimal leaves out, by the words on the root (app/minimal.ts). Without Animations nothing glides or moves by itself;
+   a loading spinner turns, and Island Light has a switch of its own. */
+html[data-minimal~="motion"] *, html[data-minimal~="motion"] *::before, html[data-minimal~="motion"] *::after {
+  transition-duration: 1ms !important; transition-delay: 0s !important;
+}
+html[data-minimal~="motion"] :not(.animate-spin, .animate-spin *, .island-light), html[data-minimal~="motion"] *::before, html[data-minimal~="motion"] *::after {
+  animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+}
+/* The bars on the playing track's cover stand at different heights. */
+html[data-minimal~="motion"] .animate-eq-bar { animation: none !important; }
+html[data-minimal~="motion"] .animate-eq-bar:nth-child(odd) { transform: scaleY(0.55); }
+/* The tab bar measures itself (app/topbarGlide.ts): not even 1 ms in between. */
+html[data-minimal~="motion"] [data-topbar] * { transition: none !important; }
+
+/* Without Glass nothing blurs or is see-through. */
+html[data-minimal~="glass"] *, html[data-minimal~="glass"] *::before, html[data-minimal~="glass"] *::after {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+/* The player's blurred cover: its plain ground is left. */
+html[data-minimal~="glass"] .absolute.-inset-7.bg-cover { display: none; }
+/* No shadow behind text or icons, and only a small one under what floats. */
+html[data-minimal~="glass"] *, html[data-minimal~="glass"] *::before, html[data-minimal~="glass"] *::after { text-shadow: none !important; }
+html[data-minimal~="glass"] :is(.player-cover, [data-player-button] svg) { filter: none !important; }
+html[data-minimal~="glass"] { --shadow-elevated: var(--shadow-subtle); --tw-shadow: 0 0 #0000; }
+html[data-minimal~="glass"] :is(.shadow-lg, .shadow-elevated, [data-info-text]) { --tw-shadow: var(--shadow-subtle); box-shadow: var(--shadow-subtle) !important; }
+/* Sideways rows end without a fade; what stands on a cover is solid. */
+html[data-minimal~="glass"] .edge-fade-x { -webkit-mask-image: none !important; mask-image: none !important; }
+html[data-minimal~="glass"] .rounded-full:is(.bg-bg\/50, .bg-bg\/70) { background-color: var(--color-bg); }
+html[data-minimal~="glass"] [data-flip] :is([aria-label$=" track"], [aria-label$=" tracks"]) { background-color: var(--color-secondary); }
+/* What is greyed is drawn in greyed colours, not see-through; only a picture in it stays faded. */
+html[data-minimal~="glass"] {
+  --dim-fg: color-mix(in oklab, var(--color-fg) 46%, var(--color-surface)); --dim-muted: color-mix(in oklab, var(--color-muted) 52%, var(--color-surface));
+  --dim-primary: color-mix(in oklab, var(--color-primary) 46%, var(--color-surface)); --dim-secondary: color-mix(in oklab, var(--color-secondary) 50%, var(--color-surface));
+  --dim-border: color-mix(in oklab, var(--color-border) 46%, var(--color-surface)); --dim-danger: color-mix(in oklab, var(--color-danger) 46%, var(--color-surface));
+  --dim-track: color-mix(in oklab, var(--color-slider-track) 50%, var(--color-surface));
+}
+html[data-minimal~="glass"] :is(.opacity-30, .opacity-40, .opacity-45, .opacity-50, .opacity-55, .opacity-60, [data-off][class*="[off]:opacity-"], [class*="disabled:opacity-"]:is(:disabled, [aria-disabled="true"]), [data-disabled][class*="[disabled]:opacity-"], [class*="has-[button:disabled]:opacity-"]:has(button:disabled), :disabled ~ [class*="peer-disabled:opacity-"], [class*=":first-child]:opacity-50"] > :first-child) {
+  opacity: 1; color: var(--color-fg);
+  --color-fg: var(--dim-fg); --color-muted: var(--dim-muted); --ground-muted: var(--dim-muted); --color-primary: var(--dim-primary); --color-primary-soft: color-mix(in oklab, var(--dim-primary) 22%, var(--color-surface)); --color-secondary: var(--dim-secondary); --color-secondary-fg: var(--dim-fg);
+  --color-border: var(--dim-border); --color-border-subtle: var(--dim-border); --color-danger: var(--dim-danger); --color-slider-track: var(--dim-track);
+}
+html[data-minimal~="glass"] .study-rounds svg:not([data-on]) { opacity: 1; color: oklch(0.74 0.01 240); }
+html[data-minimal~="glass"] :is(.opacity-45, .opacity-50, .opacity-60, [class*=":first-child]:opacity-50"] > :first-child) :is(img, canvas) { opacity: 0.5; }

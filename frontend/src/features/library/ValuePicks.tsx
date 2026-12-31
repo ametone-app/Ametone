@@ -1,3 +1,4 @@
+import { useHidden } from "@/app/minimal";
 import { useCallback, useMemo, useState } from "react";
 import { Checkbox, TagInput } from "my-you-eye";
 import type { LibraryItem } from "@/api";
@@ -9,6 +10,7 @@ const low = (v: string) => v.trim().toLowerCase();
 /** Values of a field, typed or ticked in the library's own list, each with how many tracks have it. What was picked when it
  *  opened stands first; nothing moves while picking. */
 export function ValuePicks({ items, field, values, onChange }: { items: LibraryItem[]; field: string; values: string[]; onChange: (v: string[]) => void }) {
+  const quiet = useHidden("numbers");
   const [typed, setTyped] = useState("");
   const [round, setRound] = useState(0); // a pick from the list empties the text being typed
   const [first] = useState(() => new Set(values.map(low)));
@@ -36,7 +38,7 @@ export function ValuePicks({ items, field, values, onChange }: { items: LibraryI
             <label className="flex min-h-11 min-w-0 cursor-pointer items-center gap-3 text-sm">
               <Checkbox size="sm" checked={picked.has(low(f.value))} onCheckedChange={() => flip(f.value)} aria-label={f.value} />
               <span className="min-w-0 flex-1 truncate">{f.value}</span>
-              <span className="shrink-0 text-muted tabular-nums">{f.count}</span>
+              {!quiet && <span className="shrink-0 text-muted tabular-nums">{f.count}</span>}
             </label>
           </li>
         ))}

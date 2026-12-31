@@ -8,7 +8,7 @@ const LABEL: Record<Light, string> = { off: "Off", still: "Still", breathe: "Bre
 const INFO = "• Still: always the same\n• Breath: slowly brighter and darker\n• Beat: brighter on every beat";
 const OPTIONS = LIGHTS.map((value) => ({ value, label: LABEL[value] }));
 
-/** Settings › Display › Island Light. Minimal greys it with its choice. */
+/** Settings › Display › Island Light. */
 export function IslandLightRow() {
   const light = useIslandLightChoice();
   return (

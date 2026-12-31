@@ -1,5 +1,6 @@
 // Pictures the server said do not exist, whatever size was asked for (a changed track has a new address):
 // one place for every list, group and player.
+import { shownPicture } from "@/app/minimal";
 import { trackCoverUrl } from "./library";
 
 /** The address without its size: a picture is there in every size or in none. */
@@ -22,8 +23,8 @@ export function pictureGone(url: string): Promise<boolean> {
   return now;
 }
 
-/** A track's picture wherever one is shown; "" when it has none, so its icon shows at once. */
-export const trackPicture = (...a: Parameters<typeof trackCoverUrl>) => {
+/** A track's picture, "" when it has none: for editors, which show it always. */
+export const pictureOf = (...a: Parameters<typeof trackCoverUrl>) => {
   const url = trackCoverUrl(...a);
   return noPicture(url) ? "" : url;
 };
@@ -36,3 +37,6 @@ export function noteMissingPictures() {
     if (/\/(cover\/\d+|\d+\/cover)\?/.test(url)) void pictureGone(url);
   }, true);
 }
+
+/** A track's picture wherever one is only shown; "" when it has none or Minimal leaves pictures out: its icon shows. */
+export const trackPicture = (...a: Parameters<typeof trackCoverUrl>) => shownPicture(pictureOf(...a));

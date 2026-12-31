@@ -1,3 +1,4 @@
+import { useHidden } from "@/app/minimal";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChartNoAxesColumn, X } from "lucide-react";
@@ -24,7 +25,7 @@ const LINE = "flex h-9 min-w-0 max-w-full items-center gap-1.5 text-sm text-mute
 /** The line under a list's name (LIB-84): how many tracks and how long. With more to tell it opens a small window with all
  *  numbers and the last 30 days. */
 export function HeaderStats({ stats, days, keep }: Props) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false), quiet = useHidden("numbers");
   const { from, press } = useOpensFrom();
   const known = stats.filter((s) => s.value);
   // A list that ends says only that: with the tracks and the length beside it, the line was too long for a phone.
@@ -32,6 +33,7 @@ export function HeaderStats({ stats, days, keep }: Props) {
   const words = line.map((s) => <span key={s.label} className={`whitespace-nowrap ${s.hl ? "text-primary" : ""}`}>{s.words ?? (s.label === "Tracks" ? `${s.value} track${s.value === "1" ? "" : "s"}` : s.value)}</span>)
     .flatMap((w, i) => (i ? [<span key={`d${i}`} aria-hidden>·</span>, w] : [w]));
   const progress = <Progress keep={keep} dot={words.length > 0} />;
+  if (quiet) return <Progress keep={keep} dot={false} />;
   if (known.length <= line.length && !days?.length) return <div className={LINE}>{words}{progress}</div>;
   return (
     <Popover open={open} onOpenChange={setOpen}>

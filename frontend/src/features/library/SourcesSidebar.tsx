@@ -1,3 +1,4 @@
+import { useHidden } from "@/app/minimal";
 import { APP_BUILD } from "@/app/appBuild";
 import { useState } from "react";
 import { Heart, LayoutGrid, ListMusic, Plus, Smartphone, Trash2, TriangleAlert } from "lucide-react";
@@ -46,6 +47,7 @@ const listsPanel = () => document.querySelector<HTMLElement>("[data-lists-panel]
 const shutLists = () => showLists(false);
 
 export function SourcesSidebar({ screen, items, unresolvedCount, playlists, playlistsLoaded, onPick }: Props) {
+  const quiet = useHidden("numbers");
   const { go } = useRoute();
   const mobile = useIsMobile();
   const panel = useLists((s) => s.open);
@@ -82,13 +84,13 @@ export function SourcesSidebar({ screen, items, unresolvedCount, playlists, play
   const list = (
     <nav data-soft="" aria-label="Library sources" className="flex min-w-0 flex-col gap-1">
       <MediaRow
-        size="sm" title="Browse" actions={ACTION_SLOT} fallbackIcon={<LayoutGrid aria-hidden />} meta={items.length}
+        size="sm" title="Browse" actions={ACTION_SLOT} fallbackIcon={<LayoutGrid aria-hidden />} meta={quiet ? undefined : items.length}
         active={isListSource(screen, "all") || (screen.kind === "browse" && !pinnedOpen)} onSelect={() => open(paths.all)}
       />
       <BuiltinEntry title="Favorites" icon={<Heart aria-hidden />} tracks={items.filter((it) => it.favorite)} keep={{ kind: "favorites", key: "favorites", name: "Favorites" }}>
         {(slot) => (
           <MediaRow
-            size="sm" title="Favorites" actions={slot} fallbackIcon={<Heart aria-hidden />} meta={favCount}
+            size="sm" title="Favorites" actions={slot} fallbackIcon={<Heart aria-hidden />} meta={quiet ? undefined : favCount}
             active={isListSource(screen, "favorites")} onSelect={() => open(paths.favorites)}
           />
         )}
@@ -98,14 +100,14 @@ export function SourcesSidebar({ screen, items, unresolvedCount, playlists, play
       {APP_BUILD && folders.slice(-1).map((f) => (
         // eslint-disable-next-line no-restricted-syntax -- one
         <MediaRow
-          key={f.key} size="sm" title="Music Folder" actions={ACTION_SLOT} fallbackIcon={<Smartphone aria-hidden />} meta={f.count}
+          key={f.key} size="sm" title="Music Folder" actions={ACTION_SLOT} fallbackIcon={<Smartphone aria-hidden />} meta={quiet ? undefined : f.count}
           active={screen.kind === "list" && screen.source.type === "folder" && screen.source.id === f.key} onSelect={() => open(paths.folder(f.key))}
         />
       ))}
       {/* Only while something waits there (LIB-26), and for those who may work on it. */}
       {canEdit && unresolvedCount > 0 && (
         <MediaRow
-          size="sm" title="Unresolved" actions={ACTION_SLOT} fallbackIcon={<TriangleAlert aria-hidden />} meta={unresolvedCount}
+          size="sm" title="Unresolved" actions={ACTION_SLOT} fallbackIcon={<TriangleAlert aria-hidden />} meta={quiet ? undefined : unresolvedCount}
           active={screen.kind === "unresolved"} onSelect={() => open(paths.unresolved)}
         />
       )}
@@ -176,7 +178,7 @@ export function SourcesSidebar({ screen, items, unresolvedCount, playlists, play
         <>
           <Separator className="my-1" />
           <MediaRow
-            size="sm" title="Trash" actions={ACTION_SLOT} fallbackIcon={<Trash2 aria-hidden />} meta={trashCount}
+            size="sm" title="Trash" actions={ACTION_SLOT} fallbackIcon={<Trash2 aria-hidden />} meta={quiet ? undefined : trashCount}
             active={screen.kind === "trash"} onSelect={() => open(paths.trash)}
           />
         </>

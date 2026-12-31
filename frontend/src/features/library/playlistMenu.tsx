@@ -1,3 +1,4 @@
+import { isHidden } from "@/app/minimal";
 import { ArrowDownToLine, ArrowUpDown, ListMusic, ListPlus, Pencil, Play, Share2, Shuffle, Trash2 } from "lucide-react";
 import { MenuLines } from "@/app/MenuLines";
 import { getPlaylist, playlistCoverUrl, type LibraryItem, type PlaylistSummary } from "@/api";
@@ -47,7 +48,7 @@ export function usePlaylistMenu(p: PlaylistSummary, count = p.count) {
   const edit: MenuAction = { label: "Edit", icon: <Pencil aria-hidden />, onSelect: () => patch({ editPlaylistId: p.id }) };
   const danger: MenuAction = { label: "Delete", icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => void deletePlaylistHere(p) };
   const sheet = (): SheetModel => ({
-    title: p.name, sub: `${manual ? "Playlist" : "Dynamic playlist"} · ${count} track${count === 1 ? "" : "s"}`,
+    title: p.name, sub: `${manual ? "Playlist" : "Dynamic playlist"}${isHidden("numbers") ? "" : ` · ${count} track${count === 1 ? "" : "s"}`}`,
     cover: p.has_cover ? playlistCoverUrl(p.id, p.updated_at, 96) : null, icon: <ListMusic aria-hidden />,
     big: [
       { label: "Play", icon: <Play aria-hidden />, disabled: !count, onSelect: start(p, (t, n) => playList(t, 0, n, { shuffle: false })) },

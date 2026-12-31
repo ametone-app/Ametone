@@ -1,3 +1,4 @@
+import { useHidden } from "@/app/minimal";
 import { RowWindow } from "@/app/RowWindow";
 import { useLinkEnd, watchLinkEnd } from "./ending";
 import { useEffect, useMemo, useState } from "react";
@@ -115,12 +116,13 @@ export function GuestView() {
 function GuestRow({ t, list, index, info }: { t: LibraryItem; list: LibraryItem[]; index: number; info: ShareInfo }) {
   const mine = useGuestHearts((s) => !!s.mine[trackKey(t)]);
   const count = useGuestHearts((s) => s.counts[trackKey(t)] ?? 0);
+  const quiet = useHidden("numbers");
   const active = usePlayer((s) => s.track?.id === t.id);
   return (
     <li className="min-w-0">
       <MediaRow
         title={trackTitle(t)} titleSuffix={t.subtitle || undefined} subtitle={artistText(t)} cover={trackPicture(t, 96)}
-        active={active} hint="Play" meta={fmtDuration(t.duration)} onSelect={() => playList(list, index, info.title)}
+        active={active} hint="Play" meta={quiet ? undefined : fmtDuration(t.duration)} onSelect={() => playList(list, index, info.title)}
         actions={
           <>
             {info.show_hearts && (

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { calm } from "@/app/performance";
+import { calm } from "@/app/minimal";
 
 const SLOP = 10; // px before a press counts as a swipe
 const FLAT = 1.5; // so much more sideways than up or down

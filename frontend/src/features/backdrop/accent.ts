@@ -1,6 +1,6 @@
 // Settings › Display › Colour: Blue, Cover, RGB or Custom, for the accent, the logo and the backdrop together. Only
 // the hue changes for the accent and logo, so text on them keeps its contrast.
-import { usePerformance } from "@/app/performance";
+import { useHidden } from "@/app/minimal";
 import { useEffect } from "react";
 import { create } from "zustand";
 import { usePlayer } from "@/stores/playerStore";
@@ -57,8 +57,8 @@ const HUE_EVERY_MS = 100;
 
 /** Applies the chosen colour to the whole page (mounted once, in the app shell and the guest page). */
 export function useAccent() {
-  const still = usePerformance((s) => s.on);
-  const accent = useBackdrop((s) => (still && s.accent === "rgb" ? "rain" : s.accent)); // RGB restyles the page every second
+  const plain = useHidden("colour"), still = useHidden("motion");
+  const accent = useBackdrop((s) => (plain || (still && s.accent === "rgb") ? "rain" : s.accent)); // RGB moves by itself
   const track = usePlayer((s) => s.track);
   const cover = accent === "cover" && track ? `${track.id}@${track.updated_at}` : "";
   useEffect(() => {

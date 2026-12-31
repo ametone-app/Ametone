@@ -1,11 +1,11 @@
-import type { ReactNode } from "react";
 import { SegmentedControl, SettingsRow, SettingsSection, Slider, Switch } from "my-you-eye";
 import { PHONE_UI_QUERY, setUiScale, UI_SCALES, useUiScale, type UiScale } from "@/app/uiScale";
 import { APP_BUILD } from "@/app/appBuild";
 import { useMediaQuery } from "@/util/useMediaQuery";
 import { RAIN_OPTIONS, setRain, useRain, type RainLevel } from "@/app/rain";
 import { setBackdrop, useBackdrop } from "@/features/backdrop/prefs";
-import { setPerformance, usePerformance } from "@/app/performance";
+import { useHidden } from "@/app/minimal";
+import { MinimalRows } from "./MinimalRows";
 import { LookPicker } from "./LookPicker";
 import { LookRows } from "./LookRows";
 import { AccentRows } from "./AccentRows";
@@ -18,13 +18,6 @@ import { InfoLabel } from "./InfoLabel";
 
 const SCALE_OPTIONS = UI_SCALES.map((v) => ({ value: v, label: v === "auto" ? "Auto" : `${v}%` }));
 
-const PERFORMANCE = "Turns off the background, rain, blur and motion. Your choices come back after.";
-
-/** Rows Minimal overrides: greyed in place with their choices. */
-function Overridden({ on, children }: { on: boolean; children: ReactNode }) {
-  return <div inert={on} data-overridden={on ? "" : undefined} className={`flex flex-col divide-y divide-border ${on ? "opacity-45" : ""}`}>{children}</div>;
-}
-
 const leans = (v: number) => (v ? `${Math.abs(v)}° ${v < 0 ? "Left" : "Right"}` : "Straight");
 
 /** Display (this device): interface size, the fog and rain behind the page, its name in the device list, and whether the daily stories open by themselves. */
@@ -33,21 +26,20 @@ export function DisplaySection() {
   const phone = useMediaQuery(PHONE_UI_QUERY) || APP_BUILD;
   const rain = useRain();
   const look = useBackdrop();
-  const plain = usePerformance((s) => s.on);
+  // What Minimal leaves out is not shown here either.
+  const back = !useHidden("background"), glass = !useHidden("glass"), light = !useHidden("light"), colour = !useHidden("colour");
   return (
     <SettingsSection align="center" controlSize="auto" title="Display" controlWidth="lg" description="This device only">
       {/* One control width through the section: selectors fill it; switches and Library Opens On keep their size.
           20rem, not 18: five equal cells must fit "100%" at the smaller Auto sizes (.dev/port/my-you-eye-notes.md). */}
-      <SettingsRow label={<InfoLabel info={PERFORMANCE}>Minimal</InfoLabel>} controlWidth="auto" description={<Desc>Better on slow devices</Desc>}>
-        <Switch aria-label="Minimal" size="sm" checked={plain} onCheckedChange={setPerformance} />
-      </SettingsRow>
+      <MinimalRows />
       {!phone && (
         <SettingsRow label="Interface Size" description={<Desc>Auto is larger on wide screens</Desc>}>
           <SegmentedControl<UiScale> fullWidth size="sm" aria-label="Interface size" options={SCALE_OPTIONS} value={scale} onValueChange={setUiScale} />
         </SettingsRow>
       )}
       {/* One block per subject; lines only between the blocks. */}
-      <Overridden on={plain}>
+      {back && (
         <div>
           <SettingsRow label={<InfoLabel info="Off when your system asks for less motion. Cards stay solid, so text in them reads the same on every look.">Background</InfoLabel>} controlWidth="auto" description={<Desc>Behind the page</Desc>}>
             <span />
@@ -56,10 +48,10 @@ export function DisplaySection() {
           {look.look === "image" && <ImageRows />}
           {look.look !== "none" && look.look !== "image" && <LookRows look={look.look} />}
         </div>
-      </Overridden>
-      <div><AccentRows /></div>
-      <Overridden on={plain}>
-        <div><SurfaceRows /><IslandLightRow /><ReactionRow /></div>
+      )}
+      {colour && <div><AccentRows /></div>}
+      {(glass || light || back) && <div>{glass && <SurfaceRows />}{light && <IslandLightRow />}<ReactionRow /></div>}
+      {back && (
         <div>
           <SettingsRow label={<InfoLabel info="Off when your system asks for less motion.">Rain</InfoLabel>} description={<Desc>Falls behind the page</Desc>}>
             <SegmentedControl<RainLevel> fullWidth size="sm" aria-label="Rain" options={RAIN_OPTIONS} value={rain} onValueChange={setRain} />
@@ -71,7 +63,7 @@ export function DisplaySection() {
             <Switch aria-label="Ripples" size="sm" checked={look.ripples} onCheckedChange={(ripples) => setBackdrop({ ripples })} />
           </SettingsRow>}
         </div>
-      </Overridden>
+      )}
     </SettingsSection>
   );
 }

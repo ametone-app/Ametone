@@ -1,3 +1,4 @@
+import { useHidden } from "@/app/minimal";
 import { useMemo } from "react";
 import { LibraryToolbar } from "@/features/library/LibraryToolbar";
 import { useVisible } from "@/features/library/useVisible";
@@ -92,6 +93,7 @@ function SharedRow({ it, list, index, s, manualPlaylists, onRemove }: RowProps) 
   const current = usePlayer((p) => p.track?.id === it.id);
   const playing = usePlayer((p) => p.track?.id === it.id && p.playing);
   const id = trackKey(it);
+  const quiet = useHidden("numbers");
   const plays = s.plays[id] ?? 0;
   const hearts = s.hearts[id] ?? 0;
   // Selecting several: the bar's ⋮ has Remove.
@@ -112,7 +114,7 @@ function SharedRow({ it, list, index, s, manualPlaylists, onRemove }: RowProps) 
       title={trackTitle(it)} titleSuffix={it.subtitle || undefined} subtitle={artistText(it)} cover={trackPicture(it, 96)}
       active={!selecting && current} playing={playing ? true : current ? "paused" : false}
       onSelect={() => playRow(list, index, s.title)}
-      meta={
+      meta={quiet ? undefined :
         <span className="flex items-center gap-3 text-xs tabular-nums text-muted">
           {plays > 0 && <span className="flex items-center gap-1" title={`${plays} plays by guests`}><Play aria-hidden className="size-3" />{plays}</span>}
           {s.show_hearts && hearts > 0 && <span className="flex items-center gap-1" title={`${hearts} hearts`}><Heart aria-hidden className="size-3" />{hearts}</span>}

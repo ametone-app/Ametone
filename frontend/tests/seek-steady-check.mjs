@@ -39,7 +39,7 @@ async function open(calm = false, page = BASE, link = null) {
     if (link && !localStorage.getItem("ametone.server")) localStorage.setItem("ametone.server", JSON.stringify(link));
     localStorage.setItem("ametone.stories.seen", new Date().toLocaleDateString("en-CA"));
     localStorage.setItem("ametone.backdrop", JSON.stringify({ look: "none" })); // more frames without a graphics chip
-    if (calm) localStorage.setItem("ametone.performance", "1");
+    if (calm) localStorage.setItem("ametone.minimal", '{"mode":"custom","hidden":["motion"]}');
     const A = window.Audio;
     window.__els = [];
     window.Audio = function (...a) { const e = new A(...a); window.__els.push(e); return e; };

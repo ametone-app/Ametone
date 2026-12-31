@@ -47,7 +47,7 @@ The app runs on Android TV and Fire TV, best with a server, since a TV may have 
 ## A Slow TV
 
 A small stick has little memory, so the background and rain start off there. Settings › Display turns them on. If it is
-still slow, turn on **Minimal** at the top of Display. If Ametone closes right after it opens, open it again: that one time
+still slow, set **Minimal** to Full at the top of Display. If Ametone closes right after it opens, open it again: that one time
 it starts without them.
 
 - **[One Device as the Remote](several-devices.md#one-device-as-the-remote):** control the TV from your phone.

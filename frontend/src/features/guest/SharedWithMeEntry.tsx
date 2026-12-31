@@ -1,3 +1,4 @@
+import { shownPicture, useHidden } from "@/app/minimal";
 import { useEffect, useState } from "react";
 import { MenuLines } from "@/app/MenuLines";
 import { Copy, EllipsisVertical, Link2, Trash2, X } from "lucide-react";
@@ -32,14 +33,14 @@ async function copy(x: SavedLink) {
 export function SharedWithMeEntry({ x, active, onOpen }: { x: SavedLink; active: boolean; onOpen: () => void }) {
   const [menu, setMenu] = useState(false);
   const hold = useLongPress(() => setMenu(true));
-  const ended = isEnded(x);
+  const ended = isEnded(x), quiet = useHidden("numbers") && !ended;
   const remove = () => void confirm({ title: `Remove "${x.title}"?`, description: "It leaves this device's list. Its link brings it back while it works.", confirmLabel: "Remove", destructive: true })
     .then((ok) => { if (ok) removeLink(x); });
   return (
     <div onContextMenu={(e) => { e.preventDefault(); setMenu(true); }} {...hold}>
       <MediaRow
       onSelect={onOpen}
-        size="sm" title={x.title} cover={x.cover ?? undefined} meta={left(x)} active={active}
+        size="sm" title={x.title} cover={shownPicture(x.cover) || undefined} meta={quiet ? undefined : left(x)} active={active}
         fallbackIcon={<Link2 aria-hidden />} className={`min-w-0 ${ended ? "opacity-60" : ""}`}
         actions={
           <span className="flex items-center" onClick={stopRow} onKeyDown={stopRow}>
@@ -51,7 +52,7 @@ export function SharedWithMeEntry({ x, active, onOpen }: { x: SavedLink; active:
               <MenuButton
                 open={menu} onOpenChange={setMenu} tip="Actions"
                 sheet={() => ({
-                  title: x.title, sub: `Shared with you · ${left(x)}`, cover: x.cover, icon: <Link2 aria-hidden />, rest: [],
+                  title: x.title, sub: quiet ? "Shared with you" : `Shared with you · ${left(x)}`, cover: x.cover, icon: <Link2 aria-hidden />, rest: [],
                   big: [{ label: "Copy Link", icon: <Copy aria-hidden />, onSelect: () => void copy(x) }], danger: { label: "Remove", icon: <Trash2 aria-hidden />, onSelect: remove },
                 })}
                 trigger={<Button variant="ghost" size="icon-sm" aria-label={`Actions for ${x.title}`}><EllipsisVertical aria-hidden /></Button>}

@@ -1,3 +1,4 @@
+import { useHidden } from "@/app/minimal";
 import { AmbientBackdrop, Card, CardContent, EmptyState } from "my-you-eye";
 import { X } from "lucide-react";
 import { CloseTip } from "./CloseTip";
@@ -15,6 +16,7 @@ const most = (box: HTMLElement) => parseFloat(getComputedStyle(box.closest("[dat
  *  opens the full player (`onOpen`); the × on its corner closes the player. */
 export function NowPlayingPanel({ onOpen }: { onOpen?: () => void }) {
   const track = usePlayer((s) => s.track);
+  useHidden("pictures"); // drawn anew when pictures come or go
   const { there, box, page, low, list } = useQueueRise({ gap: 14, most });
   return (
     <Card data-pane="player" role="region" aria-label="Now playing" className="group relative isolate flex min-h-0 flex-col overflow-hidden">

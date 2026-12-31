@@ -1,3 +1,4 @@
+import { shownPicture, useHidden } from "@/app/minimal";
 import { EllipsisVertical, ListMusic } from "lucide-react";
 import { Button, MediaRow, SortableHandle, type SortableHandleProps } from "my-you-eye";
 import { playlistCoverUrl, type PlaylistSummary } from "@/api";
@@ -19,6 +20,7 @@ interface Props {
  *  and shows only when focused. */
 export function PlaylistEntry({ playlist: p, count, active, handleProps, onOpen }: Props) {
   const { sheet, items } = usePlaylistMenu(p, count);
+  const quiet = useHidden("numbers");
   const [menu, setMenu] = useState(false);
   const hold = useLongPress(() => setMenu(true));
   return (
@@ -29,9 +31,9 @@ export function PlaylistEntry({ playlist: p, count, active, handleProps, onOpen 
       size="sm"
       title={p.name}
       subtitle={p.kind === "dynamic" ? "Dynamic" : undefined}
-      cover={p.has_cover ? playlistCoverUrl(p.id, p.updated_at, 96) : null}
+      cover={p.has_cover ? shownPicture(playlistCoverUrl(p.id, p.updated_at, 96)) : null}
       fallbackIcon={<ListMusic aria-hidden />}
-      meta={count}
+      meta={quiet ? undefined : count}
       active={active}
       actions={
         <span data-no-row-drag className="flex items-center" onClick={stopRow} onKeyDown={stopRow}>

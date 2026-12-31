@@ -1,3 +1,4 @@
+import { isHidden } from "@/app/minimal";
 import type { ReactElement } from "react";
 import { ArrowDownToLine, ImagePlus, Music, Pin, PinOff, Play, Share2, Shuffle, Trash2, User } from "lucide-react";
 import { DropdownMenuItem, DropdownMenuSeparator } from "my-you-eye";
@@ -52,7 +53,7 @@ export function FacetMenu({ field, value, trigger, tip, align, open, onOpenChang
   ];
   const danger: MenuAction = { label: "Remove", icon: <Trash2 aria-hidden />, disabled: !none, onSelect: () => void removeGroup({ field, value }) };
   const sheet = (): SheetModel => ({
-    title: value, sub: `${kindLabel(field)} · ${tracks.length} track${tracks.length === 1 ? "" : "s"}`, round: field === "artist",
+    title: value, sub: `${kindLabel(field)}${isHidden("numbers") ? "" : ` · ${tracks.length} track${tracks.length === 1 ? "" : "s"}`}`, round: field === "artist",
     cover: cover(field, { value, first }), icon: field === "artist" ? <User aria-hidden /> : <Music aria-hidden />,
     big: [...play, ...own], rest, danger: removable ? danger : null,
   });

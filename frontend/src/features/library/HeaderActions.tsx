@@ -1,3 +1,4 @@
+import { useHidden } from "@/app/minimal";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDownToLine, Ellipsis, FolderDown } from "lucide-react";
 import { DropdownMenuItem, DropdownMenuSeparator, DropdownSubmenu, DropdownSubmenuContent, DropdownSubmenuTrigger, Tooltip } from "my-you-eye";
@@ -77,8 +78,9 @@ export function HeaderActions({ title, actions, more = [], danger, head }: { tit
     o.observe(el);
     return () => o.disconnect();
   }, []);
+  const folded = useHidden("actions"); // all of them behind More
   const extra = rest.length > 0 || (danger && !danger.disabled);
-  const n = extra || all.length > room.fits ? Math.min(all.length, room.fits - 1) : all.length;
+  const n = folded ? 0 : extra || all.length > room.fits ? Math.min(all.length, room.fits - 1) : all.length;
   const over = [...all.slice(n), ...rest];
   const slot = { width: `${room.wide ? SLOT.wide : SLOT.narrow}rem` }, look = room.wide ? "h-13 text-xs" : "h-12 text-[0.6875rem]";
   // Lower by half of the word and its gap: the middle of the icons is the middle of Play.

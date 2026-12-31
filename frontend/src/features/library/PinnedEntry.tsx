@@ -1,3 +1,4 @@
+import { useHidden } from "@/app/minimal";
 import { EllipsisVertical, Music, User } from "lucide-react";
 import { Button, MediaRow, SortableHandle, type SortableHandleProps } from "my-you-eye";
 import type { LibraryItem, Pin } from "@/api";
@@ -24,6 +25,7 @@ export function PinnedEntry({ pin, items, active, handleProps, onOpen }: Props) 
   const tracks = itemsForFacet(items, pin.field, pin.value);
   const first = tracks[0];
   const artist = pin.field === "artist";
+  const quiet = useHidden("numbers");
   const [menu, setMenu] = useState(false);
   const hold = useLongPress(() => setMenu(true));
   return (
@@ -36,7 +38,7 @@ export function PinnedEntry({ pin, items, active, handleProps, onOpen }: Props) 
       cover={cover(pin.field, { value: pin.value, first }) || null}
       coverShape={artist ? "circle" : "square"}
       fallbackIcon={artist ? <User aria-hidden /> : <Music aria-hidden />}
-      meta={tracks.length}
+      meta={quiet ? undefined : tracks.length}
       hint={`${kindLabel(pin.field)}: ${pin.value}`}
       active={active}
       actions={

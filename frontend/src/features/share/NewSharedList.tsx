@@ -1,3 +1,4 @@
+import { shownPicture } from "@/app/minimal";
 import { noKeyboard } from "@/app/noKeyboard";
 import { useMemo } from "react";
 import { ChevronRight, Heart, ListMusic, Music, User } from "lucide-react";
@@ -46,7 +47,7 @@ export function NewSharedList({ items, playlists }: { items: LibraryItem[]; play
       { key: "favorites", title: "Favorites", kind: "Your Favorites", count: items.filter((it) => it.favorite).length, cover: null, icon: <Heart aria-hidden />, pick: () => share({ kind: "favorites", ref: "", title: "Favorites" }) },
       ...playlists.map((p) => ({
         key: p.id, title: p.name, kind: "Playlist", count: p.kind === "dynamic" ? dynamicTracks(items, p.filters, p.sort).length : p.count,
-        cover: p.has_cover ? playlistCoverUrl(p.id, p.updated_at, 96) : null, icon: <ListMusic aria-hidden />,
+        cover: p.has_cover ? shownPicture(playlistCoverUrl(p.id, p.updated_at, 96)) : null, icon: <ListMusic aria-hidden />,
         pick: () => share({ kind: "playlist", ref: p.id, title: p.name }),
       })),
     ];

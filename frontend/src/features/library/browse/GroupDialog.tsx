@@ -29,7 +29,7 @@ function Body({ field, value }: { field: string; value: string | null }) {
   const close = () => useGroupDialog.setState({ at: null });
   const { items } = useLibrary();
   const kept = useKeptGroups();
-  const { has, cover } = useFacetCovers();
+  const { has, picture: groupCover } = useFacetCovers();
   const edit = useFacetCoverEdit(field);
   const file = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
@@ -42,7 +42,7 @@ function Body({ field, value }: { field: string; value: string | null }) {
   const own = value !== null && has(field, value);
   const taken = value === null && typed ? withKept(facetsFor(items, field), field, kept).find((g) => g.value.toLowerCase() === typed.toLowerCase()) : undefined;
   const first = value === null ? undefined : itemsForFacet(items, field, value)[0];
-  const today = value === null ? "" : cover(field, { value, first }, picture === null);
+  const today = value === null ? "" : groupCover(field, { value, first }, picture === null);
   const pick = async (f: File | undefined) => {
     if (!f) return;
     try {

@@ -1,3 +1,4 @@
+import { isHidden } from "@/app/minimal";
 import { create } from "zustand";
 import { CircleX, Clock, Link2, Pencil, Plus, Share2, Trash2 } from "lucide-react";
 import { DropdownMenuItem, DropdownMenuSeparator, DropdownSubmenu, DropdownSubmenuContent, DropdownSubmenuTrigger } from "my-you-eye";
@@ -43,7 +44,7 @@ export function useSharedActions(s: ShareLink | undefined) {
 }
 
 type Actions = NonNullable<ReturnType<typeof useSharedActions>>;
-const head = (s: ShareLink, a: Actions) => ({ title: s.title, sub: a.live ? `Shared list · ${timeLeft(s)}` : "Shared list · Ended", cover: shareImageUrl(s, 96), icon: <Link2 aria-hidden /> });
+const head = (s: ShareLink, a: Actions) => ({ title: s.title, sub: a.live ? `Shared list${isHidden("numbers") ? "" : ` · ${timeLeft(s)}`}` : "Shared list · Ended", cover: shareImageUrl(s, 96), icon: <Link2 aria-hidden /> });
 
 /** The lengths of Extend or Reopen as a sheet of their own. */
 export const extendSheet = (s: ShareLink, a: Actions): SheetModel => ({

@@ -6,6 +6,7 @@ import { Image } from "my-you-eye";
 import { noPicture, pictureGone, trackCoverUrl, type LibraryItem } from "@/api";
 import { SERVER_BACK_EVENT } from "@/api/away";
 import { retrying } from "@/app/retry";
+import { useHidden } from "@/app/minimal";
 import { listCover, storedPicture, useLargeHere } from "@/features/offline/pictureStore";
 
 /** The address of the lists' picture, also for the blurred backdrops. */
@@ -13,7 +14,7 @@ export const smallCover = listCover;
 
 /** Fills the size `className` gives it. A track without a picture shows the icon at once and is not asked for again. */
 export function PlayerCover({ track, radius, icon = "size-1/3", className }: { track: LibraryItem; radius: "none" | "sm" | "md" | "lg"; icon?: string; className: string }) {
-  const url = trackCoverUrl(track);
+  const out = useHidden("pictures"), url = out ? "data:," : trackCoverUrl(track);
   const [own, setOwn] = useState({ url: "", src: "" }); // this device's copy of the picture at `url`, 600 px
   const [missing, setMissing] = useState(""); // the address that gave nothing
   const [tries, setTries] = useState(0);
@@ -23,7 +24,7 @@ export function PlayerCover({ track, radius, icon = "size-1/3", className }: { t
   useEffect(() => () => retry.end(), [retry]);
   useEffect(() => {
     let live = true;
-    void storedPicture(track).then((b) => { if (b && live) setOwn({ url, src: URL.createObjectURL(b) }); });
+    if (!out) void storedPicture(track).then((b) => { if (b && live) setOwn({ url, src: URL.createObjectURL(b) }); });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `url` stands for the track's picture
   }, [url, here]);

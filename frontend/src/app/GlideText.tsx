@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { calm } from "./performance";
+import { calm } from "./minimal";
 
 const PX_PER_S = 70;
 

@@ -10,7 +10,7 @@ import { useStudy } from "@/features/study/session";
 import { togglePlay } from "@/features/player";
 import { usePlayer } from "@/stores/playerStore";
 import { Logo } from "./Logo";
-import { calm } from "./performance";
+import { calm } from "./minimal";
 
 /** What the logo's tap paused, until the next tap (or until something plays again by other means). */
 const usePaused = create<{ paused: { music: boolean; preview: boolean } | null }>(() => ({ paused: null }));

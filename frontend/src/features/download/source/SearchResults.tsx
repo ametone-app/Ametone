@@ -1,3 +1,4 @@
+import { shownPicture } from "@/app/minimal";
 import { RowWindow } from "@/app/RowWindow";
 import { useMemo } from "react";
 import { useSource } from "@/stores/downloadSource";
@@ -24,7 +25,7 @@ export function SearchResults() {
       aria-label="Search results" className="flex min-w-0 flex-col" items={rows}
       row={(r, i) => (
         <ResultRow
-          key={r.id} item={r} index={i} ctx={ctx} cover={r.thumbnail || null}
+          key={r.id} item={r} index={i} ctx={ctx} cover={shownPicture(r.thumbnail) || null}
           title={r.title || r.video_id} subtitle={r.author} length={formatResultDuration(r.duration)}
           onOpen={() => void runSearch(r.url)}
         />

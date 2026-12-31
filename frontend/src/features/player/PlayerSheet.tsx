@@ -1,3 +1,4 @@
+import { useHidden } from "@/app/minimal";
 import { useLayoutEffect, useRef } from "react";
 import { AmbientBackdrop, Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "my-you-eye";
 import { usePlayer } from "@/stores/playerStore";
@@ -11,6 +12,7 @@ import { useQueueRise } from "./useQueueRise";
  *  tap on the handle or Back closes it. */
 export function PlayerSheet() {
   const track = usePlayer((s) => s.track);
+  useHidden("pictures"); // drawn anew when pictures come or go
   const expanded = usePlayer((s) => s.expanded);
   const patch = usePlayer((s) => s.patch);
   const open = expanded && !!track;

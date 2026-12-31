@@ -1,3 +1,4 @@
+import { useHidden } from "@/app/minimal";
 import { ListEnd, ListStart, MoreVertical } from "lucide-react";
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, MediaRow } from "my-you-eye";
 import { trackPicture, artistText, trackTitle, type LibraryItem } from "@/api";
@@ -10,6 +11,7 @@ import { trackKey } from "@/util/trackKey";
 
 /** One track of someone else's link (LinkView): plays from here, its heart counts on the link (as on the web page). */
 export function LinkRow({ t, list, index, title, showHearts, counts }: { t: LibraryItem; list: LibraryItem[]; index: number; title: string; showHearts: boolean; counts: Record<string, number> }) {
+  const quiet = useHidden("numbers");
   const active = usePlayer((s) => s.track?.id === t.id);
   const count = counts[trackKey(t)] ?? 0;
   const mine = t.favorite;
@@ -17,7 +19,7 @@ export function LinkRow({ t, list, index, title, showHearts, counts }: { t: Libr
     <li className="min-w-0">
       <MediaRow
         title={trackTitle(t)} titleSuffix={t.subtitle || undefined} subtitle={artistText(t)} cover={trackPicture(t, 96)}
-        active={active} hint="Play" meta={fmtDuration(t.duration)} onSelect={() => playList(list, index, title)}
+        active={active} hint="Play" meta={quiet ? undefined : fmtDuration(t.duration)} onSelect={() => playList(list, index, title)}
         actions={
           <>
             {showHearts && (

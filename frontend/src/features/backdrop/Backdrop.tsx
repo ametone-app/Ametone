@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import { usePerformance } from "@/app/performance";
-import { ripplesOn, useRain } from "@/app/rain";
+import { useHidden } from "@/app/minimal";
+import { ripplesOn, useRain, type RainLevel } from "@/app/rain";
 import { startIdle, useIdle } from "@/util/idle";
-import { useBackdrop } from "./prefs";
+import { useBackdrop, type BackdropPrefs } from "./prefs";
 import { useBackdropLoop } from "./useBackdropLoop";
 import { ImageLayer } from "./ImageLayer";
 import { grain } from "./grain";
@@ -21,23 +21,25 @@ const useMotion = () =>
 /** The look behind the page (Fog, Aurora, Fireflies, Beams, Waves, Bars or your image), in one fixed layer, with rain and
  *  ripples in one above it. It rests while the page is hidden or idle, and is still under "reduce motion". */
 export function Backdrop() {
-  const chosen = useBackdrop(), rainChosen = useRain();
-  const plain = usePerformance((s) => s.on);
-  const prefs = useMemo(() => (plain ? { ...chosen, look: "none" as const } : chosen), [plain, chosen]);
-  const rain = plain ? "off" : rainChosen;
+  const prefs = useBackdrop(), rain = useRain();
+  const out = useHidden("background");
+  useEffect(startIdle, []);
+  return out || (prefs.look === "none" && rain === "off") ? null : <Layers prefs={prefs} rain={rain} />;
+}
+
+/** Only while something is drawn, so nothing works for an empty background. */
+function Layers({ prefs, rain }: { prefs: BackdropPrefs; rain: RainLevel }) {
   const motion = useMotion();
   const awake = useIdle((s) => s.awake);
   const root = useRef<HTMLDivElement>(null);
   const sky = useRef<HTMLCanvasElement>(null);
   const pattern = useRef<HTMLCanvasElement>(null);
   const weather = useRef<HTMLCanvasElement>(null);
-  useEffect(startIdle, []);
   const rings = ripplesOn(rain, prefs.ripples) && motion ? RIPPLES_PER_SECOND[rain] : 0;
   const streaks = motion ? COUNT[rain] : 0;
   const drops = useMemo(() => ({ streaks, rings }), [streaks, rings]);
   useBackdropLoop({ root, pattern, sky, weather }, prefs, drops, motion);
   const look = prefs.look;
-  if (look === "none" && rain === "off") return null;
   const rest = awake ? "" : " is-resting";
   return (
     <>

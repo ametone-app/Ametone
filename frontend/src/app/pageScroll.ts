@@ -1,4 +1,4 @@
-import { calm } from "./performance";
+import { calm } from "./minimal";
 import { keysOn } from "./keys/mode";
 
 /** What scrolls the open page: `#app-main` on a phone (app.css), the document on a computer. */

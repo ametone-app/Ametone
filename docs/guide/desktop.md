@@ -91,7 +91,7 @@ The app keeps its files in `~/.config/ametone-desktop`. For the Flatpak it is
 
 Two options for the start:
 
-- **`--performance`:** starts with Minimal on, for a slow computer.
+- **`--performance`:** starts with Minimal on Full, for a slow computer.
 - **`--user-data-dir=<folder>`:** keeps the app's files in that folder, for a second copy beside the first.
 
 - **[Backups](backup-and-restore.md):** your music folder is the whole library.

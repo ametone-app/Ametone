@@ -46,7 +46,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `style-speed-check.mjs`: VIS-50, VIS-51, slow style rules in the style files. Part of `npm run validate`.
 - `long-list-check.mjs`: VIS-51, a list of 1500 of which only the rows near the screen are drawn: length, jumps, coming back, ranges, Select All, search; the long lists in Add Downloads and Up Next. Own backend, ffmpeg, Chromium.
 - `controls-check.mjs`: small parts: the island on Solid, the toolbar's buttons after a tap, the New tile, icon shadows on your own picture, Radio without the keyboard; own backend, folder for screenshots optional.
-- `performance-check.mjs <demo url>`: SET-51, what Minimal turns off, greys and brings back, and that no tab has anything costly left.
+- `minimal-check.mjs <demo url>`: SET-51, Minimal: each part alone, Full, what comes back, that nothing works for what is left out, and that no tab has anything costly left.
 - `import-room-check.mjs <demo url> <app build> [folder for screenshots]`: IMP-65, IMP-07, IMP-80, PHN-14: Search and Files share the page, Files folds, Choose Folder in the app, the greyed switch.
 - `play-separately-check.mjs`: PLY-46, the switch on and off while playing: own player, in no device list, nobody stopped, then back in the shared player. Own backend, Chromium.
 - `deleted-edit-check.mjs`: NAV-6, a track moved to the Trash here or on another device leaves the editor without a question. Own backend, Chromium.

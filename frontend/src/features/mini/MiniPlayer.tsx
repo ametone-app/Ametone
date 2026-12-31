@@ -4,7 +4,7 @@ import { AppWindow, Music, SkipBack, SkipForward } from "lucide-react";
 import { Image } from "my-you-eye";
 import { artistText, trackPicture, trackTitle } from "@/api";
 import { desktop } from "@/app/desktop";
-import { usePerformance } from "@/app/performance";
+import { useHidden } from "@/app/minimal";
 import { NowPlayingCover } from "@/features/player/NowPlayingBody";
 import { PlayerButton, PlayerRow } from "@/features/player/PlayerFrame";
 import { RoundPlay } from "@/features/player/RoundPlay";
@@ -43,11 +43,11 @@ const ownNames = (e: PointerEvent | FocusEvent) => {
 export function MiniPlayer() {
   const track = usePlayer((s) => s.track);
   const study = useStudyEntry((s) => s.entry);
-  const calm = usePerformance((s) => s.on);
+  const plain = useHidden("pictures"), solid = useHidden("glass");
   const back = study ? study.picture ?? (study.track ? trackPicture(study.track, 300) : "") : track ? trackPicture(track, 300) : "";
   return (
     <div data-mini-player="" onPointerMoveCapture={ownNames} onFocusCapture={ownNames} className="relative isolate w-full select-none overflow-hidden rounded-ui-lg border border-border bg-surface-opaque text-fg">
-      {back && !calm && (
+      {back && !plain && !solid && (
         <div aria-hidden className="mini-back absolute inset-0 -z-10 overflow-hidden"><div style={{ backgroundImage: `url(${JSON.stringify(back)})` }} /></div>
       )}
       <div className="flex flex-col gap-3 p-4">

@@ -3,7 +3,7 @@ import { music, stepMusic } from "@/features/backdrop/music";
 import { useReaction } from "@/features/backdrop/prefs";
 import { usePlayer } from "@/stores/playerStore";
 import { useIslandLight } from "./islandLightPref";
-import { calm } from "./performance";
+import { lessMotion } from "./minimal";
 
 /** How bright the light is between beats, and what a beat adds at the usual Reaction. */
 const REST = 0.5, BEAT = 0.28;
@@ -19,7 +19,7 @@ export function IslandLight({ moves }: { moves: boolean }) {
   const reaction = useReaction();
   const beat = moves && playing && reaction > 0 && light === "beat";
   useEffect(() => {
-    if (!beat || calm()) return;
+    if (!beat || lessMotion()) return;
     let raf = 0, last = performance.now(), at = 0, drawn = -1;
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000), to = Math.max(music.jolt.low, music.jolt.mid * 0.5);

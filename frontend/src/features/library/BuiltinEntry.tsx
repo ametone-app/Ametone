@@ -1,3 +1,4 @@
+import { isHidden } from "@/app/minimal";
 import { useState, type ReactNode } from "react";
 import { ArrowDownToLine, Play, Shuffle } from "lucide-react";
 import { MenuLines } from "@/app/MenuLines";
@@ -39,7 +40,7 @@ export function BuiltinEntry({ title, icon, tracks, keep, children }: Props) {
       {children(
         <MenuButton
           open={menu} onOpenChange={setMenu} label={`Actions for ${title}`}
-          sheet={() => ({ title, sub: `${tracks.length} track${tracks.length === 1 ? "" : "s"}`, icon, big: actions, rest: [] })}
+          sheet={() => ({ title, sub: isHidden("numbers") ? undefined : `${tracks.length} track${tracks.length === 1 ? "" : "s"}`, icon, big: actions, rest: [] })}
           trigger={<span aria-hidden className="pointer-events-none block size-6 shrink-0" />}
         >
           <MenuLines lines={actions} />

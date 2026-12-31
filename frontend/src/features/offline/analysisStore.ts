@@ -2,6 +2,7 @@
 // server. It goes when the copy goes.
 import type { LibraryItem } from "@/api";
 import { serverFetch } from "@/api/server";
+import { needsMusic } from "@/features/backdrop/needsMusic";
 import { idbStore } from "@/util/idb";
 import { trackKey } from "@/util/trackKey";
 
@@ -26,11 +27,12 @@ export async function storedAnalysis(item: Pick<LibraryItem, "track_id" | "updat
 
 const busy = new Set<string>();
 
-/** Fetch and keep the analysis of a track whose audio copy is complete (nothing when it is already kept). */
+/** Fetch and keep the analysis of a track whose audio copy is complete (nothing when it is already kept, or while nothing
+ *  moves with the music: a later sync brings it). */
 export async function keepAnalysis(item: LibraryItem): Promise<void> {
   const key = trackKey(item);
   const v = item.updated_at || "";
-  if (busy.has(key) || seen.get(key) === v) return;
+  if (!needsMusic() || busy.has(key) || seen.get(key) === v) return;
   busy.add(key);
   try {
     if (await storedAnalysis(item)) return void seen.set(key, v);

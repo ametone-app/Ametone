@@ -15,7 +15,7 @@ try {
   for (const [name, calm] of [["phone", false], ["computer", false], ["phone", true]]) {
     const phone = name === "phone", what = `${name}${calm ? ", Minimal" : ""}`;
     const ctx = await newContext(browser, { viewport: { width: 1280, height: 1500 }, hasTouch: phone, isMobile: phone, serviceWorkers: "block" });
-    await ctx.addInitScript((calm) => { localStorage.setItem("ametone.shared", "off"); localStorage.setItem("ametone.stories.seen", new Date().toLocaleDateString("en-CA")); if (calm) localStorage.setItem("ametone.performance", "1"); }, calm);
+    await ctx.addInitScript((calm) => { localStorage.setItem("ametone.shared", "off"); localStorage.setItem("ametone.stories.seen", new Date().toLocaleDateString("en-CA")); if (calm) localStorage.setItem("ametone.minimal", '{"mode":"custom","hidden":["motion"]}'); }, calm);
     const p = await ctx.newPage(), cdp = await ctx.newCDPSession(p);
     p.setDefaultTimeout(8000);
     await p.goto(`${srv.base}/#/library/all`);

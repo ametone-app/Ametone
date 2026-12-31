@@ -1,3 +1,4 @@
+import { shownPicture } from "@/app/minimal";
 import { cloneElement, useEffect, type ReactElement, type ReactNode } from "react";
 import { create } from "zustand";
 import { Trash2 } from "lucide-react";
@@ -59,7 +60,7 @@ export function MenuSheet() {
           <>
             <DrawerHeader divider={false}>
               <div className="flex min-w-0 items-center gap-3">
-                <Image src={s.cover ?? ""} alt="" aspect="square" radius={s.round ? "full" : "md"} fallback={<span aria-hidden className="grid size-full place-items-center [&>svg]:size-5">{s.icon}</span>} className="size-12 shrink-0" />
+                <Image src={shownPicture(s.cover) ?? ""} alt="" aspect="square" radius={s.round ? "full" : "md"} fallback={<span aria-hidden className="grid size-full place-items-center [&>svg]:size-5">{s.icon}</span>} className="size-12 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <DrawerTitle className="truncate">{s.title}</DrawerTitle>
                   {s.sub && <p className="m-0 truncate text-sm text-muted">{s.sub}</p>}

@@ -1,3 +1,4 @@
+import { useHidden } from "@/app/minimal";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { ChevronDown, ChevronUp, LayoutGrid, Music, Plus, User } from "lucide-react";
 import { Button, EmptyState, Badge, MediaCard, ScrollArea, Tooltip } from "my-you-eye";
@@ -59,6 +60,7 @@ export function BrowseGrid({ items, field, onField, onOpen, open, onOpenChange }
   const now = useMemo(() => ({ items, pins, kept, cover, field, tags }), [items, pins, kept, cover, field, tags]);
   useLoadAhead(now, () => [...BROWSE_FIELDS.map((f) => f.field), ...tags].filter((f) => f !== field)
     .map((f) => () => groups(f).slice(0, ROW_LIMIT).map((g) => cover(f, g))));
+  const quiet = useHidden("numbers");
   const circular = field === "artist";
   const cards = shown.slice(drawn.from, drawn.to).map((f, i) => (
     <FacetCard
@@ -66,7 +68,7 @@ export function BrowseGrid({ items, field, onField, onOpen, open, onOpenChange }
       field={field}
       value={f.value}
       className={CARD_W}
-      badge={<CoverCount n={f.count} />}
+      badge={quiet ? undefined : <CoverCount n={f.count} />}
       badgePlacement={BADGE_PLACEMENT}
       cover={pictures[i]!}
       circular={circular}
@@ -108,7 +110,7 @@ export function BrowseGrid({ items, field, onField, onOpen, open, onOpenChange }
           {cards}
           {canAdd && drawn.to >= tiles && (
             // Room for a count under the cover, so its name stands on the line of the other names.
-            <div data-flip="~new" className={`${CARD_W} [&_[role=listitem]>:first-child]:mb-cover-badge-reserve`}>
+            <div data-flip="~new" className={`${CARD_W} ${quiet ? "" : "[&_[role=listitem]>:first-child]:mb-cover-badge-reserve"}`}>
               <MediaCard title={`New ${kindLabel(field)}`} align="center" shape={circular ? "circle" : "square"} fallbackIcon={<Plus aria-hidden />} onSelect={() => openNewGroup(field)} />
             </div>
           )}

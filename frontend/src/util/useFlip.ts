@@ -1,4 +1,4 @@
-import { calm } from "@/app/performance";
+import { calm } from "@/app/minimal";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 
 /** Children glide to their new places when their container changes layout: call `capture()` just before the change. Matched

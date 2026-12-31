@@ -1,7 +1,7 @@
 // The stretch at a page's end in the Android app (PHN-38). Android's own pulls the whole picture, the background and the
 // top bar too; here only the page's content gives way and springs back.
 import { APP_BUILD } from "./appBuild";
-import { calm } from "./performance";
+import { calm } from "./minimal";
 import { pageScroller } from "./pageScroll";
 
 /** The most the content stretches, and how far the finger goes to get near it. */

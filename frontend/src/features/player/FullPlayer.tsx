@@ -1,3 +1,4 @@
+import { useHidden } from "@/app/minimal";
 import { useRef, useState } from "react";
 import { AmbientBackdrop, Drawer, DrawerContent, DrawerTitle } from "my-you-eye";
 import { selectBar } from "@/app/keys/start";
@@ -15,6 +16,7 @@ import { TransportRight, TransportRow } from "./Transport";
  *  cover and back down (⌄, Esc, Back, a drag down). Up Next opens over the right side; Esc or Back closes it first. */
 export function FullPlayer() {
   const track = usePlayer((s) => s.track);
+  useHidden("pictures"); // drawn anew when pictures come or go
   const open = usePlayer((s) => s.expanded) && !!track;
   const [queueOpen, setQueueOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);

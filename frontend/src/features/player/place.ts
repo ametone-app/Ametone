@@ -1,6 +1,6 @@
 // The position as the seek bar and the island show it: a large jump glides there, a small step back does not show.
 import { create } from "zustand";
-import { calm } from "@/app/performance";
+import { calm } from "@/app/minimal";
 import { usePlayer, usePlayerTime } from "@/stores/playerStore";
 import { keyOf } from "./tracks";
 

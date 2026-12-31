@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Check, ChevronDown, SearchX } from "lucide-react";
 import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, EmptyState, Input, MediaRow, VirtualList } from "my-you-eye";
 import { SearchMark } from "@/app/SearchMark";
-import { artistText, trackPicture, trackTitle, type Answer, type LibraryItem, type SongChoices } from "@/api";
+import { artistText, pictureOf, trackPicture, trackTitle, type Answer, type LibraryItem, type SongChoices } from "@/api";
 import { useLibrary } from "@/features/library/data";
 import { useMeta } from "@/stores/downloadMeta";
 import { useEditTrack } from "@/stores/editTrack";
@@ -80,7 +80,7 @@ function Choose({ q, onQ, onPick }: { q: string; onQ: (q: string) => void; onPic
 function Take({ from, picks, onPicks, onBack }: { from: LibraryItem; picks: SongChoices; onPicks: (p: SongChoices) => void; onBack: () => void }) {
   const m = useMeta(), cover = useCoverSize(m.thumbSrc);
   const editing = useEditTrack((s) => s.editing);
-  const picture = trackPicture(from), size = useCoverSize(picture), thumb = trackPicture(from, 96);
+  const picture = pictureOf(from), size = useCoverSize(picture), thumb = pictureOf(from, 96);
   const [busy, setBusy] = useState(false);
   const answers = useMemo(() => answersOf(from), [from]);
   const same = !m.thumbBase64 && !!from.cover_hash && editing?.detail.cover_hash === from.cover_hash;

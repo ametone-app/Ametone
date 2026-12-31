@@ -1,3 +1,4 @@
+import { useHidden } from "@/app/minimal";
 import { memo, useState, type ReactNode } from "react";
 import type { SelectionKind } from "@/stores/selection";
 import { ListChecks } from "lucide-react";
@@ -43,6 +44,7 @@ interface Props {
 /** One library track: cover, title, artists/genres, duration, favorite and menu. */
 export const TrackRow = memo(function TrackRow({ item, list, index, contextLabel, manualPlaylists, inPlaylistId, leading, selectKind = "tracks", bare }: Props) {
   const canEdit = useCanEdit();
+  const noGenres = useHidden("genres"), noHeart = useHidden("heart"), noSigns = useHidden("signs"), quiet = useHidden("numbers");
   const toReview = item.unresolved && canEdit; // in the heart's place, in every list
   // Per-row selectors: a track change re-renders only the rows whose state flips.
   const current = usePlayer((s) => s.track?.id === item.id);
@@ -50,7 +52,7 @@ export const TrackRow = memo(function TrackRow({ item, list, index, contextLabel
   const name = rowTitle(item);
   // Never empty: the state mark is drawn at the start of this line (app.css); a track without an artist shows
   // "No Artist".
-  const subtitle = [artistText(item), item.genres.join(", ")].filter(Boolean).join("  ·  ");
+  const subtitle = [artistText(item), noGenres ? "" : item.genres.join(", ")].filter(Boolean).join("  ·  ");
   const offline = useTrackOffline(item);
   const cover = useListCover(item);
   // Server away: only tracks kept on this device can play.
@@ -79,12 +81,12 @@ export const TrackRow = memo(function TrackRow({ item, list, index, contextLabel
         subtitle={subtitle}
         // Only when there is a mark: MediaRow keeps a slot and its gap for anything passed, even a component that
         // draws nothing, and every unmarked row then started with a blank (2026.12.2).
-        subtitleLeading={subtitle && offline.mark ? <OfflineMark kind={offline.mark} /> : undefined}
+        subtitleLeading={subtitle && offline.mark && !noSigns ? <OfflineMark kind={offline.mark} /> : undefined}
         cover={cover}
-        meta={lost ? undefined : fmtDuration(item.duration)}
+        meta={lost || quiet ? undefined : fmtDuration(item.duration)}
         active={!selecting && current}
         playing={playing ? true : current ? "paused" : false}
-        hint={[statsTooltip(item), offline.label].filter(Boolean).join("  ·  ")}
+        hint={[quiet ? "" : statsTooltip(item), offline.label].filter(Boolean).join("  ·  ")}
         onSelect={() => (lost ? undefined : unavailable ? toastInfo(folderAway ? "The music folder can't be reached" : "Not downloaded", folderAway ? undefined : "It plays when the server answers.") : playRow(list(), index, contextLabel))}
         actions={bare ? undefined : (
           <>
@@ -93,7 +95,7 @@ export const TrackRow = memo(function TrackRow({ item, list, index, contextLabel
               <Tooltip content="Review">
                 <Button size="icon-sm" variant="ghost" aria-label={`Review ${name}`} onClick={() => navigate(paths.edit(item.id))}><ListChecks aria-hidden /></Button>
               </Tooltip>
-            ) : !item.unresolved && <Tooltip content={item.favorite ? "Unfavorite" : "Favorite"}>
+            ) : !item.unresolved && !noHeart && <Tooltip content={item.favorite ? "Unfavorite" : "Favorite"}>
               <Button
                 size="icon-sm"
                 variant="ghost"

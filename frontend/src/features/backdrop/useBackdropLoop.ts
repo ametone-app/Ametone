@@ -12,6 +12,7 @@ import { BackdropEngine, type Surfaces } from "./engine";
 import { onLiveFrame } from "./live";
 import { useGround } from "@/features/surface/ground";
 import { loadAnalysis, stepMusic } from "./music";
+import { looksMove } from "./needsMusic";
 import { tallest, onTallest } from "./tallest";
 import type { ToWorker } from "./backdropWorker";
 import type { BackdropPrefs } from "./prefs";
@@ -33,6 +34,19 @@ function thread(): Worker {
   return worker;
 }
 
+/** The thread ends a second after the last background goes (a new one often follows at once). */
+let users = 0, ending = 0;
+function useThread() {
+  useEffect(() => {
+    users++;
+    clearTimeout(ending);
+    return () => {
+      if (--users) return;
+      ending = window.setTimeout(() => { worker?.terminate(); worker = null; }, 1000);
+    };
+  }, []);
+}
+
 /** The times of the backdrop's last frames (ms since the epoch): for checking that it keeps drawing. */
 export function backdropFrames(): Promise<number[]> {
   if (!offThread) return Promise.resolve([...page().drawn]);
@@ -42,8 +56,9 @@ export function backdropFrames(): Promise<number[]> {
 /** The backdrop thread's report: its last frames and what it knows of the music. */
 export function backdropReport(): Promise<{ drawn: number[]; music?: unknown }> {
   if (!offThread) return Promise.resolve({ drawn: [...page().drawn] });
+  if (!worker) return Promise.resolve({ drawn: [] });
+  const w = worker;
   return new Promise((ok) => {
-    const w = thread();
     const on = (e: MessageEvent<{ type: string; drawn: number[]; music?: unknown }>) => {
       if (e.data?.type !== "frames") return;
       w.removeEventListener("message", on);
@@ -88,7 +103,7 @@ function hand(el: HTMLCanvasElement | null): number | null {
 }
 
 /** The player's clock and the track's analysis, for the worker's music (the logo's runs on the page). */
-function bridgeMusic(spectrumWanted: () => boolean) {
+function bridgeMusic(spectrumWanted: () => boolean, moves: () => boolean) {
   const clock = () => {
     const { track } = usePlayer.getState();
     const el = getAudio(); // a crossfade swaps the element
@@ -97,7 +112,7 @@ function bridgeMusic(spectrumWanted: () => boolean) {
   };
   let key = "", spec = false, has = false, at = 0;
   const analysis = () => {
-    const { track, playing } = usePlayer.getState();
+    const { track: on, playing } = usePlayer.getState(), track = moves() ? on : null;
     const k = track ? `${track.id}@${track.updated_at}` : "", want = spectrumWanted() || (k === key && spec);
     // Without an analysis (it failed, e.g. the server was away), ask again every 10 s while the track plays.
     const retry = !!track && playing && !has && performance.now() - at > 10_000;
@@ -135,6 +150,7 @@ function bridgeMusic(spectrumWanted: () => boolean) {
 }
 
 export function useBackdropLoop(refs: Refs, prefs: BackdropPrefs, rain: { streaks: number; rings: number }, motion: boolean) {
+  useThread();
   const awake = useIdle((s) => s.awake);
   const palette = useColour((s) => s.palette);
   const ground = useGround();
@@ -174,7 +190,7 @@ export function useBackdropLoop(refs: Refs, prefs: BackdropPrefs, rain: { streak
   useEffect(() => {
     if (!offThread) return;
     const p = () => live.current;
-    music.current = bridgeMusic(() => p().look === "bars" || (p().look === "waves" && p().waves === "ridgeline" && p().ridgeTrue));
+    music.current = bridgeMusic(() => p().look === "bars" || (p().look === "waves" && p().waves === "ridgeline" && p().ridgeTrue), () => looksMove(p().look));
     return () => {
       music.current?.stop();
       music.current = null;

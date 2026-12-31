@@ -1,4 +1,4 @@
-import { calm } from "@/app/performance";
+import { calm } from "@/app/minimal";
 import { keysOn } from "@/app/keys/mode";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AudioLines, Blend, HardDriveDownload, Library, Monitor, Puzzle, Server, UserRound } from "lucide-react";

@@ -624,18 +624,8 @@ Left out, not decided: a line "What are you working on?" with subjects, and roun
 Ideas kept for later. Not started until the owner says so.
 
 - **`glob` 15 in the Android repository** (build only, through `@capacitor/cli`; four low and moderate advisories), with the next Android change: raise it on `main` by the steps in `docs/dependency-checks.md`, build the app, try it on Waydroid, then close the proposal.
-- **Minimal in three states** (after the next release, with all its customizations at once): Off, Full, Custom. Today's switch looks too much alike on and off, and nobody can have only a part of it. Custom opens the parts one by one, usable without the rest of Minimal, among the settings Display already has. Needs mockups.
-  - The layout stays as it is: every picture gives way to the icon the app already shows where there is none. Pictures go everywhere or nowhere. The parts of Custom stand in an even grid of equal buttons.
-  - Twelve parts, in three groups. Tracks: Genres, Heart, Download Signs, Numbers. Everywhere: Pictures, List Buttons, Player Buttons, Motion. Look: Background (with Rain), Glass, Island Light, Colour. A part of Look switches off without touching what is chosen for it.
-  - Numbers: a track's length, the counts in the left panel, on Browse groups and in menus, a Shared list's time left, the plays and hearts on its tracks, and the line under a list's name with its window. Not: how many a search found or are selected, a download's progress, the player's time, the Stats tab.
-  - List Buttons: every action of a list goes behind More, which stands at the left, where the actions start.
-  - Player Buttons: the small player on a computer keeps Pause only. The big player stays as it is; so do Stats and Study.
-  - Settings that Minimal has switched off are not shown, instead of greyed (to be confirmed).
-  - Motion: the logo's bars, the line that slides between tabs, opening Browse with its arrow at once.
-  - Nothing works on in the background for a part that is off. Measured with Minimal on: nothing is drawn, but these still run and stop with their part. Each track's music analysis is loaded (`playerLive.ts` `check`, `useBackdropLoop.ts` `bridgeMusic`), and on the phone's own library that decodes the whole song; the backdrop's thread stays alive; offline copies fetch their analysis too (`offline/sync.ts`); Browse loads covers ahead (`useLoadAhead`). A guard checks it: no analysis, no pictures, no thread, no frames.
-  - Found on the way: with Minimal on, a phone's tabs lose their names. `styles/performance.css` gives every element a 1 ms transition, so the bar (`topbarGlide.ts`) measures itself in the middle of a change. The bar needs `transition: none` there.
-  - Kept always: the ⋮ menu, because it holds every action whose button is hidden (Favorite too).
-  - On the website: a smooth film from the most customized look, which is stripped away part by part until the plain, fast Minimal is left.
+- [x] **Minimal in three states** (SET-51): Off, Full, Custom with twelve parts; nothing works for a part that is left out; the tabs keep their names.
+  - [ ] On the website: the parts stand at the right and are switched off one after the other, while the app at the left gets emptier with each.
 - **Forgotten favourites:** a list of songs that were played a lot and not for a long time.
 - **Repeat the last Study session:** its lengths and sound with one press.
 - **Podcasts:** set aside; how they would fit beside songs is open.

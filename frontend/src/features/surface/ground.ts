@@ -1,12 +1,12 @@
 // The page's ground with Tinted: the theme's dark with a little of the hue of Display › Colour.
-import { usePerformance } from "@/app/performance";
+import { useHidden } from "@/app/minimal";
 import { useColour } from "@/features/backdrop/accent";
 import { useBackdrop } from "@/features/backdrop/prefs";
 import { drawn, useSurface } from "./prefs";
 
-/** The ground's colour, or null for the theme's own (another surface, your own picture, Minimal). */
+/** The ground's colour, or null for the theme's own (another surface, your own picture, Glass left out by Minimal). */
 export function useGround(): string | null {
-  const plain = usePerformance((s) => s.on);
+  const plain = useHidden("glass");
   const tinted = useSurface((s) => drawn(s.surface) === "tint") && !plain;
   const picture = useBackdrop((s) => s.look === "image");
   const on = tinted && !picture;

@@ -9,9 +9,19 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+Update the apps, or the server for its web page. The server itself needs no other change.
+
+### Added
+- **Minimal** has three settings now: Off, Full and Custom. Full leaves out all it can: pictures, genres, hearts, numbers, extra buttons, animations, the background, glass, the light and the colour. With Custom you pick the parts yourself.
+
 ### Changed
+- What Minimal leaves out also leaves Settings › Display, and comes back as you had it. If Minimal was on, it is now Custom with the same parts left out as before.
+- Minimal saves more work: songs are no longer analysed for a background or lights that are not there, which saves battery most for songs kept on the phone.
 - Ametone has a website, https://ametone.com, with all the docs. The README and the Privacy window lead there, and the wiki is gone.
 - The repositories are now under https://github.com/ametone-app. Old addresses forward, and the Internet Archive plugin's address changes by itself.
+
+### Fixed
+- **Minimal** on a phone: the tabs keep their names.
 
 ## [2026.12.42] - 2026-12-31
 

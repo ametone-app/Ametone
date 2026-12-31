@@ -5,6 +5,7 @@ import { outputMeter } from "@/features/player/output";
 import { usePlayer } from "@/stores/playerStore";
 import { hasLive, setLiveSource, type LiveSource } from "./live";
 import { loadAnalysis } from "./music";
+import { needsMusic } from "./needsMusic";
 
 const RETRY_MS = 10_000;
 let started = false;
@@ -23,7 +24,7 @@ function check() {
     has = false;
     at = 0;
   }
-  if (track && !has && playing && performance.now() - at > RETRY_MS) {
+  if (track && !has && playing && needsMusic() && performance.now() - at > RETRY_MS) {
     at = performance.now();
     const mine = k;
     void loadAnalysis(track, true).then((a) => {
@@ -37,7 +38,7 @@ function check() {
 
 function feed() {
   const { track, playing } = usePlayer.getState();
-  const want = !!track && playing && !has && !getAudio().paused && !hasLive(); // Import's preview, when it plays, is the live source
+  const want = !!track && playing && !has && needsMusic() && !getAudio().paused && !hasLive(); // Import's preview, when it plays, is the live source
   const an = want ? outputMeter() : null;
   if (an) {
     metered = true;

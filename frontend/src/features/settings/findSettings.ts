@@ -1,6 +1,6 @@
 // The settings on the page right now, found by name or by other words for them (SET-57). Read from the page itself, so what
 // this setup or role does not have is never offered.
-import { calm } from "@/app/performance";
+import { calm } from "@/app/minimal";
 import { keysOn } from "@/app/keys/mode";
 import { wordsFor } from "./settingWords";
 

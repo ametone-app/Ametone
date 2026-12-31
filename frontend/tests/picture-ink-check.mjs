@@ -106,11 +106,11 @@ try {
     const g = await glide();
     check(!g.off, `${tag}: hearts and menus glide with their row, straight to their new colour (${g.off} of ${g.runs} not)`);
     check(!g.early && g.late > 2 && g.runs > 2 && !g.falls && g.steps > 2 && g.last <= 330 && g.tones > 5 && !g.left && !g.layers && g.held > 0 && g.held < 130, `${tag}: the tones wait for the list to rest, then glide row after row (${JSON.stringify(g)})`);
-    await p.evaluate(() => document.documentElement.toggleAttribute("data-performance", true));
+    await p.evaluate(() => document.documentElement.setAttribute("data-minimal", "motion"));
     await p.emulateMedia({ reducedMotion: "reduce" });
     const g0 = await glide();
     check(!g0.early && g0.late > 2 && !g0.runs, `${tag}: with less motion they change at once (${JSON.stringify(g0)})`);
-    await p.evaluate(() => document.documentElement.removeAttribute("data-performance"));
+    await p.evaluate(() => document.documentElement.removeAttribute("data-minimal"));
     await p.emulateMedia({ reducedMotion: "no-preference" });
 
     // The columns are covered, what is empty is the picture itself.
