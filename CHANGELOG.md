@@ -9,6 +9,10 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+## [2026.12.41] - 2026-12-31
+
+Update the server and the apps.
+
 ### Added
 - Android app: **Choose Folder** in Import takes a whole folder with its subfolders.
 

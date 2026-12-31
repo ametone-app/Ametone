@@ -90,20 +90,22 @@ try {
       let early = 0;
       for (let y = 8; y <= 320; y += 8) { s.scrollTo({ top: y, behavior: "instant" }); await rest(20); for (const [e, ink] of inks) if (e.isConnected && e.dataset.ink !== ink) early++; }
       // Each row starts on its own turn: every glide is noted with the moment it was first seen.
-      const seen = new Map(), tones = new Set(), t0 = performance.now(); let name = null, first = 0;
+      const seen = new Map(), tones = new Set(), t0 = performance.now(); let name = null, first = 0, held = 0;
       while (performance.now() - t0 < 1500) {
         for (const a of document.getAnimations()) if (a.id === "ink" && !seen.has(a)) { first ||= performance.now(); seen.set(a, performance.now() - first); const [f, t] = a.effect.getKeyframes(); if (!name && a.effect.target.closest(".flex-col") && f.color !== t.color) name = a.effect.target; }
+        // The old edge is held only until the colour is halfway.
+        for (const e of document.querySelectorAll("#app-main [style*=text-shadow]")) { const a = e.getAnimations().find((x) => x.id === "ink"); if (a) held = Math.max(held, a.currentTime); }
         if (name) tones.add(getComputedStyle(name).color);
         await new Promise(requestAnimationFrame);
       }
       const runs = [...seen.keys()], late = [...inks].filter(([e, ink]) => e.isConnected && e.dataset.ink !== ink).length;
       const order = runs.map((a) => { const r = a.effect.target.closest("[data-ink]").getBoundingClientRect(); return [r.top + r.height / 2, seen.get(a)]; }).sort((a, b) => a[0] - b[0]), waves = order.map((o) => o[1]);
       const ends = runs.map((a) => [a.effect.target, a.effect.getKeyframes()[1].color]);
-      return { off: ends.filter(([e, c]) => e.isConnected && getComputedStyle(e).color !== c).length, early, late, runs: runs.length, falls: order.filter((o, i) => i && o[0] - order[i - 1][0] > 30 && o[1] < order[i - 1][1]).length, last: Math.round(Math.max(0, ...waves)), steps: new Set(waves).size, tones: tones.size, left: document.getAnimations().filter((a) => a.id === "ink").length + document.querySelectorAll("#app-main :is(svg[style*=filter], [style*=text-shadow])").length, layers: runs.filter((a) => a.effect.getKeyframes().some((k) => k.filter || k.textShadow)).length };
+      return { held: Math.round(held), off: ends.filter(([e, c]) => e.isConnected && getComputedStyle(e).color !== c).length, early, late, runs: runs.length, falls: order.filter((o, i) => i && o[0] - order[i - 1][0] > 30 && o[1] < order[i - 1][1]).length, last: Math.round(Math.max(0, ...waves)), steps: new Set(waves).size, tones: tones.size, left: document.getAnimations().filter((a) => a.id === "ink").length + document.querySelectorAll("#app-main :is(svg[style*=filter], [style*=text-shadow])").length, layers: runs.filter((a) => a.effect.getKeyframes().some((k) => k.filter || k.textShadow)).length };
     }, scroller);
     const g = await glide();
     check(!g.off, `${tag}: hearts and menus glide with their row, straight to their new colour (${g.off} of ${g.runs} not)`);
-    check(!g.early && g.late > 2 && g.runs > 2 && !g.falls && g.steps > 2 && g.last <= 330 && g.tones > 5 && !g.left && !g.layers, `${tag}: the tones wait for the list to rest, then glide row after row (${JSON.stringify(g)})`);
+    check(!g.early && g.late > 2 && g.runs > 2 && !g.falls && g.steps > 2 && g.last <= 330 && g.tones > 5 && !g.left && !g.layers && g.held > 0 && g.held < 130, `${tag}: the tones wait for the list to rest, then glide row after row (${JSON.stringify(g)})`);
     await p.evaluate(() => document.documentElement.toggleAttribute("data-performance", true));
     await p.emulateMedia({ reducedMotion: "reduce" });
     const g0 = await glide();
