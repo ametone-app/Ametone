@@ -27,6 +27,16 @@ check("a release candidate is not newer than the release", not pu.newer("1.2.0rc
 check("a leading v is ignored", pu.newer("v2.0.0", "1.9"))
 check("nothing known is never newer", not pu.newer("", "1.0") and not pu.newer("1.0", ""))
 
+# a repository that moved: only GitHub's own forwarding is followed
+def followed(start, to):
+    return pu._MovedRepo().redirect_request(pu.urllib.request.Request(start), None, 301, "", {}, to) is not None
+
+
+API = "https://api.github.com/repos/a/b/releases/latest"
+check("GitHub's note that a repository moved is followed", followed(API, "https://api.github.com/repositories/114/releases/latest") and followed(API, "https://api.github.com/repositories/114/tags?per_page=100"))
+check("no other address is", not any(followed(API, u) for u in ("https://example.org/repositories/1/tags", "http://api.github.com/repositories/1/tags", "https://api.github.com.example.org/repositories/1/tags", "https://api.github.com/user")))
+check("nor any forwarding of another site", not followed("https://pypi.org/pypi/x/json", "https://api.github.com/repositories/1/tags"))
+
 # where each kind of plugin is looked up
 calls = []
 answers = {}

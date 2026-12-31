@@ -9,7 +9,7 @@ import threading
 import time
 from fastapi import HTTPException, Request
 from typing import Optional
-from . import file_tags, folder, library_files, writeback
+from . import file_tags, folder, library_files, settings, writeback
 from . import accounts, compact, covers, history, merge, stats
 from . import sources
 from .render import get_audio_duration, read_cover, retag_mp3_in_place
@@ -80,7 +80,7 @@ def adopt_file(abs_path: str, rel_path: str, later: bool = False, name: str = ""
     except OSError:
         created = now
     prev = read_sidecar(track_id) or {}
-    artists = split_multi(tags.get("artist"))
+    artists, genres, sep = file_tags.apart(split_multi(tags.get("artist"))), file_tags.apart(split_multi(tags.get("genre"))), settings.tag_separator()
     custom = []
     if tags.get("albumartist") and tags["albumartist"] != (artists[0] if artists else None):
         custom.append({"key": "Album Artist", "value": tags["albumartist"]})
@@ -106,8 +106,8 @@ def adopt_file(abs_path: str, rel_path: str, later: bool = False, name: str = ""
             "composer": tags.get("composer"),
             "subtitle": tags.get("subtitle"),
             "artists": artists,
-            "genres": split_multi(tags.get("genre")),
-            "delimiter": "|",
+            "genres": genres,
+            "delimiter": "|" if any(sep in v for v in artists + genres) else sep,
             "custom_tags": custom,
         },
         "stats": prev.get("stats") or {"play_count": 0, "last_played": None},

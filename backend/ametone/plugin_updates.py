@@ -49,12 +49,17 @@ def newer(latest: str, have: str) -> bool:
         return False
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *a, **k):  # noqa: D401 - a moved answer is not followed
-        return None
+class _MovedRepo(urllib.request.HTTPRedirectHandler):
+    """Follows only GitHub's own note that a repository moved (https://api.github.com/repositories/<number>/…)."""
+    max_redirections = 2
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not (req.full_url.startswith("https://api.github.com/") and re.match(r"^https://api\.github\.com/repositories/\d+/[a-z/]+(\?per_page=\d+)?$", newurl)):
+            return None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-_opener = urllib.request.build_opener(_NoRedirect)
+_opener = urllib.request.build_opener(_MovedRepo)
 
 
 def _get_json(url: str):

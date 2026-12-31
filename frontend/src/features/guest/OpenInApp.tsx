@@ -1,6 +1,6 @@
 import { Button } from "my-you-eye";
 
-const APP_ID = "io.github.sadigaxund.ametone";
+const APP_ID = "com.ametone.app";
 
 /** An Android browser (not the app's own WebView): the link it opens is for the Android app. */
 const androidBrowser = () => /Android/i.test(navigator.userAgent) && !/\bwv\b/.test(navigator.userAgent);

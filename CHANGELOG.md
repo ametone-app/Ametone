@@ -12,12 +12,16 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 ### Changed
 - **Study:** the pencil for the lengths and rounds shows only before a session starts.
 - **Stats:** the calendar "Every Day This Year" is now called **Day by Day**, since it shows the last 12 months, and on a phone the last half year.
+- **Android:** the app has a new id, `com.ametone.app`. Android treats it as another app: install it beside the old one, bring a phone library over with Settings › Library › **Export** and **Import**, then remove the old one. Sign in to your server again.
 
 ### Fixed
 - A press in the first seconds after opening Ametone no longer makes what opens stutter, for example **Study** at Start.
 - **Frosted** (and **Tinted** on phones): the cards show their thin line again and no longer melt into the background.
 - **Fog**: no more blocky patches in its dark parts, also behind frosted cards.
 - **Stats** on a phone: the squares of **Day by Day** and **When You Listen** stand evenly, no longer further apart up and down than sideways.
+- Songs added several at once, as a folder or with **Look for New Files**, and files changed in another program: artists and genres written as one text ("Classical; Sonata") are split at your Tag Separator.
+- Android on a server without a library: with no Music Folder chosen, the folder picker opened again and again while a finished song waited. It is asked for once, before the import.
+- The check for newer plugins keeps working when a plugin's repository moves on GitHub.
 
 ## [2026.12.41] - 2026-12-31
 

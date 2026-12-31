@@ -3,12 +3,14 @@
 import { create } from "zustand";
 import { apiGet, apiPost, type SourceSearchResult } from "@/api";
 import { hasFeature } from "@/api/compat";
+import { musicFolder } from "@/api/local/library";
 import { isProcessing } from "@/api/server";
 import { useConfig } from "@/app/configStore";
 import { useGoingOpen } from "@/app/going/going";
 import { queryClient } from "@/app/queryClient";
 import { toastInfo } from "@/app/toast";
 import { libraryKey } from "@/features/library/data";
+import { needFolder } from "@/features/library/needFolder";
 import { keepProcessed } from "../phone/keepProcessed";
 
 export type QueueState = "waiting" | "working" | "retrying" | "done" | "already" | "failed" | "notfound" | "ready";
@@ -44,6 +46,8 @@ export const hasQueue = () => hasFeature(useConfig.getState().config, "import-qu
 
 let timer: number | undefined;
 let taking = false;
+/** The missing Music Folder was asked about since the page opened; a file that could not be taken waits until then. */
+let asked = false, notBefore = 0;
 
 /** Send links to the queue and follow it; `quiet`: no word when it is done (Skip and Cancel in a review). */
 export async function sendToQueue(rows: SourceSearchResult[], later: boolean, quiet = false) {
@@ -92,21 +96,28 @@ function apply(st: QueueStatus) {
   void takeReady(st.items);
   if (was.active && !st.active && !was.quiet) tell(st.items);
   window.clearTimeout(timer);
-  if (st.active || st.items.some((it) => it.state === "ready")) timer = window.setTimeout(followQueue, 2000);
+  if (st.active || st.items.some((it) => it.state === "ready")) timer = window.setTimeout(followQueue, st.active ? 2000 : 5000);
 }
 
-/** A server without a library made the files: into the phone's Music Folder, then the server forgets them. */
+/** A server without a library made the files: into the phone's Music Folder, then the server forgets them.
+ *  Without a folder it asks once and they stay on the server; a failure is tried again after half a minute. */
 async function takeReady(items: QueueItem[]) {
-  if (taking || !isProcessing()) return;
+  if (taking || !isProcessing() || Date.now() < notBefore) return;
   const ready = items.filter((it) => it.state === "ready" && it.file);
   if (!ready.length) return;
   taking = true;
   try {
+    if (!(await musicFolder())) {
+      if (asked) return;
+      asked = true;
+      if (!(await needFolder(ready.length))) return;
+    }
     for (const it of ready) {
       await keepProcessed(it.file!, it.filename ?? "", it.later);
       await apiPost("/import-queue/dismiss", { ids: [it.id] });
     }
   } catch (e) {
+    notBefore = Date.now() + 30_000;
     console.warn("Taking an imported file failed", e);
   } finally {
     taking = false;

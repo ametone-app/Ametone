@@ -149,6 +149,13 @@ _KEYS = {"album artist": ("album artist", "albumartist"), "track": ("track", "tr
          "disc": ("disc", "disc number", "discnumber")}
 
 
+def apart(values: list) -> list:
+    """Artists or genres of a file from elsewhere: one text is split at the library's Tag Separator, values the file
+    itself keeps apart stay as they are."""
+    from . import settings
+    return _clean(str(values[0]).split(settings.tag_separator())) if len(values or []) == 1 else list(values or [])
+
+
 def _same(a: list, b: list, sep: str, loose: bool = False) -> bool:
     """Equal values, joined in one text or kept apart. `loose`: also in another order or case (genres are written in
     Title Case, and what an older Ametone wrote is only worked out)."""
@@ -174,11 +181,11 @@ def changes(now: dict, was: dict, meta: dict) -> dict:
         if now.get(many) and differs(many):
             out[many] = now[many]
         elif differs(one):
-            out[many] = now.get(one) or []
+            out[many] = apart(now.get(one)) if one == "artist" else now.get(one) or []
     if "albums" in out:
         out["album"] = out["albums"][0] if out["albums"] else None
     if differs("genre"):
-        out["genres"] = now.get("genre") or []
+        out["genres"] = apart(now.get("genre"))
     if differs("year"):
         out["year"] = first("year") or None
     tags = [dict(t) for t in meta.get("custom_tags") or []]

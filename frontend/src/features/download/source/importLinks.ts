@@ -6,6 +6,7 @@ import { hasFeature } from "@/api/compat";
 import { useConfig } from "@/app/configStore";
 import { queryClient } from "@/app/queryClient";
 import { toastError, toastInfo } from "@/app/toast";
+import { needFolder } from "@/features/library/needFolder";
 import { keepProcessed } from "../phone/keepProcessed";
 import { linkArtists } from "./hydrate";
 import { hasQueue, sendToQueue } from "./importQueue";
@@ -54,7 +55,7 @@ async function saveLink(r: SourceSearchResult, later: boolean): Promise<"saved" 
 /** Add (`later` false) or Review Later (true): the server's queue, or (an older server) every link saved in turn here;
  *  one toast when all are done. */
 export async function importLinks(rows: SourceSearchResult[], later: boolean, quiet = false) {
-  if (!rows.length) return;
+  if (!rows.length || (isProcessing() && !(await needFolder(rows.length)))) return;
   if (hasQueue()) return sendToQueue(rows, later, quiet).catch((e) => console.warn("Import queue failed", e));
   if (!quiet) toastInfo(`Adding ${rows.length} track${rows.length === 1 ? "" : "s"}`, "This takes a while.");
   let saved = 0, already = 0;

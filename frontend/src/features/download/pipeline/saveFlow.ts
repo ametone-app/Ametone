@@ -3,6 +3,7 @@ import { keepProcessed } from "../phone/keepProcessed";
 import { isProcessing } from "@/api/server";
 import { downloadFileUrl, getProgress, save, savePeek } from "@/api";
 import { confirm } from "@/app/confirm";
+import { needFolder } from "@/features/library/needFolder";
 import { playDoneSound } from "@/features/ambient/done";
 import { useConfig } from "@/app/configStore";
 import { toastError, toastInfo } from "@/app/toast";
@@ -52,6 +53,7 @@ export async function startSave() {
     toastError("Paste a link or drop an audio file first");
     return;
   }
+  if (isProcessing() && !(await needFolder())) return;
   stopPlayback();
   const sessionId = randomSession();
   const pl = usePipeline.getState();
