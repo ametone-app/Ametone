@@ -377,20 +377,8 @@ The Android app on Google Play, without ads. Start on the owner's word.
   - Everything goes out by itself: a change of the guide or the site on `main` checks and puts the site there; a release brings the new version to it.
   - It has the privacy policy, linked in the app's Settings, and how to delete an account. The app sends nothing to us; the site says what goes to the user's own server.
   - [x] Its code is in a repository of its own (`ametone-site`, private until it goes online); the docs' text stays here and is fetched when the site is built. All docs pages are there.
-  - [ ] **Second look at the docs pages** (later, after the app's fixes):
-    - The pictures of a moving background are short silent loops: the phone on Install, Aurora and Bars on Change the Look. A picture that does not move in the app stays a picture. With reduced motion all stand still.
-    - A phone beside steps is placed by one rule on every page: it starts where the first step starts and is as tall as the steps, so nothing is empty above or below. The same for every other kind of picture; each kind is one part, used everywhere.
-    - Slow Device shows Minimal's own choices once "Minimal in three states" is built. Whether it also goes on the front page is said to the owner first.
-  - [ ] **The docs, a pass over every page before it goes online.** What was found on some pages is looked for on all, and the lessons go into the rules (`docs/guide/README.md`, the site's `AGENTS.md`):
-    - A link that stands alone after a section gets a purpose: one part for "what comes next", the same everywhere.
-    - Android: a place for Google Play's button, marked as coming.
-    - Your Own Server: Admin is in the list of account types.
-    - Commands: one flag and its value per line, still right when copied. Long addresses in a configuration stand on lines of their own, still valid. No comment wraps into the next line; long code scrolls sideways.
-    - Running from source, the table of plugins (its title too: plain, general), the plugins' updates, share links behind Cloudflare, a plugin-only server, Add Music, Play Music, Covers and Details: no stacks of paragraphs. Short lead, then parts one can scan.
-    - All Settings stays pure configuration; its descriptions get shorter.
-    - Backups: whether `server_id` is needed, and what happens without it.
-    - Study's picture without the pencil.
-    - An important sentence is lifted out as a hint, by one part used sparingly.
+  - [x] **The docs, a pass over every page:** loops for what moves, one rule for a phone beside steps, one part for what comes next, one for a hint, shorter texts. The rules are in `docs/guide/README.md` and the site's `AGENTS.md`.
+  - [ ] Slow Device shows Minimal's own choices once "Minimal in three states" is built. Whether it also goes on the front page is said to the owner first.
   - [ ] Online with GitHub Pages, at ametone.com, on the owner's word. The repositories move to the organization `ametone-app` first.
   - [ ] After the move of the repositories: their new address in the README, the guide, the workflows, the packages, the app and the site; the check for plugin updates (`plugin_updates.py`) asks the new address, since it does not follow a moved one.
   - [ ] Once it is online: the wiki, `wiki.yml` and `guide_to_wiki.py` go; the README, the app's Privacy link and Google Play's text point to the site.

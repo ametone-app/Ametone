@@ -1,37 +1,38 @@
 # Your Own Server
 
-One server owns the library: your music folder. Every browser opens it at its address, and the phone and computer apps
-connect to it.
+One server holds your music, and every phone, computer and browser plays from it. You need Docker.
 
 ## Install
 
-The short way is [On My Server](install.md#on-my-server). This file is the same with everything a server that is always
-on should have. It is also attached to every release.
+[On My Server](install.md#on-my-server) has the short file. This one also protects the machine, for a server that is always
+on.
 
-1. **Save this as docker-compose.yml.** Set the two host folders, and your user and group (`id -u`, `id -g`).
+1. **Save this as docker-compose.yml.** Set your music folder, and your user and group (`id -u` and `id -g` show them).
 
-   ```yaml docker-compose.yml
+   ```yaml docker-compose.yml {7,10,11}
    services:
      ametone:
        image: sakhund/ametone:latest
        container_name: ametone
        restart: unless-stopped
+       volumes:
+         - ./music:/music
+         - ./cache:/cache
+       environment:
+         PUID: "1000"
+         PGID: "1000"
+         SAVE_DIRECTORY: /music
+       ports:
+         - "8000:8000"
        security_opt:
          - no-new-privileges:true
        cap_drop: [ALL]
        cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE, FOWNER]
-       logging:              # the container's log keeps at most 3 files of 10 MB
+       logging:
          driver: json-file
-         options: {max-size: "10m", max-file: "3"}
-       ports:
-         - "8000:8000"
-       volumes:
-         - ./music:/music      # your library, .ametone/ included
-         - ./cache:/cache      # working files; its own folder, never shared
-       environment:
-         SAVE_DIRECTORY: /music
-         PUID: "1000"
-         PGID: "1000"
+         options:
+           max-size: "10m"
+           max-file: "3"
    ```
 
 2. **Start it in the same folder.**
@@ -42,110 +43,117 @@ on should have. It is also attached to every release.
 
 ## First Start
 
-A fresh server shows only a setup card.
-
 1. **Open it.** Go to `http://<server>:8000` in a browser on your home network.
-2. **Find the setup code.** It is in the server's log, and new at every start:
+2. **Find the setup code.** It is in the server's log, and new at every start.
 
    ```sh
    docker logs ametone
    ```
 
-3. **Create the admin account.** Sign-in is now on.
+3. **Create the admin account.** From now on people sign in.
 
-**Continue without accounts**, with the same code, runs the server with no sign-in instead. It then answers only on home
-names (IP addresses, `localhost`, `.local`, `.lan` and the like). An admin can still be made later in Settings › Account.
-
-To skip the card altogether, see [Set Up From Files](setup-from-files.md).
+**Continue without accounts** runs the server with no sign-in, for your home network only. You can still make an admin later
+in Settings › Account.
 
 ## Accounts
 
-The admin adds people in Settings › Users:
+Add people in Settings › Users. Everyone hears the same music and has their own playlists, Favorites, plays and share
+links.
 
-- **Editor:** imports, edits and deletes tracks.
-- **Listener:** plays, with their own playlists, Favorites, stats and share links. No Import, Trash or Unresolved.
+- **Admin:** does everything, and is the only one who changes the server: people, plugins, storage and the Public Address.
+- **Editor:** imports, edits and deletes songs.
+- **Listener:** plays and shares. No Import, Trash or Unresolved.
 
-The music is shared by everyone. Playlists, Favorites, plays and share links are each account's own.
-
-Only an admin changes the server itself: Server Storage, Plugins, the Public Address and the Tag Separator.
-
-The ⋮ beside a person has Rename, New Password and Remove. A new username keeps the password and everything the person has,
-and they stay signed in; only the next sign-in uses the new name.
+The ⋮ beside a person has **Rename**, **New Password** and **Remove**.
 
 ### Your Own Account
 
-In Settings › Account everyone changes their own picture, username and password.
+In Settings › Account you change your picture, username and password.
 
-- **Connect a Device:** shows a code. A phone or another computer signs in with it, or with your password.
-- **Signed-In Devices:** one entry each. Signing in again on a device replaces its entry. A browser counts as a new device
-  after its site data is cleared, and in a private window.
-- **Remove Account:** asks for your password and takes everything of yours off the server: playlists, Shared lists and
-  their links, Favorites, plays, stats, pins and Looks. All songs stay. It cannot be undone; only a
-  [backup](backup-and-restore.md) made before still has it.
+- **Connect a Device:** shows a code that signs in a phone or another computer.
+- **Signed-In Devices:** where you are signed in. Sign one out here.
+- **Remove Account:** takes your playlists, Favorites, plays, stats and links off the server. The songs stay.
 
-Remove in Settings › Users does the same to somebody else's account. The only admin makes somebody else an admin first.
+> **A removed account cannot be brought back.** Only a [backup](backup-and-restore.md) from before still has it.
 
 ## Update
 
 ```sh
-docker compose pull && docker compose up -d
+docker compose pull
+docker compose up -d
 ```
 
-The end of Settings shows both versions, "Client 2026.12.6 · Server 2026.12.5": the app or page you are using, and the
-server. They may differ: an app keeps working with an older or newer server.
+The end of Settings shows the version of the app you use and of the server. They may differ.
 
-## Two Folders
+## The Two Folders
 
-- **`/music`:** the library: your audio files and the hidden `.ametone/` folder with details, playlists, accounts, stats
-  and a copy of the settings without its secrets.
-- **`/cache`:** the working folder: the index, installed plugins, the server's id, edits waiting to be written, and copies.
+- **`/music`:** your library. The songs, and a hidden `.ametone` folder with everything else that is yours: details,
+  playlists, accounts, stats.
+- **`/cache`:** working files, plugins, and the id the apps know the server by.
 
-They are apart for a library on a big, slow disk with the cache on an SSD. The index stays fast, small edits wait on the
-SSD so the music disk can sleep (`LIBRARY_WRITE_DELAY`), and favourite tracks play without waking it.
-
-**Library on an SSD already?** Keep both volumes anyway, side by side on the same disk. Without `/cache` the plugins and
-the server's id are lost at an update, and the apps then see a new server. Ametone notices the shared disk and makes no hot
-copies. `LIBRARY_WRITE_DELAY: "0"` writes edits at once, since there is no disk to let sleep.
+Put the music on a large disk and the cache on an SSD if you have both. The music disk can then sleep: small edits wait on
+the SSD, and favourite songs play from there. With one disk, keep them side by side.
 
 ## What the Lines Do
 
-- **`PUID`, `PGID`:** the user and group the server runs as, the owner of the music folder and not 0. Every file it writes
-  is theirs. The container starts as root only to make that user, hand it the cache folder (and an empty music folder; one
-  with music in it is never touched) and switch to it for good. Keep them the same later. If they change, `chown -R
-  <PUID>:<PGID>` on both folders fixes it.
-- **`no-new-privileges`:** nothing in the container can gain more rights later. If a plugin or a crafted file ever got code
-  running, it stays the plain user.
-- **`cap_drop: [ALL]`:** takes away root's special powers inside the container.
-- **`cap_add`:** gives back only what the start needs while it is still root: `CHOWN` and `FOWNER` to hand the folders over,
-  `SETUID` and `SETGID` to switch to your user, `DAC_OVERRIDE` to check folders it does not own yet. The server itself has
-  none of them.
-- **`logging`:** Docker keeps a container's output in a file that otherwise grows forever.
+- **`PUID`, `PGID`:** the user and group who own the music folder. The server writes as this user.
+- **`no-new-privileges`, `cap_drop`:** take away the rights a container does not need, so a mistake can do less harm.
+- **`cap_add`:** gives back the few that the start needs, to hand the folders to your user.
+- **`logging`:** keeps the log at 30 MB. Docker lets it grow forever otherwise.
 
-All but the user and group can be left out and Ametone still runs. They limit the damage if something ever goes wrong, and
-keep the disk from filling up.
+Changed `PUID` or `PGID` later? Hand both folders over once:
+
+```sh
+sudo chown -R 1000:1000 music cache
+```
 
 ## Without Compose
 
 With Docker alone:
 
 ```sh
-docker run -d --name ametone -p 8000:8000 \
-  -v /path/to/music:/music -v /path/to/cache:/cache \
-  -e SAVE_DIRECTORY=/music -e PUID=$(id -u) -e PGID=$(id -g) \
+docker run -d \
+  --name ametone \
+  --restart unless-stopped \
+  -p 8000:8000 \
+  -v /path/to/music:/music \
+  -v /path/to/cache:/cache \
+  -e SAVE_DIRECTORY=/music \
+  -e PUID=1000 \
+  -e PGID=1000 \
   sakhund/ametone:latest
 ```
 
-With Python 3.11 or newer, and ffmpeg:
+## From the Source
 
-```sh
-git clone https://github.com/sadigaxund/Ametone.git && cd Ametone
-(cd frontend && npm ci && npm run build)
-pip install .                               # the server's Python packages
-python backend/main.py --save-dir ~/Music   # from the checkout, so it finds the built page
-```
+You need Python 3.11, Node.js 22 (or newer ones) and ffmpeg.
 
-## Next
+1. **Get the code.**
 
-- **[From Outside Your Home](https.md):** the server on the internet, safely.
+   ```sh
+   git clone https://github.com/sadigaxund/Ametone.git
+   cd Ametone
+   ```
+
+2. **Build the web page.**
+
+   ```sh
+   cd frontend
+   npm ci
+   npm run build
+   cd ..
+   ```
+
+3. **Install and start the server.** Start it from this folder, where it finds the page.
+
+   ```sh
+   pip install .
+   python backend/main.py --save-dir ~/Music
+   ```
+
+## Next Steps
+
+- **[From Outside Your Home](https.md):** reach the server from anywhere.
+- **[Backups](backup-and-restore.md):** keep a copy of the music folder.
+- **[Phone to a Server](android-with-server.md):** connect the Android app.
 - **[All Settings](configuration.md):** cache sizes and everything else.
-- **[Backups](backup-and-restore.md):** back up the music folder, `.ametone/` included.

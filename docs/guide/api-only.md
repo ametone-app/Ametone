@@ -1,19 +1,24 @@
 # API Only
 
-A server that answers the apps but shows no web page at its address: for a server reached only by the Android app,
-the desktop app or a [Web Client](web-client.md) on another host. Shared lists' pages still open for guests.
+A server that answers the apps and shows no web page at its address. Shared playlists still open for guests.
 
-Add one setting to any server ([Your Own Server](server.md)):
+1. **Add one line.** To the `docker-compose.yml` of [your server](server.md).
 
-```yaml
-    environment:
-      SAVE_DIRECTORY: /music
-      SERVE_UI: "0"
-```
+   ```yaml docker-compose.yml {3}
+   environment:
+     SAVE_DIRECTORY: /music
+     SERVE_UI: "0"
+   ```
 
-The first-start card then shows in the app you connect with first (the Android app or a web client, on your home
-network, with the setup code from the server's log). Or skip it: the admin from files
-([Set Up From Files](setup-from-files.md)), or `AMETONE_AUTH=off` for a server that stays on your home network.
+2. **Start it.** With `docker compose up -d`.
+3. **Make your account in an app.** The setup card shows in the first app that connects from your home network. The code is
+   in the server's log.
 
-Writing your own client: `AMETONE_API_DOCS=1` turns on the API pages (`/docs`, `/redoc`, `/openapi.json`). `/config`
-carries `api` (raised only by a change that breaks older clients) and `features`; a client should check both.
+You can also [make the account from a file](setup-from-files.md).
+
+## Write Your Own Client
+
+- **`AMETONE_API_DOCS=1`:** turns on the API pages at `/docs`, `/redoc` and `/openapi.json`.
+- **`/config`:** has `api` and `features`. `api` goes up only when a change breaks older clients. Check both.
+
+- **[Web Client](web-client.md):** the web page on another host.

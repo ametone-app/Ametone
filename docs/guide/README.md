@@ -46,6 +46,21 @@ The website is made from these pages, in this order.
 
 ## How a Page Is Written
 
-A title, a short lead, then sections. Numbered steps start with what to do in bold. A list of choices starts each line with
-its name in bold and a colon. A code block can name its file and the lines to mark: ` ```yaml docker-compose.yml {8,12} `.
-`<!-- show: name -->` is where the website shows a picture or something to try.
+Written for somebody who has never used Ametone and wants to get one thing done.
+
+- **Title:** what the page or section is about, in plain general words ("Available Plugins"). No stories.
+- **Lead:** one or two sentences: what it is, and what you need for it.
+- **Something to do** is numbered steps. One action per step, its name in bold with a full stop, then a sentence at most.
+- **Something to know** is a list of names: the name in bold with a colon, then one or two short sentences.
+- **Paragraphs:** three lines at most, and never two in a row that could be a list. What only explains how Ametone works
+  inside is left out.
+- **What comes next** ends a section or page: a list whose names are links in bold, each with what the reader finds there. A
+  link never stands alone on a line.
+- **A hint** is a quote that starts in bold (`> **Text.** More.`). One on a page, for what goes wrong when it is missed.
+- **Code:** one command or option and its value per line, right when copied. A comment has a line of its own. A line stays
+  under 70 characters; long addresses go on lines of their own.
+- **A code block** can name its file and the lines to mark: ` ```yaml docker-compose.yml {8,12} `.
+- **`<!-- show: name -->`** is where the website shows a picture or something to try. A picture beside steps goes right
+  before them.
+
+Say "you", "press" and "song". No dashes between sentences, no words that only praise. Read it aloud once.

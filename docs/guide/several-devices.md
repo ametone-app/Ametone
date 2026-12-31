@@ -1,54 +1,40 @@
 # Several Devices
 
-Devices signed in to the same account share one player. The music sounds on one of them, and the others show it: the line
-over the title says "Playing on" and its name. This needs [your own server](server.md).
+Devices with the same account share one player. The music sounds on one, and the others show and control it. This needs
+[your own server](server.md).
 
-## One Player Everywhere
+## Move the Music
 
-Play, pause, skip, seek, Up Next, Shuffle, Repeat and the sleep timer act on the device that has the music, from any of
-your devices.
+1. **Open the full player.** Press the speaker button, **Play On**.
+2. **Pick a device.** **This device** brings the music here.
 
-- **Move the music:** open the full player, press the speaker button, **Play On**, and pick a device. **This device**
-  brings it here.
-- **The other device is off:** Play goes on here, at the same place.
-- **A song that is only on your phone:** plays on your phone.
+Every button works from any of your devices. If the one with the music is off, Play goes on here at the same place.
 
-## The Same Music on Several Devices
+## Play on Several at Once
 
-1. **Play something.** Open the full player and press the speaker button, **Play On**.
-2. **Press Several Devices.** It is the last row. Tick the devices that should play.
+1. **Open Ametone on each device.** Press anywhere on the page once: browsers allow sound only after that.
+2. **Play something.** Open the full player and press the speaker button, **Play On**.
+3. **Press Several Devices.** Tick the ones that should play. They join after a second or two.
 
-They play the same song at the same moment, also with Bluetooth headphones or speakers. A device you tick joins after a
-second or two. Every button acts on all of them. Take a tick away and that device stops; press **Several Devices** again
-and only one plays on.
+Take a tick away and that one stops. Press **Several Devices** again and one plays on.
 
-- **Before you start:** open Ametone on each device and press anywhere on the page once. Browsers let a page sound only
-  after that.
-- **Crossfade:** rests while several devices play.
-- **One speaker is late:** pause and play once. Some speakers and TVs add a delay they do not report.
+If one speaker is late, pause and play once. Crossfade rests meanwhile.
 
 ## A Device With Its Own Music
 
-Turn on Settings › Playback › **Standalone** on a device that should have its own player, for example a TV at home or a
-car. It then plays its own music, and neither stops nor is stopped by your other devices. Playlists and Favorites stay
-shared, and its listening still counts in your stats.
+Turn on **Standalone** in Settings › Playback, for example on a TV or in the car. It plays its own music, and your other
+devices neither stop it nor are stopped by it. Playlists, Favorites and stats stay shared.
 
 ## One Device as the Remote
 
-A phone or a browser can control a device that has **Standalone** on, for example a TV. Both are signed in to the same
-account.
+A phone or a browser can control a device that has **Standalone** on.
 
 1. **Open the full player.** Press the speaker button, **Play On**.
-2. **Pick the device.** Music that is playing moves there. If yours is paused and the device is playing, it keeps its song.
-3. **Use the controls.** Every track you press and every control now goes to that device. The player says "Controlling" and
-   its name.
+2. **Pick the device.** Music that is playing here moves there.
+3. **Use the controls.** The player says "Controlling" and the device's name. Everything you press goes there.
 
-Press **Disconnect**, or the × beside the name, to stop. That device plays on, and yours has its own song back, paused.
-Closing the player closes it on both.
+Press **Disconnect** to stop. That device plays on, and yours has its own song back, paused.
 
-The connection also ends when the player closes on the device, after an hour without music, and when the device is out of
-reach for about 20 seconds. Then it comes back with the device by itself, unless you played something else meanwhile.
-
-- **An Android device in the background:** can be picked while it plays and up to 30 minutes after a pause. Later, open the
-  app on it first.
-- **Tracks only on your phone:** are greyed meanwhile, because the other device cannot reach them.
+- **It is an Android device:** you can pick it while it plays and up to 30 minutes after. Later, open the app on it first.
+- **It is out of reach:** the connection ends after about 20 seconds and comes back by itself.
+- **Songs only on your phone:** are grey, because the other device cannot reach them.

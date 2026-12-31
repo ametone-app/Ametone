@@ -1,74 +1,73 @@
 # Cloudflare Tunnel
 
-A Cloudflare Tunnel gives the server an HTTPS address without opening a port. Ametone's own sign-in guards it.
+Gives your server an HTTPS address without opening a port. You need a domain on Cloudflare.
 
-## Before Opening the Tunnel
+> **Create the admin account first,** from your home network ([First Start](server.md#first-start)). A server without
+> accounts must never be reachable from the internet.
 
-1. **Create the admin account first,** from your home network ([First Start](server.md#first-start)). A server with no
-   account must never be reachable from the internet.
-2. **Keep the server off the open network.** In Compose, give the `ametone` service no `ports:` at all (the tunnel reaches
-   it inside the Compose network), or bind it to this machine only (`"127.0.0.1:8000:8000"`).
+## Set It Up
 
-## The Tunnel
-
-1. **Create a tunnel.** In Cloudflare's Zero Trust dashboard (Networks › Tunnels), with a public hostname whose service is
+1. **Create a tunnel.** In Cloudflare's Zero Trust dashboard, under Networks › Tunnels. Its public hostname points to
    `http://ametone:8000`.
-2. **Copy its token.** Into an `.env` file beside `docker-compose.yml`, as `TUNNEL_TOKEN=...`. Keep that file private, it
-   is the tunnel's key.
-3. **Add the tunnel to docker-compose.yml.** Then start it with `docker compose up -d`.
+2. **Save its token.** In a file named `.env` beside `docker-compose.yml`. Keep that file private.
 
-```yaml docker-compose.yml
-services:
-  ametone:
-    image: sakhund/ametone:latest
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    cap_drop: [ALL]
-    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE, FOWNER]
-    volumes:
-      - ./music:/music
-      - ./cache:/cache
-    environment:
-      SAVE_DIRECTORY: /music
-      PUID: "1000"
-      PGID: "1000"
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    restart: unless-stopped
-    command: tunnel --no-autoupdate run
-    environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
-```
+   ```txt .env
+   TUNNEL_TOKEN=paste-the-token-here
+   ```
 
-Behind the tunnel Ametone counts sign-in tries per visitor (it reads Cloudflare's `CF-Connecting-IP`, and only from
-the tunnel on its own network). The API pages are off unless `AMETONE_API_DOCS=1`.
+3. **Add the tunnel to docker-compose.yml.** Under `services`, beside `ametone`:
 
-## Cloudflare Access
+   ```yaml docker-compose.yml
+     cloudflared:
+       image: cloudflare/cloudflared:latest
+       restart: unless-stopped
+       command: tunnel --no-autoupdate run
+       environment:
+         TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+   ```
 
-Access's login page stops the Android app, the web client and guests. If the address is behind Access, add a **Bypass**
-policy (Include: Everyone) for it, or for `your.domain/share/*` only when you keep Access for yourself. Apps can also
-send an Access service token: give the address its **Extra Headers** (Settings › Library) with the Cloudflare Access
-preset.
+4. **Take the ports: lines out of ametone.** The tunnel reaches it without them, and nothing else can.
+5. **Start it.**
 
-## Rate Limit
+   ```sh
+   docker compose up -d
+   ```
 
-Under Security › WAF › Rate limiting rules, add a rule for URI Path starting with `/auth/`, for example 20 requests a
-minute per IP, action Block for 10 minutes. Ametone slows password and pairing-code guessing on its own; the rule stops
-floods before they reach your server.
+6. **Tell Ametone the address.** Enter it in Settings › Library › **Public Address**, so share links use it.
+
+## Limit Login Attempts
+
+Ametone slows down password guessing itself. A rule at Cloudflare stops a flood before it reaches your server. Add it under
+Security › WAF › Rate limiting rules:
+
+- **When:** URI Path starts with `/auth/`
+- **Rate:** 20 requests per minute, per IP
+- **Then:** Block for 10 minutes
 
 ## Share Links
 
-A Shared list opens at `<Public Address>/share/<name>/`; guests only ever load paths under `/share/`. Set
-Settings › Library › **Public Address** to the tunnel's address, so copied links use it.
+Cloudflare can keep the songs of a shared playlist, so your server sends each one once and not to every guest. Add a rule
+under Caching › Cache Rules:
 
-A shared list is a copy of what you shared, so changing the playlist later does not change it. Turn on **Keep Up to
-Date** when you share a playlist, Favorites or a group from Browse, and people with the link always see it as it is now.
+- **When:** URI Path matches one of these:
 
-**Cache:** under Caching › Cache Rules, add a rule for URI Path matching `/share/*/api/audio/*` or `/share/*/api/cover/*`
-or `/share/*/api/playlist-cover`, with **Eligible for cache** and Edge TTL **Use cache-control header if present**.
-Each track then leaves your server once per Cloudflare location, not once per guest.
+  ```txt
+  /share/*/api/audio/*
+  /share/*/api/cover/*
+  /share/*/api/playlist-cover
+  ```
 
-Copies already at the edge outlive a link you end (the page and the track list stop at once; a track a guest already
-had the address of keeps playing from the cache). To end that too, purge the cache for the link's addresses
-(Caching › Configuration › Custom Purge, prefix `your.domain/share/<name>/`).
+- **Then:** Eligible for cache
+- **Edge TTL:** Use cache-control header if present
+
+A song a guest already opened can keep playing from the cache after you end the link. To stop that too, purge
+`your.domain/share/<name>/` under Caching › Configuration › Custom Purge.
+
+## Cloudflare Access
+
+Ametone's own sign-in is enough. If you put Access in front as well, its login page stops the Android app, the web client
+and your guests. Pick one:
+
+- **Let everybody through to Ametone:** a **Bypass** policy (Include: Everyone) for the whole address.
+- **Only share links:** the same policy for `your.domain/share/*`.
+- **Your apps:** a service token, entered as **Extra Headers** for the address in Settings › Library.

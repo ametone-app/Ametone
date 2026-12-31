@@ -13,15 +13,22 @@ Outside text fields:
 | Shift with Left, Right | The previous or next track |
 | Ctrl+S (Cmd+S on a Mac) | Saves in Import |
 
-Press **Tab** to move with the keyboard instead. A white outline shows what is selected, the arrows move it, **Enter**
-presses it and, held on a track, opens its menu. On a slider, Enter takes hold of it and lets go. **Esc** or a mouse click
-gives the arrows back to the song.
+### Move With the Keyboard
+
+Press **Tab**. A white outline shows what is selected, and these keys change their meaning until you press **Esc** or click
+with the mouse:
+
+| Key | Does |
+|---|---|
+| Arrows | Move the outline |
+| Enter | Presses what is selected. Held on a track, it opens the menu |
+| Enter on a slider | Takes hold of it. The arrows move it, Enter lets go |
 
 ## On a TV
 
 The app runs on Android TV and Fire TV, best with a server, since a TV may have no folder picker.
 
-1. **Install the app's file on the TV and open it.** Enter the server's address.
+1. **Install the app's file on the TV.** Open it and enter the server's address.
 2. **Use a Code.** It is the least typing: on a device that is signed in, open Settings › Account ›
    **Connect a Device** and type the code it shows.
 3. **Move with the remote.** What is selected has a white outline.
@@ -37,10 +44,10 @@ The app runs on Android TV and Fire TV, best with a server, since a TV may have 
   result.
 - **Seek bar:** press OK on it, move with Left and Right, press OK again.
 
-Your phone can be the remote too: [One Device as the Remote](several-devices.md#one-device-as-the-remote).
-
 ## A Slow TV
 
 A small stick has little memory, so the background and rain start off there. Settings › Display turns them on. If it is
 still slow, turn on **Minimal** at the top of Display. If Ametone closes right after it opens, open it again: that one time
 it starts without them.
+
+- **[One Device as the Remote](several-devices.md#one-device-as-the-remote):** control the TV from your phone.

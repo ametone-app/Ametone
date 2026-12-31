@@ -1,71 +1,57 @@
 # Backups
 
-Your library is one folder. Keep a copy of it, and you can bring everything back.
+Everything that is yours is in the music folder. Copy that one folder and you can start again anywhere.
 
-## What to Keep
+## What to Copy
 
-- **The music folder, `.ametone/` included.** It is the whole library: the audio files, and in `.ametone/` each
-  track's details and original, playlists, accounts and sign-ins (`auth.json`), stats, share links, pins, Looks, the
-  Trash and what you changed on the Settings page (`settings.json`). Back it up like any folder (restic, Borg, rsync, your NAS's snapshots).
-- **From the cache folder, two things:** `server_id` (the apps know the server by it) and `plugins/` (or keep `AMETONE_PLUGINS` in your Compose file, and they reinstall). The
-  rest (the index, hot, Compact and preview copies) is rebuilt from the library, so backing up the whole cache is
-  fine but not needed.
+- **The music folder:** with its hidden `.ametone` folder. It has your songs, details, playlists, accounts, stats, share
+  links and settings.
+- **The cache folder:** you do not need it. The server makes it anew.
 
-Small edits (titles, plays, playlist changes) wait on the cache disk for up to 15 minutes before reaching the music
-folder (`LIBRARY_WRITE_DELAY`), so the music disk can sleep. Settings › Server Storage › **Library Changes** (admins)
-shows where they are:
+Two things in the cache folder save you a little work after a restore:
 
-- **All written:** the music folder has everything up to the time shown.
-- **Waiting:** a backup made now misses that many changes. They are safe on the cache disk and follow by themselves.
-- **Failed:** the folder, or a music file, could not be written, for example because it is read-only or full. The server
-  keeps the change and tries again; the log says which file and why.
-- **None yet:** nothing has been written to this folder so far.
+- **`server_id`:** the apps know the server by it. Without it they take it for a new one: you may have to connect them again
+  and download songs again.
+- **`plugins`:** without it you add your plugins again. If they are in `AMETONE_PLUGINS`, the server does that itself.
 
-For a complete copy, stop the server first (a normal stop writes everything that waits), copy, and start it again:
+## Make a Copy
+
+Stop the server, copy, and start it again:
 
 ```sh
-docker stop ametone
-# copy the music folder, and from the cache folder server_id and plugins/
+docker stop -t 60 ametone
+cp -a music /path/to/backup/
 docker start ametone
 ```
 
-`docker stop` waits 10 seconds before it kills the server. On a slow or sleeping disk give it longer: `docker stop -t 60
-ametone`. A server that was killed, or lost its power, writes the waiting changes after its next start; until then only the
-cache folder has them.
-
-A copy or snapshot of a running server is fine too: at worst it misses the changes that were waiting.
+You can also copy while it runs, for example with restic, Borg or snapshots. Small edits wait up to 15 minutes before they
+are written, so the last few may be missing. **Library Changes** in Settings › Server Storage shows what waits.
 
 ## Restore
 
-1. **Put the music folder back** where it was, owned by the same user (`PUID`, `PGID`): `chown -R 1000:1000 music`.
-2. **Put back `server_id` and `plugins/`** into the cache folder, if you kept them.
-3. **Start the server.** The index rebuilds itself from `.ametone/` on the first request.
+1. **Put the music folder in its place.** Its owner is the user from `PUID` and `PGID`.
 
-If `.ametone/auth.json` comes back damaged or unreadable (another owner, a partial copy), Ametone keeps sign-in on and
-lets nobody in, rather than opening the server to anyone: it says so in the log and on the sign-in page. Fix the file's
-owner or restore it again; it is read on the next request.
+   ```sh
+   sudo chown -R 1000:1000 music
+   ```
 
-A restored library may miss some music files: their tracks stay, marked "File not found", and come back by themselves
-when the files do.
+2. **Put back server_id and plugins.** Into the cache folder, if you kept them.
+3. **Start the server.** Your accounts, playlists and stats are there.
 
-## When a File Cannot Be Read
+A song whose file is missing stays in the library, marked "File not found", and is fine again when the file is back.
 
-Any other file in `.ametone/` that the server cannot read (the wrong owner, a cut-off copy) is never written over. It is
-renamed to `<name>.unreadable-<date>` beside its old place, and the log says so.
+## When Something Is Damaged
 
-**Stats** also keep copies of their own in `.ametone/stats/copies/`: one a day for a week, then one a month for a year.
-After an unreadable stats file the server goes on from the newest copy, and the Stats page says what happened. To use
-another copy, or the old file once it is readable again: stop the server, put it in place as
-`.ametone/stats/stats.json`, and start the server.
+- **Nobody can sign in:** `.ametone/auth.json` cannot be read, so the server lets nobody in. Fix the file's owner or restore
+  it.
+- **Another file cannot be read:** the server renames it to `<name>.unreadable-<date>` and goes on without it.
+- **Stats:** the server goes on from its newest copy. Copies are in `.ametone/stats/copies`, one a day for a week and one a
+  month for a year. To use another, stop the server and save it as `.ametone/stats/stats.json`.
 
-To start your stats over on purpose, stop the server, delete the whole `.ametone/stats` folder (every account's stats
-are in it), and start the server. The plays counted on each track stay.
+To start your stats over on purpose, stop the server and delete `.ametone/stats`. It holds everyone's.
 
 ## The Apps
 
-- **Desktop app with its own folder:** the folder is the library; back it up as above. The app's own files
-  (`~/.config/ametone-desktop`) hold offline copies and settings only.
-- **Android app on its own:** Android's backup keeps the app's library (playlists, Favorites, plays, tag edits);
-  Settings › Library › Backup › Export also saves it to a file, and Import brings it back. The music files are in your
-  Music Folder: back them up with the phone's files.
-- **Apps with a server:** everything lives on the server; offline copies come back by themselves.
+- **With a server:** there is nothing to copy.
+- **Linux app with a folder:** copy the folder, as above.
+- **Android app on its own:** copy the music, and press **Export** in Settings › Library.

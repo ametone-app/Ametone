@@ -1,15 +1,13 @@
 # Write a Plugin
 
-A source plugin teaches Ametone where links and search come from. It is a Python package with one class; Ametone keeps
-all the screens, so a plugin ships no UI. The worked example is
-[ametone-archive](https://github.com/sadigaxund/ametone-archive) (the Internet Archive plugin): one file, no
-dependencies, about 230 lines.
+A plugin is a small Python package with one class. Ametone draws all the screens, so you write no interface.
+[ametone-archive](https://github.com/sadigaxund/ametone-archive) is a complete example in one file.
 
 ## The Package
 
-Register the class under the entry point group `ametone.sources` in `pyproject.toml`:
+Name the class in `pyproject.toml`, under `ametone.sources`:
 
-```toml
+```toml pyproject.toml
 [project]
 name = "ametone-example"
 version = "1.0.0"
@@ -19,79 +17,95 @@ dependencies = []
 example = "ametone_example:Source"
 ```
 
-Libraries you name in `dependencies` have to come ready made (as wheels) for Linux: the Docker image has no compiler.
+Libraries in `dependencies` must exist as wheels for Linux. The Docker image has no compiler.
 
 ## The Class
 
-Ametone makes one instance, without arguments.
+These parts are needed. Ametone makes one instance, without arguments.
 
 ```python
 class Source:
-    api = 1                       # the plugin API this was written for (Ametone's sources.API)
-    id = "example"                # short and stable; one plugin per id
-    name = "Example"              # shown on the source's chip in Import
-    hint = "Link or search terms" # the link box's placeholder
-    home = "https://example.com/" # optional: your site, opened by the globe in the empty link box (https only)
+    api = 1
+    id = "example"
+    name = "Example"
+    hint = "Link or search terms"
 
     def item_id(self, url):
-        """None: not one of our links. ValueError: ours, but broken. Else the item's id: [A-Za-z0-9_-]{1,64}, stable
-        and unique among all sources (it names cache files and is part of a track's identity), so prefix it
-        ("ex-1234"). From the address alone, no request: Import also asks it which source a link belongs to."""
+        ...
 
     def info(self, url) -> dict:
-        """title, author, duration (seconds), thumbnail (URL), upload_date (YYYYMMDD), view_count, artist_ref.
-        Optional: artists (a list, each name whole: Ametone never splits author at commas), album, track (its
-        number on the album)."""
+        ...
 
     def fetch(self, url, dest_dir, item_id, progress) -> str:
-        """Download the best audio to dest_dir/<item_id>.<ext>, calling progress(0-100); return the path. An error
-        with an attribute `not_found = True` says no source has this item: an import of several does not try it
-        again."""
-
-    # Optional:
-    music_only = True             # your search finds music only, and takes music_only=False for all your audio:
-                                  # Import then has a Music Only switch, greyed for a source without this.
-
-    def search(self, query, limit, music_only=True) -> list:
-        """[{id, url, title, author, duration, thumbnail}]: enables the Search box for this source."""
-
-    def items(self, url) -> list | None:
-        """The tracks of a link to several (an album, a playlist, a show), in the shape of search results: Import
-        lists them to pick from, like a search. None: not one of your links, or it names one track (it then opens as
-        one). ValueError: yours, but you refuse it; another plugin for the same site is asked next. With an attribute
-        `missing = True` on the error, Import says that the list is private or does not exist. A list you can give
-        only in part: a subclass of list with an attribute `total`, and Import says how many there are. At most 500
-        are shown."""
-
-    def is_list(self, url) -> bool | None:
-        """Whether the link names several tracks, from its address alone (no request): True keeps Import's search with
-        loading rows while items() answers, False opens the editor at once. None: not one of your links, or the
-        address does not tell."""
-
-    def cover(self, url) -> bytes | None:
-        """The item's picture (any image format), used when a track is saved without a cover of its own."""
-
-    def artist_image(self, ref) -> bytes | None:
-        """A picture of the artist (ref: info()'s artist_ref), for Browse."""
-
-    def friendly_error(self, exc) -> str | None:
-        """One plain sentence for a failure of yours (shown to the user), or None."""
+        ...
 ```
 
-Errors you raise reach the user through `friendly_error`; anything else shows as a general failure. Ametone checks
-every id with its own rule before it names a file with it.
+- **`api`:** the plugin interface you wrote it for. It is 1.
+- **`id`:** short, and never changed later. One plugin per id.
+- **`name`, `hint`:** what Import shows for the source and in its empty search field.
+- **`item_id`:** the id of the song a link names, worked out from the address alone. Up to 64 letters, digits, `-` and `_`,
+  with a prefix of your own such as `ex-1234`: tracks are known by it. Return `None` when the link is not yours, and raise
+  `ValueError` when it is yours but broken.
+- **`info`:** the song's details: `title`, `author`, `duration` in seconds, `thumbnail`, `upload_date` as YYYYMMDD,
+  `view_count` and `artist_ref`. You can add `artists` (a list of whole names), `album` and `track`.
+- **`fetch`:** saves the best audio as `<item_id>.<ext>` in `dest_dir` and returns the path. Call `progress` with 0 to 100
+  meanwhile. When no such song exists, raise an error with `not_found = True`, and Ametone does not try again.
 
-## Trying It
+## More Parts
 
-Install it into the server's environment from your checkout (`pip install -e .` in the same Python), or add it in
-Settings › Plugins with its Git address. Settings › Plugins lists it with its version, and Import shows its chip.
+Add the ones you want.
 
-## Releasing
+```python
+    home = "https://example.com/"
+    music_only = True
 
-Ametone pins what it installs: a package name to the installed version, a GitHub repository to its newest release tag.
-Make a GitHub release (or a version tag such as `v1.2.0`), or publish to PyPI, and every server that has the plugin
-shows the new version in Settings › Plugins with What's New (the release notes) and an Update button. Raise the
-version in `pyproject.toml` with each release.
+    def search(self, query, limit, music_only=True) -> list:
+        ...
 
-Keep your plugin's licence and the rights to what it fetches in order: a plugin fetches on behalf of whoever runs it.
-The Internet Archive plugin, for example, offers only items with a Creative Commons licence or a public-domain mark.
+    def items(self, url) -> list | None:
+        ...
+
+    def is_list(self, url) -> bool | None:
+        ...
+
+    def cover(self, url) -> bytes | None:
+        ...
+
+    def artist_image(self, ref) -> bytes | None:
+        ...
+
+    def friendly_error(self, exc) -> str | None:
+        ...
+```
+
+- **`home`:** your website, opened by the globe in the empty search field. Only `https`.
+- **`search`:** a list of songs, each with `id`, `url`, `title`, `author`, `duration` and `thumbnail`.
+- **`music_only`:** your search can leave out what is not music. Import then shows the **Music Only** switch.
+- **`items`:** the songs of an album or playlist link, in the same form as `search`. Up to 500 are shown. Return `None` when
+  the link names one song. Raise `ValueError` to refuse it, with `missing = True` when the list is private or gone. If you
+  can give only a part, return a list with an attribute `total`.
+- **`is_list`:** whether a link names several songs, from the address alone. Import then shows the list at once.
+- **`cover`:** the song's picture, used when it is saved without one.
+- **`artist_image`:** a picture of the artist, for Browse. `ref` is the `artist_ref` from `info`.
+- **`friendly_error`:** one plain sentence about an error of yours, shown to the user.
+
+## Try It
+
+1. **Install your checkout.** Into the Python that runs the server:
+
+   ```sh
+   pip install -e .
+   ```
+
+2. **Restart the server.** Settings › Plugins lists your plugin, and Import shows it as a source.
+
+You can also add its Git address in Settings › Plugins.
+
+## Release It
+
+1. **Raise the version.** In `pyproject.toml`.
+2. **Make a GitHub release.** With a tag such as `v1.2.0`. Or publish it on PyPI.
+
+Servers that have the plugin then show the new version, with your release notes under **What's New**.
+
+> **You are responsible for what your plugin fetches.** Keep its licence and the rights to the music in order.

@@ -1,33 +1,45 @@
 # Plugin-Only Server
 
-A server without a music folder: Import's effects, previews and source plugins run on it, and each finished file goes
-back to the device that asked (a browser downloads it; the Android app copies it into its Music Folder). Nothing is
-kept on the server but its cache.
+A server without a music folder. It does the work of an import and sends the finished file back to you.
 
-```yaml docker-compose.yml
-services:
-  ametone:
-    image: sakhund/ametone:latest
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    cap_drop: [ALL]
-    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE, FOWNER]
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./cache:/cache
-    environment:
-      # No SAVE_DIRECTORY: no library.
-      PUID: "1000"
-      PGID: "1000"
-```
+- **It does:** effects, previews, links and search.
+- **In a browser:** the finished song is downloaded.
+- **In the Android app:** it goes into the phone's Music Folder.
+- **It keeps:** nothing but its working files.
 
-The first start is as for any server ([First Start](server.md#first-start)): an admin account with the setup code, or
-Continue without accounts for one that stays at home. Source plugins: Settings › Plugins ([Plugins](plugins.md)).
+## Set It Up
 
-To let other people use it, add them in Settings › Users as **Editor** (Listener is not offered there: a server without a library has nothing to listen to). Each finished file
-goes to the person who made it, and only admins change plugins and users. For access from outside your home, use HTTPS:
-[From Outside Your Home](https.md).
+1. **Save this as docker-compose.yml.** It is the usual file without a music folder.
 
-Use it from a browser at its address, or from the Android app: [Phone to a Plugin-Only Server](android-with-plugin-only-server.md).
+   ```yaml docker-compose.yml
+   services:
+     ametone:
+       image: sakhund/ametone:latest
+       restart: unless-stopped
+       ports:
+         - "8000:8000"
+       volumes:
+         - ./cache:/cache
+       environment:
+         PUID: "1000"
+         PGID: "1000"
+   ```
+
+2. **Start it.**
+
+   ```sh
+   docker compose up -d
+   ```
+
+3. **Open it and make your account.** As on [any server](server.md#first-start).
+4. **Add plugins.** In Settings › Plugins ([Plugins](plugins.md)).
+
+The safety lines of [Your Own Server](server.md#install) work here too.
+
+## Let Others Use It
+
+Add them in Settings › Users. They are Editors: there is nothing to listen to, so there are no Listeners. Each finished song
+goes to the person who made it.
+
+- **[Phone to a Plugin-Only Server](android-with-plugin-only-server.md):** connect the Android app.
+- **[From Outside Your Home](https.md):** reach it over HTTPS.

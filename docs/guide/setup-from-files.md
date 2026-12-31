@@ -1,67 +1,58 @@
 # Set Up From Files
 
-A server that starts ready, with no setup card: for Compose files kept in Git, NixOS or Ansible, or a server nobody
-opens in a browser first.
+A server that starts ready, without the setup card. For Compose files in Git, NixOS or Ansible.
 
 ## The Admin Account
 
-It comes from `AMETONE_ADMIN_USER` and its password: simply `AMETONE_ADMIN_PASSWORD`, or a file
-holding it (`AMETONE_ADMIN_PASSWORD_FILE`, a Docker secret, say; it wins when both are set). It is made at the first
-start, while the server has no accounts; an account that exists is never changed from here.
+Name it in `docker-compose.yml`. It is made at the first start, and an account that exists is never changed.
 
-The plain way is the easy one:
-
-```yaml
-    environment:
-      AMETONE_ADMIN_USER: admin
-      AMETONE_ADMIN_PASSWORD: change-me-later
+```yaml docker-compose.yml
+environment:
+  AMETONE_ADMIN_USER: admin
+  AMETONE_ADMIN_PASSWORD: change-me-later
 ```
 
-The password is only read at that first start, but it stays visible in the Compose file and in `docker inspect`. So
-once the server runs, change it in Settings › Account and delete the line (the log reminds you). The file way below
-keeps it out of both.
+> **This password stays readable in the file.** Change it in Settings › Account after the first start and delete the line, or
+> keep it in a file of its own.
+
+## The Password in Its Own File
+
+1. **Write the password into a file.** `admin-password.txt`, beside `docker-compose.yml`: one line, at least 8 characters.
+2. **Hand it to the server.**
+
+   ```yaml docker-compose.yml {7,8,9,10,12,13,14}
+   services:
+     ametone:
+       image: sakhund/ametone:latest
+       # ports, volumes and the rest as before
+       environment:
+         SAVE_DIRECTORY: /music
+         AMETONE_ADMIN_USER: admin
+         AMETONE_ADMIN_PASSWORD_FILE: /run/secrets/ametone_admin
+       secrets:
+         - ametone_admin
+
+   secrets:
+     ametone_admin:
+       file: ./admin-password.txt
+   ```
+
+`AMETONE_SETUP_CODE_FILE` and `REMOTE_ACCESS_SECRET_FILE` work the same way.
 
 ## Extra Headers
 
-For a server that uses another server's library (`REMOTE_URLS`): `AMETONE_REMOTE_HEADERS_FILE` names
-a JSON file of headers per address. They win over the ones saved in Settings, which lists their names but cannot edit
-them.
-
-## All of It in One File
-
-```yaml docker-compose.yml
-services:
-  ametone:
-    image: sakhund/ametone:latest
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    cap_drop: [ALL]
-    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE, FOWNER]
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./music:/music
-      - ./cache:/cache
-    environment:
-      SAVE_DIRECTORY: /music
-      PUID: "1000"
-      PGID: "1000"
-      AMETONE_ADMIN_USER: admin
-      AMETONE_ADMIN_PASSWORD_FILE: /run/secrets/ametone_admin
-    secrets:
-      - ametone_admin
-secrets:
-  ametone_admin:
-    file: ./admin-password.txt   # one line: the password (at least 8 characters)
-```
-
-The headers file, for a server with `REMOTE_URLS: https://music.example`:
+For a server that uses another server's library (`REMOTE_URLS`) behind a login proxy. `AMETONE_REMOTE_HEADERS_FILE` names a
+file like this one:
 
 ```json
-{ "https://music.example": { "CF-Access-Client-Id": "<id>.access", "CF-Access-Client-Secret": "<secret>" } }
+{
+  "https://music.example": {
+    "CF-Access-Client-Id": "<id>.access",
+    "CF-Access-Client-Secret": "<secret>"
+  }
+}
 ```
 
-The other secrets can come from files as well: `REMOTE_ACCESS_SECRET_FILE` and `AMETONE_SETUP_CODE_FILE`.
+These win over the ones in Settings, which shows their names only.
 
-Every other setting is an environment variable too: [Configuration](configuration.md).
+- **[All Settings](configuration.md):** every other variable.

@@ -1,53 +1,63 @@
 # Plugins
 
-Links and search come from source plugins: small Python packages the server installs. Each appears in Import as a source.
-Ametone itself imports audio files and fetches no music from the internet.
+A plugin gives Import a place to search and take links from. Without one, Ametone imports audio files and fetches no
+music from the internet.
 
-## The Internet Archive
+## Available Plugins
 
-This plugin comes with Ametone: openly licensed and public-domain music from archive.org, searched and imported with its
-details and cover.
+- **Internet Archive:** openly licensed and public-domain music from archive.org, with its details and cover. It comes with
+  Ametone.
 
-- **Music Only:** beside Search. Turn it off to find audiobooks, radio and lectures too.
-- **Do not want it?** Remove it in Settings › Plugins. `AMETONE_NO_DEFAULT_PLUGINS=1` keeps it out from the start.
+  ```txt
+  https://github.com/sadigaxund/ametone-archive
+  ```
 
-How to search and take several songs at once: [Links and Search](add-music.md#links-and-search). While the search field is
-empty, the globe in it opens the source's website; it is grey for a source that names none.
+- **Live Music Archive:** concert recordings by bands that allow taping and trading of their shows. They carry no formal
+  licence and are for personal listening. Stream-only shows are left out.
 
-## The Two Public Ones
+  ```txt
+  https://github.com/sadigaxund/ametone-livemusic
+  ```
 
-| Plugin | What it brings | Add it with |
-|---|---|---|
-| Internet Archive | Openly licensed and public-domain music from archive.org: Creative Commons or a public-domain mark only. Comes with Ametone. | `https://github.com/sadigaxund/ametone-archive` |
-| Live Music Archive | Concert recordings from archive.org's Live Music Archive, by bands that allow taping and non-commercial trading of their shows. They carry no formal licence: shared by the bands' permission, for personal listening. Stream-only shows are left out. | `https://github.com/sadigaxund/ametone-livemusic` |
+**Music Only**, beside the search, leaves out audiobooks, radio and lectures. The globe in the empty search field opens the
+source's website.
 
-## Adding One
+## Add a Plugin
 
-1. **Press Add Plugin** in Settings › Plugins.
-2. **Enter where it is.** A package name from PyPI, a Git address or a zip link.
-3. **Restart when it asks.** A server's first plugin loads at once. Later changes take effect at the next start:
-   **Restart Now** in Settings › Plugins. Music that is playing goes on.
+1. **Press Add Plugin.** It is in Settings › Plugins.
+2. **Enter where it is.** One of the addresses above, a package name from PyPI, or a link to a zip file.
+3. **Restart when it asks.** Press **Restart Now**. Music that is playing goes on. The first plugin of a server needs no
+   restart.
 
-Or list them in the server's environment, separated by spaces (not commas), installed at every start when missing:
+> **A plugin is code that runs on your server.** Add only ones you trust. Once there are accounts, only admins can add them.
 
-```yaml
-    environment:
-      AMETONE_PLUGINS: "https://github.com/sadigaxund/ametone-archive https://github.com/sadigaxund/ametone-livemusic"
+## Add Plugins in Docker
+
+List them in `docker-compose.yml`, one address per line. The server installs what is missing at every start.
+
+```yaml docker-compose.yml
+environment:
+  AMETONE_PLUGINS: >-
+    https://github.com/sadigaxund/ametone-archive
+    https://github.com/sadigaxund/ametone-livemusic
 ```
 
-A plugin is code that runs on your server with its permissions: add only ones you trust. Installs are allowed to
-admins, and from other devices only with `AMETONE_ALLOW_PLUGIN_INSTALL=1` until an admin exists.
+## Update a Plugin
 
-## Updates
+The server looks for new versions every 12 hours. Settings › Plugins then shows the new version, **What's New** and an
+**Update** button. Nothing updates by itself.
 
-Plugins never update by themselves. Every 12 hours the server looks for newer releases (GitHub releases or version
-tags, or PyPI), and Settings › Plugins shows the new version with What's New and an **Update** button.
-`AMETONE_NO_PLUGIN_UPDATE=1` stops the looking.
+To keep a plugin on one version, name the version in `docker-compose.yml`:
 
-A plugin listed in `AMETONE_PLUGINS` without a version (a package name or a repo's address) gets the same **Update**
-button, and the server keeps the release you picked through restarts. One listed with a version stays on it, and
-**Remove** in its ⋮ menu is greyed out and says so: a package as `name==1.2.0`, a repo as a release's zip
-(`https://github.com/<owner>/<repo>/archive/refs/tags/v1.2.0.zip`). Change the version there and restart: the server
-installs it, then restarts once more by itself to use it.
+- **From PyPI:** `name==1.2.0`
+- **From GitHub:** the address of that release's zip file, ending in `/archive/refs/tags/v1.2.0.zip`
 
-To write your own: [Write a Plugin](writing-a-plugin.md).
+Change the version there and restart to move on.
+
+## Remove a Plugin
+
+Press **Remove** in its ⋮ menu. The Internet Archive goes the same way. Remove is grey for a plugin whose version is set in
+`docker-compose.yml`: delete its line there first.
+
+- **[Write a Plugin](writing-a-plugin.md):** add a source of your own.
+- **[Plugin settings](configuration.md#plugins):** no plugins at the first start, no looking for updates.

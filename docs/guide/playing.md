@@ -1,28 +1,24 @@
 # Play Music
 
-Press a track and it plays from its beginning, also the one that is playing. Pause with the player's button, the logo or
-the Space key.
+Press a track and it plays from its beginning. Pause with the player's button, the logo or the Space key.
 
-## Shuffle and Repeat
+<!-- show: film-library -->
 
-They go off by themselves when the player closes, when the list ends, and after an hour without playing.
+## Player Settings
 
-## One Song Into the Next
-
-Settings › Playback › **Crossfade** fades songs into each other, over 2 to 12 seconds. In the Android app also with the
-screen off. In a browser only while the page is on screen, else the next song starts when this one ends.
-
-## Fall Asleep to Music
-
+- **Shuffle and Repeat:** go off by themselves when the list ends, when the player closes, and after an hour without music.
+- **Crossfade:** fades one song into the next, over 2 to 12 seconds. In Settings › Playback. In a browser it works while the
+  page is on screen.
 - **Sleep timer:** the moon in the player stops the music after a while.
-- **Stop When Idle For:** in Settings › Playback, fades the music out and turns the page black after 1 to 4 hours without a
-  touch. The first touch only wakes the page.
+- **Stop When Idle For:** fades the music out after 1 to 4 hours without a touch, and turns the page black. The first touch
+  wakes it. In Settings › Playback.
+- **Back to the top:** press the tab of the page you are on.
 
 ## On Your Other Devices
 
-A track you add, a playlist, a pin or a Browse picture you change shows on your other open devices within a few seconds. A
-device that was asleep catches up when you open it. How they share one player: [Several Devices](several-devices.md).
+Your devices share one player when they use the same server and account. A song you add or a playlist you change shows up on
+the others within a few seconds.
 
-## Back to the Top
-
-Press the tab of the page you are on.
+- **[Several Devices](several-devices.md):** move the music, play in several rooms, or use one device as the remote.
+- **[Without Internet](offline.md):** keep songs on the device.
+- **[Keyboard and TV Remote](keys.md):** every key.

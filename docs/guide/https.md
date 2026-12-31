@@ -1,41 +1,34 @@
 # From Outside Your Home
 
-Ametone itself speaks plain HTTP. HTTPS comes from what you put in front of it, so you are not tied to any service.
+To reach your server from anywhere you need an HTTPS address. Over plain HTTP, others could read your password on the way.
 
-## When You Need It
-
-- **From outside your home:** always. Over plain HTTP your password and session cross the internet unencrypted.
-- **In a browser at home:** for downloads, installing to the home screen, lock-screen controls and the share sheet.
-  Browsers allow them only on secure addresses.
-- **In the Android and Linux apps at home:** not needed. They have all of it over plain HTTP.
-
-**Create the admin account first**, from your home network ([First Start](server.md#first-start)). A server with no account
-must never be reachable from the internet.
+> **Create the admin account first,** from your home network ([First Start](server.md#first-start)). A server without
+> accounts must never be reachable from the internet.
 
 ## Three Ways
 
-| Way | Reachable by | You need |
-|---|---|---|
-| [Cloudflare Tunnel](cloudflare.md) | Anyone, at your domain | A domain on Cloudflare. No open ports; traffic passes through Cloudflare |
-| [Tailscale](#tailscale) | Your own devices only | Tailscale on the server and your devices. Nothing public |
-| [Your own domain](#your-own-domain) | Anyone, at your domain | Ports 80 and 443 forwarded to the server, and a name pointing at your public IP |
+- **[Cloudflare Tunnel](cloudflare.md):** for you and your guests. You need a domain on Cloudflare. No open ports, but the
+  traffic passes through Cloudflare.
+- **[Tailscale](#tailscale):** for your own devices only. Nothing is public. The easiest one.
+- **[Your Own Domain](#your-own-domain):** for you and your guests. You open two ports on your router, and nobody stands in
+  between.
 
 ## Tailscale
 
-On the server's machine, with Ametone on port 8000:
+1. **Install Tailscale.** On the server and on your devices.
+2. **Run this on the server.**
 
-```sh
-tailscale serve --bg 8000
-```
+   ```sh
+   tailscale serve --bg 8000
+   ```
 
-It prints an address like `https://server.your-tailnet.ts.net`, with a real certificate. Open that on any device in your
-tailnet.
+3. **Open the address it prints.** Such as `https://server.your-tailnet.ts.net`.
 
 ## Your Own Domain
 
-1. **Point a name at your public IP.** A domain you own (an A record), or a free dynamic-DNS name if your IP changes.
-2. **Forward ports 80 and 443** on your router to the server.
-3. **Put Caddy in front of Ametone.** It gets and renews the certificate by itself. Save this beside `docker-compose.yml`:
+1. **Point a name at your home.** An A record of your domain, or a free dynamic DNS name if your address changes.
+2. **Forward ports 80 and 443.** On your router, to the server.
+3. **Save this as Caddyfile.** Beside `docker-compose.yml`, with your name in it. Caddy gets the certificate by itself.
 
    ```txt Caddyfile
    music.example.com {
@@ -43,32 +36,31 @@ tailnet.
    }
    ```
 
-   In `docker-compose.yml`, give `ametone` no `ports:` and add this service:
+4. **Add Caddy to docker-compose.yml.** Under `services`. Take the `ports:` lines out of `ametone`.
 
    ```yaml docker-compose.yml
      caddy:
        image: caddy:2
        restart: unless-stopped
-       ports: ["80:80", "443:443"]
+       ports:
+         - "80:80"
+         - "443:443"
        volumes:
          - ./Caddyfile:/etc/caddy/Caddyfile:ro
          - ./caddy-data:/data
    ```
 
-   Without Docker, use the same `Caddyfile` with `reverse_proxy localhost:8000`.
-4. **Open it.** `https://music.example.com`
+5. **Start it.** With `docker compose up -d`, then open `https://music.example.com`.
 
-Ametone reads the visitor's address from the proxy (`X-Forwarded-For`, or Cloudflare's own header), so its limits on
-guessing passwords count each visitor separately. It believes those headers only from a proxy on the same machine or home
-network.
+Without Docker, use `reverse_proxy localhost:8000`.
 
-## After Any of Them
+## After That
 
-- **Public Address:** in Settings › Library, enter the HTTPS address, so copied share links use it.
-- **Proxies:** in Settings › Library (**Server** in the Android app), add the HTTPS address beside the home one. The apps
-  use whichever answers.
-- **Plugins:** install from the server's own machine, or by an admin when sign-in is on; never by a visitor through the
-  proxy.
-- **The proxy's own log:** writes down whole addresses, and some of them open something: a share link's address, and the
-  `key=` in the addresses the apps load music and covers from. Keep that log to yourself, keep it short, or turn it off.
-  Ametone's own log leaves the keys out.
+- **Public Address:** enter the new address in Settings › Library, so share links use it.
+- **Your apps:** add it beside the home address, in Settings › Library. They use whichever answers.
+- **The proxy's log:** can hold addresses that open a song or a shared list. Keep it private, or turn it off.
+
+## At Home
+
+- **The Android and Linux apps:** work fully over plain HTTP.
+- **A browser:** needs HTTPS for downloads, for installing the page as an app and for the lock screen's buttons.

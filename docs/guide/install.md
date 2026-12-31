@@ -8,18 +8,21 @@ Android, without a server or an account.
 
 <!-- show: phone-library -->
 
-1. **Get the app.** Ametone is coming to Google Play. It cannot be downloaded there yet.
-2. **Choose On This Phone.** Pick the folder with your music. Ametone reads what is in it.
-3. **Press a song.** That is all. Playlists, tags and downloads are there when you want them.
+1. **Get the app.** It is coming to Google Play.
 
-[More about the Android app](android.md)
+   <!-- show: google-play -->
+
+2. **Choose On This Phone.** Pick the folder with your music. Ametone reads what is in it.
+3. **Press a song.** It plays. The rest is there when you want it.
+
+- **[Android App](android.md):** bring in more music, change the folder, backups.
 
 ## On My Computer
 
 Linux. The app brings everything it needs.
 
-1. **Download the AppImage.** One file that runs on most Linux systems. It is in the
-   [newest release](https://github.com/sadigaxund/Ametone/releases/latest), with a Flatpak. There is a Nix package too.
+1. **Download the AppImage.** It is in the [newest release](https://github.com/sadigaxund/Ametone/releases/latest)
+   and runs on most Linux systems.
 2. **Start it.**
 
    ```sh
@@ -29,13 +32,14 @@ Linux. The app brings everything it needs.
 
 3. **Choose This Computer.** Pick your music folder. The library opens.
 
-[Flatpak, Nix and where the app keeps its files](desktop.md)
+- **[Linux App](desktop.md):** Flatpak, Nix, and where the app keeps its files.
 
 ## On My Server
 
 One library for every device in the house. You need Docker.
 
-1. **Save this as docker-compose.yml.** Change `./music` to your music folder, and the two numbers to its owner.
+1. **Save this as docker-compose.yml.** Change `./music` to your music folder, and the two
+   numbers to its owner (`id -u` and `id -g` show yours).
 
    ```yaml docker-compose.yml {8,12,13}
    services:
@@ -45,12 +49,12 @@ One library for every device in the house. You need Docker.
        ports:
          - "8000:8000"
        volumes:
-         - ./music:/music   # your music folder
-         - ./cache:/cache   # working files, its own folder
+         - ./music:/music
+         - ./cache:/cache
        environment:
          SAVE_DIRECTORY: /music
-         PUID: "1000"       # the owner of the music: id -u
-         PGID: "1000"       # the group: id -g
+         PUID: "1000"
+         PGID: "1000"
    ```
 
 2. **Start it in the same folder.**
@@ -65,4 +69,5 @@ One library for every device in the house. You need Docker.
    docker compose logs ametone
    ```
 
-[Accounts, updates and everything else about the server](server.md)
+- **[Your Own Server](server.md):** accounts, updates, and running it without Docker.
+- **[Phone to a Server](android-with-server.md):** connect the Android app.

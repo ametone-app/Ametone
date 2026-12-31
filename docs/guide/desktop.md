@@ -1,110 +1,97 @@
 # Linux App
 
-A library in a folder on your computer. The app runs its own private server inside: nothing listens on the network, and
-only its window can use it.
+Plays the music in a folder on your computer. Nothing listens on the network.
 
-To use a server's library instead, see [Computer to a Server](desktop-with-server.md).
+## Install
 
-## AppImage
+Everything is in the [newest release](https://github.com/sadigaxund/Ametone/releases/latest).
 
-It brings its own Python, ffmpeg and Deno. Download `Ametone-<version>-x86_64.AppImage` from the
-[newest release](https://github.com/sadigaxund/Ametone/releases/latest), make it executable and run it:
+### AppImage
+
+Runs on most Linux systems and brings everything it needs.
 
 ```sh
 chmod +x Ametone-*.AppImage
 ./Ametone-*.AppImage
 ```
 
-## Flatpak
-
-Download `Ametone-<version>-x86_64.flatpak` from the same page. Start Ametone from your app menu or with the second line:
+### Flatpak
 
 ```sh
 flatpak install --user Ametone-*.flatpak
 flatpak run io.github.sadigaxund.Ametone
 ```
 
-It can open your Music and Downloads folders, and any other folder through the system's folder picker.
+It opens your Music and Downloads folders by itself, and any other folder you pick.
 
-## Nix
+### Nix
 
-`latest` always points at the newest release, never at work that is not released yet. Run it once:
+Try it once:
 
 ```sh
 nix run github:sadigaxund/Ametone/latest#ametone-desktop
 ```
 
-Install it, so it is in your app menu, and update it later:
+Install it, and update it later:
 
 ```sh
 nix profile add github:sadigaxund/Ametone/latest#ametone-desktop
 nix profile upgrade ametone-desktop
 ```
 
-In a flake, add it to your inputs and to your packages, and update it with `nix flake update ametone`:
+In a flake:
 
 ```nix
-inputs.ametone.url = "github:sadigaxund/Ametone/latest";
-# in home.packages or environment.systemPackages:
+# inputs
+ametone.url = "github:sadigaxund/Ametone/latest";
+
+# home.packages or environment.systemPackages
 inputs.ametone.packages.${pkgs.stdenv.hostPlatform.system}.default
 ```
 
-A tag in place of `latest` (`github:sadigaxund/Ametone/v2026.12.11`) stays on that release.
+`latest` is always the newest release. A tag such as `v2026.12.11` in its place stays on that one.
 
-## Tarball
+### Tarball
 
-`ametone-desktop-<version>-linux-x64.tar.gz` is the app without Python, ffmpeg or Deno, for packaging it your own way. It
-runs when `python3` has the server's packages and `ffmpeg` is on the path:
+For packaging it yourself. It needs `ffmpeg`, and Python with the server's packages:
 
 ```sh
-pip install -r packaging/requirements.txt   # from the source, into the Python that runs it
+pip install -r packaging/requirements.txt
 ./ametone
 ```
 
 ## First Start
 
-The app asks where your music is: **This Computer** or **Ametone Server**. Settings › Library changes it later. Going from
-a folder to a server leaves the folder and its files as they are.
-
-Imports, effects, playlists and stats work as on a server. The library is yours alone, so there are no accounts.
+Choose **This Computer** and your music folder, or **Ametone Server** for a [server's library](desktop-with-server.md).
+Settings › Library changes it later. Your files stay as they are.
 
 ## Open Audio Files
 
-In your file manager, open an audio file with Ametone (Open With). It plays at once, and nothing is added to your library.
-To keep it, press **Import** beside its title.
-
-The AppImage and the tarball are offered there only once they have an app menu entry.
+Choose Ametone under Open With in your file manager. The song plays and is not added to your library; **Import** beside its
+title adds it. The AppImage and the tarball need an app menu entry for this.
 
 ## Keep Playing When Closed
 
-Turn on Settings › Playback › **Keep Playing When Closed**, and closing the window only hides it. The music plays on, and
-Ametone's icon stays in your desktop's bar.
+Turn it on in Settings › Playback. Closing the window then hides it, and an icon stays in your desktop's bar.
 
-- **Click the icon:** a small player with the cover, the seek bar and the buttons. The window icon beside the heart opens
-  Ametone again.
-- **On GNOME:** a single click opens the icon's menu. Choose **Small Player** there, or double-click.
-- **Quit:** in the icon's menu, ends the app. It asks first when a track in the editor has unsaved changes.
+- **Click the icon:** opens a small player. On GNOME, choose **Small Player** in its menu.
+- **Quit:** in the icon's menu, ends the app.
 
 The switch is grey when your desktop shows no app icons. GNOME needs the
-[AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/); KDE Plasma and most others
-show them already.
+[AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/).
 
-## Its Files
+## Files and Start Options
 
-Settings, cache and offline copies are in `~/.config/ametone-desktop`, for the Flatpak in
+The app keeps its files in `~/.config/ametone-desktop`. For the Flatpak it is
 `~/.var/app/io.github.sadigaxund.Ametone/config/ametone-desktop`.
 
 - **`desktop.json`:** the library folder, or `null` for a server. Edit it only while the app is closed.
-- **`backend.log`:** the log of the server inside.
-- **`backend-start.log`:** what that server printed while starting, and its last output if it ever stops by itself.
-- **`renderer.log`:** the log of the window.
+- **`backend.log`, `renderer.log`:** what the app writes down while it runs.
+- **`backend-start.log`:** look here when it does not start.
 
-Each log rotates at 10 MB and keeps 3 old files (`AMETONE_LOG_MAX_MB`, `AMETONE_LOG_KEEP`).
+Two options for the start:
 
-The library itself is the folder you chose. [Back it up](backup-and-restore.md) like a server's.
+- **`--performance`:** starts with Minimal on, for a slow computer.
+- **`--user-data-dir=<folder>`:** keeps the app's files in that folder, for a second copy beside the first.
 
-## Start Options
-
-- **`--performance`:** starts with Minimal on, for a slow computer: no background, blur or animations.
-- **`--user-data-dir=<folder>`:** keeps the app's files in that folder instead. Two copies with different folders run side
-  by side, each with its own library choice, logs and offline copies. Copies that share a folder run one at a time.
+- **[Backups](backup-and-restore.md):** your music folder is the whole library.

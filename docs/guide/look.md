@@ -11,11 +11,11 @@ What menus, bars, cards and buttons are made of.
 - **Solid:** hides what is behind. The easiest to read.
 - **Frosted:** blurs what is behind. Ametone starts with this.
 - **Tinted:** glass in your colour.
-- **Clear:** glass that bends the picture at its edges. Needs a fast device.
+- **Clear:** glass that bends the picture at its edges. For fast devices.
 
 ## Background
 
-What moves, or stands, behind the page.
+What is behind the page.
 
 <!-- show: background -->
 
@@ -40,7 +40,7 @@ Turn on Minimal. It stops the background, the rain, blur and motion, and brings 
 
 ## Smaller Settings
 
-- **Colour:** buttons, marks and the background: Ametone's blue, the cover's colour, slowly through all, or your own.
+- **Colour:** buttons, marks and the background: blue, the colour of the cover, your own, or slowly through all of them.
 - **Dim and Blur:** make your whole picture darker or softer.
 - **Glass Darkness:** more contrast on glass. The glass is always dark enough to read.
 - **Rain:** falls behind the page. **Rain Angle** sets which way, and Steady rain can have **Ripples**.

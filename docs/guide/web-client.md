@@ -1,18 +1,28 @@
 # Web Client
 
-The full web app on any static host (Cloudflare Pages, GitHub Pages, a plain web server), pointed at your server. Use
-it when the server shows no page of its own ([API Only](api-only.md)), or to keep the page on a separate address.
+Ametone's web page on a host of your choice, such as Cloudflare Pages or GitHub Pages. It asks for your server's address and
+signs in there.
 
-```sh
-git clone https://github.com/sadigaxund/Ametone.git && cd Ametone/frontend
-npm ci && npm run build:client    # writes dist-client/
-```
+1. **Get the code.**
 
-Upload `dist-client/`. The page asks for your server's address on its sign-in page and signs in like the Android app.
-Downloads belong to the static site's address.
+   ```sh
+   git clone https://github.com/sadigaxund/Ametone.git
+   cd Ametone/frontend
+   ```
 
-The server must be on HTTPS (a page on HTTPS cannot reach a plain http address): see
-[Cloudflare Tunnel](cloudflare.md). Cloudflare Access in front of the server stops the client (it cannot
-pass Access's login page), so let Ametone through it as described there.
+2. **Build the page.** You need Node.js 22 or newer.
 
-Keys, and moving with the arrows after Tab: [Keyboard](keys.md).
+   ```sh
+   npm ci
+   npm run build:client
+   ```
+
+3. **Upload it.** The folder is `dist-client`.
+4. **Open it.** Enter your server's address and sign in.
+
+> **The server needs an HTTPS address.** A page on HTTPS cannot reach a plain `http` one.
+
+Behind Cloudflare Access the page cannot sign in: let Ametone through as [described here](cloudflare.md#cloudflare-access).
+
+- **[From Outside Your Home](https.md):** give the server an HTTPS address.
+- **[API Only](api-only.md):** turn off the page at the server's own address.
