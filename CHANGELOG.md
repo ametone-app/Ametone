@@ -11,6 +11,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ### Fixed
 - A press in the first seconds after opening Ametone no longer makes what opens stutter, for example **Study** at Start.
+- **Frosted** (and **Tinted** on phones): the cards show their thin line again and no longer melt into the background.
+- **Fog**: no more blocky patches in its dark parts, also behind frosted cards.
 
 ## [2026.12.41] - 2026-12-31
 

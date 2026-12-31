@@ -150,7 +150,11 @@ html[data-stretch], html[data-stretch] body, html[data-stretch] #app-main { over
 .backdrop canvas { width: 100%; height: 100%; }
 .backdrop.is-resting * { animation-play-state: paused !important; }
 .backdrop-pattern { opacity: 1; }
-.fog-grain { opacity: 0.035; mix-blend-mode: overlay; background-size: 160px 160px; }
+.fog-grain { background-size: var(--grain-size); }
+/* One point of noise is one point of the screen: stretched, it fades away. */
+:root { --grain-size: 160px; }
+@media (min-resolution: 1.5dppx) { :root { --grain-size: 80px; } }
+@media (min-resolution: 2.5dppx) { :root { --grain-size: 53.333px; } }
 
 /* Your own background image (backdrop/ink.ts), or while it is being placed the picture itself. */
 .image-bg { position: absolute; inset: 0; background-repeat: no-repeat; background-color: var(--color-bg); }

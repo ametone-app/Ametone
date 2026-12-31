@@ -1,4 +1,5 @@
 // Puts the chosen Surfaces look on the page: the attributes and opacities glass.css draws with. Mounted once.
+import { grain } from "@/features/backdrop/grain";
 import { useEffect } from "react";
 import { usePerformance } from "@/app/performance";
 import { useColour } from "@/features/backdrop/accent";
@@ -30,6 +31,7 @@ export function useSurfaceLook() {
     const root = document.documentElement;
     if (look === "solid") return;
     root.dataset.glass = look;
+    root.style.setProperty("--glass-grain", grain());
     if (bends(look)) root.dataset.bending = "";
     const stop = [pressButtons(), ...(bends(look) ? [bendPanes()] : [])];
     return () => {

@@ -36,6 +36,7 @@ export function fogLook(): LookDrawer {
   const small = new OffscreenCanvas(MW, MH); // works on the page and in the backdrop's worker
   const sx = small.getContext("2d");
   let img = sx?.createImageData(MW, MH) ?? null;
+  let thin = new Float32Array(MW * MH);
   let flashes: Flash[] = [];
   let T = 0;
   return {
@@ -53,6 +54,7 @@ export function fogLook(): LookDrawer {
         MW = small.width = gw;
         MH = small.height = gh;
         img = sx.createImageData(MW, MH);
+        thin = new Float32Array(MW * MH);
         flashes = [];
       }
       T = t * 0.012;
@@ -62,6 +64,7 @@ export function fogLook(): LookDrawer {
       const lit = flashes.map((f) => ({ ...f, k: f.s * Math.min(1, f.age / 0.04) * Math.exp(-f.age * 4.5) * (0.75 + 0.25 * Math.sin(f.age * 70)), r2: f.r * f.r }));
       const breathe = 1 + Math.min(1, music.energy * 1.6) * 0.5 * reaction;
       const d = img.data, [c0, c1, c2] = [pal[0]!, pal[1 % pal.length]!, pal[2 % pal.length]!];
+      let most = 0.01;
       for (let y = 0; y < MH; y++) {
         const edge = 0.55 + 0.45 * (1 - (y / MH) * 0.6); // a little thicker toward the top
         for (let xx = 0; xx < MW; xx++) {
@@ -79,13 +82,18 @@ export function fogLook(): LookDrawer {
             const c = c0[k]! * (1 - m) + c1[k]! * m * (1 - q) + c2[k]! * m * q;
             d[i + k] = c + (255 - c) * white;
           }
-          d[i + 3] = Math.min(255, a * 255);
+          thin[y * MW + xx] = Math.min(1, a);
+          most = Math.max(most, Math.min(1, a));
         }
       }
+      // Kept at full strength and thinned as it is drawn large: stored thin, few shades are left and show as patches.
+      for (let k = 0; k < thin.length; k++) d[k * 4 + 3] = (thin[k]! / most) * 255;
       sx.putImageData(img, 0, 0);
+      x.globalAlpha = most;
       x.imageSmoothingEnabled = true;
       x.imageSmoothingQuality = "high";
       x.drawImage(small, 0, 0, w, h);
+      x.globalAlpha = 1;
     },
   };
 }

@@ -5,28 +5,11 @@ import { startIdle, useIdle } from "@/util/idle";
 import { useBackdrop } from "./prefs";
 import { useBackdropLoop } from "./useBackdropLoop";
 import { ImageLayer } from "./ImageLayer";
+import { grain } from "./grain";
 
 /** Streaks per rain level: Drizzle about half of Steady; ripples land at a matching rate. */
 const COUNT = { off: 0, drizzle: 22, steady: 44 } as const;
 const RIPPLES_PER_SECOND = { off: 0, drizzle: 2, steady: 4 } as const;
-
-let grainUrl = "";
-/** One still tile of fine noise: laid over the fog it hides the colour steps of faint gradients. */
-function grain(): string {
-  if (grainUrl) return grainUrl;
-  const c = document.createElement("canvas");
-  c.width = c.height = 160;
-  const x = c.getContext("2d");
-  if (!x) return "";
-  const d = x.createImageData(160, 160);
-  for (let i = 0; i < d.data.length; i += 4) {
-    const v = Math.random() * 255;
-    d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
-    d.data[i + 3] = 255;
-  }
-  x.putImageData(d, 0, 0);
-  return (grainUrl = c.toDataURL());
-}
 
 const reduceQuery = typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 const useMotion = () =>
@@ -64,7 +47,7 @@ export function Backdrop() {
       {(look === "fog" || look === "fireflies" || look === "motes" || look === "waves" || look === "bars") && (
         <canvas ref={pattern} key={look === "waves" ? `waves-${prefs.waves}` : look} className="backdrop-pattern" />
       )}
-      {look !== "none" && look !== "image" && <div className="fog-grain" style={{ backgroundImage: `url(${grain()})` }} />}
+      {look !== "none" && look !== "image" && <div className="fog-grain" style={{ backgroundImage: grain() }} />}
     </div>
     {/* Apart from the look: a part of your own picture lies between the two (backdrop/ink.ts). */}
     {(streaks > 0 || rings > 0) && <div aria-hidden className={`backdrop is-weather${rest}`}><canvas ref={weather} /></div>}

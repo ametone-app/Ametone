@@ -15,7 +15,7 @@ html[data-glass] [data-pane] { isolation: isolate; border-color: var(--glass-lin
 html[data-glass] [data-pane]:not([data-pane="bar"], [data-pane="island"], [data-pane="queue"]) { position: relative; }
 html[data-glass] [data-pane]::before {
   content: ""; position: absolute; z-index: -1; inset: -43px; pointer-events: none;
-  clip-path: inset(42px round var(--pane-r, var(--radius-ui)));
+  clip-path: inset(43.5px round var(--pane-r, var(--radius-ui))); /* inside the line (glass-parts.css) */
   background: rgb(var(--glass-rgb) / var(--glass-page));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25); backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
 }
