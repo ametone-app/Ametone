@@ -1,37 +1,51 @@
 # Ametone Guide
 
-Pick the setup that fits, follow its page, and come back here for the rest. These pages are copied to the project's
-wiki at each release.
+The website is made from these pages, in this order.
 
-## Setups
+## Start
 
-| Setup | What you get | Page |
-|---|---|---|
-| A server | One server owns the library and serves the app to every browser, phone and computer. | [Server](server.md) |
-| A server without a library | Imports with effects and plugins, rendered on the server; the files go back to the device. | [Plugin-Only Server](plugin-only-server.md) |
-| A server for apps only | No web page at the server's address; the apps and share links still work. | [API Only](api-only.md) |
-| The desktop app on its own | A library in a folder on one computer; the app runs its own private server. | [Desktop App](desktop.md) |
-| The desktop app with a server | Your server's library on the computer, with copies kept for offline listening. | [Desktop App With a Server](desktop-with-server.md) |
-| The Android app on its own | The music in one folder on the phone: play, tag and import, no server. | [Android App](android.md) |
-| The Android app with a server | Your server's library on the phone, beside the phone's own Music Folder. | [Android App With a Server](android-with-server.md) |
-| The Android app with a plugin-only server | The phone's library, with the server's effects and plugins for imports. | [Android App With a Plugin-Only Server](android-with-plugin-only-server.md) |
-| The web app on another host | The full app on a static site, asking for your server's address. | [Web Client](web-client.md) |
+- [Install](install.md): on a phone, a computer or a server.
+- [Android App](android.md)
+- [Linux App](desktop.md)
+- [Your Own Server](server.md)
 
-## Everything Else
+## Use Ametone
 
-- [HTTPS](https.md): when you need it, and three ways to get it (Cloudflare, Tailscale, your own domain).
-- [Reaching the Server From Outside](cloudflare.md): a Cloudflare Tunnel, sign-in, share links and caching.
-- [Set Up From Files](setup-from-files.md): the admin account, secrets and extra headers from files, no setup card.
-- [Configuration](configuration.md): every setting and environment variable.
-- [Backup and Restore](backup-and-restore.md): what to keep, and how to bring it back.
-- [Privacy](privacy.md): what stays with you, and who is contacted when.
-- [Study](study.md): the timer with rounds, breaks and radio.
-- [Plugins](plugins.md): links and search from source plugins, and [Writing a Plugin](writing-a-plugin.md).
+- [Add Music](add-music.md)
+- [Play Music](playing.md)
+- [Covers and Details](details.md)
+- [Change the Look](look.md)
+- [Share a Playlist](sharing.md)
+- [Study](study.md)
+- [Keyboard and TV Remote](keys.md)
+- [Plugins](plugins.md)
 
-## Words Used Here
+## Connect
 
-- **Library**: your music folder. Its hidden `.ametone/` folder keeps each track's details, playlists, accounts,
-  stats and share links. Back it up.
-- **Cache**: working files, the database index, settings and plugins. Mostly rebuilt when lost; keep it as a volume
-  ([Server](server.md), Two Folders).
-- **This Device**: copies a browser or app keeps for offline listening.
+- [Phone to a Server](android-with-server.md)
+- [Computer to a Server](desktop-with-server.md)
+- [Several Devices](several-devices.md)
+- [Without Internet](offline.md)
+- [From Outside Your Home](https.md)
+- [Cloudflare Tunnel](cloudflare.md)
+
+## Special Servers
+
+- [Plugin-Only Server](plugin-only-server.md): imports with effects, no library.
+- [Phone to a Plugin-Only Server](android-with-plugin-only-server.md)
+- [API Only](api-only.md): no web page at the server's address.
+- [Web Client](web-client.md): the web app on another host.
+- [Set Up From Files](setup-from-files.md): no setup card.
+
+## Look Up
+
+- [All Settings](configuration.md)
+- [Backups](backup-and-restore.md)
+- [Privacy](privacy.md)
+- [Write a Plugin](writing-a-plugin.md)
+
+## How a Page Is Written
+
+A title, a short lead, then sections. Numbered steps start with what to do in bold. A list of choices starts each line with
+its name in bold and a colon. A code block can name its file and the lines to mark: ` ```yaml docker-compose.yml {8,12} `.
+`<!-- show: name -->` is where the website shows a picture or something to try.

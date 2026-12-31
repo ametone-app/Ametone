@@ -25,7 +25,7 @@ export function Timer({ full = false }: { full?: boolean }) {
       close={full ? { label: "Minimize Study", run: () => setFull(false) } : undefined}
       onTop={full ? undefined : () => setFull(true)}
       top={<span role="timer" aria-label={pause ? "Break time left" : "Focus time left"} className="player-time">{clock(s ? leftOf(s, now) : focus * 60_000)}</span>}
-      beside={<Lengths />}
+      beside={s ? undefined : <Lengths />}
       info={
         <div className="flex min-w-0 flex-col gap-0.5" data-study-song="">
           <TitleMarquee className={`font-bold ${full ? "text-xl" : "text-lg"}`}>{title}</TitleMarquee>

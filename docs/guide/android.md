@@ -2,47 +2,63 @@
 
 On its own, the Android app is a player and tag editor for one Music Folder on the phone: no server, no account.
 
-1. Install the Ametone Android app from Google Play (coming soon):
+## Start
 
-   <!-- Template until the app is on Google Play: the link opens its store page once it is published. -->
-   <a href="https://play.google.com/store/apps/details?id=io.github.sadigaxund.ametone"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="64"></a>
+<!-- show: phone-library -->
 
-2. The first start asks where your music is: choose **On This Phone** and pick the folder. **Look Around First** leaves it for
-   later: Library › **Choose Music Folder**. The app reads the folder's files and their tags; for a new folder the
-   small mark under the tabs turns amber: press it and choose **Add**, **Review** or **Review Later** (Unresolved).
-   On a device without a folder picker, such as a Fire TV, this choice is greyed: connect to a server instead
-   ([On a TV](android-with-server.md#on-a-tv)).
-3. Play, edit tags (written into the files), make playlists and Favorites. A file without a title is called by
-   its file name.
+1. **Get the app.** Ametone is coming to Google Play. It cannot be downloaded there yet.
+2. **Choose On This Phone.** Pick the folder with your music. **Look Around First** leaves it for later: Library ›
+   **Choose Music Folder**.
+3. **Take the songs in.** The app reads the files and their tags. The small mark under the tabs turns amber: press it and
+   choose **Add**, **Review** or **Review Later**.
 
-**Import** (the Import tab): search the music already on the phone (**This Phone**, the first of the Search card's
-sources; turn **Music Only** off to find recordings and other sounds too; other apps' own folders, such as WhatsApp's,
-are never searched), tap the **Files** area to choose files, or **Choose Folder** for a whole folder with its subfolders
-(Android does not offer the main Download folder; pick a folder inside it). A file opens in the editor at once and is copied into the Music Folder with the
-details you give it; several at once ask whether to **Add**, **Review** or **Review Later**. **Delete After Import** removes the
-original once its copy is in. Import's player pauses when you leave the app.
+On a device without a folder picker, such as a Fire TV, On This Phone is greyed: connect to a server instead
+([On a TV](keys.md#on-a-tv)).
 
-**Unresolved** holds tracks you set aside: with **Review Later** at an import, or with **Move to Unresolved** in a
-track's menu. They play from there, but are not in the rest of the library. **Review** opens one in the editor,
-**Resolve** puts it into the library as it is, and **Resolve All** does that with all of them. Until then
-it has no Favorite, Share or Add To.
+## Bring In More Music
 
-**Links:** with a server that has a source plugin, paste a link into the Search field, whichever source is picked, or
-share it to Ametone from another app's share menu. It opens in Import. With a song still open there, Ametone asks before
-it replaces it. Android may also suggest **Import to Ametone** in the share menu; it chooses these by
-what you use. The same entry in the app icon's long-press menu opens Import.
+The **Import** tab has three ways:
 
-**Other audio files:** tap one in a file manager or a chat and choose Ametone. It plays at once and is not added to
-anything. The Import button beside the title opens it in Import.
+- **This Phone:** search the music already on the phone. Turn **Music Only** off to find recordings and other sounds too.
+  Other apps' own folders, such as WhatsApp's, are never searched.
+- **Files:** choose one file or several.
+- **Choose Folder:** a whole folder with its subfolders. Android does not offer the main Download folder; pick a folder
+  inside it.
 
-**Another Music Folder:** Settings › Library › Change Folder. When songs of the old folder are not in the new one, the app
-asks: **Move** takes their files along, **Leave** lets them stay where they are. Songs left behind leave the Library, but
-their plays, Favorite and playlist places come back when the app finds their files again.
+One file opens in the editor, and a copy with your details goes into the Music Folder. Several ask whether to **Add**,
+**Review** or **Review Later**. **Delete After Import** removes the original once its copy is in.
 
-**Trash:** deleted tracks wait 30 days in the Music Folder's hidden `.trash` folder.
+Import's player pauses when you leave the app.
 
-**Backup:** Android's own backup keeps the app's library (playlists, Favorites, plays, tag edits); Settings › Library ›
-Backup › Export also saves it to a file. The music files are yours to back up.
+## Open a Song From Another App
 
-Effects, links and search need a server: [Android App With a Server](android-with-server.md), or a server without a
-library just for imports: [Android App With a Plugin-Only Server](android-with-plugin-only-server.md).
+Tap an audio file in a file manager or a chat and choose Ametone. It plays at once and is not added to anything. The
+Import button beside the title opens it in Import.
+
+## Links
+
+With a server that has a source plugin, paste a link into the Search field, or share it to Ametone from another app's
+share menu. It opens in Import. With a song still open there, Ametone asks before it replaces it.
+
+Android may also suggest **Import to Ametone** in the share menu; it chooses these by what you use. The same entry in the
+app icon's long-press menu opens Import.
+
+## Another Music Folder
+
+Press Settings › Library › **Change Folder**. When songs of the old folder are not in the new one, the app asks:
+
+- **Move:** their files come along.
+- **Leave:** they stay where they are and leave the Library. Their plays, Favorite and playlist places come back when the
+  app finds the files again.
+
+## Trash and Backup
+
+Deleted tracks wait 30 days in the Music Folder's hidden `.trash` folder.
+
+Android's own backup keeps the app's library: playlists, Favorites, plays and tag edits. Settings › Library › Backup ›
+**Export** also saves it to a file. The music files are yours to back up.
+
+## With a Server
+
+Effects, links and search need one: [your own server](android-with-server.md), or a server
+[without a library](android-with-plugin-only-server.md) just for imports.

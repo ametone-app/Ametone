@@ -1,21 +1,23 @@
-# Reaching the Server From Outside
+# Cloudflare Tunnel
 
 A Cloudflare Tunnel gives the server an HTTPS address without opening a port. Ametone's own sign-in guards it.
 
 ## Before Opening the Tunnel
 
-1. Create the admin account first, from your home network ([Server](server.md), First Start). A server with no
+1. **Create the admin account first,** from your home network ([First Start](server.md#first-start)). A server with no
    account must never be reachable from the internet.
-2. Keep the server off the open network: in Compose, give the `ametone` service no `ports:` at all (the tunnel reaches
+2. **Keep the server off the open network.** In Compose, give the `ametone` service no `ports:` at all (the tunnel reaches
    it inside the Compose network), or bind it to this machine only (`"127.0.0.1:8000:8000"`).
 
 ## The Tunnel
 
-Create a tunnel in Cloudflare's Zero Trust dashboard (Networks › Tunnels) with a public hostname whose service is
-`http://ametone:8000`, and copy its token into an `.env` file beside `docker-compose.yml` (`TUNNEL_TOKEN=...`; keep
-that file private, it is the tunnel's key):
+1. **Create a tunnel.** In Cloudflare's Zero Trust dashboard (Networks › Tunnels), with a public hostname whose service is
+   `http://ametone:8000`.
+2. **Copy its token.** Into an `.env` file beside `docker-compose.yml`, as `TUNNEL_TOKEN=...`. Keep that file private, it
+   is the tunnel's key.
+3. **Add the tunnel to docker-compose.yml.** Then start it with `docker compose up -d`.
 
-```yaml
+```yaml docker-compose.yml
 services:
   ametone:
     image: sakhund/ametone:latest

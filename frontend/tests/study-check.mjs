@@ -123,6 +123,7 @@ async function run(name, size) {
   say(Object.values(g).every(Boolean), "it covers the top bar and the island; the time in the middle, the rest along the bottom", JSON.stringify(g));
   await sleep(1200); await shot("5-full");
   say(/^24:5\d$/.test(await time()), "the time runs", await time());
+  say(await btn("Change Lengths").count() === 0, "no pencil during a session (STY-01)");
   await btn("Next").click();
   say(await only1("loficafe") && /LoFi Cafe Chilling/.test(await line.innerText()), "Next after the last own station is the first of the five");
   await btn("Previous").click();

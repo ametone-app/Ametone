@@ -1,4 +1,4 @@
-# Writing a Plugin
+# Write a Plugin
 
 A source plugin teaches Ametone where links and search come from. It is a Python package with one class; Ametone keeps
 all the screens, so a plugin ships no UI. The worked example is

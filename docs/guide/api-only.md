@@ -3,7 +3,7 @@
 A server that answers the apps but shows no web page at its address: for a server reached only by the Android app,
 the desktop app or a [Web Client](web-client.md) on another host. Shared lists' pages still open for guests.
 
-Add one setting to any server ([Server](server.md)):
+Add one setting to any server ([Your Own Server](server.md)):
 
 ```yaml
     environment:

@@ -1,22 +1,20 @@
 # Plugins
 
-Ametone imports audio files by itself and fetches nothing from the internet. Links and search come from source plugins:
-small Python packages the server installs. Each appears in Import as a source, with its own search where it has one.
-While the search field is empty, the globe in it opens the source's website, to look around and copy a link; it is grey for a
-source that names none.
+Links and search come from source plugins: small Python packages the server installs. Each appears in Import as a source.
+Ametone itself imports audio files and fetches no music from the internet.
 
-A tap on a search result opens it in Import's editor. To bring in several at once, long-press a result (right-click on a
-computer) and choose **Select**, tick the others, then open **Actions** and choose **Add**, **Review** or **Review Later**
-(they wait in Unresolved). A result already in the library is left as it is. A pasted link to an album, a playlist or a
-concert lists its tracks the same way, when its plugin can (both plugins below do). When only the first tracks of a long
-list are there, a message says so.
+## The Internet Archive
 
-The **Internet Archive** plugin (`ametone-archive`) comes with Ametone: openly licensed and public-domain music from
-archive.org, searched and imported with its details and cover. Its search finds music; turn **Music Only** off beside
-Search to find audiobooks, radio and lectures too. Remove it in Settings › Plugins if you do not want it
-(`AMETONE_NO_DEFAULT_PLUGINS=1` keeps it out from the start).
+This plugin comes with Ametone: openly licensed and public-domain music from archive.org, searched and imported with its
+details and cover.
 
-## Plugins
+- **Music Only:** beside Search. Turn it off to find audiobooks, radio and lectures too.
+- **Do not want it?** Remove it in Settings › Plugins. `AMETONE_NO_DEFAULT_PLUGINS=1` keeps it out from the start.
+
+How to search and take several songs at once: [Links and Search](add-music.md#links-and-search). While the search field is
+empty, the globe in it opens the source's website; it is grey for a source that names none.
+
+## The Two Public Ones
 
 | Plugin | What it brings | Add it with |
 |---|---|---|
@@ -25,10 +23,10 @@ Search to find audiobooks, radio and lectures too. Remove it in Settings › Plu
 
 ## Adding One
 
-Settings › Plugins › **Add Plugin** takes a package name (from PyPI), a Git address or a zip link. It is installed
-into the cache folder. A server's first plugin loads at once; later changes (another plugin, an update, a removal) take
-effect at the next start: **Restart Now** in Settings › Plugins. Music that is
-playing goes on.
+1. **Press Add Plugin** in Settings › Plugins.
+2. **Enter where it is.** A package name from PyPI, a Git address or a zip link.
+3. **Restart when it asks.** A server's first plugin loads at once. Later changes take effect at the next start:
+   **Restart Now** in Settings › Plugins. Music that is playing goes on.
 
 Or list them in the server's environment, separated by spaces (not commas), installed at every start when missing:
 
@@ -52,4 +50,4 @@ button, and the server keeps the release you picked through restarts. One listed
 (`https://github.com/<owner>/<repo>/archive/refs/tags/v1.2.0.zip`). Change the version there and restart: the server
 installs it, then restarts once more by itself to use it.
 
-To write your own: [Writing a Plugin](writing-a-plugin.md).
+To write your own: [Write a Plugin](writing-a-plugin.md).

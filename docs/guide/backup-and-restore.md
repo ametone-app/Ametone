@@ -1,4 +1,6 @@
-# Backup and Restore
+# Backups
+
+Your library is one folder. Keep a copy of it, and you can bring everything back.
 
 ## What to Keep
 
@@ -35,9 +37,9 @@ A copy or snapshot of a running server is fine too: at worst it misses the chang
 
 ## Restore
 
-1. Put the music folder back where it was, owned by the same user (`PUID`, `PGID`): `chown -R 1000:1000 music`.
-2. Put back `server_id` and `plugins/` into the cache folder, if you kept them.
-3. Start the server. The index rebuilds itself from `.ametone/` on the first request.
+1. **Put the music folder back** where it was, owned by the same user (`PUID`, `PGID`): `chown -R 1000:1000 music`.
+2. **Put back `server_id` and `plugins/`** into the cache folder, if you kept them.
+3. **Start the server.** The index rebuilds itself from `.ametone/` on the first request.
 
 If `.ametone/auth.json` comes back damaged or unreadable (another owner, a partial copy), Ametone keeps sign-in on and
 lets nobody in, rather than opening the server to anyone: it says so in the log and on the sign-in page. Fix the file's
