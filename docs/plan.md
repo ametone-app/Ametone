@@ -378,7 +378,8 @@ The Android app on Google Play, without ads. Start on the owner's word.
   - It has the privacy policy, linked in the app's Settings, and how to delete an account. The app sends nothing to us; the site says what goes to the user's own server.
   - [x] Its code is in a repository of its own (`ametone-site`); the docs' text stays here and is fetched when the site is built. All docs pages are there.
   - [x] **The docs, a pass over every page:** loops for what moves, one rule for a phone beside steps, one part for what comes next, one for a hint, shorter texts. The rules are in `docs/guide/README.md` and the site's `AGENTS.md`.
-  - [ ] Slow Device shows Minimal's own choices once "Minimal in three states" is built. Whether it also goes on the front page is said to the owner first.
+  - [x] Change the Look shows Minimal with Off and Full.
+  - [ ] "As Little as You Like" on the front page: the parts of Minimal go off one after the other while the app beside them gets emptier (mockup made, two versions of the control; waits for the pick). The front page gets shorter for it.
   - [x] Online at ametone.com with GitHub Pages; the repositories are in the organization `ametone-app`, and every written address is the new one. The README and the app's Privacy link point to the site; the wiki is gone.
   - [ ] Google Play's text points to the site.
   - [ ] The READMEs of ametone-archive and ametone-livemusic, a little nicer: what the source is and what music one finds there. Nothing about how it is made.
@@ -625,7 +626,7 @@ Ideas kept for later. Not started until the owner says so.
 
 - **`glob` 15 in the Android repository** (build only, through `@capacitor/cli`; four low and moderate advisories), with the next Android change: raise it on `main` by the steps in `docs/dependency-checks.md`, build the app, try it on Waydroid, then close the proposal.
 - [x] **Minimal in three states** (SET-51): Off, Full, Custom with twelve parts; nothing works for a part that is left out; the tabs keep their names.
-  - [ ] On the website: the parts stand at the right and are switched off one after the other, while the app at the left gets emptier with each.
+- **`seek-steady-check.mjs`:** its last case (a change of the server's address) passes alone and fails after the others, whose pages stay open. Close them first.
 - **Forgotten favourites:** a list of songs that were played a lot and not for a long time.
 - **Repeat the last Study session:** its lengths and sound with one press.
 - **Podcasts:** set aside; how they would fit beside songs is open.
