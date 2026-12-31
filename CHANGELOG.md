@@ -9,7 +9,9 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
-Update the apps, or the server for its web page. The server itself needs no other change.
+## [2027.1.0] - 2027-01-01
+
+Update and restart the server, and update the apps. On Android, a version before 2026.12.42 is another app: see there before you install this one.
 
 ### Added
 - **Minimal** has three settings now: Off, Full and Custom. Full leaves out all it can: pictures, genres, hearts, numbers, extra buttons, animations, the background, glass, the light and the colour. With Custom you pick the parts yourself.
