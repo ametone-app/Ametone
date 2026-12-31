@@ -21,6 +21,10 @@ const FAST = [
     selector: "Literal[value=/\\btransition-(all|\\[(width|height|top|left|right|bottom|margin|padding|filter|box-shadow))/]",
     message: "Motion changes place (transform) and opacity only (VIS-50).",
   },
+  {
+    selector: "MemberExpression[property.name='setValueCurveAtTime']",
+    message: "Chrome on Android sometimes skips a whole curve (PLY-41): use short straight pieces, linearRampToValueAtTime.",
+  },
 ];
 
 export default tseslint.config(

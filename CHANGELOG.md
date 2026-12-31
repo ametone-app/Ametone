@@ -9,12 +9,17 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+## [2026.12.42] - 2026-12-31
+
+Update and restart the server, and update the apps. The Android app is a new app with a new id: see below before you install it.
+
 ### Changed
 - **Study:** the pencil for the lengths and rounds shows only before a session starts.
 - **Stats:** the calendar "Every Day This Year" is now called **Day by Day**, since it shows the last 12 months, and on a phone the last half year.
-- **Android:** the app has a new id, `com.ametone.app`. Android treats it as another app: install it beside the old one, bring a phone library over with Settings › Library › **Export** and **Import**, then remove the old one. Sign in to your server again.
+- **Android:** the app has a new id, `com.ametone.app`. Android treats it as another app: install it beside the old one, bring a phone library over with Settings › Library › **Export** there and **Import** here, choose the same Music Folder again, then remove the old one. Sign in to your server again.
 
 ### Fixed
+- **Crossfade** in the Android app: now and then a song did not fade in but came in at full volume at the end of the fade, or the one before did not fade out.
 - A press in the first seconds after opening Ametone no longer makes what opens stutter, for example **Study** at Start.
 - **Frosted** (and **Tinted** on phones): the cards show their thin line again and no longer melt into the background.
 - **Fog**: no more blocky patches in its dark parts, also behind frosted cards.

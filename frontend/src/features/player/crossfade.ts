@@ -40,14 +40,16 @@ export const takeFadeRequest = () => { const r = requested; requested = false; r
 let pending: { old: HTMLAudioElement; next: HTMLAudioElement } | null = null;
 let tail: { el: HTMLAudioElement; timer: ReturnType<typeof setTimeout> } | null = null;
 
-const curve = (up: boolean) => {
-  const c = new Float32Array(64);
-  for (let i = 0; i < c.length; i++) {
-    const x = (i / (c.length - 1)) * (Math.PI / 2);
-    c[i] = up ? Math.sin(x) : Math.cos(x);
+const PIECES = 32;
+/** One side of the fade, in short straight pieces: Chrome on Android sometimes skips a whole setValueCurveAtTime. */
+function fade(el: HTMLAudioElement, up: boolean, at: number, dur: number) {
+  const p = freshGain(el, up ? 0 : 1)?.gain;
+  p?.setValueAtTime(up ? 0 : 1, at);
+  for (let i = 1; i <= PIECES; i++) {
+    const x = (i / PIECES) * (Math.PI / 2);
+    p?.linearRampToValueAtTime(up ? Math.sin(x) : Math.cos(x), at + (dur * i) / PIECES);
   }
-  return c;
-};
+}
 
 /** Set the element's gain (over `rampS`), from where it is now, whatever was scheduled before (a fresh node). */
 function hold(el: HTMLAudioElement, value: number, rampS = 0) {
@@ -75,8 +77,8 @@ function startFade(old: HTMLAudioElement, next: HTMLAudioElement) {
   const t = a.ctx.currentTime;
   // Whatever is left of the old track; at least a short blend when the next one took long to start.
   const dur = Math.max(0.3, (Number.isFinite(old.duration) ? old.duration : 0) - old.currentTime);
-  freshGain(old, 1)?.gain.setValueCurveAtTime(curve(false), t, dur);
-  freshGain(next, 0)?.gain.setValueCurveAtTime(curve(true), t, dur);
+  fade(old, false, t, dur);
+  fade(next, true, t, dur);
   tail = { el: old, timer: setTimeout(() => endTail(old), dur * 1000 + 250) };
   old.addEventListener("ended", () => endTail(old), { once: true });
 }
