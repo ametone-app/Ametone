@@ -137,7 +137,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 **my-you-eye 2026.12.9, the last item before a release.**
 - [x] The library's own parts take over: the grown fade, the quick swipe, the broken picture, opening again while closing, the sheet's outline and full width, the empty line in tag fields, Save with progress, Study's ring and bars, Meter's warning colour. Nothing looks different on any surface, computer and phone.
 - [x] Ours stays where the library's looks or behaves differently: the number stepper, the sound tiles, the gliding text, the legends in columns, the names in the small window.
-- [ ] On a real phone: the quick swipe of a sheet (PLY-68) and the press times.
+- [x] On a real phone: the quick swipe of a sheet (PLY-68) and the press times.
 - [ ] The gaps found meanwhile are offered as issues.
 
 **Before the release, agreed.**
