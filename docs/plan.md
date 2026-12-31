@@ -388,10 +388,10 @@ The Android app on Google Play, without ads. Start on the owner's word.
     - From a File to a Song: no line under the title; "Search" with its icon stands over the arrow, and under the song, at its left edge: "The details come from open music databases. You choose what to take."
     - Shape the Sound: the title at the left starts level with the top of the card at the right; the same for every section with two sides.
     - Take It With You: the three texts end on one line; each name is itself the link, with a small arrow; no links below. The text about friends is shorter ("Send a playlist as a link. It opens in any browser."). The line under the title says the server is needed. The phones are whole.
-    - There Is More: the eight features the title at the left, two columns at the right, each an icon, a name and a text, with thin lines between the rows and none above the first.
+    - There Is More: the title at the left, two columns at the right, each an icon, a name and a text, with thin lines between the rows and none above the first.
     - "Your" everywhere, also in On My Phone, On My Computer, On My Server and the links to them; old links to these sections still work. The Android app's first screen too (On Your Server), and every other place in the app and the guide that says "my".
     - Install: a quiet separation between phone, computer and server.
-    - Links at the end of a docs page look like the way to the next page. Not as a "Related" list at the end: that was turned down (mockup of other ways).
+    - Links at the end of a docs page look like the way to the next page. No list at the end: each link stands in the sentence it belongs to, and the page ends with the way to the next one. A link that fits no sentence goes.
     - A hint: its icon stands in the middle of the text's height.
     - Study's phone is a loop of 30 seconds in real time: the clock ticks and the bar fills.
     - Plugins: Music Only and the globe are shown in a picture of the search, not described in a sentence, and stand where searching is explained.
@@ -626,10 +626,13 @@ Ideas kept for later. Not started until the owner says so.
 - **`glob` 15 in the Android repository** (build only, through `@capacitor/cli`; four low and moderate advisories), with the next Android change: raise it on `main` by the steps in `docs/dependency-checks.md`, build the app, try it on Waydroid, then close the proposal.
 - **Minimal in three states** (after the next release, with all its customizations at once): Off, Full, Custom. Today's switch looks too much alike on and off, and nobody can have only a part of it. Custom opens the parts one by one, usable without the rest of Minimal, among the settings Display already has. Needs mockups.
   - The layout stays as it is: every picture gives way to the icon the app already shows where there is none. Pictures go everywhere or nowhere. The parts of Custom stand in an even grid of equal buttons.
-  - Lists: hide thumbnails, the length, the heart, the small signs under the title (on the server, downloaded).
-  - Browse and the left panel: hide the number on each group, the numbers of tracks, what a Shared list shows at its right (time left).
-  - The small player: hide the buttons at its right.
+  - Twelve parts, in three groups. Tracks: Genres, Heart, Download Signs, Numbers. Everywhere: Pictures, List Buttons, Player Buttons, Motion. Look: Background (with Rain), Glass, Island Light, Colour. A part of Look switches off without touching what is chosen for it.
+  - Numbers: a track's length, the counts in the left panel, on Browse groups and in menus, a Shared list's time left, the plays and hearts on its tracks, and the line under a list's name with its window. Not: how many a search found or are selected, a download's progress, the player's time, the Stats tab.
+  - List Buttons: every action of a list goes behind More, which stands beside Play.
+  - Player Buttons: the small player on a computer keeps Pause only. The big player stays as it is; so do Stats and Study.
+  - Settings that Minimal has switched off are not shown, instead of greyed (to be confirmed).
   - Motion: the logo's bars, the line that slides between tabs, opening Browse with its arrow at once.
+  - Nothing works on in the background for a part that is off. Measured with Minimal on: nothing is drawn, but these still run and stop with their part. Each track's music analysis is loaded (`playerLive.ts` `check`, `useBackdropLoop.ts` `bridgeMusic`), and on the phone's own library that decodes the whole song; the backdrop's thread stays alive; offline copies fetch their analysis too (`offline/sync.ts`); Browse loads covers ahead (`useLoadAhead`). A guard checks it: no analysis, no pictures, no thread, no frames.
   - Found on the way: with Minimal on, a phone's tabs lose their names. `styles/performance.css` gives every element a 1 ms transition, so the bar (`topbarGlide.ts`) measures itself in the middle of a change. The bar needs `transition: none` there.
   - Kept always: the ⋮ menu, because it holds every action whose button is hidden (Favorite too).
   - On the website: a smooth film from the most customized look, which is stripped away part by part until the plain, fast Minimal is left.
