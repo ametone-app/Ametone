@@ -9,10 +9,11 @@ import { PageScope, pageScope, type PageScopeValue, type ViewId } from "./router
  *  keep playing out of sight); the kit is a development page. */
 const KEPT: ViewId[] = ["library", "study", "stats", "settings"];
 
-/** Settings and Stats are built before their first visit, one after the other, while nothing else goes on: at the press it
- *  would take too long (VIS-50, VIS-51). Not where memory is short. */
+/** Settings and Stats are built before their first visit, one after the other, after 3 s without a press, key or scroll:
+ *  building takes up to 90 ms, which would show in whatever moves (VIS-50, VIS-51). Not where memory is short. */
 const AHEAD: ViewId[] = ["settings", "stats"];
 const AHEAD_MS = 3000;
+const USED = ["pointerdown", "keydown", "wheel", "scroll"] as const;
 const PREPARES = !LOW_MEMORY && "requestIdleCallback" in window;
 
 /** One kept page: it re-renders only from its own state, not when the shell does. */
@@ -31,11 +32,20 @@ export function KeptPages({ view, pages, ahead }: { view: ViewId; pages: Partial
   const next = PREPARES && ahead ? AHEAD.find((v) => pages[v] && !seen.includes(v)) : undefined;
   useEffect(() => {
     if (!next) return;
-    let idle = 0;
-    const t = setTimeout(() => {
-      idle = requestIdleCallback(() => startTransition(() => setSeen((s) => (s.includes(next) ? s : [...s, next]))));
-    }, AHEAD_MS);
-    return () => { clearTimeout(t); cancelIdleCallback(idle); };
+    let idle = 0, t = 0;
+    const build = () => startTransition(() => setSeen((s) => (s.includes(next) ? s : [...s, next])));
+    const wait = () => {
+      clearTimeout(t);
+      cancelIdleCallback(idle);
+      t = window.setTimeout(() => { idle = requestIdleCallback(build); }, AHEAD_MS);
+    };
+    wait();
+    for (const e of USED) window.addEventListener(e, wait, { capture: true, passive: true });
+    return () => {
+      clearTimeout(t);
+      cancelIdleCallback(idle);
+      for (const e of USED) window.removeEventListener(e, wait, { capture: true });
+    };
   }, [next]);
   const [scopes] = useState(() => {
     const m = new Map<ViewId, PageScopeValue>();

@@ -602,6 +602,12 @@ Left out, not decided: a line "What are you working on?" with subjects, and roun
 
 Ideas kept for later. Not started until the owner says so.
 
+- **Minimal in three states:** Off, Minimal, Custom. Today's switch looks too much alike on and off, and nobody can have only a part of it. Custom opens the parts one by one, usable without the rest of Minimal, among the settings Display already has. Needs mockups.
+  - Lists: hide thumbnails, the length, the heart, the small signs under the title (on the server, downloaded).
+  - Browse and the left panel: hide the number on each group, the numbers of tracks, what a Shared list shows at its right (time left).
+  - The small player: hide the buttons at its right.
+  - Motion: the logo's bars, the line that slides between tabs, opening Browse with its arrow at once.
+  - Kept always: the ⋮ menu, because it holds every action whose button is hidden (Favorite too).
 - **Forgotten favourites:** a list of songs that were played a lot and not for a long time.
 - **Repeat the last Study session:** its lengths and sound with one press.
 - **Podcasts:** set aside; how they would fit beside songs is open.

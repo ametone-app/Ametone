@@ -9,6 +9,9 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Fixed
+- A press in the first seconds after opening Ametone no longer makes what opens stutter, for example **Study** at Start.
+
 ## [2026.12.41] - 2026-12-31
 
 Update the server and the apps.
