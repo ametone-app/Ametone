@@ -381,14 +381,15 @@ The Android app on Google Play, without ads. Start on the owner's word.
   - [ ] Slow Device shows Minimal's own choices once "Minimal in three states" is built. Whether it also goes on the front page is said to the owner first.
   - [x] Online at ametone.com with GitHub Pages; the repositories are in the organization `ametone-app`, and every written address is the new one. The README and the app's Privacy link point to the site; the wiki is gone.
   - [ ] Google Play's text points to the site.
+  - [ ] The READMEs of ametone-archive and ametone-livemusic, a little nicer: what the source is and what music one finds there. Nothing about how it is made.
   - [ ] **The website, next round** (starts on the owner's word; what is marked (mockup) is drawn first, for phone and computer). A finding is looked for on every page, not only where it was seen:
     - Size on large screens: the page grows in one step only, 1.5 times from 2240 px, so on a window near 3800 px it fills less than half. It gets more steps by itself. No zoom control for visitors (recommended).
     - See It in Use: the list at the right ends with the film at the left, not below it. The film blinks for a moment when it first starts: find the cause, then fix it.
     - From a File to a Song: the line under the title feels out of place (mockup).
     - Shape the Sound: the title at the left starts level with the top of the card at the right; the same for every section with two sides.
-    - Take It With You: that something needs one's own server is a small mark on the title with a note, not a sentence in the text (mockup).
+    - Take It With You: the three texts end on one line; today the one with a link (How Sharing Works) hangs lower than the others (mockup).
     - There Is More: the eight features need a form that holds them together, without looking like the cards that follow (mockup).
-    - "Your" everywhere, also in On My Phone, On My Computer, On My Server and the links to them; old links to these sections still work.
+    - "Your" everywhere, also in On My Phone, On My Computer, On My Server and the links to them; old links to these sections still work. The Android app's first screen too (On Your Server), and every other place in the app and the guide that says "my".
     - Install: a quiet separation between phone, computer and server.
     - Links at the end of a docs page look like the way to the next page. They become a quiet "Related" part, and only what really belongs to the page stays (mockup).
     - A hint: its icon stands in the middle of the text's height.
