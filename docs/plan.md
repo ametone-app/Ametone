@@ -629,6 +629,7 @@ Ideas kept for later. Not started until the owner says so.
   - Browse and the left panel: hide the number on each group, the numbers of tracks, what a Shared list shows at its right (time left).
   - The small player: hide the buttons at its right.
   - Motion: the logo's bars, the line that slides between tabs, opening Browse with its arrow at once.
+  - Found on the way: with Minimal on, a phone's tabs lose their names. `styles/performance.css` gives every element a 1 ms transition, so the bar (`topbarGlide.ts`) measures itself in the middle of a change. The bar needs `transition: none` there.
   - Kept always: the ⋮ menu, because it holds every action whose button is hidden (Favorite too).
   - On the website: a smooth film from the most customized look, which is stripped away part by part until the plain, fast Minimal is left.
 - **Forgotten favourites:** a list of songs that were played a lot and not for a long time.
