@@ -82,6 +82,32 @@ try {
     check(!moved.wrong.length && moved.turned > 0, `${tag}: each row goes with the half it is over, and changes gradually (${moved.wrong.length} wrong ${moved.wrong.slice(0, 3)}, ${moved.turned} turned)`);
     check(Object.values(moved.seen).every((n) => n <= 8) && moved.tops.length === 1 && moved.tops[0] === 0, `${tag}: the picture and its soft copy stand still and are not drawn again, a window at most reaches on where the list stops (${JSON.stringify(moved.seen)}, ${moved.tops})`);
 
+    // Nothing changes while the list moves; at rest the colours glide, row after row from the top; in Minimal at once.
+    const glide = () => p.evaluate(async (scroller) => {
+      const s = eval(scroller), rest = (ms) => new Promise((r) => setTimeout(r, ms));
+      s.scrollTo({ top: 0, behavior: "instant" }); await rest(900);
+      const inks = new Map([...document.querySelectorAll("[data-page=library] [role=list] [data-ink]")].map((e) => [e, e.dataset.ink])), mid = innerHeight / 2;
+      let early = 0;
+      for (let y = 8; y <= 320; y += 8) { s.scrollTo({ top: y, behavior: "instant" }); await rest(20); for (const [e, ink] of inks) if (e.isConnected && e.dataset.ink !== ink) early++; }
+      let runs = []; for (let i = 0; i < 40 && !runs.length; i++) { await rest(10); runs = document.getAnimations().filter((a) => a.id === "ink"); }
+      const late = [...inks].filter(([e, ink]) => e.isConnected && e.dataset.ink !== ink).length;
+      const order = runs.map((a) => { const r = a.effect.target.closest("[data-ink]").getBoundingClientRect(); return [r.top + r.height / 2, a.effect.getTiming().delay]; }).sort((a, b) => a[0] - b[0]), waves = order.map((o) => o[1]);
+      const name = runs.find((a) => { const [f, t] = a.effect.getKeyframes(); return a.effect.target.closest(".flex-col") && f.color !== t.color && a.effect.getTiming().delay > 60; })?.effect.target, tones = new Set();
+      for (let i = 0; name && i < 40; i++) { tones.add(getComputedStyle(name).color); await rest(16); }
+      const ends = runs.map((a) => [a.effect.target, a.effect.getKeyframes()[1].color]);
+      await rest(300);
+      return { off: ends.filter(([e, c]) => e.isConnected && getComputedStyle(e).color !== c).length, early, late, runs: runs.length, falls: order.filter((o, i) => i && o[0] - order[i - 1][0] > 30 && o[1] < order[i - 1][1]).length, last: Math.max(0, ...waves), steps: new Set(waves).size, tones: tones.size, left: document.getAnimations().filter((a) => a.id === "ink").length };
+    }, scroller);
+    const g = await glide();
+    check(!g.off, `${tag}: hearts and menus glide with their row, straight to their new colour (${g.off} of ${g.runs} not)`);
+    check(!g.early && g.late > 2 && g.runs > 2 && !g.falls && g.steps > 2 && g.last <= 250 && g.tones > 5 && !g.left, `${tag}: the tones wait for the list to rest, then glide row after row (${JSON.stringify(g)})`);
+    await p.evaluate(() => document.documentElement.toggleAttribute("data-performance", true));
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    const g0 = await glide();
+    check(!g0.early && g0.late > 2 && !g0.runs, `${tag}: with less motion they change at once (${JSON.stringify(g0)})`);
+    await p.evaluate(() => document.documentElement.removeAttribute("data-performance"));
+    await p.emulateMedia({ reducedMotion: "no-preference" });
+
     // The columns are covered, what is empty is the picture itself.
     await wear(p, PICTURES.checker, { soften: true });
     const cover = async () => p.evaluate(() => { const b = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }; return { wins: [...document.querySelectorAll(".soft-window")].filter((e) => e.style.display !== "none").map(b), cols: [...document.querySelectorAll("[data-soft], [data-np-panel] > *")].filter((e) => e.checkVisibility() && !e.closest("[data-away]")).map(b) }; });

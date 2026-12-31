@@ -47,8 +47,8 @@ try {
   check((await sections(admin)).join() === "display,ambience,plugins,account", "Settings has only what applies without a library", await sections(admin));
   const offered = async (l) => { const b = admin.getByLabel(l, { exact: true }); await b.scrollIntoViewIfNeeded(); await admin.waitForTimeout(400); await b.click(); await admin.getByRole("option").first().waitFor(); const t = await admin.getByRole("option").allInnerTexts(); await admin.keyboard.press("Escape"); await admin.waitForTimeout(300); return t.map((x) => x.split("\n")[0]).join(); };
   check((await offered("Role")) === "Editor,Admin", "a new account can be Editor or Admin only", await offered("Role"));
-  await admin.getByLabel("Username", { exact: true }).fill("friend");
-  await admin.getByLabel("Password", { exact: true }).fill("friend-pass-1");
+  await admin.locator("#settings-account").getByLabel("Username", { exact: true }).last().fill("friend");
+  await admin.locator("#settings-account").getByLabel("Password", { exact: true }).last().fill("friend-pass-1");
   await admin.getByRole("button", { name: "Add", exact: true }).click();
   await admin.waitForTimeout(1200);
   const users = await admin.evaluate(() => fetch("/auth/users").then((r) => r.json()));

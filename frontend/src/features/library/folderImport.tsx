@@ -1,6 +1,4 @@
-import { useRef, useState, type DragEvent, type ReactNode } from "react";
-import { FolderOpen } from "lucide-react";
-import { Button } from "my-you-eye";
+import { useRef, useState, type ReactNode } from "react";
 import type { ImportResult } from "@/api";
 import { apiPost } from "@/api/client";
 import { importForm } from "@/api/uploads";
@@ -115,52 +113,28 @@ async function sendPicked(keep: Picked[], later = false, quiet = false): Promise
   return ids;
 }
 
-/** Imports a dropped folder with its subfolders, before the drop zone inside sees it. Loose files go on to the drop zone. */
-export function FolderDrop({ children, onBusy, off }: { children: ReactNode; onBusy?: (b: boolean) => void; off?: boolean }) {
-  const drop = async (e: DragEvent) => {
-    if (off) return;
-    const entries = [...e.dataTransfer.items].map((it) => it.webkitGetAsEntry?.()).filter((x): x is FileSystemEntry => !!x);
-    if (!entries.some((x) => x.isDirectory)) return;
-    e.preventDefault();
-    e.stopPropagation();
-    onBusy?.(true);
-    try {
-      const picked: Picked[] = [];
-      for (const en of entries) await walk(en, picked);
-      await importPicked(picked);
-    } catch (err) {
-      toastFail("The import did not work", "Folder import failed", err);
-    } finally {
-      onBusy?.(false);
-    }
-  };
-  return <div className="contents" onDropCapture={(e) => void drop(e)}>{children}</div>;
-}
-
-/** Choose Folder: a whole folder from this device, subfolders included. */
-export function ChooseFolder({ after }: { after?: "library" }) {
-  const input = useRef<HTMLInputElement>(null);
+/** Choose Folder in a browser: a whole folder from this device, subfolders included. `input` has to be on the page. */
+export function useFolderInput(): { busy: boolean; choose: () => void; input: ReactNode } {
+  const field = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const pick = async (list: FileList | null) => {
     if (!list?.length) return;
     setBusy(true);
     try {
       await importPicked([...list].map((file) => ({ file, path: file.webkitRelativePath || file.name })));
-      if (after === "library") navigate("library");
+      navigate("library");
     } catch (err) {
       toastFail("The import did not work", "Folder import failed", err);
     } finally {
       setBusy(false);
     }
   };
-  return (
-    <>
-      <Button variant="secondary" size="sm" loading={busy} onClick={() => input.current?.click()}><FolderOpen aria-hidden /> Choose Folder</Button>
-      <input
-        ref={input} type="file" multiple className="hidden" aria-label="Folder to import"
-        {...{ webkitdirectory: "", directory: "" }}
-        onChange={(e) => void pick(e.target.files).then(() => { e.target.value = ""; })}
-      />
-    </>
+  const input = (
+    <input
+      ref={field} type="file" multiple className="hidden" aria-label="Folder to import"
+      {...{ webkitdirectory: "", directory: "" }}
+      onChange={(e) => void pick(e.target.files).then(() => { e.target.value = ""; })}
+    />
   );
+  return { busy, choose: () => field.current?.click(), input };
 }

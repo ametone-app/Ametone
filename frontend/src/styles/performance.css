@@ -11,3 +11,26 @@ html[data-performance] .animate-eq-bar { animation: none !important; }
 html[data-performance] .animate-eq-bar:nth-child(odd) { transform: scaleY(0.55); }
 /* The player's blurred cover: its plain ground is left. */
 html[data-performance] .absolute.-inset-7.bg-cover { display: none; }
+/* No shadow behind text or icons, and only a small one under what floats. */
+html[data-performance] *, html[data-performance] *::before, html[data-performance] *::after { text-shadow: none !important; }
+html[data-performance] :is(.player-cover, [data-player-button] svg) { filter: none !important; }
+html[data-performance] { --shadow-elevated: var(--shadow-subtle); --tw-shadow: 0 0 #0000; }
+html[data-performance] :is(.shadow-lg, .shadow-elevated, [data-info-text]) { --tw-shadow: var(--shadow-subtle); box-shadow: var(--shadow-subtle) !important; }
+/* Sideways rows end without a fade; what stands on a cover is solid. */
+html[data-performance] .edge-fade-x { -webkit-mask-image: none !important; mask-image: none !important; }
+html[data-performance] .rounded-full:is(.bg-bg\/50, .bg-bg\/70) { background-color: var(--color-bg); }
+html[data-performance] [data-flip] :is([aria-label$=" track"], [aria-label$=" tracks"]) { background-color: var(--color-secondary); }
+/* What is greyed is drawn in greyed colours, not see-through; only a picture in it stays faded. */
+html[data-performance] {
+  --dim-fg: color-mix(in oklab, var(--color-fg) 46%, var(--color-surface)); --dim-muted: color-mix(in oklab, var(--color-muted) 52%, var(--color-surface));
+  --dim-primary: color-mix(in oklab, var(--color-primary) 46%, var(--color-surface)); --dim-secondary: color-mix(in oklab, var(--color-secondary) 50%, var(--color-surface));
+  --dim-border: color-mix(in oklab, var(--color-border) 46%, var(--color-surface)); --dim-danger: color-mix(in oklab, var(--color-danger) 46%, var(--color-surface));
+  --dim-track: color-mix(in oklab, var(--color-slider-track) 50%, var(--color-surface));
+}
+html[data-performance] :is(.opacity-30, .opacity-40, .opacity-45, .opacity-50, .opacity-55, .opacity-60, [data-off][class*="[off]:opacity-"], [class*="disabled:opacity-"]:is(:disabled, [aria-disabled="true"]), [data-disabled][class*="[disabled]:opacity-"], [class*="has-[button:disabled]:opacity-"]:has(button:disabled), :disabled ~ [class*="peer-disabled:opacity-"], [class*=":first-child]:opacity-50"] > :first-child) {
+  opacity: 1; color: var(--color-fg);
+  --color-fg: var(--dim-fg); --color-muted: var(--dim-muted); --ground-muted: var(--dim-muted); --color-primary: var(--dim-primary); --color-primary-soft: color-mix(in oklab, var(--dim-primary) 22%, var(--color-surface)); --color-secondary: var(--dim-secondary); --color-secondary-fg: var(--dim-fg);
+  --color-border: var(--dim-border); --color-border-subtle: var(--dim-border); --color-danger: var(--dim-danger); --color-slider-track: var(--dim-track);
+}
+html[data-performance] .study-rounds svg:not([data-on]) { opacity: 1; color: oklch(0.74 0.01 240); }
+html[data-performance] :is(.opacity-45, .opacity-50, .opacity-60, [class*=":first-child]:opacity-50"] > :first-child) :is(img, canvas) { opacity: 0.5; }

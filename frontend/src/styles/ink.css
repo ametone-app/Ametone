@@ -18,6 +18,7 @@
   --tile: rgb(255 255 255 / 0.28); --tile-fg: var(--color-muted);
   --rim: rgb(255 255 255 / 0.95); text-shadow: none;
 }
+[data-ink-now], [data-ink-now] * { transition: none !important; }
 @layer base { #app-main[data-ink], #app-main [data-ink] { color: var(--color-fg); } }
 /* Where the ground behind it is mixed, a close edge in the other tone; light letters keep the page's shadow. */
 #app-main [data-ink="light"] { text-shadow: 0 1px 1px rgb(10 12 20 / 0.55), 0 0 3px rgb(10 12 20 / 0.5), 0 0 8px rgb(10 12 20 / 0.4); }

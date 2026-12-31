@@ -15,13 +15,13 @@ export class NoMusicFolder extends Error {
 }
 
 /** Copy one file into the Music Folder and return its library item. `tags` are written into the copy; `later` puts it in
- *  Unresolved. */
-export async function addToMusicFolder(f: Pick<ScannedFile, "uri" | "name" | "cover" | "duration">, tags?: FileTags, later = false): Promise<LibraryItem> {
+ *  Unresolved; `dir`: the subfolder it goes into. */
+export async function addToMusicFolder(f: Pick<ScannedFile, "uri" | "name" | "cover" | "duration">, tags?: FileTags, later = false, dir?: string): Promise<LibraryItem> {
   const p = phonePlugin();
   if (!p) throw new Error("Importing on the phone needs the Android app.");
   const folder = await musicFolder();
   if (!folder) throw new NoMusicFolder();
-  const copy = await p.copyInto({ folder: folder.uri, from: f.uri, name: f.name, tags }).catch((e: unknown) => {
+  const copy = await p.copyInto({ folder: folder.uri, from: f.uri, name: f.name, tags, ...(dir ? { dir } : {}) }).catch((e: unknown) => {
     // A folder picked before the app asked to write (or whose access was taken back) cannot take new files.
     if (/Permission Denial|SecurityException/i.test(String(e instanceof Error ? e.message : e)))
       throw new Error(`Ametone may not write into "${folder.name}". Choose it again in Settings › Library (Change Folder) and allow access.`);

@@ -14,6 +14,7 @@ import "./styles/hints.css";
 import "./styles/toolbar.css";
 import "./styles/capsule.css";
 import "./styles/player-frame.css";
+import "./styles/import.css";
 import "./styles/study.css";
 import "./styles/keys.css";
 import "./styles/performance.css";

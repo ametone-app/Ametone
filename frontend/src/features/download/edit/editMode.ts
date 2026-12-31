@@ -143,7 +143,7 @@ export async function openInImport(id: number, back: string): Promise<boolean> {
   usePreview.getState().reset();
   invalidateSilence();
   useSource.getState().reset();
-  useSource.getState().patch({ loaded: true, dropHidden: true, srcLabel: "Library", canPreview: false, limitReason: WAITING.original, duration: row.duration });
+  useSource.getState().patch({ loaded: true, srcLabel: "Library", canPreview: false, limitReason: WAITING.original, duration: row.duration });
   const shown = { title: m.title, subtitle: m.subtitle, artists: m.artists, albums: m.albums, genres: m.genres, year: m.year, tags: m.tags };
   useMeta.getState().patch({ ...shown, thumbSrc: m.coverSrc, thumbBase64: null, fnameCustomOn: false, fnameCustom: "" });
   useEditTrack.setState({ editing: { detail: early, hasOriginal: false, baseFx: "", baseCut: [0, 0], baseMeta: metaKey(m), back, loading: true } });

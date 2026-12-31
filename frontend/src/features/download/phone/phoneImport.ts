@@ -89,12 +89,12 @@ export async function savePhoneFile(): Promise<boolean> {
 
 /** Several files: the review first (tags known here: Ready or Needs Details; in the phone's own library, a file of
  *  that is there already shows as Already in Library). */
-export async function reviewPhoneFiles(files: ScannedFile[]) {
+export async function reviewPhoneFiles(files: (ScannedFile & { path?: string })[]) {
   const have = new Set<string>();
   if (isPhoneLibrary()) for (const f of files) if (await alreadyHere(f)) have.add(f.uri);
   openReview(
     files.map((f) => ({
-      key: f.uri, path: f.name, size: f.size,
+      key: f.uri, path: f.path ?? f.name, size: f.size,
       state: have.has(f.uri) ? "already" as const : f.title?.trim() && f.artist?.trim() ? "ready" as const : "needs" as const,
     })),
     {
@@ -107,16 +107,16 @@ export async function reviewPhoneFiles(files: ScannedFile[]) {
 
 /** Several files at once: straight into the library as they are; `later` (Review Later, a skipped
  *  file) puts them in Unresolved instead; `quiet` says nothing. */
-export async function importPhoneFiles(files: Pick<ScannedFile, "uri" | "name">[], later = false, quiet = false) {
+export async function importPhoneFiles(files: (Pick<ScannedFile, "uri" | "name"> & { path?: string })[], later = false, quiet = false) {
   if (isPhoneLibrary() && !quiet && !(await needFolder(files.length))) return;
   const done: string[] = [];
   const failed: string[] = [];
   let same = 0;
   for (const f of files) {
     try {
-      if (isPhoneLibrary()) await addToMusicFolder(f, undefined, later);
+      if (isPhoneLibrary()) await addToMusicFolder(f, undefined, later, f.path?.split("/").slice(0, -1).join("/"));
       else {
-        const r = await importFiles([await asFile(f)], later);
+        const r = await importFiles([await asFile(f)], later, f.path ? [f.path] : undefined);
         if (!r.imported.length && !r.already?.length) throw new Error(r.errors[0]?.error ?? "not taken");
         if (!r.imported.length) same++;
       }

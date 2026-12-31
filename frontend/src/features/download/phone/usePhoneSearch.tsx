@@ -68,11 +68,13 @@ export function usePhoneSearch(active: boolean): PhoneSearch {
   // Files already in the Music Folder are in the library: left out of the search.
   const exclude = async () => { const f = await musicFolderPath(); return f ? [f] : []; };
   const search = (everything = all) => run(async () => setResults((await p!.listAudio({ query: query.trim(), exclude: await exclude(), all: everything })).files));
+  // An emptied field takes its results along (Files gets their room).
+  const clear = () => { setQuery(""); setResults(null); };
   // A link is no search of the phone: it goes to the source it belongs to.
   const submit = () => {
     if (!looksLikeLink(query.trim())) return void search();
     openLink(query.trim());
-    if (useConfig.getState().config?.sources?.length) setQuery("");
+    if (useConfig.getState().config?.sources?.length) clear();
   };
   const setMusicOnly = (on: boolean) => {
     const everything = !on;
@@ -115,9 +117,9 @@ export function usePhoneSearch(active: boolean): PhoneSearch {
     available: true, musicOnly,
     field: (
       <Input
-        value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search this phone"
+        value={query} onChange={(e) => (e.target.value ? setQuery(e.target.value) : clear())} aria-label="Search this phone"
         placeholder="Title, artist, album or file name"
-        leading={<SearchMark text={query} onClear={() => setQuery("")} icon={<Smartphone aria-hidden className="size-4 text-muted" />} />}
+        leading={<SearchMark text={query || (results ? "all" : "")} onClear={clear} icon={<Smartphone aria-hidden className="size-4 text-muted" />} />}
         onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
         trailing={
           <span className="flex">

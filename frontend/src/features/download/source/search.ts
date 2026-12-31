@@ -13,7 +13,7 @@ export const looksLikeLink = (s: string) => /^[a-z][\w+.-]*:\/\//i.test(s) || /^
 
 async function keywordSearch(q: string) {
   if (refuseImport()) return;
-  useSource.getState().patch({ results: [], noResults: "", dropHidden: true });
+  useSource.getState().patch({ results: [], noResults: "" });
   busy(true);
   try {
     const data = await sourceSearch(q, useSource.getState().searchSource || undefined, useAllAudio.getState().all);
@@ -33,18 +33,18 @@ export function searchAgain() {
   if (q && !looksLikeLink(q) && (results.length || noResults)) void keywordSearch(q);
 }
 
-/** The search field changed: emptied (nothing open in the editor), Files and the page-wide drop come back. */
+/** The search field changed: emptied (nothing open in the editor) the results go, and Files takes their room. */
 export function typeSearch(text: string) {
   const src = useSource.getState();
   if (text.trim() || src.loaded) src.patch({ urlText: text });
   else {
     keepSearch(null);
-    src.patch({ urlText: text, results: [], noResults: "", listing: false, dropHidden: false });
+    src.patch({ urlText: text, results: [], noResults: "", listing: false });
   }
 }
 
-/** The × of the field: the words go, the results stay until the next search, with Files under them again. */
-export const clearSearch = () => useSource.getState().patch({ urlText: "", dropHidden: false });
+/** The × of the field. */
+export const clearSearch = () => typeSearch("");
 
 /** The Find button / Enter: a link resolves, anything else is a search (when a source can search). */
 export function submitSearch() {

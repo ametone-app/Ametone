@@ -64,7 +64,7 @@ export async function runSearch(url: string) {
   // An address that names a list stays in the search with loading rows; any other opens the editor at once.
   const isList = (await linkKind(url)) === "list";
   if (!mine()) return;
-  if (isList) useSource.getState().patch({ urlText: url, results: [], listing: true, dropHidden: true });
+  if (isList) useSource.getState().patch({ urlText: url, results: [], listing: true });
   else openWaiting(url);
   busy(true);
   try {
@@ -73,7 +73,7 @@ export async function runSearch(url: string) {
     if (!mine()) return;
     if (list) {
       resetToSearch();
-      useSource.getState().patch({ urlText: url, results: list.results, dropHidden: true });
+      useSource.getState().patch({ urlText: url, results: list.results });
       keepSearch(list.results.length ? { text: url, results: list.results } : null);
       const n = list.results.length;
       if (list.gone) toastError("This list is private or does not exist");
@@ -109,7 +109,7 @@ export async function runSearch(url: string) {
 /** The editor, open while the link is looked up. */
 function openWaiting(url: string) {
   quiet();
-  useSource.getState().patch({ urlText: url, results: [], listing: false, loaded: true, dropHidden: true, srcLabel: "Link", canPreview: false, limitReason: WAITING.link });
+  useSource.getState().patch({ urlText: url, results: [], listing: false, loaded: true, srcLabel: "Link", canPreview: false, limitReason: WAITING.link });
   const pl = usePipeline.getState();
   pl.show();
   pl.patch({ cache: "active" });
@@ -167,7 +167,7 @@ export async function openFileAtOnce(name: string, getFile: () => Promise<File>)
   pl.progress(0, "Uploading 0%");
   useMeta.getState().patch({ title: typed });
   useSource.getState().patch({
-    loaded: true, uploadPct: 0, srcLabel: ext.toUpperCase(), dropHidden: true, canPreview: false, limitReason: WAITING.file,
+    loaded: true, uploadPct: 0, srcLabel: ext.toUpperCase(), canPreview: false, limitReason: WAITING.file,
   });
   const fail = (e: unknown) => {
     if (!mine()) return;
@@ -216,7 +216,7 @@ export const uploadLocalFile = (file: File | undefined) => (file ? openFileAtOnc
 export function startNew() {
   resetToSearch();
   const kept = keptSearch();
-  if (kept) useSource.getState().patch({ urlText: kept.text, results: kept.results, dropHidden: true });
+  if (kept) useSource.getState().patch({ urlText: kept.text, results: kept.results });
 }
 
 /** New: reset the form in place (a reload would land on Library in server-save mode). */

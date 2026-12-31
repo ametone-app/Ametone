@@ -41,13 +41,13 @@ const field = p.getByPlaceholder("Paste a link or search");
 await field.waitFor();
 const files = p.getByRole("heading", { name: "Files" });
 
-// Search: no results said in the page; an emptied field brings Files back
+// Search: no results said in the page, Files under it; an emptied field takes the words away
 await field.fill("nothing");
 await field.press("Enter");
 check(await p.getByText("No results for “nothing”").waitFor({ timeout: 8000 }).then(() => true, () => false), "a search without results says so in the page");
-check(!(await files.isVisible()), "Files hide during a search");
+check(await files.isVisible(), "Files stays under a search");
 await field.fill("");
-check(await files.isVisible(), "an emptied search field brings Files back");
+check(await files.isVisible() && !(await p.getByText("No results for “nothing”").isVisible()), "an emptied search field gives Files its room back");
 
 // New keeps the search and its results
 await field.fill("song");

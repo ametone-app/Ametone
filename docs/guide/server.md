@@ -140,6 +140,13 @@ The music is shared by everyone; playlists, Favorites, plays and share links are
 wait 30 days in the Trash. A phone or another computer signs in with a password, or with a code from
 Settings › Account › Connect a Device.
 
+## Importing Files
+
+On **Import**, drop audio files on the Files area or click it to choose them, or press **Choose Folder** for a whole folder
+with its subfolders. One file opens in the editor; for several a window asks whether to **Add**, **Review** or
+**Review Later**. **Delete After Import** removes the originals once their copies are in the library; it works in the
+desktop and Android apps, not in a browser.
+
 ## Importing Several Tracks
 
 A link to an album or a playlist lists its tracks in Import. Pick several and choose **Add** or **Review Later**: the

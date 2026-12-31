@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { LIGHT_CAP, type Grid } from "./inkMath";
 import type { PictureDone } from "./inkPicture";
-import { inkClear, inkMove, inkNew, inkOf, inkWhole } from "./inkText";
+import { inkClear, inkNew, inkRest, inkOf, inkWhole } from "./inkText";
 import { softClear, softMove, softPlace, softPicture } from "./soft";
 
 /** `bright`: the brightest the picture gets (Surfaces makes its glass by it). `adjusting`: the picture is being placed,
@@ -14,18 +14,24 @@ const canvas = document.createElement("canvas");
 let under: HTMLElement | null = null, main: HTMLElement | null = null;
 let picture: { grid: Grid; adaptive: boolean; soft: boolean } | null = null;
 
-const later = { frame: 0, timer: 0, rest: 0 };
+const later = { frame: 0, timer: 0 };
+/** How long nothing may have scrolled before the lettering changes, and how long after a change of the page. */
+const REST = 100, AFTER = 140;
+let moved = -REST, changed = false;
+const wait = (ms: number) => { clearTimeout(later.timer); later.timer = window.setTimeout(rested, ms); };
+const again = () => { changed = true; wait(AFTER); };
+function rested() {
+  const since = performance.now() - moved;
+  if (since < REST) wait(REST - since);
+  else if (changed) settle(true);
+  else if (picture?.adaptive) inkRest(picture.grid);
+}
 const scrolled = () => {
-  later.frame ||= requestAnimationFrame(() => {
-    later.frame = 0;
-    if (!picture || !main) return;
-    if (picture.soft) softMove();
-    if (!picture.adaptive) return;
-    clearTimeout(later.rest);
-    if (!inkMove(main, picture.grid)) later.rest = window.setTimeout(scrolled, 100);
-  });
+  moved = performance.now();
+  if (!picture || !main) return;
+  if (picture.adaptive) wait(REST);
+  if (picture.soft) later.frame ||= requestAnimationFrame(() => { later.frame = 0; if (picture?.soft) softMove(); });
 };
-const again = () => { clearTimeout(later.timer); later.timer = window.setTimeout(settle, 140); };
 const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(again);
 const nodes = typeof MutationObserver === "undefined" ? null : new MutationObserver((list) => {
   if (!picture || !main) return;
@@ -64,14 +70,15 @@ export function setPicture(done: PictureDone | null, adaptive = false) {
   settle();
 }
 
-/** Everything measured anew: after a new picture, page, size or list. */
-export function settle() {
+/** Everything measured anew: after a new picture, page, size or list, or at rest. `soft`: tones glide. */
+export function settle(soft = false) {
   clearTimeout(later.timer);
+  changed = false;
   if (under && (picture ? canvas.parentElement !== under : under.firstChild)) under.replaceChildren(...(picture ? [canvas] : []));
   if (!main) return;
   if (!picture) { if (main.dataset.ink) { inkClear(main); delete main.dataset.ink; delete main.dataset.adaptive; } softClear(); return; }
   main.toggleAttribute("data-adaptive", picture.adaptive);
   main.dataset.ink = picture.adaptive ? inkWhole(picture.grid) : "light";
-  if (picture.adaptive) inkOf(main, picture.grid); else inkClear(main);
+  if (picture.adaptive) inkOf(main, picture.grid, soft); else inkClear(main);
   if (picture.soft) softPlace(main); else softClear();
 }

@@ -1,7 +1,7 @@
 // Adaptive Text (BDP-14): each group of text or icon that stands straight on the picture is light or dark by the part of
-// the picture behind it. Places are measured when the page changes; while it scrolls only the map is looked up.
-import { calm } from "@/app/performance";
+// the picture behind it. Places are measured when the page changes; nothing changes while it scrolls, only at rest.
 import { DARK_ABOVE, type Grid } from "./inkMath";
+import { glide, still } from "./inkGlide";
 import { tallest } from "./tallest";
 
 export type Ink = "light" | "dark";
@@ -59,30 +59,29 @@ function measure(root: Element, main: Element) {
   return found;
 }
 
-const drop = (el: HTMLElement | SVGElement) => { delete el.dataset.ink; delete el.dataset.edge; groups.delete(el); };
+const drop = (el: HTMLElement | SVGElement) => { delete el.dataset.ink; delete el.dataset.edge; groups.delete(el); still(el); };
 
-/** Chooses for the groups on the screen; only what changed is touched. `turn`: while it scrolls; `soft`: with a fade. */
-function choose(g: Grid, turn: boolean, soft = false, only?: Iterable<Element>) {
-  const [W, H] = tallest(), at = new Map<Element, DOMRect>(), changed: [HTMLElement | SVGElement, Group, Ink, boolean][] = [];
+/** Chooses for the groups on the screen; only what changed is touched. `soft`: what had a tone glides to the new one. */
+function choose(g: Grid, soft: boolean, only?: Iterable<Element>) {
+  const [W, H] = tallest(), at = new Map<Element, DOMRect>(), changed: { el: HTMLElement | SVGElement; b: Group; ink: Ink; rim: boolean; y: number }[] = [];
   for (const el of only ?? groups.keys()) {
     const b = groups.get(el as HTMLElement)!;
     if (!b) continue;
     const a = at.get(b.anchor) ?? at.set(b.anchor, b.anchor.getBoundingClientRect()).get(b.anchor)!, x = a.left + b.x, y = a.top + b.y;
-    if (y > H + 80 || y + b.h < -80 || x > W + 80 || x + b.w < -80) { if (b.ink && turn) continue; }
     const s = ground(g, x / W, y / H, (x + b.w) / W, (y + b.h) / H);
     const near = ground(g, x / W, (y - AROUND) / H, (x + b.w) / W, (y + b.h + AROUND) / H).mean * 0.5 + s.mean * 0.5;
     const ink: Ink = near > DARK_ABOVE + (b.ink ? (b.ink === "dark" ? -HOLD : HOLD) : 0) ? "dark" : "light";
-    const rim = (turn && b.rim) || (ink === "dark" ? s.low < 0.5 : s.high > 0.36); // an edge once drawn stays while it scrolls
-    if (ink !== b.ink || rim !== b.rim) changed.push([el as HTMLElement, b, ink, rim]);
+    const rim = ink === "dark" ? s.low < 0.5 : s.high > 0.36;
+    if (ink !== b.ink || rim !== b.rim) changed.push({ el: el as HTMLElement, b, ink, rim, y: y + b.h / 2 });
   }
-  // The new tone comes in with a short fade: opacity alone, which costs no new colours while it runs.
-  const fade = !soft || calm() ? [] : changed.filter(([el, b, ink]) => b.ink && b.ink !== ink && getComputedStyle(el).opacity !== "0");
-  for (const [el, b, ink, rim] of changed) {
-    b.ink = ink; b.rim = rim;
-    el.dataset.ink = ink;
-    if (rim) el.dataset.edge = ""; else delete el.dataset.edge;
-  }
-  for (const [el] of fade) el.animate([{ opacity: 0.2 }, {}], { duration: 260, easing: "ease-out", id: "ink" });
+  const write = () => {
+    for (const { el, b, ink, rim } of changed) {
+      b.ink = ink; b.rim = rim;
+      el.dataset.ink = ink;
+      if (rim) el.dataset.edge = ""; else delete el.dataset.edge;
+    }
+  };
+  if (soft) glide(changed.filter((c) => c.b.ink && c.y > 0 && c.y < H), write); else write();
 }
 
 /** The mean, darkest and brightest of the picture (as the eye sees it) behind a box, in shares of the screen. */
@@ -98,23 +97,13 @@ function ground(g: Grid, x0: number, y0: number, x1: number, y1: number) {
 export const inkWhole = (g: Grid): Ink => (ground(g, 0, 0, 1, 1).mean > DARK_ABOVE ? "dark" : "light");
 
 /** The open page, all of it. */
-export function inkOf(main: HTMLElement, g: Grid) {
+export function inkOf(main: HTMLElement, g: Grid, soft: boolean) {
   const found = measure(main, main);
   for (const el of [...groups.keys()]) if (!found.has(el)) drop(el);
-  choose(g, false);
+  choose(g, soft);
 }
-/** While it scrolls the groups change together, a few times a second and not in a swipe: each change draws that part of the
- *  list anew. False: not now, ask again. */
-const FAST = 0.35, TOGETHER = 250; // screens a second, ms
-let at = 0, when = 0, last = 0;
-export function inkMove(main: HTMLElement, g: Grid) {
-  const y = main.scrollTop - main.getBoundingClientRect().top, now = performance.now(), fast = Math.abs(y - at) > FAST * innerHeight * (now - when) / 1000;
-  at = y; when = now;
-  if (fast || now - last < TOGETHER) return false;
-  last = now;
-  choose(g, true, true);
-  return true;
-}
+/** The list came to rest elsewhere: the same groups, looked up anew. */
+export const inkRest = (g: Grid) => choose(g, true);
 /** Rows that just came get theirs before they are first drawn. */
 export function inkNew(main: HTMLElement, g: Grid, list: MutationRecord[]) {
   const fresh = new Set<Element>();
@@ -128,7 +117,7 @@ export function inkNew(main: HTMLElement, g: Grid, list: MutationRecord[]) {
   // All are measured first and written after, so the page is laid out once.
   const roots = [...fresh].filter((r) => { for (let e = r.parentElement; e && e !== main; e = e.parentElement) if (fresh.has(e)) return false; return true; }), seen: Element[] = [];
   for (const root of roots) seen.push(...measure(root, main).keys());
-  if (seen.length) choose(g, false, false, seen);
+  if (seen.length) choose(g, false, seen);
 }
 export const inkClear = (main: HTMLElement) => { for (const el of [...groups.keys()]) drop(el); main.querySelectorAll<HTMLElement>("[data-ink]").forEach(drop); };
 /** What stands bare on the page, with its places. */

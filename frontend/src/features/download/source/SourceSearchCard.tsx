@@ -86,7 +86,12 @@ export function SourceSearchCard() {
           options={entries.map((s) => ({ value: s.id, label: s.name }))} className="self-start max-sm:w-full max-sm:[&>label]:grow"
         />
       )}
-      {onPhone ? phone.below : <>{count > 0 && <ResultCount>{`${count} result${count === 1 ? "" : "s"}`}</ResultCount>}<SearchResults /></>}
+      {/* Always there, also empty: how tall the card is goes by it (sharedRoom.ts). */}
+      <div data-results>
+        <div className="flex min-w-0 flex-col gap-3">
+          {onPhone ? phone.below : <>{count > 0 && <ResultCount>{`${count} result${count === 1 ? "" : "s"}`}</ResultCount>}<SearchResults /></>}
+        </div>
+      </div>
     </ImportCard>
   );
 }

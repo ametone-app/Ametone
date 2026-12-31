@@ -193,8 +193,9 @@ export const rebuildLibrary = () => apiPost<{ indexed: number }>("/library/rebui
 export const discoverLibrary = (recursive: boolean) =>
   apiPost<{ discovered: number }>("/library/discover", undefined, { query: { recursive } });
 /** `later`: Review Later, the files wait in Unresolved. */
-export const importFiles = async (files: File[], later = false) =>
-  apiPost<ImportResult>("/library/import", await importForm(files.map((file) => ({ file })), undefined, later));
+/** `paths`: their places under a chosen folder, kept in the library. */
+export const importFiles = async (files: File[], later = false, paths?: string[]) =>
+  apiPost<ImportResult>("/library/import", await importForm(files.map((file, i) => ({ file, name: paths?.[i] })), undefined, later));
 /** Look through the music folder for the files of tracks that lost them. `away`: the folder cannot be reached. */
 export const lookForFiles = () => apiPost<{ away: boolean; found: number; missing: number }>("/library/look");
 /** Resolve: these tracks go into the library as they are. `ids`: the ones that did (servers from 2026.12.5). */

@@ -29,8 +29,6 @@ export interface SourceState {
   noResults: string;
   /** The source picked for search (the picker shows with two or more); "" = none yet: This Phone in the app, else the first. */
   searchSource: string;
-  /** Hidden once a keyword search starts, until New. */
-  dropHidden: boolean;
   isCached: boolean;
   /** A picked file is on its way to the server (the editor is already open): 0-100, null when not uploading. */
   uploadPct: number | null;
@@ -55,7 +53,6 @@ const initial: SourceState = {
   listing: false,
   noResults: "",
   searchSource: "",
-  dropHidden: false,
   isCached: false,
   uploadPct: null,
   focusRequest: false,

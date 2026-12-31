@@ -17,8 +17,9 @@ On its own, the Android app is a player and tag editor for one Music Folder on t
 
 **Import** (the Import tab): search the music already on the phone (**This Phone**, the first of the Search card's
 sources; turn **Music Only** off to find recordings and other sounds too; other apps' own folders, such as WhatsApp's,
-are never searched) or **Choose Files**. A file opens in the editor at once and is copied into the Music Folder with the
-details you give it; several at once ask whether to **Add**, **Review** or **Review Later**. **Delete After Import** (under **Advanced** while a song is open) removes the
+are never searched), tap the **Files** area to choose files, or **Choose Folder** for a whole folder with its subfolders
+(Android does not offer the main Download folder; pick a folder inside it). A file opens in the editor at once and is copied into the Music Folder with the
+details you give it; several at once ask whether to **Add**, **Review** or **Review Later**. **Delete After Import** removes the
 original once its copy is in. Import's player pauses when you leave the app.
 
 **Unresolved** holds tracks you set aside: with **Review Later** at an import, or with **Move to Unresolved** in a

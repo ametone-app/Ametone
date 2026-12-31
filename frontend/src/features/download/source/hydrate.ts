@@ -34,7 +34,6 @@ export function onSourceReady(data: SourceInfo | UploadInfo, opts: { url?: strin
       ? String((upload?.src_ext ?? "file")).toUpperCase()
       : useConfig.getState().config?.sources?.find((s) => s.id === (data as SourceInfo).source)?.name ?? "Link",
     originalThumb: thumb,
-    dropHidden: true,
     results: [],
     canPreview: "can_preview" in data ? data.can_preview !== false : true,
     limitReason: "limit_reason" in data ? data.limit_reason ?? "" : "",

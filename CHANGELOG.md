@@ -9,9 +9,15 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Added
+- Android app: **Choose Folder** in Import takes a whole folder with its subfolders.
+
 ### Changed
+- **Import**: the file area fills the page, on a phone too. Search results and Files share the page, and Files comes back when you clear the search.
+- **Delete After Import** is on the Files card everywhere, greyed in a browser, which cannot delete files.
 - **Performance Mode** is called **Minimal**. Rain Angle, Ripples and Reaction show only while they do something.
-- Adaptive Text costs less while you scroll on a phone.
+- Adaptive Text changes when the list comes to rest, row after row, and no longer slows scrolling on a phone.
+- **Minimal** also leaves out shadows behind text, large shadows, faded row ends and see-through parts.
 
 ### Fixed
 - Your own picture with **Surfaces** on Clear or Tinted: Adaptive Text no longer moves the text and buttons of tracks out of their places.

@@ -109,8 +109,10 @@ await Promise.all([
     check(await seen(p.getByText("2 files", { exact: true })), "without it other sounds are found too, at once");
     if (shots) await p.screenshot({ path: path.join(shots, "phone-music-only.png") });
     await p.getByRole("button", { name: "Clear Search" }).click();
-    check(await phoneField(p).inputValue() === "" && await p.getByText("2 files", { exact: true }).isVisible(), "the × empties the field, the files found stay");
+    check(await phoneField(p).inputValue() === "" && !(await p.getByText("2 files", { exact: true }).isVisible()), "the × empties the field, the files found go");
     await phoneField(p).fill("hum");
+    await phoneField(p).press("Enter");
+    await seen(p.getByText("2 files", { exact: true }));
     await tick.click();
     check(await seen(p.getByText("1 song", { exact: true })), "and with it again only the song");
     await p.evaluate(() => (window.__asked.length = 1));

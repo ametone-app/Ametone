@@ -51,6 +51,29 @@ await Promise.all([[1280, 800], [390, 844]].map(async ([width, height]) => {
   await p.evaluate(() => { location.hash = "#/library/all"; });
   await sleep(700);
   if (out) await p.screenshot({ path: `${out}/performance-library-${name}.png` });
+  // Nothing costly is left on any tab: shadows behind text and icons, large ones, fades of sideways rows, see-through grey.
+  const costly = () => p.evaluate(() => {
+    const out = [];
+    for (const e of document.querySelectorAll("body *")) {
+      if (!e.checkVisibility() || e.closest("svg svg, svg *")) continue;
+      const s = getComputedStyle(e), says = (what) => out.push(`${what} ${e.tagName}.${String(e.getAttribute("class") ?? "").slice(0, 40)}`);
+      if (s.textShadow !== "none") says("text shadow");
+      if (/shadow|blur/.test(s.filter)) says("filter");
+      if (/to (right|left)/.test(s.maskImage)) says("fade");
+      if ([...s.boxShadow.matchAll(/px (-?[\d.]+)px ([\d.]+)px/g)].some((m) => +m[2] > 6)) says("large shadow");
+      if (+s.opacity > 0.05 && +s.opacity < 0.65 && !["IMG", "CANVAS"].includes(e.tagName) && !/0\.\d+\]/.test(e.getAttribute("class") ?? "")) says("see-through");
+    }
+    for (const e of document.querySelectorAll("[data-flip] [aria-label$=' tracks'], [data-flip] [aria-label$=' track']")) if (/(\/ 0?\.\d+\))|rgba/.test(getComputedStyle(e).backgroundColor)) out.push(`see-through count ${getComputedStyle(e).backgroundColor}`);
+    return [...new Set(out)];
+  });
+  for (const tab of ["library/all", "library/artist", "import", "study", "stats", "settings/display"]) {
+    await p.evaluate((t) => { location.hash = `#/${t}`; }, tab);
+    await sleep(700);
+    const left = await costly();
+    check(!left.length, `${name}, ${tab}: nothing costly is left ${left.slice(0, 4).join(" | ")}`);
+  }
+  const grey = await p.evaluate(() => { const l = (e) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = getComputedStyle(e).color; c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data[1]; }; const off = [...document.querySelectorAll("[data-overridden] [role=radiogroup] label, [data-overridden] [role=radio]")].filter((e) => e.checkVisibility()); return { most: Math.max(...off.map(l)), text: l(document.querySelector("#settings-display h2, #settings-display")) }; });
+  check(grey.most > 60 && grey.most < grey.text * 0.62, `${name}: what is greyed still reads as greyed (${JSON.stringify(grey)})`);
   await p.evaluate(() => { location.hash = "#/settings/display"; });
   await sw.click();
   await sleep(700);

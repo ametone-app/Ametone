@@ -1,42 +1,40 @@
 import { useState } from "react";
-import { FileAudio } from "lucide-react";
-import { Button } from "my-you-eye";
 import { phonePlugin } from "@/api/local/native";
 import { NO_FOLDER_PICKER, usePickers } from "@/api/local/pickers";
 import { isPhoneLibrary } from "@/api/server";
 import { toastFail } from "@/app/toastFail";
-import { DeleteAfterSwitch } from "./DeleteAfterSwitch";
-import { ImportCard } from "../source/ImportCard";
-import { SourceSearchCard } from "../source/SourceSearchCard";
+import { SourcePage } from "../source/SourcePage";
 import { openPhoneFile, reviewPhoneFiles } from "./phoneImport";
+import { importPhoneFolder } from "./phoneFolder";
 
-/** Import in the Android app: Search (This Phone beside the server's sources), then Files. One file opens the editor;
- *  several ask Add, Review or Review Later. */
+const TAP = "Tap to choose files";
+const SEVERAL = "One file opens in the editor. For several, choose Add, Review or Review Later.";
+
+/** Import in the Android app, with Android's own pickers. One file opens the editor; several or a folder ask Add, Review
+ *  or Review Later. */
 export function PhoneSourcePanel() {
   const p = phonePlugin();
-  const [busy, setBusy] = useState(false);
-  const { open, noFolder } = usePickers();
+  const [busy, setBusy] = useState<"" | "files" | "folder">("");
+  const { open, folder, noFolder } = usePickers();
   // The phone's own library copies files into the Music Folder; a server takes them without one.
   const why = !open ? "This device has no file picker." : noFolder && isPhoneLibrary() ? `${NO_FOLDER_PICKER} Connect to a server to import music.` : null;
-  const run = async (fn: () => Promise<unknown>) => {
-    setBusy(true);
-    try { await fn(); } catch (e) { toastFail("Could not read the phone's music", "Phone source failed", e); } finally { setBusy(false); }
+  const run = async (what: "files" | "folder", fn: () => Promise<unknown>) => {
+    if (busy) return;
+    setBusy(what);
+    try { await fn(); } catch (e) { toastFail("Could not read the phone's music", "Phone source failed", e); } finally { setBusy(""); }
   };
-  const choose = () => run(async () => {
+  const choose = () => run("files", async () => {
     const { files } = await p!.pickAudio({ multiple: true });
     if (files.length === 1) await openPhoneFile(files[0]!);
     else if (files.length > 1) await reviewPhoneFiles(files);
   });
-  const filesInfo = isPhoneLibrary()
-    ? "A file you pick is copied into your Music Folder with the details you give it. One file opens in the editor. For several, choose Add, Review or Review Later."
-    : "A file you pick goes to the server with its details and effects. One file opens in the editor. For several, choose Add, Review or Review Later.";
+  const info = isPhoneLibrary()
+    ? `What you choose is copied into your Music Folder with the details you give it. ${SEVERAL}`
+    : `What you choose goes to the server with its details and effects. ${SEVERAL}`;
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <SourceSearchCard />
-      <ImportCard title="Files" info={why ?? filesInfo}>
-        <Button variant="secondary" className="w-full" disabled={busy || !!why} onClick={() => void choose()}><FileAudio aria-hidden /> Choose Files</Button>
-        <DeleteAfterSwitch className="w-full justify-between" />
-      </ImportCard>
-    </div>
+    <SourcePage
+      info={why ?? info} hint={why ?? SEVERAL} label={TAP} disabled={!!why} choose={() => void choose()}
+      folder={{ busy: busy === "folder", disabled: !folder || !!why || !!busy, choose: () => void run("folder", importPhoneFolder) }}
+    />
   );
 }

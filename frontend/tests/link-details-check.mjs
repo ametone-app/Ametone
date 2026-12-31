@@ -116,7 +116,7 @@ check(nine && JSON.stringify(nine.artists) === JSON.stringify(["Some Channel, Lt
 fs.writeFileSync(path.join(site, "fuller"), "");
 const before = (await library()).length;
 await pickAll();
-await p.getByText("Nothing new to add, all are in the library").waitFor({ timeout: 30000 }).then(() => check(true, "importing them again adds nothing"), () => check(false, "importing them again adds nothing"));
+await p.getByText("Nothing new to add").waitFor({ timeout: 30000 }).then(() => check(true, "importing them again adds nothing"), () => check(false, "importing them again adds nothing"));
 check((await library()).length === before, "and the library keeps its count");
 
 // Add To: a playlist that holds the track says so, one that does not is offered.

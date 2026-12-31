@@ -1,15 +1,17 @@
-import { Switch, Tooltip } from "my-you-eye";
+import { Switch } from "my-you-eye";
+import { InfoLabel } from "@/features/settings/InfoLabel";
 import { setDeleteAfter, useImportPrefs } from "@/stores/importPrefs";
 
-/** Delete After Import: off by default; only where the device can delete files at all. */
-export function DeleteAfterSwitch({ className }: { className?: string }) {
+const INFO = "Deletes the original file once its copy is in the library. Files inside the library folder always stay.";
+const OFF_INFO = "Deletes the original file once its copy is in the library. Works in the desktop and Android apps, not in a browser.";
+
+/** Delete After Import: off by default. `off`: this device cannot delete files (a browser), greyed. */
+export function DeleteAfterSwitch({ off, className }: { off?: boolean; className?: string }) {
   const on = useImportPrefs((s) => s.deleteAfter);
   return (
-    <Tooltip content="Once a file's copy is in the library, the original goes. Never a file inside the library folder.">
-      <label className={`flex shrink-0 items-center gap-2 whitespace-nowrap text-sm ${className ?? ""}`}>
-        Delete After Import
-        <Switch size="sm" checked={on} onCheckedChange={setDeleteAfter} aria-label="Delete after import" />
-      </label>
-    </Tooltip>
+    <span data-delete-after className={`flex shrink-0 items-center gap-2 whitespace-nowrap text-sm ${className ?? ""}`}>
+      <InfoLabel info={off ? OFF_INFO : INFO}><span className={off ? "text-muted" : ""}>Delete After Import</span></InfoLabel>
+      <Switch size="sm" checked={on && !off} disabled={off} onCheckedChange={setDeleteAfter} aria-label="Delete After Import" />
+    </span>
   );
 }

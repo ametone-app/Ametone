@@ -72,10 +72,10 @@ for (const width of [1280, 390]) {
   await field.fill("words");
   await field.press("Enter");
   check(await title("Music") && await p.getByText("1 result", { exact: true }).isVisible(), `${width}: the search finds music, and says how many`);
-  // VIS-54: the × empties the field; what was found stays, the field has the focus.
+  // VIS-54: the × empties the field and takes what was found along; the field has the focus.
   await p.getByRole("button", { name: "Clear Search" }).click();
-  check(await field.inputValue() === "" && await field.evaluate((e) => e === document.activeElement) && await title("Music") && await open.isVisible(), `${width}: the × empties the field, the results stay`);
-  check(await p.getByRole("button", { name: "Clear Search" }).count() === 0 && await p.getByText("Files", { exact: true }).isVisible(), `${width}: the magnifier is back, and Files under the results`);
+  check(await field.inputValue() === "" && await field.evaluate((e) => e === document.activeElement) && !(await p.getByText("1 result", { exact: true }).isVisible()) && await open.isVisible(), `${width}: the × empties the field, the results go`);
+  check(await p.getByRole("button", { name: "Clear Search" }).count() === 0 && await p.getByText("Files", { exact: true }).isVisible(), `${width}: the magnifier is back, and Files has its room`);
   const [bar, sw] = [await p.getByText("Search", { exact: true }).last().boundingBox(), await tick.boundingBox()];
   check(Math.abs(bar.y + bar.height / 2 - sw.y - sw.height / 2) < 2, `${width}: Music Only is on the title's row`);
   await field.fill("words");
@@ -102,13 +102,13 @@ const paste = async (link, says) => {
   await field.waitFor();
   await field.fill(link);
   await field.press("Enter");
-  return says ? p.getByText(says, { exact: true }).waitFor({ timeout: 8000 }).then(() => true, () => false) : sleep(2500);
+  return says ? p.locator(".going").getByText(says).first().waitFor({ timeout: 8000 }).then(() => true, () => false) : sleep(2500);
 };
-check(await paste("https://guard.test/list/3", "This link holds 3 tracks, pick the ones you want"), "a list says how many it holds");
+check(await paste("https://guard.test/list/3", "This link holds 3 tracks"), "a list says how many it holds");
 check(await p.getByText("Row 2", { exact: true }).isVisible(), "and shows its tracks");
 check(await paste("https://guard.test/list/1", "This link holds 1 track"), "a list of one track is a list too");
-check(await paste("https://guard.test/list/100", "These are the first 100 of 150 tracks, pick the ones you want"), "a list in part says so");
-check(await paste("https://guard.test/list/501", "These are the first 500 of 501 tracks, pick the ones you want"), "also when Ametone cuts it");
+check(await paste("https://guard.test/list/100", "The first 100 of 150 tracks are shown"), "a list in part says so");
+check(await paste("https://guard.test/list/501", "The first 500 of 501 tracks are shown"), "also when Ametone cuts it");
 check(await paste("https://guard.test/list/private", "This list is private or does not exist"), "a private list says so");
 check(await p.getByPlaceholder("Paste a link").inputValue() === "https://guard.test/list/private", "and the link stays in the field");
 check(await paste("https://guard.test/list/0", "This list has no tracks"), "an empty list says so");
