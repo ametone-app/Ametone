@@ -628,7 +628,7 @@ Ideas kept for later. Not started until the owner says so.
   - The layout stays as it is: every picture gives way to the icon the app already shows where there is none. Pictures go everywhere or nowhere. The parts of Custom stand in an even grid of equal buttons.
   - Twelve parts, in three groups. Tracks: Genres, Heart, Download Signs, Numbers. Everywhere: Pictures, List Buttons, Player Buttons, Motion. Look: Background (with Rain), Glass, Island Light, Colour. A part of Look switches off without touching what is chosen for it.
   - Numbers: a track's length, the counts in the left panel, on Browse groups and in menus, a Shared list's time left, the plays and hearts on its tracks, and the line under a list's name with its window. Not: how many a search found or are selected, a download's progress, the player's time, the Stats tab.
-  - List Buttons: every action of a list goes behind More, which stands beside Play.
+  - List Buttons: every action of a list goes behind More, which stands at the left, where the actions start.
   - Player Buttons: the small player on a computer keeps Pause only. The big player stays as it is; so do Stats and Study.
   - Settings that Minimal has switched off are not shown, instead of greyed (to be confirmed).
   - Motion: the logo's bars, the line that slides between tabs, opening Browse with its arrow at once.
