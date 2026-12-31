@@ -29,6 +29,13 @@ for (const [width, weeks] of [[1600, 53], [390, 26]]) {
     await p.evaluate(() => { location.hash = "#/library/all"; });
     await p.waitForTimeout(400);
   }
+  for (const cells of ["[role=gridcell]", "i[title*=':00: ']"]) {
+    const [across, down] = await p.evaluate((sel) => {
+      const r = [...document.querySelectorAll(sel)].map((e) => e.getBoundingClientRect()).filter((q) => q.width), a = r[0];
+      return [r.find((q) => q.left > a.right && Math.abs(q.top - a.top) < 2).left - a.right, Math.min(...r.filter((q) => q.top > a.bottom && Math.abs(q.left - a.left) < 2).map((q) => q.top)) - a.bottom];
+    }, cells);
+    check(Math.abs(across - down) < 0.5, `${width} px, ${cells}: the gap is the same both ways (${across.toFixed(1)}, ${down.toFixed(1)})`);
+  }
   await ctx.close();
 }
 await browser.close();
