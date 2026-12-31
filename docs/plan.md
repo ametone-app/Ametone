@@ -606,9 +606,9 @@ Left out, not decided: a line "What are you working on?" with subjects, and roun
 
 ## Later
 
-- [ ] **`glob` 15 in the Android repository** (build only, through `@capacitor/cli`; four low and moderate advisories), with the next Android change: raise it on `main` by the steps in `docs/dependency-checks.md`, build the app, try it on Waydroid, then close the proposal.
 Ideas kept for later. Not started until the owner says so.
 
+- **`glob` 15 in the Android repository** (build only, through `@capacitor/cli`; four low and moderate advisories), with the next Android change: raise it on `main` by the steps in `docs/dependency-checks.md`, build the app, try it on Waydroid, then close the proposal.
 - **Minimal in three states** (after the next release, with all its customizations at once): Off, Minimal, Custom. Today's switch looks too much alike on and off, and nobody can have only a part of it. Custom opens the parts one by one, usable without the rest of Minimal, among the settings Display already has. Needs mockups.
   - Lists: hide thumbnails, the length, the heart, the small signs under the title (on the server, downloaded).
   - Browse and the left panel: hide the number on each group, the numbers of tracks, what a Shared list shows at its right (time left).
