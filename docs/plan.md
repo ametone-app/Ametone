@@ -419,6 +419,8 @@ The Android app on Google Play, without ads. Start on the owner's word.
 - [ ] **A device that took over while the server was silent:** once in a few tries the other device plays on after the
   server answers again, so both sound (`hiccup-check.mjs <client build> press`, "server silent, another device playing"). Agreed: the cause first,
   then the fix, then the check many times over.
+- [ ] **The README's moving picture, filmed anew:** the library in several moving looks, without the NCS song in the list, with its credits at the README's end.
+- [ ] **The README's old gallery pictures go after the next release:** Docker Hub shows the old README until then. In `docs/screenshots` all but `loop.*`, and `frontend/tests/readme-pictures.mjs` with its line in the tests' README.
 - [ ] **A demo server anyone can look around in (later):** each visitor gets a copy of their own that is thrown away, so nobody sees another's changes and nothing piles up. It needs a real server; GitHub Pages only serves files.
 - [x] **The phone's own library and an account stay apart:** connecting, signing out and removing an account never change the phone's playlists, Favorites and stats, and no stats are merged. Music Folder songs that are not on the server count on the phone only, plays and time.
 - [x] **One word for one thing, everywhere** (screens, menus, hints, marks, search words, spec, guide):
