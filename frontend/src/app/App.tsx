@@ -14,7 +14,6 @@ import { Backdrop } from "@/features/backdrop/Backdrop";
 import { SoftCopy } from "@/features/backdrop/ImageLayer";
 import { inkMain } from "@/features/backdrop/ink";
 import { startAmbient } from "@/features/ambient/engine";
-import { KitView } from "@/views/KitView";
 import { ImportPage } from "@/features/download";
 import { LibraryView } from "@/features/library";
 import { PlayerChrome } from "@/features/player";
@@ -149,7 +148,7 @@ function Shell() {
         <KeptPages
           view={view}
           ahead={settings}
-          pages={{ import: () => <ImportPage />, library: () => <LibraryView />, study: () => <StudyView />, stats: () => <StatsView />, settings: () => <SettingsView />, kit: () => <KitView /> }}
+          pages={{ import: () => <ImportPage />, library: () => <LibraryView />, study: () => <StudyView />, stats: () => <StatsView />, settings: () => <SettingsView /> }}
         />
       </main>
       <PlayerChrome />

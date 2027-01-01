@@ -24,7 +24,7 @@ const UNSEEN = new Set(["SortableList", "TimeField", "Choice", "OptionSelect", "
 function* files(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) { if (name !== "kit") yield* files(p); }
+    if (statSync(p).isDirectory()) yield* files(p);
     else if (/\.tsx?$/.test(name)) yield p;
   }
 }

@@ -7,7 +7,7 @@ import { loadPlaywright, newContext, REPO, reporter, sleep, startBackend, tone }
 
 const { check, finish } = reporter();
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-const typed = walk(path.join(REPO, "frontend/src")).filter((f) => f.endsWith(".tsx") && !f.includes("/kit/")).flatMap((f) => fs.readFileSync(f, "utf8").split("\n").flatMap((l, i) =>
+const typed = walk(path.join(REPO, "frontend/src")).filter((f) => f.endsWith(".tsx")).flatMap((f) => fs.readFileSync(f, "utf8").split("\n").flatMap((l, i) =>
   /label: ["'][^\w\s"']{1,2}["']/.test(l) || /<(Button|button)\b[^>]*>\s*[^\w\s<>{}()&;"']{1,2}\s*<\//.test(l) ? [`${path.relative(REPO, f)}:${i + 1}`] : []));
 check(!typed.length, `no symbol typed as a button's text ${typed.join(", ")}`);
 

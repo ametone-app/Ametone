@@ -8,12 +8,6 @@ Everything that is yours is in the music folder. Copy that one folder and you ca
   links and settings.
 - **The cache folder:** you do not need it. The server makes it anew.
 
-Two things in the cache folder save you a little work after a restore:
-
-- **`server_id`:** the apps know the server by it. Without it they take it for a new one: you may have to connect them again
-  and download songs again.
-- **`plugins`:** without it you add your plugins again. If they are in `AMETONE_PLUGINS`, the server does that itself.
-
 ## Make a Copy
 
 Stop the server, copy, and start it again:
@@ -36,9 +30,11 @@ is written; press it to see what waits, and why something could not be written.
    sudo chown -R 1000:1000 music
    ```
 
-2. **Put back server_id and plugins.** Into the cache folder, if you kept them. With `server_id` your phones and computers know
-   that this is the same server. Without it the server makes a new one, and they ask you to connect again.
-3. **Start the server.** Your accounts, playlists and stats are there.
+2. **Start the server.** Your accounts, playlists and stats are there.
+3. **Connect your apps again** and add your plugins again. Plugins in `AMETONE_PLUGINS` come back by themselves.
+
+Songs the apps had downloaded from the server are downloaded again. To skip step 3, also copy `server_id` and `plugins` from
+the cache folder and put them back before you start the server.
 
 A song whose file is missing stays in the library, marked "File not found", and is fine again when the file is back.
 
