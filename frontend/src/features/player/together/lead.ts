@@ -7,6 +7,7 @@ import { audioPosition, getAudio, onAudio, startLeading } from "../engine";
 import { soundIntent } from "../fade";
 import { gainOf } from "../output";
 import { me, useShared } from "../shared";
+import { arrange, arranged, takeArranged } from "./ahead";
 import { clockKnown, clockNow, holdClock } from "./clock";
 import { group } from "./group";
 import { readOutput, Steady } from "./heard";
@@ -30,7 +31,9 @@ let lag = 0.1, learned = false, planned: number | null = null;
 
 function tell() {
   if (!group.lead || !clockKnown()) return;
-  const { track } = usePlayer.getState(), el = getAudio(), sounds = !el.paused && el.readyState >= 3 && soundIntent();
+  const el = getAudio();
+  if (el.ended && arranged() && !ahead) return; // the next one starts as it was said to
+  const { track } = usePlayer.getState(), sounds = !el.paused && el.readyState >= 3 && soundIntent();
   const now = clockNow();
   if (sounds && planned !== null && learned && !began.known(el)) return; // it starts as it was said to
   if (sounds && !began.some) began.add(el);
@@ -38,7 +41,7 @@ function tell() {
   const pos = ahead?.pos ?? (sounds ? now / 1000 - began.value : audioPosition() || 0);
   const sure = ahead ? learned : sounds && (began.known(el) || (planned !== null && learned));
   told = { at: now, began: began.value, sure };
-  void sendBeat(me, { track_id: track ? trackKey(track) : null, pos, at, playing, sure, next: nextKey() });
+  void sendBeat(me, { track_id: track ? trackKey(track) : null, pos, at, playing, sure, next: nextKey(), then: playing && !ahead ? arranged() : null });
 }
 
 function read() {
@@ -52,22 +55,24 @@ function read() {
     planned = null;
     learned = true;
   }
-  if (clockNow() - told.at > BEAT_MS || (moved && !ahead)) tell();
+  const other = now && !ahead && Number.isFinite(el.duration) && arrange((began.value + el.duration) * 1000, clockNow());
+  if (clockNow() - told.at > BEAT_MS || (moved && !ahead) || other) tell();
 }
 
-/** Ready first, then a short wait in which the others get ready too. */
+/** At the time the others were told of; else ready first, then a short wait in which they get ready too. */
 async function startTogether(el: HTMLAudioElement, pos: number) {
-  const src = el.src, until = performance.now() + READY_MS;
-  if (clockKnown()) void sendBeat(me, { track_id: trackKey(usePlayer.getState().track!), pos, at: clockNow(), playing: false, sure: false, next: nextKey() });
+  const src = el.src, until = performance.now() + READY_MS, said = takeArranged(trackKey(usePlayer.getState().track!));
+  const soon = said !== null && el.readyState >= 3 && clockKnown();
+  if (clockKnown() && !soon) void sendBeat(me, { track_id: trackKey(usePlayer.getState().track!), pos, at: clockNow(), playing: false, sure: false, next: nextKey() });
   while (el.readyState < 3 && performance.now() < until && el.src === src) await new Promise((go) => setTimeout(go, 20));
   if (el.src !== src || !group.waiting) return;
   if (!clockKnown()) {
     group.waiting = false;
     return void el.play().catch(() => {});
   }
-  ahead = { at: clockNow() + TOGETHER_MS, pos: el.currentTime };
+  ahead = { at: soon ? Math.max(said, clockNow() + lag * 1000) : clockNow() + TOGETHER_MS, pos: el.currentTime };
   tell();
-  await new Promise((go) => setTimeout(go, TOGETHER_MS - lag * 1000));
+  await new Promise((go) => setTimeout(go, ahead!.at - clockNow() - lag * 1000));
   planned = ahead ? ahead.at / 1000 - ahead.pos : null;
   ahead = null;
   if (el.src !== src || !group.waiting) return;

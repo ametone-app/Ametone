@@ -85,8 +85,42 @@ await press(b, "Pause");
 check(await silent(a) && await silent(b), "Pause stops both");
 await press(b, "Play");
 check(await playing(a) && await playing(b) && await together(a, b), "Play starts both");
-await seek(a, 116);
-check(await title(b, "Charlie") && await playing(a) && await playing(b) && await together(a, b), "the next song by itself starts on both");
+/** From now on a page notes when its own sound stops and starts, and at which place. */
+const watch = (p) => p.evaluate(() => { const log = window.__log = []; let was = null; clearInterval(window.__w); window.__w = setInterval(() => { const e = window.__els.find((x) => !x.paused && !x.ended && x.volume > 0.5); const now = e?.src ?? null; if (now !== was) { log.push({ on: !!e, src: now, pos: e?.currentTime ?? 0, at: performance.timeOrigin + performance.now() }); was = now; } }, 4); });
+const log = (p) => p.evaluate(() => window.__log);
+await seek(a, 110);
+await sleep(1500);
+await together(a, b);
+await Promise.all([watch(a), watch(b)]);
+await until(async () => (await panel(a).innerText()).includes("Charlie"), 15_000);
+await sleep(1200);
+check(await title(b, "Charlie") && await playing(a) && await playing(b), "the next song by itself starts on both");
+{
+  const [x, y] = [await log(a), await log(b)], first = (l) => l.filter((e) => e.on).at(-1), gap = (l) => { const i = l.lastIndexOf(first(l)); return i && !l[i - 1].on ? l[i].at - l[i - 1].at : 0; };
+  console.log(`   silent between the songs: ${Math.round(gap(x))} and ${Math.round(gap(y))} ms; first heard at ${first(x).pos.toFixed(2)} and ${first(y).pos.toFixed(2)} s`);
+  check(gap(x) < 400 && gap(y) < 400 && first(y).pos < 0.3, "without a wait, and the second one hears it from its first moment");
+  check(await apart(a, b) < 0.06 && await together(a, b), "at the same place from the start");
+}
+
+// A song picked by hand waits for nobody where it was pressed.
+{
+  const was = (await log(a)).at(-1).src;
+  await watch(a);
+  const t = await a.evaluate(() => performance.timeOrigin + performance.now());
+  await a.locator("[data-row-main]").filter({ hasText: "Alpha" }).first().click();
+  check(await until(async () => (await log(a)).some((e) => e.on && e.src !== was && !e.src.includes("exact=1")), 4000), "a song picked by hand plays as it is, without an exact copy");
+  const took = (await log(a)).find((e) => e.on && e.src !== was)?.at - t;
+  console.log(`   picked by hand: heard after ${Math.round(took)} ms`);
+  check(took < 400, "and at once where it was pressed");
+  const from = performance.now();
+  check(await title(b, "Alpha") && await playing(b) && await together(a, b), "the other one comes in at the same place");
+  console.log(`   the other one: with it after ${((performance.now() - from) / 1000).toFixed(1)} s`);
+}
+await seek(a, 30);
+check(await until(async () => ((await heard(b))?.t ?? 0) > 29, 8000) && await together(a, b), "a jump in it takes the other one along");
+for (let i = 0; i < 2; i++) { await press(a, "Next"); await sleep(1200); }
+console.log("  ", (await panel(a).innerText()).split("\n").slice(0, 3).join(" | "));
+check(await title(a, "Charlie") && await playing(b) && await together(a, b), "Next pressed twice: both are on the same song");
 
 await menu(a);
 await box(a, "Desk").click();

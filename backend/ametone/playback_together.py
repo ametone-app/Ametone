@@ -23,7 +23,7 @@ def beat(r: Room, device: str, data: dict) -> None:
     """The leading device says where it is (`pos` s at `at` on the clock), for those playing along."""
     if device != r.state["active"]:
         return
-    msg = ("beat", json.dumps({k: data.get(k) for k in ("track_id", "pos", "at", "playing", "next", "sure")}))
+    msg = ("beat", json.dumps({k: data.get(k) for k in ("track_id", "pos", "at", "playing", "next", "sure", "then")}))
     for q, dev in list(r.streams.items()):
         if dev in r.state["with"]:
             q.put_nowait(msg)

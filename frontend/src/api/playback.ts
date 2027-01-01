@@ -121,7 +121,10 @@ export interface Beat {
   /** Measured, not a start only planned yet. */
   sure: boolean;
   next: string | null;
+  /** The next track starts by itself at this time, from its beginning. */
+  then?: NextStart | null;
 }
+export interface NextStart { track_id: string; at: number }
 export const sendBeat = (device: string, b: Beat) =>
   serverFetch("/playback/beat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ device, ...b }) }).catch(() => {});
 /** The clock all devices go by (ms). */

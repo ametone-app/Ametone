@@ -10,6 +10,7 @@ import { beginListen } from "./listen";
 import { usePlayer, usePlayerTime } from "@/stores/playerStore";
 import { onOthersToo } from "./controlState";
 import { group } from "./together/group";
+import { trackKey } from "@/util/trackKey";
 import { beginFade, bindElements, cutTail, takeFadeRequest } from "./crossfade";
 
 // Two elements: one plays; the other takes the next track during a crossfade (crossfade.ts), then the two swap.
@@ -51,12 +52,18 @@ export const followStat = (from: number, to: number) => {
 /** Point the element at a track. `startAt` is the resume position; a resume restores paused and does not arm the play
  *  count. */
 export function loadTrack(track: LibraryItem, opts: { autoplay: boolean; startAt?: number }) {
+  // Several devices play: a song picked by hand starts here at once, one that follows by itself starts on all together.
+  const follows = group.lead && opts.autoplay && getAudio().ended, ahead = follows && warm === trackKey(track) && !spare().error;
+  group.hurry = group.lead && !follows;
   // The end of a track asked for a crossfade: the next one goes on the other element, this one fades out.
   if (takeFadeRequest() && opts.autoplay) {
     const old = getAudio();
     cur = 1 - cur;
     beginFade(old, getAudio());
   } else cutTail();
+  if (ahead) cur = 1 - cur;
+  else loadAhead(null);
+  warm = null;
   const el = getAudio();
   armedStatId = opts.autoplay ? track.id : null;
   onlyShown = false;
@@ -68,7 +75,7 @@ export function loadTrack(track: LibraryItem, opts: { autoplay: boolean; startAt
   usePlayerTime.setState({ currentTime: startAt ?? 0, duration: track.duration || known }); // until the sound says its own
   const compact = streamCompact();
   beginListen(track, compact, opts.autoplay);
-  const exact = (group.lead || group.along) && onOthersToo(track);
+  const exact = (group.along || follows || (group.lead && startAt !== null)) && onOthersToo(track);
   const url = exact ? exactAudioUrl(track) : audioUrl(track);
   // A file on this phone has no server query to add the Compact choice to.
   const net = compact && url.includes("?") ? `${url}&q=compact` : url;
@@ -77,8 +84,21 @@ export function loadTrack(track: LibraryItem, opts: { autoplay: boolean; startAt
   if (APP_BUILD && !exact && url.includes("?")) {
     // The app has no service worker: a copy stored on this device plays from there (features/offline/appCopy.ts).
     void storedCopy(track, compact).then((blob) => token === loads && start(el, blob ?? net));
-  } else start(el, net);
+  } else start(el, net, ahead);
 }
+
+const spare = () => all()[1 - cur]!;
+/** The track loaded on the other element before its turn (together/ahead.ts). */
+let warm: string | null = null;
+/** Load the track that follows beforehand, or let go of it. */
+export function loadAhead(track: LibraryItem | null): HTMLAudioElement {
+  const el = spare();
+  if (track) setSource(el, exactUrl(track));
+  else if (warm) el.removeAttribute("src");
+  warm = track && trackKey(track);
+  return el;
+}
+const exactUrl = (track: LibraryItem) => `${exactAudioUrl(track)}${streamCompact() ? "&q=compact" : ""}`;
 
 let loads = 0;
 /** A track asked to play whose address is still being looked up (the app reads its stored copies first). */
@@ -107,7 +127,8 @@ export const soundsHere = () => opening || group.waiting || (els.length > 0 && !
 export const holdPlace = () => void (startAt = audioPosition());
 /** Load it again from `src` at that place; it plays on unless it was paused meanwhile. */
 export function loadAgain(src: string) {
-  const el = getAudio();
+  const el = getAudio(), { track } = usePlayer.getState();
+  if (group.lead && inexact(el, track)) return loadExact(track);
   holdPlace();
   opening = !el.paused;
   start(el, src);
@@ -122,11 +143,12 @@ export const dropLoad = () => {
   startAt = null;
 };
 
-function start(el: HTMLAudioElement, src: string) {
+function start(el: HTMLAudioElement, src: string, loaded = false) {
   const play = opening;
   group.waiting = false;
   opening = looking = false;
-  setSource(el, src);
+  if (!loaded) setSource(el, src);
+  else el.dispatchEvent(new Event("loadedmetadata")); // it was loaded before anyone listened
   delete el.dataset.jumped;
   if (startAt !== null) {
     const token = loads;
@@ -145,9 +167,10 @@ function start(el: HTMLAudioElement, src: string) {
 
 /** An MP3 the browser jumped in is not exactly where it says: others play along, so it is loaded again in the exact form. */
 export function loadExact(track: LibraryItem, at?: number) {
-  const el = getAudio(), src = `${exactAudioUrl(track)}${streamCompact() ? "&q=compact" : ""}`;
+  const el = getAudio(), src = exactUrl(track);
   el.dataset.server = src;
   if (at !== undefined) startAt = at;
+  group.hurry = true; // a press: no waiting for the others
   loadAgain(src);
 }
 const inexact = (el: HTMLAudioElement, t: LibraryItem | null): t is LibraryItem => !!t && onOthersToo(t) && /\.mp3$/i.test(t.rel_path ?? "") && !el.dataset.server?.includes("&exact=1");
@@ -158,7 +181,6 @@ export function startLeading() {
   const el = getAudio(), { track } = usePlayer.getState();
   const again = joinsLater(el) ? !!track && onOthersToo(track) : !!el.dataset.jumped && inexact(el, track);
   if (!again || !track) return;
-  group.hurry = true; // the others are not there yet
   loadExact(track);
 }
 

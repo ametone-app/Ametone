@@ -13,6 +13,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Background Sound and Study's Ambience: four new ones, Fireplace, Wood Stove, Purring Cat and Loud Cat.
 
 ### Changed
+- Several Devices: a song you pick starts at once on the device that has the player, and the others come in when they are in time. The next song of a list starts on all of them together, without a wait. For the second part, update and restart the server.
 - New Playlist opens downward when you choose Dynamic, so the switch stays under your finger.
 - Minimal's Player Buttons leaves out every button of the small player on a computer too, as on a phone.
 

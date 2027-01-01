@@ -18,6 +18,9 @@ Every button works from any of your devices. If the one with the music is off, P
 
 Take a tick away and that one stops. Press **Several Devices** again and one plays on.
 
+A song you pick starts at once on the device that plays the music, and the others come in a moment later. The next
+songs of the list start on all of them together.
+
 If one speaker is late, pause and play once. Crossfade rests meanwhile.
 
 ## A Device With Its Own Music
