@@ -23,8 +23,10 @@ const LOST_MS = 10_000;
 const CLOSE_S = 0.008, CLOSE_OWN_S = 0.015, FINE_S = 0.002, FAR_S = 0.08;
 /** So many readings in a row must be that close. */
 const SURE = 3;
-/** The start is planned this far ahead (ms), so the place is loaded by then. */
-const AHEAD_MS = 450;
+/** The start is planned this far ahead (ms), so the place is loaded by then; always more than the sound needs to begin. */
+const AHEAD_MS = 450, SPARE_MS = 250;
+/** A difference above this (s) is not this device's delay: the leading one moved meanwhile. */
+const DELAY_S = 0.6;
 /** Not 0: a browser opens the output only at the first volume above 0, and the place jumps with it. */
 const SILENT = 0.0001;
 
@@ -84,7 +86,8 @@ async function begin(b: Beat) {
   close = 0;
   el.volume = SILENT;
   el.pause();
-  const from = Math.max(b.pos, b.pos + (clockNow() + AHEAD_MS - b.at) / 1000), at = b.at + (from - b.pos) * 1000;
+  const soon = Math.max(AHEAD_MS, lag * 1000 + SPARE_MS);
+  const from = Math.max(b.pos, b.pos + (clockNow() + soon - b.at) / 1000), at = b.at + (from - b.pos) * 1000;
   if (Math.abs(el.currentTime - from) > 0.001) el.currentTime = from;
   while (mine === plan && (el.seeking || el.readyState < 3) && clockNow() < at + 3000) await new Promise((go) => setTimeout(go, 10));
   const wait = at - lag * 1000 - clockNow();
@@ -119,8 +122,7 @@ function keepUp(b: Beat) {
   const own = !gainOf(el); // a change of speed would move its place: only set anew when far off, for they drift more than the sound does
   const off = b.at / 1000 - b.pos - began.value; // > 0: ahead of the others
   if (Math.abs(off) > (heard ? FAR_S : own ? CLOSE_OWN_S : 0.02) && (heard || tries < 4)) {
-    if (!heard) { lag -= off; tries++; } // it started so much too early or late here
-    lag = Math.min(0.6, Math.max(0, lag));
+    if (!heard && Math.abs(off) < DELAY_S) { lag = Math.min(DELAY_S, Math.max(0, lag - off)); tries++; } // it started so much too early or late here
     if (heard) quiet(40);
     return void setTimeout(() => { if (!starting && beat?.playing) void begin(beat); }, heard ? 50 : 0);
   }

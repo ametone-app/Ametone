@@ -9,6 +9,9 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Fixed
+- Several Devices: a device that joined could stay silent for good while both said they were playing.
+
 ## [2027.1.1] - 2027-01-01
 
 Update and restart the server to see why a change could not be written; everything else works with an older one.

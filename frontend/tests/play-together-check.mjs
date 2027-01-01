@@ -18,17 +18,28 @@ for (const t of ["Charlie", "Bravo", "Alpha"]) {
   await sleep(1100); // the newest is first in the list
 }
 const browser = await chromium.launch({ args: ["--mute-audio", "--autoplay-policy=no-user-gesture-required"] });
-async function open(name, { old = false } = {}) {
+async function open(name, { old = false, late = false } = {}) {
   const p = await (await browser.newContext({ viewport: { width: 1400, height: 900 }, serviceWorkers: "block" })).newPage();
   p.on("pageerror", (e) => check(false, `${name}: page error: ${e.message}`));
-  await p.addInitScript(([name, old]) => {
+  await p.addInitScript(([name, old, late]) => {
     localStorage.setItem("ametone.device.name", name);
     localStorage.setItem("ametone.stories.seen", new Date().toLocaleDateString("en-CA"));
     const A = window.Audio, E = window.EventSource;
     window.__els = [];
     window.Audio = function (...a) { const e = new A(...a); window.__els.push(e); return e; };
     if (old) window.EventSource = class extends E { constructor(url) { super(url.replace("&together=1", "")); } };
-  }, [name, old]);
+    // The first places it hears of are 4 s behind, as when the leading device loads its song again.
+    if (late) window.EventSource = class extends E {
+      addEventListener(type, fn, ...rest) {
+        let until = 0;
+        super.addEventListener(type, type !== "beat" ? fn : (e) => {
+          const b = JSON.parse(e.data);
+          if (b.playing && !until) until = performance.now() + 1500;
+          fn(b.playing && performance.now() < until ? { data: JSON.stringify({ ...b, pos: b.pos - 4.2, sure: false }) } : e);
+        }, ...rest);
+      }
+    };
+  }, [name, old, late]);
   await p.goto(`${srv.base}/#/library/all`);
   await p.getByText("Alpha", { exact: true }).first().waitFor();
   await sleep(700);
@@ -109,6 +120,19 @@ for (const slow of ["the second", "the leading"]) {
   check(await playing(d) && await together(c, d), `the clock slow on ${slow} device: both play together`);
   const far = await most;
   check(far < 100, `the clock slow on ${slow} device: no jump to a wrong place (${Math.round(far)} s)`);
+  await c.context().close();
+  await d.context().close();
+}
+
+{
+  await srv.api("POST", "/playback/close", { device: "check" });
+  const c = await open("Study Room"), d = await open("Bath", { late: true });
+  await c.locator("[data-row-main]").filter({ hasText: "Alpha" }).first().click();
+  await playing(c);
+  await seek(c, 20);
+  await sleep(500);
+  await join(c, d);
+  check(await playing(d) && await together(c, d), "a wrong place at first: the second device sounds all the same");
   await c.context().close();
   await d.context().close();
 }
