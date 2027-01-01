@@ -1,3 +1,4 @@
+import { plain } from "@/util/names";
 import type { Fx } from "./preview";
 import { applyChanges, type LibraryChanges, type LibraryList } from "./libraryChanges";
 import type { UploadInfo } from "./source";
@@ -125,7 +126,12 @@ export interface ImportResult {
 export type SuggestField = "artist" | "genre" | "album" | "year" | "composer" | "__keys__" | (string & {});
 
 /** The backend stores `favorite` as 0/1; the UI works with booleans. */
-const normalise = <T extends { favorite: unknown }>(t: T): T & { favorite: boolean } => ({ ...t, favorite: Boolean(t.favorite) });
+/** As the page shows it: names without hidden signs, so none turns or pushes what stands beside it (`util/names.ts`). */
+const normalise = <T extends { favorite: unknown } & Partial<Pick<LibraryItem, "title" | "subtitle" | "album" | "artists" | "genres">>>(t: T): T & { favorite: boolean } => ({
+  ...t, favorite: Boolean(t.favorite),
+  ...(t.title && { title: plain(t.title) }), ...(t.subtitle && { subtitle: plain(t.subtitle) }), ...(t.album && { album: plain(t.album) }),
+  ...(t.artists && { artists: t.artists.map(plain) }), ...(t.genres && { genres: t.genres.map(plain) }),
+});
 
 /** The library list: with the one the page holds (`have`, its `rev`) only the changes are fetched and applied, else the
  *  whole list. */

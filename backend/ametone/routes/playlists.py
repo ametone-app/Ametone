@@ -6,7 +6,7 @@ import uuid
 from fastapi import APIRouter, Body, HTTPException, Query, Response
 from typing import Optional
 from fastapi.responses import FileResponse
-from .. import accounts, covers, share_source
+from .. import accounts, covers, names, share_source
 from ..render import normalize_cover
 from .. import writeback
 from ..config import db, log
@@ -65,7 +65,7 @@ def playlist_create(payload: dict = Body(...)):
         if _mine(pid):
             return _mine(pid)
         pid = uuid.uuid4().hex[:12]
-    name = (payload.get("name") or "Untitled").strip() or "Untitled"
+    name = names.tidy(payload.get("name")) or "Untitled"
     kind = "dynamic" if payload.get("kind") == "dynamic" else "manual"
     filters = payload.get("filters") or []
     sort = payload.get("sort") or {}
@@ -88,7 +88,8 @@ def playlist_update(pid: str, payload: dict = Body(...)):
     pl = _mine(pid)
     if not pl:
         raise HTTPException(status_code=404, detail="Playlist not found")
-    name = (payload.get("name") if payload.get("name") is not None else pl["name"]).strip() or pl["name"]
+    name = names.tidy(payload["name"], pl["name"]) if payload.get("name") is not None else pl["name"]
+    name = name.strip() or pl["name"]
     kind = payload.get("kind") or pl["kind"]
     filters = payload.get("filters") if payload.get("filters") is not None else pl["filters"]
     sort = payload.get("sort") if payload.get("sort") is not None else pl["sort"]

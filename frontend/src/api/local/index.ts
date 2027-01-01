@@ -1,5 +1,6 @@
 // The phone library: without a server, the Android app answers the page's API calls here. Paths that need a server answer
 // 501 with a sentence saying so.
+import { tidy } from "@/util/names";
 import type { LibraryPatch } from "../library";
 import type { PlaylistBody, PlaylistDetail } from "../playlists";
 import type { StatsRange } from "../stats";
@@ -92,7 +93,7 @@ function playlists(d: Awaited<ReturnType<typeof phoneDoc>>, method: string, pid?
   const pb = (body ?? {}) as PlaylistBody & { ids?: string[]; track_id?: string };
   if (method === "GET" && !pid) return json({ items: [...d.playlists].sort((x, y) => x.position - y.position).map(summary) });
   if (method === "POST" && !pid) {
-    const p: PlaylistDetail = { id: Math.random().toString(36).slice(2, 14), name: pb.name?.trim() || "Untitled", kind: pb.kind ?? "manual",
+    const p: PlaylistDetail = { id: Math.random().toString(36).slice(2, 14), name: tidy(pb.name ?? "") || "Untitled", kind: pb.kind ?? "manual",
       filters: pb.filters ?? [], sort: pb.sort ?? {}, has_cover: false, count: 0, position: d.playlists.length, updated_at: stamp(), track_ids: [] };
     d.playlists.push(p);
     saveSoon();
@@ -109,7 +110,7 @@ function playlists(d: Awaited<ReturnType<typeof phoneDoc>>, method: string, pid?
   if (method === "GET" && sub === "cover") return fail(404, "No cover");
   if (method === "DELETE" && !sub) { d.playlists = d.playlists.filter((x) => x !== p); saveSoon(); return json({ deleted: true }); }
   if (method === "PATCH" && !sub) {
-    if (pb.name !== undefined) p.name = pb.name.trim() || p.name;
+    if (pb.name !== undefined) p.name = tidy(pb.name, p.name) || p.name;
     if (pb.kind) p.kind = pb.kind;
     if (pb.filters) p.filters = pb.filters;
     if (pb.sort) p.sort = pb.sort;

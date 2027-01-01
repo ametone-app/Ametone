@@ -1,3 +1,4 @@
+import { LONGEST } from "@/util/names";
 import { useState } from "react";
 import { create } from "zustand";
 import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input } from "my-you-eye";
@@ -35,7 +36,7 @@ export function NewPlaylistName() {
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
         <form id="new-playlist-name" onSubmit={(e) => { e.preventDefault(); void create(); }}>
-          <Input autoFocus aria-label="New playlist name" placeholder="Playlist name" value={name} onChange={(e) => setName(e.target.value)} />
+          <Input autoFocus aria-label="New playlist name" placeholder="Playlist name" maxLength={LONGEST} value={name} onChange={(e) => setName(e.target.value)} />
         </form>
         <DialogFooter>
           <Button type="button" variant="secondary" size="sm" onClick={close}>Cancel</Button>

@@ -10,7 +10,7 @@ from starlette.concurrency import run_in_threadpool
 from fastapi import APIRouter, BackgroundTasks, Body, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse
 from typing import Optional
-from .. import api, settings, __version__, auth, compact, folder, remote, sources
+from .. import api, settings, __version__, auth, compact, folder, names, remote, sources
 from ..render import archive_original, render_track, find_cache_file, get_audio_duration
 from ..fx_chain import Fx
 from ..config import BROWSER_DOWNLOAD_MODE, CACHE_DIR, DOWNLOAD_DIR, ORIGINALS_DIR, ensure_cache_dirs, log, plain_paths, remote_mode
@@ -327,6 +327,9 @@ def save_audio(
             except Exception as e:
                 log.warning("Failed to parse metadata_json: %s", e)
 
+        custom_tags = names.tidy_tags(custom_tags)
+        meta_title, meta_subtitle, meta_composer = (names.tidy(v) if v else v for v in (meta_title, meta_subtitle, meta_composer))
+        meta_artist, meta_album, meta_genre = (names.tidy_joined(v, delimiter) for v in (meta_artist, meta_album, meta_genre))
         composer_from_json = next(
             (t.get('value') for t in custom_tags
              if t.get('key', '').lower() == 'composer'), None)
@@ -342,7 +345,7 @@ def save_audio(
         filename_base = save_filename_base(video_id, is_upload, url, custom_filename,
                                            meta_title, meta_album_first, meta_artist,
                                            composer, delimiter, subtitle=meta_subtitle)
-        filename_to_use = filename_base + "." + out_fmt
+        filename_to_use = names.fit_file(filename_base) + "." + out_fmt
 
         # 5. Determine output directory based on mode
         if BROWSER_DOWNLOAD_MODE:
@@ -517,6 +520,9 @@ def save_peek(
             custom_tags = json.loads(metadata_json).get("custom_tags") or []
         except Exception:
             pass
+    custom_tags = names.tidy_tags(custom_tags)
+    meta_title, meta_subtitle, meta_composer = (names.tidy(v) if v else v for v in (meta_title, meta_subtitle, meta_composer))
+    meta_artist, meta_album, meta_genre = (names.tidy_joined(v, delimiter) for v in (meta_artist, meta_album, meta_genre))
     composer = meta_composer or next(
         (t.get("value") for t in custom_tags
          if t.get("key", "").lower() == "composer"), None)

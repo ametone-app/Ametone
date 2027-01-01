@@ -6,7 +6,7 @@ import shutil
 from fastapi import APIRouter, BackgroundTasks, Body, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 from typing import Optional
-from .. import accounts, changes, compact, covers, dupes, envelope, exact as exact_copy, folder, history, library_files, merge, repairs, stats, trash, writeback
+from .. import accounts, changes, compact, covers, dupes, envelope, exact as exact_copy, folder, history, library_files, merge, names, repairs, stats, trash, writeback
 from ..render import clean_effects, find_original, merge_effects, get_audio_duration, read_cover, reprocess_from_original, true_format
 from ..own_tmp import own_tmp
 from ..config import DOWNLOAD_DIR, HOT_DIR, META_DIR, ORIGINALS_DIR, PLAYLISTS_DIR, db, log
@@ -80,7 +80,7 @@ def library_upload(
         os.makedirs(ORIGINALS_DIR, exist_ok=True)
         original_dest = os.path.join(ORIGINALS_DIR, video_id + oext)
         _keep_upload(original, original_dest)
-    final_path = get_unique_path(DOWNLOAD_DIR, filename_base + ext)
+    final_path = get_unique_path(DOWNLOAD_DIR, names.fit_file(filename_base) + ext)
     _keep_upload(audio, final_path)
     meta_d = m.get("meta") if isinstance(m.get("meta"), dict) else {}
     cut = clean_effects({"start_time": m.get("start_time"), "end_time": m.get("end_time")})
@@ -262,7 +262,7 @@ def library_set_aside(payload: dict = Body(...)):
 def _import_folder(raw: str) -> str:
     """Where an imported file goes: a folder keeps its subfolders, a loose file goes to the top folder. Parts are cleaned
     before hidden and ".." parts are dropped, and the result must stay inside the library."""
-    parts = [sanitize(p) for p in raw.split("/")[:-1]]
+    parts = [names.fit_file(sanitize(p)) for p in raw.split("/")[:-1]]
     parts = [p for p in parts if p and not p.startswith(".")]
     folder = os.path.realpath(os.path.join(DOWNLOAD_DIR, *parts))
     root = os.path.realpath(DOWNLOAD_DIR)
@@ -363,7 +363,7 @@ async def library_import(files: list[UploadFile] = File(None), staged: list[str]
             errors.append({"filename": name, "error": "not readable as audio"})
             continue
         tmp, ext = true_format(tmp, ext)
-        base = sanitize(os.path.splitext(name)[0]) or "import"
+        base = names.fit_file(sanitize(os.path.splitext(name)[0])) or "import"
         folder = _import_folder(raw)
         os.makedirs(folder, exist_ok=True)
         used_folders.add(folder)

@@ -5,7 +5,7 @@ import re
 from fastapi import APIRouter, Body, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 from typing import Optional
-from .. import writeback, covers
+from .. import covers, names, writeback
 from .. import sources
 from ..render import normalize_cover
 from ..config import FACETS_DIR, db, log
@@ -39,13 +39,14 @@ def facets_kept():
 def facet_keep(payload: dict = Body(...)):
     """{field, value, keep}: keep a group in Browse, or let it go (its own picture goes with it)."""
     _require_library()
+    keep = bool(payload.get("keep", True))
     field, value = str(payload.get("field") or "").strip(), str(payload.get("value") or "").strip()
-    if not field or not value or len(value) > 200:
+    value = names.tidy(value) if keep else value
+    if not field or not value:
         raise HTTPException(status_code=422, detail="field and value required")
-    if field.lower() == "year" and payload.get("keep", True) and not re.fullmatch(r"-?\d{1,4}", value):
+    if field.lower() == "year" and keep and not re.fullmatch(r"-?\d{1,4}", value):
         raise HTTPException(status_code=422, detail="A year is a number, like 1801.")
     _facet_dir(field)  # refuses a name that cannot be a folder
-    keep = bool(payload.get("keep", True))
     items = keep_facet(field, value, keep)
     if not keep:
         facet_cover_delete(field, value)

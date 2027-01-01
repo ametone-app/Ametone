@@ -97,7 +97,7 @@ function EditShared({ s, onClose }: { s: ShareLink; onClose: () => void }) {
             {shown && <AdjustButton disabled={follow} onClick={() => void adjust()} />}
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <Input label="Name" value={follow && s.follow ? s.title : title} disabled={follow} onChange={(e) => setTitle(e.target.value)} />
+              <Input label="Name" maxLength={120} value={follow && s.follow ? s.title : title} disabled={follow} onChange={(e) => setTitle(e.target.value)} />
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="secondary" size="sm" className={s.image_v || image?.base64 ? "w-full" : "col-span-2 w-full"} disabled={follow} onClick={() => file.current?.click()}><ImagePlus aria-hidden /> {s.image_v || image?.base64 ? "Change" : "Choose Image"}</Button>
                 {(s.image_v || image?.base64) && (

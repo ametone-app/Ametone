@@ -6,6 +6,7 @@ import { holdFile } from "./fileHold";
 import { sameAfterEdit } from "./links";
 import { phonePlugin, type FileTags } from "./native";
 import { dropWhole } from "./whole";
+import { tidy, tidyAll } from "@/util/names";
 
 const now = () => new Date().toISOString().slice(0, 19);
 
@@ -13,11 +14,11 @@ const now = () => new Date().toISOString().slice(0, 19);
  *  app and the user is told why. */
 export async function editTrack(t: PhoneTrack, body: LibraryPatch) {
   const e = { ...(t.edit ?? {}) };
-  if (body.title !== undefined) e.title = body.title;
-  if (body.subtitle !== undefined) e.subtitle = body.subtitle;
-  if (body.artists) e.artists = body.artists;
-  if (body.genres) e.genres = body.genres;
-  if (body.albums) { e.albums = body.albums; e.album = body.albums[0] ?? ""; }
+  if (body.title !== undefined) e.title = tidy(body.title, e.title ?? t.tags.title);
+  if (body.subtitle !== undefined) e.subtitle = body.subtitle && tidy(body.subtitle, e.subtitle ?? t.tags.subtitle);
+  if (body.artists) e.artists = tidyAll(body.artists, e.artists ?? t.tags.artists);
+  if (body.genres) e.genres = tidyAll(body.genres, e.genres ?? t.tags.genres);
+  if (body.albums) { e.albums = tidyAll(body.albums, e.albums ?? t.tags.albums); e.album = e.albums[0] ?? ""; }
   else if (body.album !== undefined) { e.album = body.album; e.albums = body.album ? [body.album] : []; }
   if (body.year !== undefined) e.year = body.year === null ? null : String(body.year);
   if (body.custom_tags) e.custom = Object.fromEntries(body.custom_tags.filter((c) => c.key).map((c) => [c.key, String(c.value ?? "")]));

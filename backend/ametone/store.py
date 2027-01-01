@@ -9,7 +9,7 @@ import threading
 import time
 from fastapi import HTTPException, Request
 from typing import Optional
-from . import file_tags, folder, library_files, settings, writeback
+from . import file_tags, folder, library_files, names, settings, writeback
 from . import accounts, compact, covers, history, merge, stats
 from . import sources
 from .render import get_audio_duration, read_cover, retag_mp3_in_place
@@ -80,6 +80,7 @@ def adopt_file(abs_path: str, rel_path: str, later: bool = False, name: str = ""
     except OSError:
         created = now
     prev = read_sidecar(track_id) or {}
+    tags = {k: names.plain(v) if isinstance(v, str) else v for k, v in tags.items()}
     artists, genres, sep = file_tags.apart(split_multi(tags.get("artist"))), file_tags.apart(split_multi(tags.get("genre"))), settings.tag_separator()
     custom = []
     if tags.get("albumartist") and tags["albumartist"] != (artists[0] if artists else None):
@@ -280,7 +281,7 @@ def get_unique_path(directory: str, filename: str) -> str:
 
 
 def sanitize(s: str) -> str:
-    return "".join(c for c in (s or "") if c.isalnum() or c in "._- ,'&").strip()
+    return names.for_file(s)
 
 
 def split_multi(value: Optional[str], delimiter: str = "|") -> list:
@@ -291,8 +292,12 @@ def split_multi(value: Optional[str], delimiter: str = "|") -> list:
 
 
 def build_filename(title, album, artist, composer, delimiter="|", ext="mp3", subtitle=None) -> str:
-    """The library file name: "Title - Subtitle (Album) - Artist (Composer).<ext>", the subtitle only when set.
-    Used by saving and editing alike, so a rename matches a save."""
+    """The library file name: "Title - Subtitle (Album) - Artist (Composer).<ext>", the subtitle only when set, shortened
+    to what a drive takes. Used by saving and editing alike, so a rename matches a save."""
+    return names.fit_file(_whole_name(title, album, artist, composer, delimiter, subtitle)) + "." + ext.lstrip(".")
+
+
+def _whole_name(title, album, artist, composer, delimiter, subtitle) -> str:
     title = sanitize(title) or "audio"
     artist = sanitize(artist.replace(delimiter, ', ')) if artist else None
     album = sanitize(album) if album else None
@@ -309,21 +314,21 @@ def build_filename(title, album, artist, composer, delimiter="|", ext="mp3", sub
         if composer:
             right = f"{right} ({composer})" if right else composer
         parts.append(right)
-    return " - ".join(parts) + "." + ext.lstrip(".")
+    return " - ".join(parts)
 
 
 def save_filename_base(video_id: str, is_upload: bool, url: Optional[str],
                        custom_filename: Optional[str], meta_title: Optional[str],
                        meta_album_first: Optional[str], meta_artist: Optional[str],
                        composer: Optional[str], delimiter: str, subtitle: Optional[str] = None) -> str:
-    """The file name a save makes, without extension: for /save, /save/peek's overwrite warning and the track id."""
+    """The name a save makes, without extension and at its whole length (`names.fit_file` makes the file's of it): for
+    /save, /save/peek's overwrite warning and the track id."""
     if custom_filename and custom_filename.strip():
         return sanitize(custom_filename) or "audio"
     title_for_name = meta_title
     if not title_for_name:
         title_for_name = sources.info(url).get('title', video_id) if not is_upload else video_id
-    return os.path.splitext(build_filename(title_for_name, meta_album_first,
-                                           meta_artist, composer, delimiter, subtitle=subtitle))[0]
+    return _whole_name(title_for_name, meta_album_first, meta_artist, composer, delimiter, subtitle)
 
 
 def _segment_key(start_time: Optional[float], end_time: Optional[float]) -> str:
@@ -347,17 +352,18 @@ def resolve_track_id(video_id: str, start_time: Optional[float],
     """Track id: source item, cut and name. The same name updates the track in place, another name makes a sibling
     sharing one original. A track saved under the older id keeps it while its file name matches."""
     name = (filename_base or "").strip().casefold()
-    key = f"{_segment_key(start_time, end_time)}|{name}"
-    new_id = f"{video_id}__{hashlib.sha1(key.encode()).hexdigest()[:8]}"
-    if read_sidecar(new_id) is not None:
-        return new_id
+    older = names.without_marks(filename_base or "").strip().casefold()  # vowel signs were left out of it once
+    ids = [f"{video_id}__{hashlib.sha1(f'{_segment_key(start_time, end_time)}|{n}'.encode()).hexdigest()[:8]}" for n in (name, older)]
+    for known in ids:
+        if read_sidecar(known) is not None:
+            return known
     legacy = track_id_for(video_id, start_time, end_time)
     sc = read_sidecar(legacy)
     if sc is not None:
         stored = os.path.splitext(sc.get("filename") or "")[0]
-        if stored.strip().casefold() == name:
+        if stored.strip().casefold() in (name, older):
             return legacy
-    return new_id
+    return ids[0]
 
 
 # One sidecar change at a time (plays, Favorites), so two requests on the same track cannot lose one another's.
@@ -530,7 +536,7 @@ def record_saved_track(*, video_id: str, url: Optional[str], start_time, end_tim
             "final_path": final_path, "original_dest": original_dest, "effects": effects, "meta": meta}
     final_filename = os.path.basename(final_path)
     track_id = resolve_track_id(video_id, start_time, end_time, filename_base)
-    filename_to_use = filename_base + os.path.splitext(final_path)[1]
+    filename_to_use = names.fit_file(filename_base) + os.path.splitext(final_path)[1]
     delimiter = meta.get("delimiter") or "|"
     custom_tags = meta.get("custom_tags") or []
     try:
@@ -652,21 +658,23 @@ def apply_metadata_edit(detail: dict, payload: dict, keep_time: bool = False, no
     detail = in_order(detail, sidecar.get("metadata") or {})  # what this edit leaves alone keeps its order
 
     title = payload.get("title", detail.get("title"))
-    subtitle = (payload.get("subtitle", detail.get("subtitle")) or "").strip() or None
+    title = names.tidy(title, detail.get("title")) if title else title
+    subtitle = names.tidy(payload.get("subtitle", detail.get("subtitle")), detail.get("subtitle")).strip() or None
     # Albums: prefer the multi-value list; fall back to the single `album`.
     albums = payload.get("albums")
     if albums is None:
         single = payload.get("album", detail.get("album"))
         albums = detail.get("albums") if "album" not in payload else ([single] if single else [])
-    albums = [a for a in (albums or []) if str(a).strip()]
+    albums = names.tidy_all(albums, [*(detail.get("albums") or []), detail.get("album")])
     album = albums[0] if albums else None
     year = payload.get("year", detail.get("year"))
     year = None if year is None else str(year)  # the index holds a number, the record text
-    artists = payload.get("artists", detail.get("artists", []))
-    genres = payload.get("genres", detail.get("genres", []))
+    artists = names.tidy_all(payload.get("artists", detail.get("artists", [])), detail.get("artists"))
+    genres = names.tidy_all(payload.get("genres", detail.get("genres", [])), detail.get("genres"))
     custom_tags = payload.get("custom_tags")
     if custom_tags is None:
         custom_tags = [{"key": k, "value": v} for k, v in detail.get("custom_fields", {}).items()]
+    custom_tags = names.tidy_tags(custom_tags, detail.get("custom_fields"))
     composer = next((t.get("value") for t in custom_tags
                      if t.get("key", "").lower() == "composer"), None)
 

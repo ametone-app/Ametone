@@ -73,7 +73,7 @@ async function run(phone) {
   await p.getByRole("menuitem", { name: /Second Album/ }).click();
   await found();
   check(/Second Album/.test(await win.locator("[data-match]").innerText()), `${tag}: another match`);
-  const inside = await win.evaluate((d) => [...d.querySelectorAll("[data-detail], [data-match], form")].every((e) => { const r = e.getBoundingClientRect(), w = d.getBoundingClientRect(); return r.left >= w.left && r.right <= w.right && e.scrollWidth <= e.clientWidth + 1; }));
+  const inside = await win.evaluate((d) => [...d.querySelectorAll("[data-detail], [data-match], form")].every((e) => { const r = e.getBoundingClientRect(), w = d.getBoundingClientRect(); return r.left >= w.left && r.right <= w.right && [...e.querySelectorAll("*")].every((c) => { const q = c.getBoundingClientRect(); return !q.width || (q.left >= r.left - 1 && q.right <= r.right + 1); }); }));
   check(inside, `${tag}: nothing sticks out`);
   await win.getByRole("textbox", { name: "Search for" }).fill("Unknown thing");
   await button("Search").click();

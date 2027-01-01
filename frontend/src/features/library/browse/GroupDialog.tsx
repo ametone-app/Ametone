@@ -1,3 +1,4 @@
+import { LONGEST } from "@/util/names";
 import { useRef, useState } from "react";
 import { create } from "zustand";
 import { ImagePlus, Music, Trash2, User } from "lucide-react";
@@ -78,7 +79,7 @@ function Body({ field, value }: { field: string; value: string | null }) {
             {(picture || today) && <AdjustButton onClick={() => void adjust()} />}
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              {value === null && <Input label={isYear ? "Year" : "Name"} autoFocus inputMode={isYear ? "numeric" : undefined} placeholder={isYear ? "e.g. 1801" : undefined} value={name} maxLength={200} onChange={(e) => setName(e.target.value)}
+              {value === null && <Input label={isYear ? "Year" : "Name"} autoFocus inputMode={isYear ? "numeric" : undefined} placeholder={isYear ? "e.g. 1801" : undefined} value={name} maxLength={LONGEST} onChange={(e) => setName(e.target.value)}
                 invalid={!!taken || wrong} aria-describedby={taken || wrong ? "group-taken" : undefined} />}
               {wrong && <p id="group-taken" className="m-0 text-sm text-warning">A year is a number, like 1801.</p>}
               {taken && <p id="group-taken" className="m-0 text-sm text-warning">{taken.value} is already in Browse.</p>}

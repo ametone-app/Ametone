@@ -5,3 +5,6 @@
 }
 [data-opens-down="false"] { grid-template-rows: 0fr; margin-top: -0.75rem; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { [data-opens-down] { transition: none; } }
+
+/* The title of a window names a song or a list: an endless word wraps, and four lines are the most. */
+[role=dialog] h2.text-balance:not(.flex, .truncate) { overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; padding-block: 0.15em; margin-block: -0.15em; }

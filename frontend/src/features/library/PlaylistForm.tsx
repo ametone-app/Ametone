@@ -1,3 +1,4 @@
+import { LONGEST } from "@/util/names";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import {
@@ -161,6 +162,7 @@ export function PlaylistForm({ open, onOpenChange, playlist, items, onSaved }: P
               label="Name"
               aria-label="Name"
               invalid={!!nameError}
+              maxLength={LONGEST}
               value={name}
               onChange={(e) => {
                 setName(e.target.value);

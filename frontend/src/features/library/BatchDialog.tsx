@@ -1,3 +1,4 @@
+import { LONGEST } from "@/util/names";
 import { useMemo, useState } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import {
@@ -117,7 +118,7 @@ export function BatchDialog({ open, onOpenChange }: { open: boolean; onOpenChang
               </FormField>
               <ArrowRight aria-hidden className="mb-2 size-4 text-muted" />
               <FormField label="Replace With">
-                <Input size="sm" autoComplete="off" placeholder="Leave empty to remove" value={replace} onChange={(e) => setReplace(e.target.value)} />
+                <Input size="sm" autoComplete="off" placeholder="Leave empty to remove" maxLength={LONGEST} value={replace} onChange={(e) => setReplace(e.target.value)} />
               </FormField>
             </div>
           ) : op === "remove_value" ? (
@@ -126,7 +127,7 @@ export function BatchDialog({ open, onOpenChange }: { open: boolean; onOpenChang
             </FormField>
           ) : op === "rename_key" ? (
             <FormField label="New Key Name">
-              <Input size="sm" autoComplete="off" placeholder="New name" value={replace} onChange={(e) => setReplace(e.target.value)} />
+              <Input size="sm" autoComplete="off" placeholder="New name" maxLength={LONGEST} value={replace} onChange={(e) => setReplace(e.target.value)} />
             </FormField>
           ) : (
             <FormField label="Effect">

@@ -11,7 +11,7 @@ import unicodedata
 from datetime import datetime, timezone
 from typing import Optional
 
-from . import writeback
+from . import names, writeback
 from .database import split_values
 
 DURATIONS = {"once": None, "15m": 900, "1h": 3600, "24h": 86400, "7d": 7 * 86400, "forever": None}
@@ -226,7 +226,7 @@ def create(kind: str, ref: str, title: str, duration: str, slug: str = "", allow
                 token = new_token()
         now = int(time.time())
         secs = DURATIONS[duration]
-        s = {"token": token, "kind": kind, "ref": ref, "title": str(title or "")[:120], "created": now,
+        s = {"token": token, "kind": kind, "ref": ref, "title": names.cut(names.plain(title), 120), "created": now,
              "duration": duration, "expires": now + secs if secs else None, "allow_save": bool(allow_save),
              "show_hearts": bool(show_hearts), "stats": {}, "track_ids": [str(t) for t in track_ids or []],
              "owner": _owner()}
@@ -308,7 +308,7 @@ def update(token: str, *, extend: Optional[str] = None, end: bool = False, allow
         if title is not None:
             if not str(title).strip():
                 raise ShareError("A Shared list needs a name.")
-            s["title"] = str(title).strip()[:120]
+            s["title"] = names.cut(names.plain(title), 120)
         ids = list(s.get("track_ids") or [])
         if add:
             had = set(ids)
@@ -410,7 +410,7 @@ def fill(s: dict, ids: list, title: str = "") -> None:
     with _lock:
         s["track_ids"] = [str(t) for t in ids]
         if title and not s.get("title"):
-            s["title"] = title[:120]
+            s["title"] = names.cut(names.plain(title), 120)
         _save()
 
 
@@ -435,7 +435,7 @@ def following(kind: str, ref: str) -> list:
 
 def take(s: dict, ids: list, title: str) -> None:
     """What the source of a list that keeps up to date holds now (written only when it changed)."""
-    title = title[:120] or s.get("title", "")
+    title = names.cut(names.plain(title), 120) or s.get("title", "")
     with _lock:
         if ids != s.get("track_ids") or title != s.get("title"):
             s["track_ids"], s["title"] = list(ids), title

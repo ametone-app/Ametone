@@ -1,3 +1,4 @@
+import { LONGEST } from "@/util/names";
 import { Input, AutocompleteInput, TagInput } from "my-you-eye";
 import { CoverUploader, type CoverProps } from "./CoverUploader";
 import { toTitleCase } from "./genres";
@@ -34,8 +35,8 @@ export function MetadataFields({ value: v, onChange, history = false, cover }: P
   return (
     <div className="grid min-w-0 grid-cols-[7.25rem_minmax(0,1fr)] gap-3">
       <CoverUploader {...cover} />
-      <Input label="Title" className="col-start-2 row-start-1" placeholder="e.g. Moonlight Sonata" value={v.title} onChange={(e) => onChange({ title: e.target.value })} />
-      <Input label="Subtitle" className="col-start-2 row-start-2" placeholder="e.g. I. Adagio sostenuto" value={v.subtitle} onChange={(e) => onChange({ subtitle: e.target.value })} />
+      <Input label="Title" className="col-start-2 row-start-1" placeholder="e.g. Moonlight Sonata" value={v.title} maxLength={LONGEST} onChange={(e) => onChange({ title: e.target.value })} />
+      <Input label="Subtitle" className="col-start-2 row-start-2" placeholder="e.g. I. Adagio sostenuto" value={v.subtitle} maxLength={LONGEST} onChange={(e) => onChange({ subtitle: e.target.value })} />
       <div className="col-span-2 grid min-w-0 grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3">
         <TagInput
           className="col-span-2" separators={seps}

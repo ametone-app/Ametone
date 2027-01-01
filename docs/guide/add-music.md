@@ -51,6 +51,8 @@ out of the rest of the library.
 
 A file without a title gets its file name as the title. A title or artist the file has is kept.
 
+Names can be in any language. A name you type can have up to 300 letters; a very long title gets a shortened file name.
+
 ## Change Files With Other Programs
 
 You can move, rename, edit and delete the music files while Ametone runs.

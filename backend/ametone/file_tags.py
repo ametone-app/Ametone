@@ -220,6 +220,9 @@ def changes(now: dict, was: dict, meta: dict) -> dict:
         put((k,), t["key"], sep.join(a))
     if touched:
         out["custom_tags"] = tags
+    from . import names
+    clean = lambda v: names.plain(v) if isinstance(v, str) else v  # noqa: E731
+    out = {k: [clean(x) for x in v] if isinstance(v, list) else clean(v) for k, v in out.items()}
     # What the record says already is no change (our own write seen before it was noted).
     return {k: v for k, v in out.items() if not _as_is(v, meta.get(k), sep, k == "genres")}
 

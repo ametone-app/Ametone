@@ -56,6 +56,7 @@ Each is a script of its own: `python backend/tests/<name>` with the project's Py
 - `source_home_check.py`: IMP-93: /config names a source's own site only when it is a plain https address. IMP-95: Music Only reaches a plugin only when it has it.  python backend/tests/source_home_check.py
 - `source_id_check.py`: Records and an index from before the name `source_id` get it at start: numbers, plays, dates and originals stay, the former name goes, and so it does in the Trash's list.
 - `source_pick_check.py`: IMP-98, two sources that know the same address: a result opens with its own, a refused link goes to the next.
+- `names_check.py`: LIB-89, LIB-90, names in every language and of any length: saving, file names, and the ids of tracks saved before.
 - `source_order_check.py`: Import's sources in their order (IMP-72): the plugins that come with Ametone first, then the others as added.
 - `stats_kept_check.py`: Library files that cannot be read are never written over; daily stats copies, the last listens at a stop, and the first admin's data when its role changes.
 - `stories_check.py`: Every story with long names: at most 3 lines on the smallest card, no full stops, no comma in the big line, a number never split from its word.

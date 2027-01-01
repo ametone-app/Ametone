@@ -58,7 +58,7 @@ export const SCREENS = [
   ["Library: New Playlist", "library/all", async (p, phone) => { if (phone) await first(p, "[data-lists]"); await press(p, "^New Playlist"); }],
   ["Library: delete a playlist", "library/playlist/{playlist}", async (p) => { await press(p, "^More for"); await press(p, "^Delete"); }],
   ["Player: small", "library/all", play],
-  ["Player: full", "library/all", async (p, phone) => { await play(p); await first(p, phone ? "[data-pane=island] button" : '[aria-label="Open Full Player"], [aria-label^="Full"], [aria-label^="Expand"]'); }],
+  ["Player: full", "library/all", async (p, phone) => { await play(p); await first(p, phone ? "[data-pane=island] button" : '[aria-label="Open Player"]'); }],
   ["Study", "study"],
   ["Study: full", "study", (p) => press(p, "^Start Session")],
   ["Stats", "stats"],
