@@ -7,7 +7,6 @@ import { Desc } from "@/features/settings/Desc";
 import { playDoneSound } from "./done";
 import { pickMix, setAmbientOn, useAmbient } from "./engine";
 import { mixById, MIXES } from "./mixes";
-import { MixSounds } from "./MixSounds";
 import { setAmbientPrefs, useAmbientPrefs, type DoneSound, type PlayOrder } from "./prefs";
 import { InfoLabel } from "@/features/settings/InfoLabel";
 import { analyserNode } from "./voice";
@@ -98,7 +97,7 @@ export function AmbienceSection() {
                 }
                 title={m.name}
                 badge={<span className="flex"><Badge size="sm" variant="primary" tone="soft">{m.tag}</Badge></span>}
-                description={<MixSounds sounds={m.sounds} />}
+                description={<span className="block truncate">{m.heard}</span>}
                 footer={
                   <LevelMeter
                     className="-mt-2"

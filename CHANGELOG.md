@@ -18,6 +18,7 @@ Update and restart the server to see why a change could not be written; everythi
 - Minimal's Player Buttons works on a phone too: the small player there has no Play button then, and a tap opens the full player.
 - Minimal's Glass is called Surfaces, like the setting it turns off. Rows that scroll sideways keep the fade at their ends.
 - The Android app's first start says On Your Server.
+- Settings › Ambience: the cards of Background Sound say in one short line what is heard, and are lower.
 - The hint beside Standalone says in short lines what it is good for, what stays shared and how to control the device.
 
 ### Fixed

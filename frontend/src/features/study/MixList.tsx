@@ -24,7 +24,7 @@ export function MixList() {
       </div>
       <div className="grid grid-cols-2 gap-2">
         {MIXES.map((m) => (
-          <button key={m.id} type="button" aria-pressed={heard === m.name} aria-label={`${heard === m.name ? "Pause" : "Play"} ${m.name}`} title={m.sounds.map(([, name]) => name).join(", ")} onClick={() => (heard === m.name ? pauseSound() : pickSound({ mix: m.id }))} className="study-tile flex min-h-10 min-w-0 items-center gap-2 px-2.5 text-sm" data-on={(heard ? heard === m.name : picked === m.id) ? "" : undefined}>
+          <button key={m.id} type="button" aria-pressed={heard === m.name} aria-label={`${heard === m.name ? "Pause" : "Play"} ${m.name}`} title={m.heard} onClick={() => (heard === m.name ? pauseSound() : pickSound({ mix: m.id }))} className="study-tile flex min-h-10 min-w-0 items-center gap-2 px-2.5 text-sm" data-on={(heard ? heard === m.name : picked === m.id) ? "" : undefined}>
             <span aria-hidden className="shrink-0 [&_svg]:size-3.5">{heard === m.name ? <Pause className="fill-current" /> : <PlayIcon />}</span>
             <span className="truncate">{m.name}</span>
           </button>
