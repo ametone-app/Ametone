@@ -26,7 +26,7 @@ music from the internet. You can also [write one](writing-a-plugin.md).
 3. **Restart when it asks.** Press **Restart Now**. Music that is playing goes on. The first plugin of a server needs no
    restart.
 
-> **A plugin is code that runs on your server.** Add only ones you trust. Once there are accounts, only admins can add them.
+Once there are accounts, only admins can add plugins. [Read this](#before-you-add-one) before you add one.
 
 ## Add Plugins in Docker
 
@@ -57,3 +57,8 @@ Press **Remove** in its ⋮ menu. The Internet Archive goes the same way. Remove
 `docker-compose.yml`: delete its line there first.
 
 [Two settings](configuration.md#plugins) start a server without any plugin and stop the look for new versions.
+
+## Before You Add One
+
+> **Only add plugins you trust.** A plugin is a program. It can do whatever your server can do: read and delete your music, and
+> reach your home network. Ametone does not check plugins. If you don't know who made one, leave it out.

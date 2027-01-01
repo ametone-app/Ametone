@@ -36,7 +36,8 @@ is written; press it to see what waits, and why something could not be written.
    sudo chown -R 1000:1000 music
    ```
 
-2. **Put back server_id and plugins.** Into the cache folder, if you kept them.
+2. **Put back server_id and plugins.** Into the cache folder, if you kept them. With `server_id` your phones and computers know
+   that this is the same server. Without it the server makes a new one, and they ask you to connect again.
 3. **Start the server.** Your accounts, playlists and stats are there.
 
 A song whose file is missing stays in the library, marked "File not found", and is fine again when the file is back.

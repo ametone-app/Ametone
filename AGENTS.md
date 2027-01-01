@@ -48,7 +48,6 @@ Routing is a small local hash router (`#/download`, `#/library`, `#/settings`).
 | `app/` | Shell, router, query client, toasts, confirm dialog, service-worker registration |
 | `stores/` | zustand stores (player, download form, A/B snapshots) |
 | `features/download`, `metadata`, `player`, `library`, `study`, `settings` | View code, one folder per feature |
-| `components/local/` | Generic stand-ins for components my-you-eye lacks |
 | `styles/` | `theme.css` token overrides and `app.css` layout helpers |
 
 **Library rules (agents must follow):**
@@ -63,8 +62,6 @@ Routing is a small local hash router (`#/download`, `#/library`, `#/settings`).
 - Keep source files at 250 lines or fewer; split inside the same folder.
 - Never use `dangerouslySetInnerHTML` with user metadata.
 - Reactive by default (spec VIS-25): an action changes the screen at once and the server works behind it. After a change, update the cached lists (react-query) in place from the server's answer; never invalidate or refetch the whole library or playlists list. A whole-list fetch is only for many-track changes on the server and needs a `// full-refetch: <why>` comment. The library list is fetched as changes: `listLibrary(have)` sends `?since=<rev>` and applies the answer (`api/libraryChanges.ts`), so a refetch of `libraryKey` costs only what changed; still update in place first, for an instant screen.
-- A stand-in in `components/local/` is generic, prop-driven, and has no Ametone words in its API.
-- Each stand-in starts with `Local stand-in until my-you-eye ships <Name>.` and `Upstream: sadigaxund/my-you-eye#<n>`.
 - A CSS workaround for a library gap names its upstream issue in a one-line comment.
 - A library upgrade is code cleanup only: prove with an old-versus-new screenshot diff that nothing visible changed; where the library looks different, keep the app's version and write it down.
 - When the library lacks something, write it down in `.dev/port/my-you-eye-notes.md` (what, where, why a generic version would help other apps) instead of forcing it into the app or posting an issue. The user decides what gets filed; the aim is clean app code and a library that suits many apps, not Ametone-shaped APIs.

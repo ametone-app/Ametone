@@ -22,7 +22,7 @@ packaging/appimage/build.sh 2026.12.0         # needs uv
 ```
 
 The Flatpak needs `python3-deps.json` beside the manifest (made as in the workflow's `flatpak-deps` job) and Flatpak's
-builder (`flatpak install flathub org.flatpak.Builder`). Flathub is not used for now (owner, 2026-12-09).
+builder (`flatpak install flathub org.flatpak.Builder`). Flathub is not used for now.
 
 ```sh
 python3 packaging/flatpak/render.py dist/ametone-desktop-2026.12.0-linux-x64.tar.gz > packaging/flatpak/build.yml
