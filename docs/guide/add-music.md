@@ -22,6 +22,13 @@ browser cannot delete files.
 
 The Internet Archive comes with Ametone. Other sources are [plugins](plugins.md).
 
+<!-- show: search -->
+
+- **Music Only:** leaves out audiobooks, radio and lectures.
+- **The globe:** opens the source's website, to look around there first.
+
+Then pick what you found:
+
 - **One song:** press a result or paste a link. It opens in the editor.
 - **Several songs:** hold a result (right-click on a computer), choose **Select** and tick the others. Then open
   **Actions**.

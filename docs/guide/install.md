@@ -15,6 +15,8 @@ Android, without a server or an account.
 2. **Choose On This Phone.** Pick the folder with your music. Ametone reads what is in it.
 3. **Press a song.** It plays. [Android App](android.md) tells how to bring in more.
 
+---
+
 ## On Your Computer
 
 Linux. The app brings everything it needs.
@@ -31,6 +33,8 @@ Linux. The app brings everything it needs.
 3. **Choose This Computer.** Pick your music folder. The library opens.
 
 There is also a Flatpak and a Nix package: [Linux App](desktop.md).
+
+---
 
 ## On Your Server
 

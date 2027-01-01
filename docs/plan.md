@@ -388,12 +388,12 @@ The Android app on Google Play, without ads. Start on the owner's word.
   - [x] **The docs, a pass over every page:** loops for what moves, one rule for a phone beside steps, one part for what comes next, one for a hint, shorter texts. The rules are in `docs/guide/README.md` and the site's `AGENTS.md`.
   - [x] Change the Look shows Minimal with Off and Full.
   - [x] "As Little as You Like" on the front page: the parts of Minimal go off one after the other while the app beside them gets emptier.
-  - [ ] The front page shorter: From a File to a Song goes. Shape the Sound keeps the picture of the effects. Good to Know stays as it is.
-  - [ ] The record's cover: a fine step is still seen in the light line under it in Zen. A quick fix only (the line drawn softer, or not as a hard shadow).
+  - [x] The front page shorter: From a File to a Song goes. Shape the Sound keeps the picture of the effects. Good to Know stays as it is.
+  - [x] The record's cover: a fine step is still seen in the light line under it in Zen. A quick fix only (the line drawn softer, or not as a hard shadow).
   - [x] Online at ametone.com with GitHub Pages; the repositories are in the organization `ametone-app`, and every written address is the new one. The README and the app's Privacy link point to the site; the wiki is gone.
   - [ ] Google Play's text points to the site.
-  - [ ] The READMEs of ametone-archive and ametone-livemusic, a little nicer: what the source is and what music one finds there. Nothing about how it is made.
-  - [ ] **The website, next round** (starts on the owner's word; what is marked (mockup) is drawn first, for phone and computer). A finding is looked for on every page, not only where it was seen:
+  - [x] The READMEs of ametone-archive and ametone-livemusic, a little nicer: what the source is and what music one finds there. Nothing about how it is made.
+  - [x] **The website, next round** (starts on the owner's word; what is marked (mockup) is drawn first, for phone and computer). A finding is looked for on every page, not only where it was seen:
     - Size on large screens: the page grows in one step only, 1.5 times from 2240 px, so on a window near 3800 px it fills less than half. It gets more steps by itself. No zoom control for visitors (recommended).
     - See It in Use: the list at the right ends with the film at the left, not below it. The film blinks for a moment when it first starts: find the cause, then fix it.
     - Shape the Sound: the title at the left starts level with the top of the card at the right; the same for every section with two sides.

@@ -19,9 +19,6 @@ music from the internet. You can also [write one](writing-a-plugin.md).
   https://github.com/ametone-app/ametone-livemusic
   ```
 
-**Music Only**, beside the search, leaves out audiobooks, radio and lectures. The globe in the empty search field opens the
-source's website.
-
 ## Add a Plugin
 
 1. **Press Add Plugin.** It is in Settings › Plugins.
