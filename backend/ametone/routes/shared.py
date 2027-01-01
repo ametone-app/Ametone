@@ -89,9 +89,12 @@ async def playback_send(payload: dict = Body(...)):
 
 
 @router.post("/playback/control")
-async def playback_control_press(payload: dict = Body(...)):
-    """A press for the device that has the player, or for one with its own (`target`): `do` and what belongs to it."""
+async def playback_control_press(request: Request, payload: dict = Body(...)):
+    """A press for the device that has the player, or for one with its own (`target`): `do` and what belongs to it. Not
+    handed over when the device that sent it gave up meanwhile."""
     _require_library()
+    if await request.is_disconnected():
+        return {"ok": False}
     return {"ok": await playback_control.press(_room(), str(payload.get("device") or ""), str(payload.get("target") or ""), payload)}
 
 

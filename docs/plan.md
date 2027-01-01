@@ -416,9 +416,7 @@ The Android app on Google Play, without ads. Start on the owner's word.
 - [x] **More Background Sound:** four new ones, heard and agreed: a calm cat, a loud cat, a fire in a wood stove, a fireplace without rain. Seamless loops as loud as the others, with their credits. All four are CC0:
   - Two purring cats: https://freesound.org/people/BadIdeaProductions/sounds/856508/ (calm) and https://freesound.org/people/%C3%91ado/sounds/843099/ (loud, like a motor).
   - Two fires: https://freesound.org/people/kyles/sounds/635542/ (small, in a wood stove) and https://opengameart.org/content/fireplace-sound-loop (Cabin plays this one already, with rain over it; here it would be a fire alone).
-- [ ] **A device that took over while the server was silent:** once in a few tries the other device plays on after the
-  server answers again, so both sound (`hiccup-check.mjs <client build> press`, "server silent, another device playing"). Agreed: the cause first,
-  then the fix, then the check many times over.
+- [x] **A press without an answer is taken back** (PLY-21): the browser sent a waiting press again when the connection broke, so it arrived after this device had begun to play, and the other device took the music (`hiccup-check.mjs <client build> press`).
 - [x] **The README's moving picture, made anew:** the library in four looks with soft fades, from the website's films, with its credits at the README's end.
 - [ ] **The README's old gallery pictures go after the next release:** Docker Hub shows the old README until then. In `docs/screenshots` all but `loop.*`, and `frontend/tests/readme-pictures.mjs` with its line in the tests' README.
 - [ ] **A demo server anyone can look around in (later):** each visitor gets a copy of their own that is thrown away, so nobody sees another's changes and nothing piles up. It needs a real server; GitHub Pages only serves files.

@@ -19,6 +19,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ### Fixed
 - Several Devices: a device that joined could stay silent for good while both said they were playing.
+- A song pressed while the server gave no answer plays on your device and stays there. Before, the press could arrive late, and the other device took the music back.
 
 ## [2027.1.1] - 2027-01-01
 

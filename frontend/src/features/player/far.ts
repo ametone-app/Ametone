@@ -48,7 +48,7 @@ export function pressFar(p: Press) {
   sending = sending.then(async () => {
     const s = useShared.getState().state;
     if (s?.active !== d.id) return other?.again(); // the player moved meanwhile
-    const heard = farDevice() ? await pressThere(press, SERVER_MS) : false;
+    const heard = farDevice() ? await pressThere(press, SERVER_MS, AbortSignal.timeout(SERVER_MS)) : false;
     if (heard) return;
     pressedAt = 0;
     if (heard === null) drop(); // the server is away: every press works here

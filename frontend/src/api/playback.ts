@@ -79,9 +79,10 @@ export interface ControlledState extends Pick<SharedState, "track_id" | "positio
   ack: Record<string, number>;
 }
 
-/** Hand a press to another device; false when it is not there, null when the server gives no answer. */
-export const pressThere = (body: Press & { device: string; target: string; seq: number }, ms = 3500): Promise<boolean | null> =>
-  Promise.race([silence(ms), apiPost<{ ok: boolean }>("/playback/control", body)]).then((r) => r.ok, () => null);
+/** Hand a press to another device; false when it is not there, null when the server gives no answer. `signal` takes it back:
+ *  a browser sends a waiting request again when the connection breaks. */
+export const pressThere = (body: Press & { device: string; target: string; seq: number }, ms = 3500, signal?: AbortSignal): Promise<boolean | null> =>
+  Promise.race([silence(ms), apiPost<{ ok: boolean }>("/playback/control", body, { signal })]).then((r) => r.ok, () => null);
 /** Say what this device plays to those controlling it; how many they are (null: no answer). */
 export const tellControllers = (body: ControlledState) => apiPost<{ watched: number }>("/playback/controlled", body).then((r) => r.watched, () => null);
 

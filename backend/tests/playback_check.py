@@ -2,6 +2,7 @@
 
 Usage: python backend/tests/playback_check.py <library owner url>   (about 40 s)"""
 import json
+import socket
 import sys
 import threading
 import time
@@ -155,6 +156,24 @@ with ok as r:
     except httpx.ReadTimeout:
         more = []
     check("the others' playback does not reach it", more == [], more)
+
+# A press whose device gave up (its request left the line) is not done; one that waits is.
+address = httpx.URL(BASE)
+with httpx.stream("GET", f"{BASE}/playback/events", params={"device": "check-c", "name": "C", "kind": "browser", "controls": 1}, timeout=3) as r:
+    lines = r.iter_lines()
+    next(lines)
+    state = httpx.post(f"{BASE}/playback/close", json={"device": "check-c"}).json()
+    httpx.post(f"{BASE}/playback/take", json={"device": "check-c", "version": state["version"]})
+    httpx.post(f"{BASE}/playback/started", json={"device": "check-c", "track_id": "t1", "playing": True})
+    for seq, gone in ((1, True), (2, False)):
+        body = json.dumps({"do": "step", "delta": 1, "device": "check-b", "target": "check-c", "seq": seq}).encode()
+        line = socket.create_connection((address.host, address.port or 80))
+        line.sendall(b"POST /playback/control HTTP/1.1\r\nhost: %b\r\ncontent-type: application/json\r\ncontent-length: %d\r\n\r\n" % (address.host.encode(), len(body)) + body)
+        if gone:
+            line.close()
+        time.sleep(0.5)
+    came = next(json.loads(x[6:])["seq"] for x in lines if x.startswith("data: ") and '"seq"' in x)
+    check("a press whose device gave up is dropped, the next one arrives", came == 2, came)
 
 A.close()
 B.close()
