@@ -410,10 +410,8 @@ The Android app on Google Play, without ads. Start on the owner's word.
 - [x] **Remove Account** for everyone: one line ("Your playlists and stats go. All songs stay.") and the password. The account goes with its playlists, Shared lists, Favorites, stats and links; the music stays. The last admin cannot. An admin who removes somebody else removes the same (today the playlists and the stats file stay). Changing one's own username needs a route. The website says how to ask for removal. ROL-06, SEC, `roles_check.py`, the guide.
 - [x] **Player Buttons on a computer leaves no button either** (SET-51): the small player there keeps its cover, title and light, like on a phone; a press opens the full player.
 - [x] **Several Devices: a device that joined stays silent.** One wrong first measurement made every start count as too late (`together/along.ts`, PLY-73).
-- [ ] **Jamendo as a source:** its own repository (ametone-jamendo). Every user needs an own free key: a mockup first of where it is typed and kept, and of a search without one. Mockups made, waiting for the pick. Before it is offered to others: Jamendo's terms forbid offline access to its music.
-- [ ] **Invite links:** a mockup first, for the admin who makes one and for the person who opens it. Mockups made, waiting for the pick.
-- [ ] **A new demo video:** one song from start to end, mostly in the app's blue, with Minimal and new pictures. The video is made; the README and the website link to it once it is up.
-- [ ] **More Background Sound (next round):** first every recording is played to the owner, as downloaded and as the finished loop; nothing goes into the app before the owner heard it. The loops are made, waiting for the answer. All four are CC0:
+- [ ] **A new demo video:** one song (Take Our Time by Tollef, NCS, for YouTube only), a title before each part, mostly in the app's blue, with Minimal and new pictures. Uploaded only after the owner has seen it; then the README and the website link to it.
+- [ ] **More Background Sound:** four new ones, heard and agreed: a calm cat, a loud cat, a fire in a wood stove, a fireplace without rain. Seamless loops as loud as the others, with their credits. All four are CC0:
   - Two purring cats: https://freesound.org/people/BadIdeaProductions/sounds/856508/ (calm) and https://freesound.org/people/%C3%91ado/sounds/843099/ (loud, like a motor).
   - Two fires: https://freesound.org/people/kyles/sounds/635542/ (small, in a wood stove) and https://opengameart.org/content/fireplace-sound-loop (Cabin plays this one already, with rain over it; here it would be a fire alone).
 - [ ] **A demo server anyone can look around in (later):** each visitor gets a copy of their own that is thrown away, so nobody sees another's changes and nothing piles up. It needs a real server; GitHub Pages only serves files.
@@ -641,6 +639,8 @@ Left out, not decided: a line "What are you working on?" with subjects, and roun
 
 Ideas kept for later. Not started until the owner says so.
 
+- **Jamendo as a source:** its plugin is in a private repository and stays there: Jamendo's terms forbid offline access to its music. The key would be typed in a window of its own, opened from the plugin's menu and from Import.
+- **Invite links:** a link for one person, who picks a name and a password. Agreed look: a window of its own with Role and Works For (1, 7 or 30 days), beside Add User, which stays as it is. Single use, kept only as a hash, checked against `docs/spec/security.md` first. Not for Google's reviewers: they need an account that always works.
 - **`seek-steady-check.mjs`:** its last case (a change of the server's address) passes alone and fails after the others, whose pages stay open. Close them first.
 - **Forgotten favourites:** a list of songs that were played a lot and not for a long time.
 - **Repeat the last Study session:** its lengths and sound with one press.
@@ -657,7 +657,7 @@ Ideas kept for later. Not started until the owner says so.
 - **Desktop app as a home server:** a fixed port on the home network, sign-in on, its address or a pairing code shown, the computer kept awake, a tray icon, a guide page. About 3 to 5 days.
 - **archive.org links and the editor flash:** the address does not tell a concert from a single recording, so a concert's link still shows the editor for a moment before its list. Idea: such links wait in the search with loading rows until the answer is in.
 - **Screen readers and keyboard, the hidden parts.** Nothing changes on screen. Headings only screen readers hear (Import, Library, the full player), and Settings, Stats and a Shared list's page going from h1 straight to h3; one tab stop to the Library (not the logo and a hidden "Ametone" link); a stop button on a phone only screen readers hear, since closing is a swipe; the sleep button not announced as a toggle; the mini bar hidden from screen readers behind the open phone player sheet (two Pause buttons today); a name for Browse's "+" tab ("Add a Custom Tag Tab") and a "Custom Tags" heading in its menu.
-- **New Playlist without a height jump:** switching Manual to Dynamic grows the window from 257 to 547 px in one step, which LIB-24 says it should not. A fixed height leaves Manual mostly empty and was turned down; an animation of the change may be the way.
+- **New Playlist without a height jump:** the window grows from 257 to 547 px in one step when Manual changes to Dynamic, upward too, so the switch leaves the finger (LIB-24). Proposal shown: the top stays, the window opens downward in 0.2 seconds.
 - **Long lists from a link:** progress and Stop for a long import, and the list kept after one of its tracks is opened.
 - **A switch per person for saving tracks as files**, only if it is ever needed (today everyone with an account may).
 - **Playback that stopped after a pause** with Background Sound on (once on the desktop, once on a phone after about 2 minutes). Not reproduced. Lead: the track had just been hearted, so its offline copy was made while it played and later requests went to the offline worker. No log or self-check is wanted.
