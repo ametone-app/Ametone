@@ -46,7 +46,7 @@ Some parts are not what you may expect:
 
 - **Heart:** Favorite is still in a song's ⋮ menu.
 - **List Buttons:** they go behind More.
-- **Player Buttons:** the small player keeps only Play on a computer and no button on a phone. A tap opens the full player.
+- **Player Buttons:** the small player has no buttons. Press it to open the full player.
 - **Animations:** sliding, opening and the moving bars. Background and Island Light have switches of their own.
 - **Surfaces:** everything is solid, without blur or shadows.
 - **Settings of a part you turned off:** they leave Display until you turn it back on.

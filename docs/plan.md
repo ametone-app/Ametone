@@ -138,7 +138,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [x] The library's own parts take over: the grown fade, the quick swipe, the broken picture, opening again while closing, the sheet's outline and full width, the empty line in tag fields, Save with progress, Study's ring and bars, Meter's warning colour. Nothing looks different on any surface, computer and phone.
 - [x] Ours stays where the library's looks or behaves differently: the number stepper, the sound tiles, the gliding text, the legends in columns, the names in the small window.
 - [x] On a real phone: the quick swipe of a sheet (PLY-68) and the press times.
-- [ ] The gaps found meanwhile are offered as issues.
+- [x] The gaps found meanwhile are offered as issues.
 
 **Before the release, agreed.**
 - [x] Delete After Import never deletes a file inside the Music Folder: not after Save Again, not in a batch, not for a file that was in the library already, on the phone and in the desktop app (IMP-07 says so already).
@@ -408,6 +408,11 @@ The Android app on Google Play, without ads. Start on the owner's word.
     - Ambience on the front page is too crisp: rain.mp3 has far more treble than the app's "By the Window" (above 5 kHz it is 6 dB under the whole, that one 14 dB). Use `window.ogg` and its credit, listened to on the page.
 - [x] **Settings › Account, reworked:** the first line only informs (picture with pencil, name, role, the server's address; no "Signed in on this device"); then Username, Password (a button that opens a window), This Device's Name, Connect a Device, Signed-In Devices (this one first, four shown, Show All, and Sign Out All Sessions in place of Sign Out All Others); Users for admins, unchanged; at the end two buttons, Remove Account and Sign Out.
 - [x] **Remove Account** for everyone: one line ("Your playlists and stats go. All songs stay.") and the password. The account goes with its playlists, Shared lists, Favorites, stats and links; the music stays. The last admin cannot. An admin who removes somebody else removes the same (today the playlists and the stats file stay). Changing one's own username needs a route. The website says how to ask for removal. ROL-06, SEC, `roles_check.py`, the guide.
+- [x] **Player Buttons on a computer leaves no button either** (SET-51): the small player there keeps its cover, title and light, like on a phone; a press opens the full player.
+- [x] **Several Devices: a device that joined stays silent.** One wrong first measurement made every start count as too late (`together/along.ts`, PLY-73).
+- [ ] **Jamendo as a source:** its own repository (ametone-jamendo). Every user needs an own free key: a mockup first of where it is typed and kept, and of a search without one.
+- [ ] **Invite links:** a mockup first, for the admin who makes one and for the person who opens it.
+- [ ] **A new demo video:** one song from start to end, mostly in the app's blue, with Minimal and new pictures. The README and the website link to it once it is up.
 - [ ] **More Background Sound (next round):** first every recording is played to the owner, as downloaded and as the finished loop; nothing goes into the app before the owner heard it. All four are CC0:
   - Two purring cats: https://freesound.org/people/BadIdeaProductions/sounds/856508/ (calm) and https://freesound.org/people/%C3%91ado/sounds/843099/ (loud, like a motor).
   - Two fires: https://freesound.org/people/kyles/sounds/635542/ (small, in a wood stove) and https://opengameart.org/content/fireplace-sound-loop (Cabin plays this one already, with rain over it; here it would be a fire alone).
@@ -636,7 +641,6 @@ Left out, not decided: a line "What are you working on?" with subjects, and roun
 
 Ideas kept for later. Not started until the owner says so.
 
-- **`glob` 15 in the Android repository** (build only, through `@capacitor/cli`; four low and moderate advisories), with the next Android change: raise it on `main` by the steps in `docs/dependency-checks.md`, build the app, try it on Waydroid, then close the proposal.
 - [x] **Minimal in three states** (SET-51): Off, Full, Custom with twelve parts; nothing works for a part that is left out; the tabs keep their names.
 - **`seek-steady-check.mjs`:** its last case (a change of the server's address) passes alone and fails after the others, whose pages stay open. Close them first.
 - **Forgotten favourites:** a list of songs that were played a lot and not for a long time.
@@ -645,13 +649,11 @@ Ideas kept for later. Not started until the owner says so.
 - **Sharing Stats:** a section (Listening, Study) as one picture for its range, with Save Image, Copy Image and on a phone Share (the Android app's own share sends only a title and a link today); and a link to the Stats page, without Storage. The drawn picture was turned down for its look: new mockups first.
 - **Recovery after a cut-off start on every device:** today only low-memory devices start without effects after a start that was cut off within 20 seconds (`app/lowMemory.ts`). Wanted only if Clear or another heavy look comes to phones.
 - **Edge Light**, a fourth glass style: dark smoked glass with a thin light along its rim in the accent colour. Open: what is lit and what is not (player, selected rows, search, menus); the header only along its lower edge, because the top of a screen may cut it off.
-- **Jamendo as a source** (deferred): Creative Commons music with an official API, but every user needs an own free key, so Settings › Plugins would need a field for it.
 - **More source plugins:** a link resolver through song.link (several streaming services), Bandcamp, SoundCloud. Not podcasts.
 - **Metadata search:** a new plugin kind that fills and fixes details: MusicBrainz (free, no key, one request a second), AcoustID fingerprints (free key for non-commercial use, needs `fpcalc`), lyrics from LRCLIB. It is also where Genre would come from, since no link source names one: for new tracks in the import queue and for those already in the library. First check how many songs of a real playlist get a sensible genre. Later perhaps recognising a song that plays nearby, which needs a recognition service such as AudD or ACRCloud.
 - **Upload progress:** files picked in This Phone search and Upload to Server show nothing until the end, Choose Files or Folder only a spinner. Idea: a pill in the toast's style under the top bar, apart from toasts (they leave after 3 s): a ring with "12 of 80", opened by a tap (the current file, Stop), "Waiting for the server", and "3 files not imported" with Try Again. Mockups first: that pill, a ring around the Import icon, or a line under the top bar. Open: whether uploads survive a locked screen.
 - **Home screen widget** on Android: cover, title, Previous, Play, Next. Designed, set aside by decision.
 - **System tray for the desktop app:** see Keep Playing When Closed under Open.
-- **Invite links** for new accounts, instead of the admin setting a first password.
 - **Jellyfin, Subsonic or Navidrome as a library source.** Open: how details map onto theirs (several values in a field, own tags, cut ranges), and whether edits are written back.
 - **A format stamp on the library**, so an older server does not open a newer library.
 - **Open with Ametone on a computer:** desktop file associations. A double-click plays the file once.

@@ -9,6 +9,9 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Changed
+- Minimal's Player Buttons leaves out every button of the small player on a computer too, as on a phone.
+
 ### Fixed
 - Several Devices: a device that joined could stay silent for good while both said they were playing.
 

@@ -24,7 +24,7 @@ await Promise.all([[1280, 800], [390, 844]].map(async ([width, height]) => {
   const seen = async () => ({ ...(await inLibrary()), ...island });
   /** The island, on Settings: beside the Library a computer shows the panel. */
   let island = {};
-  const lookAtIsland = async () => { island = await p.evaluate(() => { const q = (s) => [...document.querySelectorAll(s)].some((e) => e.checkVisibility()); return { light: q(".island-light"), buttons: q('[data-pane="island"] :is([data-island-end], [data-island-play])') }; }); };
+  const lookAtIsland = async () => { island = await p.evaluate(() => { const q = (s) => [...document.querySelectorAll(s)].some((e) => e.checkVisibility()); return { light: q(".island-light"), buttons: q('[data-pane="island"] button:not([aria-label="Open Player"])') }; }); };
   const inLibrary = () => p.evaluate(() => {
     const q = (s, r = document) => [...r.querySelectorAll(s)].filter((e) => e.checkVisibility()), at = document.querySelector('[data-page="library"]') ?? document;
     const row = q("[data-pick-index]", at)[0], root = document.documentElement;

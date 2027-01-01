@@ -54,18 +54,20 @@ export function MiniBar({ variant, onOpen }: { variant: "sheet" | "dock"; onOpen
       ) : (
         <>
           <ControlLine className="relative mr-2 max-w-64 rounded-full bg-primary-soft px-3 py-2" />
-          <div className="relative flex shrink-0 items-center gap-2">
-            {few ? <PlayPauseButton size="icon-sm" /> : <StepButtons><PlayPauseButton size="icon-sm" /></StepButtons>}
-            {/* Close: set apart by a divider so it is not hit for Next. */}
-            {!few && <span data-island-end="" className="flex items-center gap-2">
-            <span aria-hidden className="mx-1 h-6 w-px bg-border" />
-            <CloseTip>{(name) => (
-              <Button type="button" variant="ghost-soft" shape="round" size="icon-sm" aria-label={name} onClick={closePlayer}>
-                <X aria-hidden />
-              </Button>
-            )}</CloseTip>
-            </span>}
-          </div>
+          {!few && (
+            <div className="relative flex shrink-0 items-center gap-2">
+              <StepButtons><PlayPauseButton size="icon-sm" /></StepButtons>
+              {/* Close: set apart by a divider so it is not hit for Next. */}
+              <span data-island-end="" className="flex items-center gap-2">
+                <span aria-hidden className="mx-1 h-6 w-px bg-border" />
+                <CloseTip>{(name) => (
+                  <Button type="button" variant="ghost-soft" shape="round" size="icon-sm" aria-label={name} onClick={closePlayer}>
+                    <X aria-hidden />
+                  </Button>
+                )}</CloseTip>
+              </span>
+            </div>
+          )}
         </>
       )}
     </Island>
