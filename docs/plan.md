@@ -25,7 +25,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] **The Trash in a file of its own** (`api/trash.ts`, out of `api/library.ts`) and the styles of Stats in `styles/stats.css`. `preview/player.ts` stays whole.
 
 **Crossfade with the screen off.**
-- [ ] Measured on a real phone with the screen off over many song changes: how late the second song starts, no gap, no stop.
+- [x] Measured on a real phone with the screen off over many song changes: how late the second song starts, no gap, no stop.
 - [ ] Browsers, after their own test; the hint under Crossfade loses its line about the screen where the fade works.
 
 **After the next release, to be talked about.**
