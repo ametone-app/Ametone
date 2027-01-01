@@ -150,7 +150,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 **After the next release, to be talked about.**
 
-- [ ] Other music servers in place of one's own (Navidrome and others through the Subsonic API, then Jellyfin): an answerer beside `api/local/`, which gives the page the same answers from there. Would work: browsing, search, playing, offline copies, playlists, Favorites, play counts. Would not: tag edits, effects, Import, sharing, devices together. First a list of what each feature needs. Google Drive is not planned: reading a whole folder needs a yearly security assessment by Google.
+- [ ] Other music servers in place of one's own (Navidrome and others through the Subsonic API, then Jellyfin): an answerer beside `api/local/`, which gives the page the same answers from there. Would work: browsing, search, playing, offline copies, playlists, Favorites, play counts. Would not: tag edits, effects, Import, sharing, devices together. First a list of what each feature needs; open: how several values in a field, own tags and cut ranges map onto theirs, and whether edits are written back. Google Drive is not planned: reading a whole folder needs a yearly security assessment by Google.
 - [ ] Devices that find each other on the home network and play without the server (a mesh). It does not make playing together more exact, and opens every device to the network.
 - [ ] Speakers as places to play, beside devices with Ametone: the server or an app tells a speaker (Google Cast; DLNA and Sonos) what to play, and the speaker fetches the audio from the server itself. Needs an address the speaker reaches and a key for that music alone, never the account's. Echo: only through a skill of Amazon's, with the server on the internet.
 
@@ -410,10 +410,10 @@ The Android app on Google Play, without ads. Start on the owner's word.
 - [x] **Remove Account** for everyone: one line ("Your playlists and stats go. All songs stay.") and the password. The account goes with its playlists, Shared lists, Favorites, stats and links; the music stays. The last admin cannot. An admin who removes somebody else removes the same (today the playlists and the stats file stay). Changing one's own username needs a route. The website says how to ask for removal. ROL-06, SEC, `roles_check.py`, the guide.
 - [x] **Player Buttons on a computer leaves no button either** (SET-51): the small player there keeps its cover, title and light, like on a phone; a press opens the full player.
 - [x] **Several Devices: a device that joined stays silent.** One wrong first measurement made every start count as too late (`together/along.ts`, PLY-73).
-- [ ] **Jamendo as a source:** its own repository (ametone-jamendo). Every user needs an own free key: a mockup first of where it is typed and kept, and of a search without one.
-- [ ] **Invite links:** a mockup first, for the admin who makes one and for the person who opens it.
-- [ ] **A new demo video:** one song from start to end, mostly in the app's blue, with Minimal and new pictures. The README and the website link to it once it is up.
-- [ ] **More Background Sound (next round):** first every recording is played to the owner, as downloaded and as the finished loop; nothing goes into the app before the owner heard it. All four are CC0:
+- [ ] **Jamendo as a source:** its own repository (ametone-jamendo). Every user needs an own free key: a mockup first of where it is typed and kept, and of a search without one. Mockups made, waiting for the pick. Before it is offered to others: Jamendo's terms forbid offline access to its music.
+- [ ] **Invite links:** a mockup first, for the admin who makes one and for the person who opens it. Mockups made, waiting for the pick.
+- [ ] **A new demo video:** one song from start to end, mostly in the app's blue, with Minimal and new pictures. The video is made; the README and the website link to it once it is up.
+- [ ] **More Background Sound (next round):** first every recording is played to the owner, as downloaded and as the finished loop; nothing goes into the app before the owner heard it. The loops are made, waiting for the answer. All four are CC0:
   - Two purring cats: https://freesound.org/people/BadIdeaProductions/sounds/856508/ (calm) and https://freesound.org/people/%C3%91ado/sounds/843099/ (loud, like a motor).
   - Two fires: https://freesound.org/people/kyles/sounds/635542/ (small, in a wood stove) and https://opengameart.org/content/fireplace-sound-loop (Cabin plays this one already, with rain over it; here it would be a fire alone).
 - [ ] **A demo server anyone can look around in (later):** each visitor gets a copy of their own that is thrown away, so nobody sees another's changes and nothing piles up. It needs a real server; GitHub Pages only serves files.
@@ -641,7 +641,6 @@ Left out, not decided: a line "What are you working on?" with subjects, and roun
 
 Ideas kept for later. Not started until the owner says so.
 
-- [x] **Minimal in three states** (SET-51): Off, Full, Custom with twelve parts; nothing works for a part that is left out; the tabs keep their names.
 - **`seek-steady-check.mjs`:** its last case (a change of the server's address) passes alone and fails after the others, whose pages stay open. Close them first.
 - **Forgotten favourites:** a list of songs that were played a lot and not for a long time.
 - **Repeat the last Study session:** its lengths and sound with one press.
@@ -653,15 +652,12 @@ Ideas kept for later. Not started until the owner says so.
 - **Metadata search:** a new plugin kind that fills and fixes details: MusicBrainz (free, no key, one request a second), AcoustID fingerprints (free key for non-commercial use, needs `fpcalc`), lyrics from LRCLIB. It is also where Genre would come from, since no link source names one: for new tracks in the import queue and for those already in the library. First check how many songs of a real playlist get a sensible genre. Later perhaps recognising a song that plays nearby, which needs a recognition service such as AudD or ACRCloud.
 - **Upload progress:** files picked in This Phone search and Upload to Server show nothing until the end, Choose Files or Folder only a spinner. Idea: a pill in the toast's style under the top bar, apart from toasts (they leave after 3 s): a ring with "12 of 80", opened by a tap (the current file, Stop), "Waiting for the server", and "3 files not imported" with Try Again. Mockups first: that pill, a ring around the Import icon, or a line under the top bar. Open: whether uploads survive a locked screen.
 - **Home screen widget** on Android: cover, title, Previous, Play, Next. Designed, set aside by decision.
-- **System tray for the desktop app:** see Keep Playing When Closed under Open.
-- **Jellyfin, Subsonic or Navidrome as a library source.** Open: how details map onto theirs (several values in a field, own tags, cut ranges), and whether edits are written back.
 - **A format stamp on the library**, so an older server does not open a newer library.
-- **Open with Ametone on a computer:** desktop file associations. A double-click plays the file once.
 - **Language packs:** every text in a catalog extracted from the code (a tool such as Lingui), a translated copy per language, server and Android messages sent as codes, plurals and dates per language, the text checks on every language. A plan for approval before any code.
 - **Desktop app as a home server:** a fixed port on the home network, sign-in on, its address or a pairing code shown, the computer kept awake, a tray icon, a guide page. About 3 to 5 days.
 - **archive.org links and the editor flash:** the address does not tell a concert from a single recording, so a concert's link still shows the editor for a moment before its list. Idea: such links wait in the search with loading rows until the answer is in.
 - **Screen readers and keyboard, the hidden parts.** Nothing changes on screen. Headings only screen readers hear (Import, Library, the full player), and Settings, Stats and a Shared list's page going from h1 straight to h3; one tab stop to the Library (not the logo and a hidden "Ametone" link); a stop button on a phone only screen readers hear, since closing is a swipe; the sleep button not announced as a toggle; the mini bar hidden from screen readers behind the open phone player sheet (two Pause buttons today); a name for Browse's "+" tab ("Add a Custom Tag Tab") and a "Custom Tags" heading in its menu.
-- **New Playlist without a height jump:** switching Manual to Dynamic grows the dialog from 256 to 610 px, which LIB-24 says it should not. A fixed height leaves Manual mostly empty and was turned down; an animation of the change may be the way.
+- **New Playlist without a height jump:** switching Manual to Dynamic grows the window from 257 to 547 px in one step, which LIB-24 says it should not. A fixed height leaves Manual mostly empty and was turned down; an animation of the change may be the way.
 - **Long lists from a link:** progress and Stop for a long import, and the list kept after one of its tracks is opened.
 - **A switch per person for saving tracks as files**, only if it is ever needed (today everyone with an account may).
 - **Playback that stopped after a pause** with Background Sound on (once on the desktop, once on a phone after about 2 minutes). Not reproduced. Lead: the track had just been hearted, so its offline copy was made while it played and later requests went to the offline worker. No log or self-check is wanted.
