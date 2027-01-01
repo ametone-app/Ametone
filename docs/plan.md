@@ -41,6 +41,14 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] Devices that find each other on the home network and play without the server (a mesh). It does not make playing together more exact, and opens every device to the network.
 - [ ] Speakers as places to play, beside devices with Ametone: the server or an app tells a speaker (Google Cast; DLNA and Sonos) what to play, and the speaker fetches the audio from the server itself. Needs an address the speaker reaches and a key for that music alone, never the account's. Echo: only through a skill of Amazon's, with the server on the internet.
 
+**Before the next release, none left out.** The release waits until every line is ticked.
+
+- [ ] On the Samsung, with the build that is released: playing together with the computer; the presses timed (press speed), "List: Favorites" looked at first; missed frames of new motion.
+- [ ] The test copy of the app is taken off the Samsung afterwards.
+- [ ] Crossfade with the page hidden, in Chromium and Firefox.
+- [ ] Every guard of `frontend/tests/README.md` and `backend/tests/README.md` on the final state, `press-speed-check.mjs` for both sizes, the preview probe in Chromium and Firefox.
+- [ ] `nix build .#ametone-desktop`, the Linux packages, and the APK on Waydroid.
+
 ## Google Play
 
 The Android app on Google Play, without ads. Start on the owner's word.
