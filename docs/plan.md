@@ -14,6 +14,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] **Five buttons get capitals** like the others: Clear Search and Filters, Clear All, Back to the Library, Continue Without Accounts, Batch Edit Metadata…. VIS-06 and SET-09 then say that buttons use Title Case, the guard checks them, and the guide quotes them as they stand (`docs/guide/server.md`).
 - [ ] **One inset, one gap, one heading.** Cards, the space between them and their headings come from one shared set of values on Import, Settings and Stats (today 25, 17 and 18 px inside cards, 10, 14 and 16 px between them). A design rule and a guard: a difference is either in a short list with its reason, or the check fails. Before and after pictures first, the difference stays small.
 - [ ] **Text stands in the middle of what it is in.** One shared way to centre a label beside an icon or in a button, for the app's own parts; a guard measures every label from pixels at 100, 125, 150 and 200 %, on a phone and a large screen, and finds new ones by itself. Parts of the library: my-you-eye #273 and #275.
+- [ ] **The player's caret is 4 px wide** instead of 2, the same line, in every player on phone and computer; at the start and the end it stays inside the bar.
 - [ ] **my-you-eye's next release** (#266 to #286). Take it over with before and after pictures of everything that moves, then take out the app's own workarounds. It goes out with the app's next release.
 
 **Cleaning up.** Nothing changes on screen. The lines taken out are counted and reported at the end.
