@@ -10,7 +10,7 @@ export type Part = "genres" | "heart" | "signs" | "numbers" | "pictures" | "acti
 export const PARTS: { group: string; parts: { part: Part; label: string }[] }[] = [
   { group: "Tracks", parts: [{ part: "genres", label: "Genres" }, { part: "heart", label: "Heart" }, { part: "signs", label: "Download Signs" }, { part: "numbers", label: "Numbers" }] },
   { group: "Everywhere", parts: [{ part: "pictures", label: "Pictures" }, { part: "actions", label: "List Buttons" }, { part: "buttons", label: "Player Buttons" }, { part: "motion", label: "Animations" }] },
-  { group: "Look", parts: [{ part: "background", label: "Background" }, { part: "glass", label: "Glass" }, { part: "light", label: "Island Light" }, { part: "colour", label: "Colour" }] },
+  { group: "Look", parts: [{ part: "background", label: "Background" }, { part: "glass", label: "Surfaces" }, { part: "light", label: "Island Light" }, { part: "colour", label: "Colour" }] },
 ];
 const ALL = PARTS.flatMap((g) => g.parts.map((p) => p.part));
 

@@ -5,7 +5,7 @@ const base = process.argv[2], out = process.argv[3];
 const { check, finish } = reporter();
 const { chromium } = await loadPlaywright();
 const browser = await chromium.launch({ channel: "chromium", args: ["--mute-audio", "--autoplay-policy=no-user-gesture-required"] });
-const LABELS = { genres: "Genres", heart: "Heart", signs: "Download Signs", numbers: "Numbers", pictures: "Pictures", actions: "List Buttons", buttons: "Player Buttons", motion: "Animations", background: "Background", glass: "Glass", light: "Island Light", colour: "Colour" };
+const LABELS = { genres: "Genres", heart: "Heart", signs: "Download Signs", numbers: "Numbers", pictures: "Pictures", actions: "List Buttons", buttons: "Player Buttons", motion: "Animations", background: "Background", glass: "Surfaces", light: "Island Light", colour: "Colour" };
 await Promise.all([[1280, 800], [390, 844]].map(async ([width, height]) => {
   const phone = width < 600, name = phone ? "phone" : "computer";
   const ctx = await newContext(browser, { serviceWorkers: "block", viewport: { width, height } });
@@ -100,7 +100,7 @@ await Promise.all([[1280, 800], [390, 844]].map(async ([width, height]) => {
   await p.reload();
   await sleep(1500);
   check(!Object.values(await seen()).some(Boolean), `${name}: kept after a restart`);
-  // Nothing costly is left on any tab: shadows behind text and icons, large ones, fades of sideways rows, see-through grey.
+  // Nothing costly is left on any tab: shadows behind text and icons, large ones, see-through grey. Sideways rows keep the fade at their ends.
   const costly = () => p.evaluate(() => {
     const out = [];
     for (const e of document.querySelectorAll("body *")) {
@@ -108,19 +108,22 @@ await Promise.all([[1280, 800], [390, 844]].map(async ([width, height]) => {
       const s = getComputedStyle(e), says = (what) => out.push(`${what} ${e.tagName}.${String(e.getAttribute("class") ?? "").slice(0, 40)}`);
       if (s.textShadow !== "none") says("text shadow");
       if (/shadow|blur/.test(s.filter)) says("filter");
-      if (/to (right|left)/.test(s.maskImage)) says("fade");
+      if (e.matches(".edge-fade-x") && e.scrollWidth > e.clientWidth + 1 && !/gradient/.test(s.maskImage)) says("no fade");
       if ([...s.boxShadow.matchAll(/px (-?[\d.]+)px ([\d.]+)px/g)].some((m) => +m[2] > 6)) says("large shadow");
       if (+s.opacity > 0.05 && +s.opacity < 0.65 && !["IMG", "CANVAS"].includes(e.tagName) && !/0\.\d+\]/.test(e.getAttribute("class") ?? "")) says("see-through");
     }
     for (const e of document.querySelectorAll("[data-flip] [aria-label$=' tracks'], [data-flip] [aria-label$=' track']")) if (/(\/ 0?\.\d+\))|rgba/.test(getComputedStyle(e).backgroundColor)) out.push(`see-through count ${getComputedStyle(e).backgroundColor}`);
     return [...new Set(out)];
   });
+  let fades = 0;
   for (const tab of ["library/all", "library/artist", "import", "study", "stats", "settings/display"]) {
     await p.evaluate((t) => { location.hash = `#/${t}`; }, tab);
     await sleep(700);
     const left = await costly();
+    fades += await p.locator(".edge-fade-x:is([data-fade-start], [data-fade-end]):visible").count();
     check(!left.length, `${name}, ${tab}: nothing costly is left ${left.slice(0, 4).join(" | ")}`);
   }
+  check(fades > 0, `${name}: sideways rows were looked at (${fades})`);
   await goTo("#/settings/display");
   await mode("Off");
   check((await rows()) === rows0 && (await picks()) === picks0, `${name}: off again, every choice is back`);

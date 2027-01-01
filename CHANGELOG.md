@@ -16,6 +16,7 @@ Update and restart the server to see why a change could not be written; everythi
 - When the library cannot be reached, the message is shorter and says which it is: the server, or the music drive.
 - Daily Stories is the last row of Settings › Library.
 - Minimal's Player Buttons works on a phone too: the small player there has no Play button then, and a tap opens the full player.
+- Minimal's Glass is called Surfaces, like the setting it turns off. Rows that scroll sideways keep the fade at their ends.
 - The Android app's first start says On Your Server.
 
 ### Fixed

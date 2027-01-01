@@ -12,7 +12,7 @@ html[data-minimal~="motion"] .animate-eq-bar:nth-child(odd) { transform: scaleY(
 /* The tab bar measures itself (app/topbarGlide.ts): not even 1 ms in between. */
 html[data-minimal~="motion"] [data-topbar] * { transition: none !important; }
 
-/* Without Glass nothing blurs or is see-through. */
+/* Without Surfaces nothing blurs or is see-through. */
 html[data-minimal~="glass"] *, html[data-minimal~="glass"] *::before, html[data-minimal~="glass"] *::after {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
@@ -23,8 +23,7 @@ html[data-minimal~="glass"] *, html[data-minimal~="glass"] *::before, html[data-
 html[data-minimal~="glass"] :is(.player-cover, [data-player-button] svg) { filter: none !important; }
 html[data-minimal~="glass"] { --shadow-elevated: var(--shadow-subtle); --tw-shadow: 0 0 #0000; }
 html[data-minimal~="glass"] :is(.shadow-lg, .shadow-elevated, [data-info-text]) { --tw-shadow: var(--shadow-subtle); box-shadow: var(--shadow-subtle) !important; }
-/* Sideways rows end without a fade; what stands on a cover is solid. */
-html[data-minimal~="glass"] .edge-fade-x { -webkit-mask-image: none !important; mask-image: none !important; }
+/* What stands on a cover is solid. */
 html[data-minimal~="glass"] .rounded-full:is(.bg-bg\/50, .bg-bg\/70) { background-color: var(--color-bg); }
 html[data-minimal~="glass"] [data-flip] :is([aria-label$=" track"], [aria-label$=" tracks"]) { background-color: var(--color-secondary); }
 /* What is greyed is drawn in greyed colours, not see-through; only a picture in it stays faded. */

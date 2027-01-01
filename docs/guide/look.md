@@ -37,7 +37,7 @@ Two switches that keep words clear on your own picture.
 **Minimal**, at the top of Display, leaves things out. It also makes Ametone faster on a slow device. What you turn back on
 is as you had it.
 
-- **Full:** leaves out everything it can: pictures, numbers, extra buttons, animations, the background and glass.
+- **Full:** leaves out everything it can: pictures, numbers, extra buttons, animations, the background and see-through surfaces.
 - **Custom:** you pick the parts. Everything is shown at first; press what you don't want.
 
 <!-- show: minimal -->
@@ -48,6 +48,7 @@ Some parts are not what you may expect:
 - **List Buttons:** they go behind More.
 - **Player Buttons:** the small player keeps only Play on a computer and no button on a phone. A tap opens the full player.
 - **Animations:** sliding, opening and the moving bars. Background and Island Light have switches of their own.
+- **Surfaces:** everything is solid, without blur or shadows.
 - **Settings of a part you turned off:** they leave Display until you turn it back on.
 
 ## Smaller Settings
