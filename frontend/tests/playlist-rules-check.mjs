@@ -33,6 +33,23 @@ for (const width of [1280, 390]) {
   const count = async () => { await p.waitForTimeout(120); return parseInt(await box.locator("form:visible [aria-live]:not([role])").innerText()); };
   const height = async () => { await p.waitForTimeout(350); return (await box.boundingBox()).height; };
   await box.getByRole("textbox", { name: "Name" }).fill(`Mix ${width}`);
+  // LIB-24: the window opens downward, so the switch stays under the finger.
+  const glide = async (to) => {
+    const seen = p.evaluate(() => new Promise((ok) => { const d = document.querySelector('[role="dialog"]'), r = d.querySelector('[role="radiogroup"], [aria-label="Playlist kind"]'), l = []; const t0 = performance.now(); const f = () => { l.push([d.offsetHeight, r.getBoundingClientRect().top, d.getBoundingClientRect().top]); performance.now() - t0 < 600 ? requestAnimationFrame(f) : ok(l); }; f(); }));
+    await pick(to);
+    const l = await seen, span = (i) => Math.max(...l.map((x) => x[i])) - Math.min(...l.map((x) => x[i]));
+    return { switch: span(1), top: span(2), from: l[0][0], to: l.at(-1)[0], steps: new Set(l.map((x) => x[0])).size };
+  };
+  await p.waitForTimeout(400);
+  await shot("manual");
+  const down = await glide("Dynamic");
+  await shot("dynamic");
+  const up = await glide("Manual");
+  console.log("  ", JSON.stringify(down), JSON.stringify(up));
+  check(down.switch < 0.6 && up.switch < 0.6 && down.top < 0.6, "the switch does not move while the window opens and closes");
+  check(down.to > down.from + 200 && Math.abs(up.to - down.from) < 1 && down.steps > 4, "it opens downward in steps and closes to the same height");
+  check(await box.evaluate((d) => { const r = d.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "all of it is on the screen");
+  check(await box.locator("[data-opens-down]").evaluate((e) => e.inert), "closed, its rules cannot be reached");
   await pick("Dynamic");
   check(await btn("Match All rules").isDisabled(), "Match is greyed out with fewer than two rules");
 
@@ -42,6 +59,7 @@ for (const width of [1280, 390]) {
   const pageH = await height();
   await box.getByRole("checkbox", { name: "Pop", exact: true }).click();
   check(await count() === 2, "Is any of finds whole values: Pop, not K-Pop");
+  await box.locator("form:visible input:not([type=checkbox])").first().focus(); // folded away while unused
   await box.locator("form:visible input:not([type=checkbox])").first().fill("fo");
   await p.waitForTimeout(300);
   check(await box.getByRole("checkbox").count() === 1, "typing narrows the library's list");

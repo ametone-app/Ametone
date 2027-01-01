@@ -13,6 +13,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Background Sound and Study's Ambience: four new ones, Fireplace, Wood Stove, Purring Cat and Loud Cat.
 
 ### Changed
+- New Playlist opens downward when you choose Dynamic, so the switch stays under your finger.
 - Minimal's Player Buttons leaves out every button of the small player on a computer too, as on a phone.
 
 ### Fixed

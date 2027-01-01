@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import {
   Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Image, Input, SegmentedControl, Separator, Tooltip,
@@ -15,6 +15,7 @@ import { dynamicTracks } from "./filter";
 import { DynamicRules, type RulesPageId } from "./DynamicRules";
 import { PRESETS, type Preset } from "./presets";
 import { RulesPage } from "./RulesPage";
+import { topStays } from "./topStays";
 import { plural } from "./batch";
 
 const COVER_MAX = 600;
@@ -39,6 +40,7 @@ export function PlaylistForm({ open, onOpenChange, playlist, items, onSaved }: P
   // The rule or choice open in place of the form, and the form's height at that moment.
   const [page, setPage] = useState<RulesPageId & { height: number }>();
   const form = useRef<HTMLFormElement>(null), pressed = useRef<HTMLElement | null>(null);
+  const attach = useCallback((el: HTMLFormElement | null) => { form.current = el; return topStays(el); }, []);
   const openPage = (p: RulesPageId) => {
     pressed.current = document.activeElement as HTMLElement | null;
     setPage({ ...p, height: form.current ? parseFloat(getComputedStyle(form.current).height) : 0 });
@@ -117,7 +119,7 @@ export function PlaylistForm({ open, onOpenChange, playlist, items, onSaved }: P
           />
         )}
         <form
-          ref={form} className={page ? "hidden" : "flex min-w-0 flex-col gap-3"}
+          ref={attach} className={page ? "hidden" : "flex min-w-0 flex-col gap-3"}
           onSubmit={(e) => {
             e.preventDefault();
             void save();
@@ -168,9 +170,9 @@ export function PlaylistForm({ open, onOpenChange, playlist, items, onSaved }: P
             <SegmentedControl aria-label="Playlist kind" size="lg" fullWidth options={[...KINDS]} value={kind} onValueChange={setKind} />
           </div>
           {nameError && <p className="m-0 text-xs text-danger" role="alert">{nameError}</p>}
-          {kind !== "manual" && (
-            <DynamicRules items={items} filters={filters} onFilters={setFilters} sort={sort} onPreset={usePreset} onOpen={openPage} />
-          )}
+          <div data-opens-down={kind === "dynamic"} inert={kind === "manual"}>
+            <div><DynamicRules items={items} filters={filters} onFilters={setFilters} sort={sort} onPreset={usePreset} onOpen={openPage} /></div>
+          </div>
           <input
             ref={file}
             type="file"

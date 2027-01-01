@@ -1,0 +1,7 @@
+/* A part of a window that opens and closes downward (features/library/topStays.ts); closed, it takes no room, its gap included. */
+[data-opens-down] {
+  display: grid; grid-template-rows: 1fr; transition: grid-template-rows 200ms ease-out, margin-top 200ms ease-out, opacity 200ms ease-out; /* costly: one window, on a press */
+  & > * { min-height: 0; min-width: 0; overflow: clip; overflow-clip-margin: 4px; }
+}
+[data-opens-down="false"] { grid-template-rows: 0fr; margin-top: -0.75rem; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { [data-opens-down] { transition: none; } }
