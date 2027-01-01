@@ -3,7 +3,7 @@ import { Card, CardContent, Meter, StatGrid, type MeterItem } from "my-you-eye";
 import { InfoTip } from "@/features/settings/InfoLabel";
 
 /** How every row of stat tiles is laid out: two per line on a phone, four on a computer. */
-const TILES = { tiles: "dashboard", columns: { base: 2, md: 4 }, gap: "2.5", labelWrap: "wrap", detailWrap: "wrap" } as const;
+const TILES = { tiles: "dashboard", columns: { base: 2, md: 4 }, gap: "4", labelWrap: "wrap", detailWrap: "wrap" } as const;
 
 /** A row of number cards. Nothing in them is cut: words wrap, the number gets smaller where it would not fit (app.css). */
 export function Tiles(props: Pick<ComponentProps<typeof StatGrid>, "items" | "columns">) {
@@ -40,7 +40,7 @@ export function Box({ title, note, noteBelow, wrapNote, info, right, children, c
     <Card className={`min-w-0 ${className}`}>
       <CardContent size="md" className="flex h-full min-w-0 flex-col">
         <div className={`${noteBelow && note ? "mb-2" : "mb-2.5"} flex min-h-7 min-w-0 items-center flex-wrap gap-x-2.5`}>
-          <b className="shrink-0 text-[0.9375rem]">{title}</b>
+          <h3 className="m-0 shrink-0 text-base">{title}</h3>
           {info && <InfoTip info={info} />}
           {note && !noteBelow && <span className={`${wrapNote ? "" : "truncate "}${right ? "grow basis-0 " : ""}text-xs text-muted`}>{note}</span>}
           {right && <span className="ms-auto">{right}</span>}

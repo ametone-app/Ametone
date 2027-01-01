@@ -30,7 +30,7 @@ export function DownloadView() {
   if (APP_BUILD && isPhoneLibrary() && !isProcessing()) return phoneFile ? <PhoneEditor /> : <PhoneSourcePanel />;
   if (!loaded) return APP_BUILD ? <PhoneSourcePanel /> : <SourcePanel />;
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div data-cards className="flex min-w-0 flex-col gap-4">
       <PreviewPanel />
       {/* LAYOUT RULE (locked): the two cards are always equal height — see AGENTS.md "Layout rules" and
           frontend/tests/layout-equal-height.mjs. Do not use items-start here. */}

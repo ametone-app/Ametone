@@ -17,7 +17,7 @@ const fmtMs = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${m
 export function StorageStats({ st }: { st: Stats["storage"] }) {
   const plays = Object.values(st.sources).reduce((a, b) => a + b, 0);
   return (
-    <section aria-label="Storage and Speed" className="flex min-w-0 flex-col gap-3.5">
+    <section aria-label="Storage and Speed" className="flex min-w-0 flex-col gap-4">
       <SectionHead title="Storage and Speed" />
       <Box title="Where Plays Came From" noteBelow info={SOURCE_INFO} note={`${plays} plays · ${st.wakeups} wake-up${st.wakeups === 1 ? "" : "s"}`}>
         <Meter className="mt-2 mb-1.5" label="Where Plays Came From" height="0.875rem" segmentShape="square" items={SOURCES.map((s) => ({ label: s.label, value: st.sources[s.id], tone: s.tone }))} />

@@ -34,7 +34,7 @@ export function StatsView() {
   const l = data.listening;
   const playable = items.filter((it) => !it.unresolved);
   return (
-    <div className="mx-auto flex min-w-0 max-w-5xl flex-col gap-3.5">
+    <div data-cards className="mx-auto flex min-w-0 max-w-5xl flex-col gap-4">
       <StoryGallery stories={data.stories} />
       <SectionHead title="Listening">
         <RangeControl value={range} onChange={setRange} />
@@ -53,7 +53,7 @@ export function StatsView() {
       ]} />
       <CalendarHeatmap calendar={data.calendar} />
       <WeekHours hours={data.hours} />
-      <div className="grid gap-3.5 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         <TopCard top={data.top} items={playable} range={range} />
         <ListsCard lists={data.lists} ambience={data.ambience} />
       </div>

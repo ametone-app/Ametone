@@ -182,6 +182,11 @@ html[data-waydroid] .backdrop-blur-ui { -webkit-backdrop-filter: none; backdrop-
   html:not([data-stretch]) body[data-scroll-locked] { overflow: visible !important; margin-right: 0 !important; }
 }
 
+/* The cards of Import, Settings and Stats (VIS-59): 20 px inside, 16 on a phone, 16 px apart, headings of 18 px. */
+[data-cards] { --spacing-panel: 1rem; --spacing-panel-lg: 1rem; }
+@media (min-width: 48rem) { [data-cards] { --spacing-panel: 1.25rem; --spacing-panel-lg: 1.25rem; } }
+[data-cards] .bg-surface h3.text-base { font-size: 1.125rem; font-weight: 600; }
+
 /* The position's caret in Trim and the seek bar: 4 px, so it is seen and lies whole inside the bar (my-you-eye has 2 px, no size). */
 [data-marker], [data-marker-ghost] { width: 4px; }
 /* The seek bar leaves half the caret free at both ends; my-you-eye leaves 1 px, for its 2 px caret. */

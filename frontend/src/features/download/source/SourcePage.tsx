@@ -11,7 +11,7 @@ export function SourcePage({ children, ...files }: FilesCardProps & { children?:
   const phone = useIsMobile();
   useSharedRoom(page);
   return (
-    <div ref={page} data-phone={phone || undefined} className="import-page mx-auto w-full min-w-0 max-w-3xl">
+    <div ref={page} data-cards data-phone={phone || undefined} className="import-page mx-auto w-full min-w-0 max-w-3xl">
       <div data-import="search"><SourceSearchCard /></div>
       <div data-import="files"><FilesCard {...files} /></div>
       {children}

@@ -17,7 +17,7 @@ await Promise.all([[1280, 800], [390, 844]].map(async ([width, height]) => {
   const p = await ctx.newPage();
   p.on("pageerror", (e) => check(false, `${name}: page error: ${e.message}`));
   let asked = [];
-  p.on("request", (r) => asked.push(new URL(r.url()).pathname));
+  p.on("request", (r) => { if (r.resourceType() !== "other") asked.push(new URL(r.url()).pathname); }); // "other": the browser, for the system's media controls
   const goTo = async (h) => { await p.evaluate((x) => { location.hash = x; }, h); await sleep(700); };
   const shot = async (n) => { if (out) await p.screenshot({ path: `${out}/minimal-${name}-${n}.png` }); };
   /** What the Library and the page show now. */

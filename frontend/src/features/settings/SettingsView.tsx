@@ -108,7 +108,7 @@ function SettingsPage() {
   return (
     // The sections are centred on the page and the index hangs to their left, so the eye stays in the middle; when the
     // window is too narrow for that, the index keeps its 11rem and the sections move right only as much as needed.
-    <div className={mobile ? "mx-auto flex min-w-0 max-w-3xl flex-col gap-4" : "grid grid-cols-[minmax(12.5rem,1fr)_minmax(0,44rem)_minmax(0,1fr)] items-start"}>
+    <div data-cards className={mobile ? "mx-auto flex min-w-0 max-w-3xl flex-col gap-4" : "grid grid-cols-[minmax(12.5rem,1fr)_minmax(0,44rem)_minmax(0,1fr)] items-start"}>
       {/* The index only beside the sections; compact, the sections just follow one another. */}
       {/* Its card starts beside the first one and stays at that height. */}
       {!mobile && <aside className="sticky top-[calc(var(--topbar-h)+var(--spacing-safe-top)+1.5rem+var(--index-top))] mr-4 mt-(--index-top) w-48 justify-self-end [--index-top:2.75rem]"><Card><CardContent size="sm">{nav}</CardContent></Card></aside>}

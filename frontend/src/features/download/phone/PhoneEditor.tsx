@@ -17,7 +17,7 @@ export function PhoneEditor() {
   const playing = usePhonePlay((s) => s.playing);
   useEffect(() => stopPhonePlay, []);
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div data-cards className="flex min-w-0 flex-col gap-4">
       <Card><CardContent className="flex items-center gap-3">
         <Button variant="secondary" size="icon" className="rounded-full" aria-label={playing ? "Pause" : "Play"} onClick={togglePhonePlay}>
           {playing ? <Pause aria-hidden className="fill-current" /> : <PlayIcon />}

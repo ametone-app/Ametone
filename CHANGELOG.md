@@ -18,6 +18,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Minimal's Player Buttons leaves out every button of the small player on a computer too, as on a phone.
 - The line that marks the position in a player is twice as wide.
 - Every question is asked in the same window, with two buttons of the same width. Signing out a device names the device and says when it did not work.
+- The cards on Import, Settings and Stats have the same room inside, the same gap and headings of the same size.
 
 ### Fixed
 - A search result opens with the source it was found in, also when two plugins know the same site. Update and restart the server for this one.

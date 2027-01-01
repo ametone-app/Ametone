@@ -87,6 +87,7 @@ async function size([label, width, height, k]) {
       if (!(await f.isVisible())) continue;
       await f.evaluate((e) => e.scrollIntoView({ block: "center" }));
       await sleep(60);
+      if (await f.evaluate((e) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !t || !(t === e || e.parentElement.contains(t)); })) continue; // behind a window
       let b = await f.boundingBox();
       for (let n = 0, was; n < 12 && was !== b.y; n++) { was = b.y; await sleep(90); b = await f.boundingBox(); } // the page still loads
       let off = await inkOff(p, f, k);

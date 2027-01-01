@@ -22,7 +22,7 @@ export function LibraryStats({ lib, items }: { lib: Stats["library"]; items: Lib
   const lost = items.filter((it) => it.missing).map((it) => it.id);
   const rows = lost.length ? [...lib.missing, { key: LOST, label: "File not found", count: lost.length, ids: lost }] : lib.missing;
   return (
-    <section aria-label="Library" className="flex min-w-0 flex-col gap-3.5">
+    <section aria-label="Library" className="flex min-w-0 flex-col gap-4">
       <SectionHead title="Library" />
       <Tiles items={[
         { label: "Tracks", value: String(lib.tracks), icon: <ListMusic />, detail: <><b>+{thisMonth}</b> this month</> },
@@ -45,7 +45,7 @@ export function LibraryStats({ lib, items }: { lib: Stats["library"]; items: Lib
       <Box title="Added per Month" note={`Last 12 months · ${thisMonth} this month`}>
         <MonthBars values={lib.added.map((a) => a.count)} labels={lib.added.map((a) => monthLetter(a.month))} titles={lib.added.map((a) => `${monthName(a.month)}: ${a.count}`)} />
       </Box>
-      <div className="grid gap-3.5 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         <Box title="Decades" note="By tracks">
           {lib.decades.length === 0 && <p className="m-0 text-sm text-muted">No track has a year yet.</p>}
           {Array.from({ length: 6 }, (_, i) => lib.decades[i]).map((d, i) =>
