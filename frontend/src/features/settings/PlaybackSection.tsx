@@ -12,7 +12,7 @@ const OPTIONS = CROSSFADE_CHOICES.map((s) => ({ value: String(s), label: s ? `${
 const IDLE = IDLE_CHOICES.map((h) => ({ value: String(h), label: h ? `${h} h` : "Off" }));
 
 const CROSSFADE = `The next song fades in while this one fades out.${FADES_HIDDEN ? "" : "\nWith the screen off, songs follow each other without a fade."}`;
-const SEPARATE = "Gives this device its own player, for several people on one account: a TV at home, a car. Nobody gets cut off.\nPlaylists, Favorites and stats stay shared.\nTo control it from another device, pick it in that device's Play On list.";
+const SEPARATE = "This device plays its own music. Your other devices do not stop it.\n• Good for: a TV or a car, or several people on one account\n• Still shared: playlists, Favorites and stats\n• Control it: choose this device under Play On, on any other device";
 
 /** Settings › Playback: Crossfade as chips, full width under the label on a phone, and Play Separately. */
 export function PlaybackSection() {
