@@ -10,7 +10,7 @@ import { pauseSound, pickSound, reorderSound, useStudySound } from "./sound";
 const ORDER: { value: PlayOrder; label: string }[] = [{ value: "one", label: "One Mix" }, { value: "turn", label: "All in Turn" }, { value: "shuffle", label: "Shuffle" }];
 const EVERY = [{ value: "180", label: "3 min" }, { value: "600", label: "10 min" }, { value: "1800", label: "30 min" }];
 
-/** Study's own choice of the ten mixes; Background Sound keeps its own. */
+/** Study's own choice of the mixes; Background Sound keeps its own. */
 export function MixList() {
   const { order, every } = useStudyPrefs();
   const heard = useStudySound((s) => (s.kind === "ambience" && (s.playing || s.loading) ? s.title : ""));

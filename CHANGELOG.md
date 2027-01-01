@@ -9,6 +9,9 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Added
+- Background Sound and Study's Ambience: four new ones, Fireplace, Wood Stove, Purring Cat and Loud Cat.
+
 ### Changed
 - Minimal's Player Buttons leaves out every button of the small player on a computer too, as on a phone.
 

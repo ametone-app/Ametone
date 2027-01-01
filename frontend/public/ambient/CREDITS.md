@@ -1,6 +1,6 @@
 # Background Sound credits
 
-Every recording here is CC0 (public domain) from OpenGameArt; attribution is not required but given. Each was cut into a loop that crossfades its end into its start and matched in loudness (-24 LUFS).
+Every recording here is CC0 (public domain), from OpenGameArt or Freesound; attribution is not required but given. Each was cut into a loop that crossfades its end into its start and matched in loudness (-24 LUFS).
 
 | File | Source |
 |---|---|
@@ -13,6 +13,9 @@ Every recording here is CC0 (public domain) from OpenGameArt; attribution is not
 | splash1, 3, 5, 7.ogg | [Water Waves](https://opengameart.org/content/water-waves) |
 | splash2, 4, 6, 8.ogg | [Beach Ocean Waves](https://opengameart.org/content/beach-ocean-waves) |
 | fire.ogg | [Fireplace Sound loop](https://opengameart.org/content/fireplace-sound-loop) |
+| stove.ogg | [fire small in antique wood stove in log cabin4 close](https://freesound.org/people/kyles/sounds/635542/) by kyles (CC0) |
+| purr.ogg | [Cat Purr 301 M](https://freesound.org/people/BadIdeaProductions/sounds/856508/) by BadIdeaProductions (CC0) |
+| motor.ogg | [Loud cat purring strong motor like](https://freesound.org/people/%C3%91ado/sounds/843099/) by Ñado (CC0) |
 | gust.ogg | [Wind](https://opengameart.org/content/wind) |
 | soft.ogg, trees.ogg, brook.ogg | Generated for Ametone (filtered noise, soft drops, bubbles); CC0 |
 | car1.ogg, car2.ogg | [Passing Car (Wet road)](https://freesound.org/people/Breviceps/sounds/462862/) by Breviceps (CC0); car2 mirrored |

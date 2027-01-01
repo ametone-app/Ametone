@@ -1,4 +1,4 @@
-// The ten Background Sound mixes. Files live in public/ambient (credits there).
+// The Background Sound mixes. Files live in public/ambient (credits there).
 // A bed loops for as long as the mix plays; an event (thunder, a single wave, a gust) fires at random times and sides.
 
 /** Bump when any file in public/ambient changes: the app keeps the sounds for good (sw.js), keyed by this. */
@@ -54,6 +54,10 @@ export const MIXES: Mix[] = [
       { files: ["car1", "car2", "car3", "car4", "car5", "car6"], min: 3, max: 10, level: 0.7, moving: true },
       { files: THUNDER, min: 120, max: 240, level: 0.35 },
     ] },
+  { id: "fireplace", name: "Fireplace", tag: "Medium", heard: "Crackling fire", beds: [["fire", 0.85]], events: [] },
+  { id: "stove", name: "Wood Stove", tag: "Light", heard: "Small, slow fire", beds: [["stove", 0.9]], events: [] },
+  { id: "purr", name: "Purring Cat", tag: "Light", heard: "A cat asleep", beds: [["purr", 0.9]], events: [] },
+  { id: "motor", name: "Loud Cat", tag: "Medium", heard: "A cat that purrs like a motor", beds: [["motor", 0.75]], events: [] },
 ];
 
 export const mixById = (id: string | null | undefined) => MIXES.find((m) => m.id === id);

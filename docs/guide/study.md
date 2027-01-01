@@ -18,7 +18,7 @@ Your own music pauses at Start and is back at the same second when you are done.
 
 - **Radio:** five stations, and a search for more by name or kind, such as `lofi`.
 - **Playlist:** one of your own.
-- **Ambience:** rain and water, one mix or several in turn.
+- **Ambience:** rain, water, fire or a purring cat, one mix or several in turn.
 - **None:** only the timer.
 
 **Bell After Each Round** rings a singing bowl.
