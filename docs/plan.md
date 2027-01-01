@@ -417,7 +417,8 @@ The Android app on Google Play, without ads. Start on the owner's word.
   - Two purring cats: https://freesound.org/people/BadIdeaProductions/sounds/856508/ (calm) and https://freesound.org/people/%C3%91ado/sounds/843099/ (loud, like a motor).
   - Two fires: https://freesound.org/people/kyles/sounds/635542/ (small, in a wood stove) and https://opengameart.org/content/fireplace-sound-loop (Cabin plays this one already, with rain over it; here it would be a fire alone).
 - [ ] **A device that took over while the server was silent:** once in a few tries the other device plays on after the
-  server answers again, so both sound (`hiccup-check.mjs <client build> press`, "server silent, another device playing").
+  server answers again, so both sound (`hiccup-check.mjs <client build> press`, "server silent, another device playing"). Agreed: the cause first,
+  then the fix, then the check many times over.
 - [ ] **A demo server anyone can look around in (later):** each visitor gets a copy of their own that is thrown away, so nobody sees another's changes and nothing piles up. It needs a real server; GitHub Pages only serves files.
 - [x] **The phone's own library and an account stay apart:** connecting, signing out and removing an account never change the phone's playlists, Favorites and stats, and no stats are merged. Music Folder songs that are not on the server count on the phone only, plays and time.
 - [x] **One word for one thing, everywhere** (screens, menus, hints, marks, search words, spec, guide):
