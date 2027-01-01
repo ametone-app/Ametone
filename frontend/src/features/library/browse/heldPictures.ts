@@ -1,4 +1,4 @@
-// Browse's pictures stay in memory, so a switch between groups shows them in its first frame (LIB-86).
+// Browse's pictures stay in memory, so a switch between groups shows them in its first frame (LIB-88).
 import { useEffect } from "react";
 import { LOW_MEMORY } from "@/app/lowMemory";
 

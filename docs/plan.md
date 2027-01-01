@@ -16,6 +16,13 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] **Text stands in the middle of what it is in.** One shared way to centre a label beside an icon or in a button, for the app's own parts; a guard measures every label from pixels at 100, 125, 150 and 200 %, on a phone and a large screen, and finds new ones by itself. Parts of the library: my-you-eye #273 and #275.
 - [ ] **my-you-eye's next release** (#266 to #286). Take it over with before and after pictures of everything that moves, then take out the app's own workarounds. It goes out with the app's next release.
 
+**Cleaning up.** Nothing changes on screen. The lines taken out are counted and reported at the end.
+
+- [ ] **Stats › Top is a real switch for the keyboard:** the arrow keys move between its groups, screen readers say which is chosen. The look stays.
+- [ ] **Code nothing uses goes:** the old effect rows, trim field, placeholder page and logo, about 20 functions in the page and the server, three sizes in `app.css`, one Android layout, and the progress texts no screen shows (`pipelineStore`: `label`, `visible`, `connectorDone`). A check then fails when something is exported and never used.
+- [ ] **One of each:** the small hash written eight times (`util/hash.ts`, with a test that names already stored stay the same), opening the browser's storage by hand in six places (`util/idb.ts`), and the row of the shared-link pages (`GuestView.tsx`, `LinkRow.tsx`).
+- [ ] **The Trash in a file of its own** (`api/trash.ts`, out of `api/library.ts`) and the styles of Stats in `styles/stats.css`. `preview/player.ts` stays whole.
+
 **Crossfade with the screen off.**
 - [ ] Measured on a real phone with the screen off over many song changes: how late the second song starts, no gap, no stop.
 - [ ] Browsers, after their own test; the hint under Crossfade loses its line about the screen where the fade works.

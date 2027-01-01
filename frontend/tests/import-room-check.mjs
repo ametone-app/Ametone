@@ -1,4 +1,4 @@
-// IMP-65, IMP-07, IMP-80, PHN-60: Import with nothing open. Search and Files share the page down to the island's place, in a
+// IMP-65, IMP-07, IMP-80: Import with nothing open. Search and Files share the page down to the island's place, in a
 // browser, on a phone and in the Android app; Files folds to its title row; Choose Folder in the app; the greyed switch.
 //   node frontend/tests/import-room-check.mjs <url of a running --demo server> <app build> [folder for screenshots]
 import { loadPlaywright, newContext, reporter, serveDir, sleep } from "./guard-lib.mjs";

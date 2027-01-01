@@ -59,7 +59,7 @@ Routing is a small local hash router (`#/download`, `#/library`, `#/settings`).
 - Open lists (VIS-40): a picker sizes its list to the room below its button (`app/Picker.tsx`); every open list or menu closes when the page scrolls (`app/closeListsOnScroll.ts`); a panel that belongs to the page is drawn in it and closed with `app/usePanelDismiss.ts` (the Filter panel). Guard: `frontend/tests/open-lists-check.mjs`.
 - Style through tokens only; no hardcoded colors, radii, or durations.
 - Never copy library source into this repo.
-- Keep source files at 250 lines or fewer; split inside the same folder.
+- A file is about one thing. Split it inside its folder when it holds parts that stand on their own; about 250 lines is the point to look, not a limit.
 - Never use `dangerouslySetInnerHTML` with user metadata.
 - Reactive by default (spec VIS-25): an action changes the screen at once and the server works behind it. After a change, update the cached lists (react-query) in place from the server's answer; never invalidate or refetch the whole library or playlists list. A whole-list fetch is only for many-track changes on the server and needs a `// full-refetch: <why>` comment. The library list is fetched as changes: `listLibrary(have)` sends `?since=<rev>` and applies the answer (`api/libraryChanges.ts`), so a refetch of `libraryKey` costs only what changed; still update in place first, for an instant screen.
 - A CSS workaround for a library gap names its upstream issue in a one-line comment.

@@ -18,7 +18,7 @@ export function DeviceIcon({ kind, className }: { kind: string; className?: stri
   return <Icon aria-hidden className={className} />;
 }
 
-/** D1: the speaker button beside Sleep and Up Next; pink while another device plays. Its list moves the music. */
+/** D1: the speaker button beside Sleep and Up Next; in the accent colour while another device plays. Its list moves the music. */
 export function DevicesMenu() {
   const state = useShared((s) => s.state), connected = useShared((s) => s.connected);
   const target = useControlling((s) => s.device);

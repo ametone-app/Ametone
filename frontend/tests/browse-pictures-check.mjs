@@ -1,4 +1,4 @@
-// LIB-86: Browse's pictures are there in the first frame after a switch between groups, also on the first visit of a group
+// LIB-88: Browse's pictures are there in the first frame after a switch between groups, also on the first visit of a group
 // and after a memory cleanup. In data saver mode nothing is loaded before it is shown.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/browse-pictures-check.mjs
 import { execFileSync } from "node:child_process";

@@ -19,7 +19,7 @@ export type Why = "space" | "wifi" | "server";
 export interface TrackStatus {
   state: TrackState;
   why?: Why;
-  /** "kept": you chose it (pink); "auto": an automatic copy (grey). */
+  /** "kept": you chose it (accent); "auto": an automatic copy (grey). */
   /** folder: a file in the Music Folder on this phone (linked to the server track): plays from it, never copied. */
   origin: "kept" | "auto" | "folder";
   /** 0..1 while downloading. */

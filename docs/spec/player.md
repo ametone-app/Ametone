@@ -27,7 +27,7 @@ Mini bar, phone island, full player, queue, shuffle and repeat, media controls, 
 - **PLY-23** Only the active device reports listens, so stats count once.
 - **PLY-24** Two tabs in one browser are two devices; only one of them plays. A device is named with the editable This Device's Name.
 - **PLY-25** Shared playback is per account: a device only joins the playback of its own account (privacy, no syncing by mistake).
-- **PLY-26** The devices button (speaker) sits in the player's small row; the list shows each device with a kind icon and dot, "This device" marked, the playing one highlighted. When another device plays, the button is pink.
+- **PLY-26** The devices button (speaker) sits in the player's small row; the list shows each device with a kind icon and dot, "This device" marked, the playing one highlighted. When another device plays, the button has the accent colour.
 - **PLY-27** The player on the other devices follows the one that has it: track, play or pause, position, Shuffle, Repeat, the queue and the sleep timer. After a press on one of them it shows what was pressed, and no older message puts it back meanwhile.
 - **PLY-28** A track that errors or stays stuck loading is reloaded once from the server at the same position, and the cause is logged. The offline worker falls back to the server when a stored copy cannot be read.
 - **PLY-29** Headphone and lock-screen Play/Pause must always work, including Play directly after Pause. On Android the playback service stays in the foreground for 30 minutes while paused; Close in the shade's player while paused; swiping the app out of recents stops playback.

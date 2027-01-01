@@ -1,0 +1,66 @@
+# Backend checks
+
+Each is a script of its own: `python backend/tests/<name>` with the project's Python and ffmpeg. Its first lines say how it is run and what it needs; most start a throwaway server. All of them run before a release; a new check gets its line here.
+
+- `accounts_check.py`: Accounts with their own data: two accounts, and every route tried against the other's data.
+- `api_compat_check.py`: The API stays usable by older clients (SRV-34): the live outline is compared with api_snapshot.json. Additions need `--update`; something removed, renamed or newly required needs a higher `api.API` first.
+- `auth_hardening_check.py`: Tries to get past the limits on guessing passwords (throttle.py). Each test visitor is a made-up internet address in CF-Connecting-IP, which the server believes from this machine.
+- `batch_edit_check.py`: Batch Edit keeps the order and each track's own separator, and custom values split only at that separator (IMP-48).
+- `changes_all_check.py`: Every change of one's own waits while the server is away (SRV-40, kind "request" on POST /changes): pins, Looks, playlists (a new one with the device's id, renamed, ordered, deleted), a Shared list's own changes, Move to Trash and Restore, Move to Unresolved and Resolve. Each is made through its own route with the sender's sign-in (a listener is refused), taken once, and nothing else and no picture is let through.
+- `cover_bars_check.py`: Letterboxed covers (coverfit.py): bars a downloader padded around a video frame are trimmed; art with a plain background is left alone.
+- `covers_at_once_check.py`: LIB-53: many requests for the same new size of a picture all get it.
+- `declarative_check.py`: Setting a server up from files: the admin account from the environment, made once and never changed, and extra headers from AMETONE_REMOTE_HEADERS_FILE, which win over stored ones.
+- `desktop_csp_check.py`: The page's Content Security Policy (SHR-25): the desktop app's window may reach other servers, a server's page for browsers only itself and Study's radio, and scripts are the page's own files in both.
+- `details_check.py`: LIB-75, LIB-76: Search Details (one song, several in a list that waits, kept over a restart, saved only on Save) and History (who changed what, 10 saves). The sources are a stand-in (details_sources.py). Needs ffmpeg.
+- `devices_check.py`: Signed-In Devices keeps one entry per device (SET-38).
+- `edit_rebuild_check.py`: A saved edit with new effects or a new cut keeps everything but the sound: cover (the same bytes at the same address), every tag, the format, one file per track, and the list has the new length (IMP-83).
+- `environment_check.py`: Environment variables (SRV-21): a wrong value is said and never locks a setting, one outside its limits becomes the nearest, an unknown name is named, secrets come from files, and what the page saves outlives an emptied cache.
+- `first_start_check.py`: A fresh server answers only its setup until the admin account exists or running without accounts is chosen.
+- `fx_chunk_check.py`: Every effect renders the same in chunks as in one go (joins <= -60 dB; Rubber Band within 2 samples) and stays aligned with the dry mix (offset 0).
+- `import_queue_check.py`: The import queue: links sent once are imported on the server, one at a time, also after a restart; a failure is tried again, a song no source has is not; an item waiting or in the library is not taken twice. A stand-in plugin.
+- `kept_groups_check.py`: LIB-74: Browse groups that stay without songs: made, kept over a restart, removed with their picture, refused when the name cannot be used.
+- `leaving_check.py`: SRV-47: a part of a removed account that cannot go is remembered, also over a restart, and tried again until it is gone.
+- `library_changes_check.py`: SRV-46: what the Server Storage page tells an admin about changes that wait for the library drive: never written, waiting, failed, written; no folder or name in it, and nothing for other roles.
+- `library_files_check.py`: A tagged folder tree is read fully, a folder import keeps its folders, and written tags carry what Jellyfin reads.
+- `library_lock_check.py`: One server per library folder (SRV-28): a second one refuses to start and says who holds it, until the first stops.
+- `library_since_check.py`: `GET /library?since=<rev>` answers only the rows that changed and the ids that went, for every kind of change; an unknown rev gets the whole list.
+- `long_lists_check.py`: Playlists and Shared lists of 10,000 tracks: a new order, and many tracks added at once, take no repeated scans. What was left out of a new order keeps its order at the end; nothing is added by a new order.
+- `lows_check.py`: Smaller hardening rules: picture caching, listens for unknown tracks, throttle marks, one first admin, password hash cost, tokens and media keys kept out of answers and logs, /search, folder paths.
+- `missed_details_check.py`: Details that never reached a file (the record has the year as a number) are written at the start, with the cover kept; a rebuild whose tags cannot be written leaves the file as it was (IMP-83).
+- `news_check.py`: LIB-82: open pages hear that something changed: which lists, not what; many changes close together are one message; what is a person's own is said to their devices only; a Browse picture has a version.
+- `offline_merge_check.py`: Changes made while the server was away (SRV-40): the last edit wins per detail and the losing value is kept, a change is taken once, a wrong clock is corrected, a listen sent twice counts once.
+- `other_formats_check.py`: Edits reach M4A, Ogg Vorbis and Opus files in their own tags, cover and hidden id included, and changes made by another program come back (LIB-61).
+- `outside_changes_check.py`: Music files moved, renamed, changed or deleted outside Ametone (LIB-59 to LIB-62), and the whole folder away.
+- `packed_check.py`: The page's scripts and styles go out packed: smaller, the same content, 304 when unchanged, whole for one who cannot unpack and for a range; pictures and fonts as they are; a share link's page the same.
+- `partial_save_check.py`: SRV-44: a save whose record cannot be written says so, keeps the audio, and Retry (or a restart, or saving again) finishes it without a second track or file. Real failures: the records' folder is made read-only.
+- `pictures_batched_check.py`: Pictures next to the library wait with the batched library writes (SRV-06): served at once from the cache, written with the next batch, kept across a restart.
+- `playback_check.py`: Shared playback with two fake devices on live event streams.
+- `playback_stale_check.py`: Shared playback: a room where nothing played for STALE_S says `stale`, so a device that opens keeps its own track.
+- `playlists_survive_check.py`: Smart playlists and new empty playlists, with their covers, survive a server start.
+- `plugin_lock_check.py`: Adding or removing a plugin moves no other plugin's libraries; an update, or a plugin that needs newer ones, resolves them again. Offline, with made-up wheels.
+- `plugin_updates_check.py`: Newer plugin releases are looked up, shown, and installed only by Update. The web lookups are canned answers.
+- `python_versions_check.py`: The server starts on every Python it may run on (pyproject.toml): each module is loaded, then the server answers /config.
+- `quick_fixes_check.py`: The accounts file, the browser download clean-up and the numbers given to the audio filters.
+- `remote_check.py`: A remote backend browses, plays, edits and saves through two relays to an owner, which are cut and brought back. Without an address it starts an owner of its own; one that is given needs two tracks and LIBRARY_WRITE_DELAY=0.
+- `remote_connect_check.py`: Connecting to a library server (DSK-20 to DSK-22, SRV-41): what each address says, nothing stored before it worked, the sign-in bound to one server, and a connected server that is a client only.
+- `remote_edit_check.py`: Another server's library: a track's original is there, so what Import asks about it is answered there, and a big file added to the library goes there piece by piece.
+- `remote_gate_check.py`: Remote-library mode passes on only plain library paths, and only for someone this backend would let in.
+- `remote_keepalive_check.py`: A library server that closes a kept connection just as the desktop app's backend uses it again: nothing is answered as away, reads and changes arrive once, and the address in use stays.
+- `remote_zstd_check.py`: A library server behind a proxy that packs answers in zstd when asked (Cloudflare does): the desktop app's backend still reads them, stores them readable, and never serves a packed stored answer.
+- `restart_ids_check.py`: A server start keeps every track's number, deleted files and playlists leave the index, and an audio address with an older number finds its track by `t`.
+- `roles_check.py`: Roles: the server refuses what an admin, editor or listener may not do. `--update` stores a new route's role.
+- `security_points_check.py`: SEC-01, SEC-06, SEC-16, SEC-20, SEC-24, SEC-26: the sender "null", how large a request may be, what a password's hash costs, private files, ffmpeg opening nothing but files, and a sign-out the library server did not hear.
+- `separator_import_check.py`: Songs that come in without the editor are split at the Tag Separator (IMP-48): several files, Look for New Files, and an edit made in another program.
+- `share_follow_check.py`: Shared lists are copies; the ones with Keep Up to Date follow their source (SHR-02, SHR-16, SHR-28).
+- `share_once_check.py`: A "once" share link is used up by its first play, not its first open.
+- `source_home_check.py`: IMP-93: /config names a source's own site only when it is a plain https address. IMP-95: Music Only reaches a plugin only when it has it.  python backend/tests/source_home_check.py
+- `source_id_check.py`: Records and an index from before the name `source_id` get it at start: numbers, plays, dates and originals stay, the former name goes, and so it does in the Trash's list.
+- `source_order_check.py`: Import's sources in their order (IMP-72): the plugins that come with Ametone first, then the others as added.
+- `stats_kept_check.py`: Library files that cannot be read are never written over; daily stats copies, the last listens at a stop, and the first admin's data when its role changes.
+- `stories_check.py`: Every story with long names: at most 3 lines on the smallest card, no full stops, no comma in the big line, a number never split from its word.
+- `study_time_check.py`: The time studied (STA-27): per account, added up over its devices, sent twice counts once, kept over a restart.
+- `together_check.py`: Who plays along with the leading device (PLY-73), and the exact form of an MP3. Needs ffmpeg.
+- `trash_check.py`: Trash: a deleted track waits 30 days, hidden everywhere, and Restore puts it back where it was.
+- `uploads_check.py`: The Largest Upload limit, and uploads in pieces taken by /upload and /library/import.
+- `writeback_race_check.py`: Many library writes at the same moment: none fails, and the journal holds them all (writeback.py).
+- `writeback_recovery_check.py`: SRV-38, SRV-43: what waited for the music disk is brought back after a stop without replacing anything newer, and what could not be written is tried again until it is.

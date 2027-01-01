@@ -17,6 +17,9 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `idle-stop-check.mjs [folder for screenshots]`: PLY-65, Stop When Idle For with the page's clock moved on. Own backend, Chromium.
 - `header-account-check.mjs [folder for screenshots]`: SET-22, the account in Settings and not in the header. Own backends, Chromium.
 - `playlist-rules-check.mjs [folder for pictures]`: LIB-23 and LIB-78 to LIB-80, a dynamic playlist's rules, order and limit, on a computer and a phone. Own backend, Chromium.
+- `import-review-check.mjs`: IMP-21, IMP-26, IMP-80, Import's search, New, the question before writing over a song, keys. Own backend, Chromium.
+- `library-review-check.mjs`: LIB-47, LIB-65, LIB-66, PLY-51, VIS-08, the track menu, its place, the phone's sheet, focus after closing. Own backend, Chromium.
+- `pin-name-check.mjs`: LIB-13, the pin before a pinned card's name, from pixels at 100 to 200 %. Own backend, Chromium.
 - `messages-check.mjs`: NTC-08, toasts in the capsule: alone, during an import, in the open list, one after another, above the full player. Own backend, Chromium.
 - `account-check.mjs [folder for screenshots]`: SET-38, SET-41, SET-59, SET-60, your own username, password, devices and Remove Account. Own backend, Chromium.
 - `username-check.mjs [folder for screenshots]`: SET-54 to SET-56, Rename, the picture and New Password in Settings › Users. Own backend, Chromium.
@@ -29,7 +32,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `handover-late-check.mjs [baseUrl]`: PLY-45, two devices with messages that come late, slow tracks or a lost connection (its own proxy): one tap gives sound and the player, the other device is silent, takeover and close still work. Needs `--demo`, Chromium, muted.
 - `player-away-check.mjs`: PLY-44 and PLY-45, two devices on one server that is stopped, restarted, cut off or silent: every control works, one press goes on at the position on screen, the last press wins. `RELAY=1`: the second device is the desktop app's backend on that server. Own backends. About 3 minutes, Chromium, `BROWSER=firefox`.
 - `media-play-check.mjs`: PLY-45 and PLY-59, Play on the headphones, a computer that leaves Standalone, and what both devices show after a hand-over.
-- `browse-pictures-check.mjs`: LIB-86, no frame without a picture when Browse's group changes, also the first time and after a memory cleanup. Own backend.
+- `browse-pictures-check.mjs`: LIB-88, no frame without a picture when Browse's group changes, also the first time and after a memory cleanup. Own backend.
 - `player-heading-check.mjs [folder for pictures]`: PLY-20, the line over the title names the device that plays or is controlled, and nothing moves. Own backend, computer and phone sizes.
 - `play-together-check.mjs [app build]`: PLY-73, the same music on several devices: the boxes in Play On, the same place through Next, a jump, Pause and the next song, a slow clock, a phone that leads.
 - `lists-swipe-check.mjs`: LIB-10, the lists on a phone close with a swipe to the left and with nothing done by accident; an empty Favorites says so.
