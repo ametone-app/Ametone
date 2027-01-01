@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Button, Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input } from "my-you-eye";
+import { Button, Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle, Input } from "my-you-eye";
 import { listUsers, removeMe } from "@/api";
+import { ASK_WINDOW, AskButtons } from "@/app/confirm";
 import { signOutHere } from "@/app/AccountAvatar";
 import { toastError, toastInfo } from "@/app/toast";
 import { serverSaid } from "@/app/toastFail";
@@ -28,7 +29,7 @@ export function RemoveMe({ admin, onClose }: { admin: boolean; onClose: () => vo
   };
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent size="sm">
+      <DialogContent size="sm" showClose={false} className={ASK_WINDOW}>
         <DialogHeader>
           <DialogTitle>Remove Account?</DialogTitle>
           <DialogDescription>{only ? "You are the only admin. Make somebody else an admin first." : "Your playlists and stats go. All songs stay."}</DialogDescription>
@@ -40,10 +41,10 @@ export function RemoveMe({ admin, onClose }: { admin: boolean; onClose: () => vo
             </form>
           </DialogBody>
         )}
-        <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>{only ? "Close" : "Cancel"}</Button>
+        <AskButtons>
+          <Button variant="secondary" className={only ? "col-span-2" : ""} onClick={onClose}>{only ? "Close" : "Cancel"}</Button>
           {!only && <Button type="submit" form="remove-me" variant="danger" loading={busy} disabled={!text || busy}>Remove</Button>}
-        </DialogFooter>
+        </AskButtons>
       </DialogContent>
     </Dialog>
   );

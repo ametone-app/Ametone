@@ -194,7 +194,7 @@ def enabled() -> bool:
 
 
 def open_mode() -> bool:
-    """No accounts on purpose: AMETONE_AUTH=off, "Continue without accounts" at the first start, or the desktop app's
+    """No accounts on purpose: AMETONE_AUTH=off, "Continue Without Accounts" at the first start, or the desktop app's
     own server. Without one of these and without an admin, the server shows only its first-start setup."""
     if not environment.switch("AMETONE_AUTH") or os.environ.get("AMETONE_LAUNCH_TOKEN"):
         return True
@@ -209,7 +209,7 @@ def setup_pending() -> bool:
 
 
 def choose_open() -> None:
-    """The first start's "Continue without accounts": kept in auth.json; creating an admin later turns sign-in on."""
+    """The first start's "Continue Without Accounts": kept in auth.json; creating an admin later turns sign-in on."""
     with _lock:
         doc = _load()
         if doc.get("locked"):
@@ -465,7 +465,7 @@ def announce_setup_code(log) -> None:
     c = setup_code()
     if setup_pending():
         what = ["Open Ametone in a browser on your home network and create the admin",
-                "account with this code (or Continue without accounts, with the same code)."]
+                "account with this code (or Continue Without Accounts, with the same code)."]
     else:
         what = ["Sign-in is off. To create the admin account later",
                 "(Settings > Account), use this code."]

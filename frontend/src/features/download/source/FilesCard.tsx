@@ -11,7 +11,6 @@ export interface FilesCardProps {
   info: string;
   hint: string;
   label?: string;
-  busy?: boolean;
   disabled?: boolean;
   multiple?: boolean;
   /** Opens the app's own file picker in place of the browser's. */
@@ -23,14 +22,14 @@ export interface FilesCardProps {
 
 /** Import's Files card: the file area with Choose Folder in the title's row. With little room it is that row alone, which
  *  opens the file picker too. */
-export function FilesCard({ info, hint, label, busy, disabled, multiple, choose, onFiles, folder }: FilesCardProps) {
+export function FilesCard({ info, hint, label, disabled, multiple, choose, onFiles, folder }: FilesCardProps) {
   const drop = useRef<HTMLDivElement>(null);
   const wide = useMinWidthRem(40);
   const deletes = folder && <DeleteAfterSwitch off={!canDeleteOriginals()} className={wide ? "mr-4 text-sm font-normal" : "shrink-0 justify-between text-sm"} />;
   return (
     <ImportCard
       title="Files" info={info}
-      under={<button type="button" data-fold-press aria-label="Choose Files" disabled={disabled || busy} onClick={() => drop.current?.click()} />}
+      under={<button type="button" data-fold-press aria-label="Choose Files" disabled={disabled} onClick={() => drop.current?.click()} />}
       extra={folder && (
         <span className="ml-auto flex items-center">
           {wide && deletes}
@@ -39,12 +38,12 @@ export function FilesCard({ info, hint, label, busy, disabled, multiple, choose,
       )}
     >
       <FileDrop
-        ref={drop} size="sm" className="min-h-32 flex-1" accept={AUDIO_ACCEPT} multiple={multiple} busy={busy} busyLabel="Uploading…" disabled={disabled}
+        ref={drop} size="sm" className="min-h-32 flex-1" accept={AUDIO_ACCEPT} multiple={multiple} disabled={disabled}
         aria-label={choose ? "Choose files" : "Drop audio files here, or browse"} label={label} hint={hint}
         onDrop={(files) => onFiles?.(files)} onReject={(r) => toastRejected(r)}
         {...(choose ? {
-          onClick: (e) => { e.preventDefault(); if (!disabled && !busy) choose(); },
-          onKeyDownCapture: (e) => { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); e.stopPropagation(); if (!disabled && !busy) choose(); },
+          onClick: (e) => { e.preventDefault(); if (!disabled) choose(); },
+          onKeyDownCapture: (e) => { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); e.stopPropagation(); if (!disabled) choose(); },
         } : {})}
       />
       {!wide && deletes}

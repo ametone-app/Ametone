@@ -1,5 +1,9 @@
+import type { ReactNode } from "react";
 import { create } from "zustand";
-import { ConfirmDialog } from "my-you-eye";
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "my-you-eye";
+
+/** As wide as a phone less 16 px at each side, at most 24rem. */
+export const ASK_WINDOW = "w-[calc(100%-2rem)]";
 
 export interface ConfirmOptions {
   title: string;
@@ -30,22 +34,27 @@ function settle(ok: boolean) {
   pending.resolve(ok);
 }
 
+/** The two buttons of a question: equally wide, Cancel first, over the window's whole width (VIS-58). */
+export function AskButtons({ children }: { children: ReactNode }) {
+  return <DialogFooter className="grid grid-cols-2 gap-2 [&>*]:min-w-0">{children}</DialogFooter>;
+}
+
+/** The window every question is asked in. Cancel has the focus, so Enter never takes anything away by itself. */
 export function ConfirmHost() {
   const pending = usePending((s) => s.pending);
   return (
-    <ConfirmDialog
-      open={pending !== null}
-      title={pending?.title}
-      description={pending?.description}
-      confirmLabel={pending?.confirmLabel}
-      cancelLabel={pending?.cancelLabel}
-      destructive={pending?.destructive}
-      showClose={false}
-      onConfirm={() => settle(true)}
-      onCancel={() => settle(false)}
-      onOpenChange={(open) => {
-        if (!open) settle(false);
-      }}
-    />
+    <Dialog open={pending !== null} onOpenChange={(open) => { if (!open) settle(false); }}>
+      <DialogContent size="sm" showClose={false} className={ASK_WINDOW} {...(pending?.description ? {} : { "aria-describedby": undefined })}>
+        <DialogHeader>
+          <DialogTitle className="wrap-anywhere">{pending?.title}</DialogTitle>
+          {pending?.description && <DialogDescription className="wrap-anywhere">{pending.description}</DialogDescription>}
+        </DialogHeader>
+        <AskButtons>
+          <Button variant="secondary" onClick={() => settle(false)}>{pending?.cancelLabel ?? "Cancel"}</Button>
+          <Button variant={pending?.destructive ? "danger" : "primary"} onClick={() => settle(true)}>{pending?.confirmLabel ?? "Confirm"}</Button>
+        </AskButtons>
+      </DialogContent>
+    </Dialog>
   );
 }
+

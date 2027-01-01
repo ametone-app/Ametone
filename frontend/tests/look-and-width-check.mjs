@@ -58,6 +58,12 @@ async function widths() {
       })));
     }
     check(at.flat().every((t) => t.whole && t.under && t.mid), `phone ${w} px: all five names whole, under their icons`);
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await p.reload();
+    await p.locator("[data-topbar] [data-nav-list-item]").first().waitFor();
+    await sleep(600);
+    const calm = await p.evaluate(() => [...document.querySelectorAll("[data-topbar] [data-nav-list-item]")].map((t) => t.querySelector("[data-label]").getBoundingClientRect()).every((l) => l.width > 20));
+    check(calm, "  also with the system's animations off");
     check(at.every((a) => a.map((t) => t.x).join() === at[0].map((t) => t.x).join()), "  and no tab moves between the pages");
     await p.context().close();
   }

@@ -5,6 +5,7 @@ import { Button } from "my-you-eye";
 import { GroupHeading } from "@/app/GroupHeading";
 import { endSession, listSessions, type SessionInfo } from "@/api";
 import { confirm } from "@/app/confirm";
+import { toastFail } from "@/app/toastFail";
 
 /** "Now" inside five minutes, then Today / Yesterday / N days ago (`last` is in seconds). */
 export const ago = (t: number) => {
@@ -40,13 +41,15 @@ export function SignedInDevices() {
   const others = list.filter((s) => s.id !== current);
   const refresh = () => qc.invalidateQueries({ queryKey: ["auth-sessions"] });
   const signOutOne = async (s: SessionInfo) => {
-    if (!(await confirm({ title: "Sign out this device?", confirmLabel: "Sign Out" }))) return;
-    await endSession(s.id).catch(() => {});
+    const name = s.label ? `"${nameOf(s)}"` : "this device";
+    if (!(await confirm({ title: `Sign out ${name}?`, description: "It has to sign in again. Your songs stay as they are.", confirmLabel: "Sign Out", destructive: true }))) return;
+    await endSession(s.id).catch((e: unknown) => toastFail("Could not sign the device out", "Signing a device out failed", e));
     await refresh();
   };
   const signOutAll = async () => {
-    if (!(await confirm({ title: "Sign out all sessions?", description: "Only this device stays signed in.", confirmLabel: "Sign Out All" }))) return;
-    await Promise.all(others.map((s) => endSession(s.id).catch(() => {})));
+    if (!(await confirm({ title: "Sign out all sessions?", description: "Only this device stays signed in. The others have to sign in again.", confirmLabel: "Sign Out All", destructive: true }))) return;
+    const left = (await Promise.allSettled(others.map((s) => endSession(s.id)))).filter((r) => r.status === "rejected");
+    if (left.length) toastFail(left.length === 1 ? "1 device is still signed in" : `${left.length} devices are still signed in`, "Signing devices out failed", left[0]!.reason);
     await refresh();
   };
   return (

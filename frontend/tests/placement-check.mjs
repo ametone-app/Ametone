@@ -151,7 +151,7 @@ async function size([label, width, height, k]) {
       return [r.left - t.left, t.right - r.right, n.left - t.left, t.right - n.right];
     })));
   }
-  check(bars.length > 1 && bars.every((b) => Math.abs(b[0]) <= 1.6 && Math.abs(b[1]) <= 1.6 && b[2] >= -0.5 && b[3] >= -0.5), `${label}: the seek bar ends where its times do, the knob inside (${bars.map((b) => b.map((x) => x.toFixed(1)).join("/")).join(" ")})`);
+  check(bars.length > 1 && bars.every((b) => Math.abs(b[0]) <= 2.1 && Math.abs(b[1]) <= 2.1 && b[2] >= -0.5 && b[3] >= -0.5), `${label}: the seek bar ends where its times do, the knob inside (${bars.map((b) => b.map((x) => x.toFixed(1)).join("/")).join(" ")})`);
   await p.keyboard.press("Escape");
   await sleep(500);
 

@@ -4,6 +4,7 @@ import os
 import shutil
 import re
 import threading
+from collections import OrderedDict
 from typing import Callable, Optional
 
 API = 1
@@ -12,6 +13,7 @@ _ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _sources: dict = {}  # id -> instance, in load order
 _problems: list = []  # [{package, version, message}] for Settings › Plugins
 _lock = threading.Lock()
+_from: OrderedDict = OrderedDict()  # (account, link) -> id of the source that gave or opened it; the newest 5000
 
 
 def valid_id(item_id) -> bool:
@@ -101,22 +103,45 @@ def _get(source_id: Optional[str]):
     raise NoSource("This source is not installed or is turned off (Settings › Plugins).")
 
 
-def resolve(url: str):
-    """(source, item id) for a link. NoSource when nothing handles it; ValueError when its source finds it broken."""
+def _came_from(url: str, source_id: str) -> None:
+    from . import accounts
+    with _lock:
+        for key in ((accounts.uid(), url), ("", url)):
+            _from.pop(key, None)
+            _from[key] = source_id
+        while len(_from) > 5000:
+            _from.popitem(last=False)
+
+
+def _all_for(url: str) -> list:
+    """Every (source, item id) that knows a link: the one it came from first, then in the order of `active`."""
+    from . import accounts
     if not url or not isinstance(url, str):
         raise ValueError("Enter a link.")
     srcs = active()
     if not srcs:
         raise NoSource("Links and search need a source plugin on the server (Settings › Plugins).")
     url = url.strip()
-    for s in srcs:
-        iid = s.item_id(url)
-        if iid is None:
+    first = _from.get((accounts.uid(), url)) or _from.get(("", url))
+    out, refused = [], None
+    for s in sorted(srcs, key=lambda s: s.id != first):
+        try:
+            iid = s.item_id(url)
+            if iid is not None and not _ID.match(str(iid)):
+                raise ValueError("A source gave an unusable id for this link.")
+        except ValueError as e:
+            refused = refused or e
             continue
-        if not _ID.match(str(iid)):
-            raise ValueError("A source gave an unusable id for this link.")
-        return s, str(iid)
-    raise NoSource("No installed source handles this link.")
+        if iid is not None:
+            out.append((s, str(iid)))
+    if not out:
+        raise refused or NoSource("No installed source handles this link.")
+    return out
+
+
+def resolve(url: str):
+    """(source, item id) for a link. NoSource when nothing handles it; ValueError when its source finds it broken."""
+    return _all_for(url)[0]
 
 
 def item_id(url: str) -> str:
@@ -124,8 +149,16 @@ def item_id(url: str) -> str:
 
 
 def info(url: str) -> dict:
-    s, iid = resolve(url)
-    out = dict(s.info(url) or {})
+    refused = None
+    for s, iid in _all_for(url):  # two sources can share a site: one that refuses the link leaves it to the next
+        try:
+            out = dict(s.info(url) or {})
+            break
+        except ValueError as e:
+            refused = refused or e
+    else:
+        raise refused
+    _came_from(url.strip(), s.id)
     out.setdefault("title", iid)
     out["video_id"] = iid
     out["source"] = s.id
@@ -144,6 +177,8 @@ def search(query: str, limit: int = 30, source_id: Optional[str] = None, music_o
         r = dict(r)
         r.setdefault("video_id", r.get("id"))
         r["source"] = s.id
+        if isinstance(r.get("url"), str):
+            _came_from(r["url"].strip(), s.id)
         out.append(r)
     return out
 
@@ -181,6 +216,8 @@ def items(url: str, limit: int = 500) -> Optional[Tracks]:
             if not _ID.match(str(r.get("video_id") or "")) or not r.get("url"):
                 continue  # an unusable entry is left out, never shown
             r["source"] = s.id
+            if isinstance(r["url"], str):
+                _came_from(r["url"].strip(), s.id)
             out.append(r)
         return out
     if refused:

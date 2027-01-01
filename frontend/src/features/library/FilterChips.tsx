@@ -3,7 +3,7 @@ import { Badge, Button } from "my-you-eye";
 import { useListUi } from "@/stores/libraryUi";
 import { describeRule } from "./rules";
 
-/** Active rule chips (in words) on the left; "Clear all" and the count right-aligned. No chips: no row, the count is only read out;
+/** Active rule chips (in words) on the left; "Clear All" and the count right-aligned. No chips: no row, the count is only read out;
  *  `quiet` too: the search field shows it. */
 export function FilterChips({ count, quiet = false, phone = false, missing = false }: { count: string | null; quiet?: boolean; phone?: boolean; missing?: boolean }) {
   const ui = useListUi();
@@ -69,7 +69,7 @@ export function FilterChips({ count, quiet = false, phone = false, missing = fal
       </ul>
       <div className="ml-auto flex shrink-0 items-center gap-2">
         {(ui.filters.length > 0 || ui.offlineOnly || notOnServer || missingOnly) && (
-          <Button type="button" variant="ghost" size="sm" onClick={() => ui.patchList({ filters: [], offlineOnly: false, notOnServer: false, missingOnly: false })}>Clear all</Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => ui.patchList({ filters: [], offlineOnly: false, notOnServer: false, missingOnly: false })}>Clear All</Button>
         )}
         {count !== null && <span className={quiet ? "sr-only" : "text-xs text-muted"} aria-live="polite">{count}</span>}
       </div>

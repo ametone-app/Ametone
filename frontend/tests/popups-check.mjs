@@ -65,7 +65,8 @@ try {
       const starts = left ? Math.abs(m.pop.l - m.at.l) < 6 || Math.abs(m.pop.r - R) < 1.5 : Math.abs(m.pop.r - m.at.r) < 6 || Math.abs(m.pop.l - L) < 1.5;
       // A field's list may start at either end of the field.
       const field = m.field && (Math.abs(m.pop.l - m.at.l) < 6 || Math.abs(m.pop.r - m.at.r) < 6);
-      if (!starts && !field) why.push("does not start at its button");
+      const centred = what.endsWith("Change Lengths"); // Study's window hangs from the middle of the time (STY-01)
+      if (!starts && !field && !centred) why.push("does not start at its button");
       if (m.list && m.bare.length) why.push(`no icon: ${m.bare.join(", ")}`);
       if (!m.red) why.push("the red line is not alone, last and set apart");
       if (loose > 24) why.push(`${loose} px empty at its right`);

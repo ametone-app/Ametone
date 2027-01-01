@@ -16,8 +16,15 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Several Devices: a song you pick starts at once on the device that has the player, and the others come in when they are in time. The next song of a list starts on all of them together, without a wait. For the second part, update and restart the server.
 - New Playlist opens downward when you choose Dynamic, so the switch stays under your finger.
 - Minimal's Player Buttons leaves out every button of the small player on a computer too, as on a phone.
+- The line that marks the position in a player is twice as wide.
+- Every question is asked in the same window, with two buttons of the same width. Signing out a device names the device and says when it did not work.
 
 ### Fixed
+- A search result opens with the source it was found in, also when two plugins know the same site. Update and restart the server for this one.
+- On touch screens every button answers a tap of 44 px, and the × of a tag or an effect answers where it is drawn. Before, its place was shifted up and to the left.
+- The names of the tabs stay under their icons on a phone whose system has animations turned off.
+- Something bright could flicker through above the header while the page scrolls.
+- The Files card no longer says "Uploading…" while a search runs.
 - Several Devices: a device that joined could stay silent for good while both said they were playing.
 - A song pressed while the server gave no answer plays on your device and stays there. Before, the press could arrive late, and the other device took the music back.
 

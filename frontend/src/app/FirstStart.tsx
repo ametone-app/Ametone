@@ -7,7 +7,7 @@ import { SETUP_CODE_INFO } from "@/features/settings/setupCode";
 import { useConfig } from "./configStore";
 import { isAppShell } from "./SignIn";
 
-/** A fresh server's first start: make the admin account, or "Continue without accounts", both with the setup code. The
+/** A fresh server's first start: make the admin account, or "Continue Without Accounts", both with the setup code. The
  *  server answers nothing else until then (auth.setup_pending). */
 export function FirstStart() {
   const load = useConfig((s) => s.load);
@@ -71,7 +71,7 @@ export function FirstStart() {
             <Button type="submit" variant="primary" loading={busy === "admin"} disabled={busy !== null}>Create Admin Account</Button>
             <span className="flex items-center justify-center gap-1">
               <Button type="button" variant="ghost" size="sm" loading={busy === "open"} disabled={busy !== null} onClick={withoutAccounts}>
-                Continue without accounts
+                Continue Without Accounts
               </Button>
               <InfoTip info="No sign-in: anyone who can reach this server on your home network can use and change it. You can still create the admin later in Settings › Account." />
             </span>

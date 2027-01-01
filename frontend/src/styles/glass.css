@@ -22,6 +22,9 @@ html[data-glass] [data-pane]::before {
 html[data-glass="tint"] [data-pane]::before { background: oklch(calc(0.21 - 0.05 * var(--glass-dark, 0)) 0.055 var(--glass-hue) / var(--glass-page)); }
 html[data-glass] :is([data-pane="bar"], [data-pane="island"], [data-pane="queue"])::before { background: rgb(var(--glass-rgb) / var(--glass-over)); }
 html[data-glass="tint"] :is([data-pane="bar"], [data-pane="island"], [data-pane="queue"])::before { background: oklch(calc(0.21 - 0.05 * var(--glass-dark, 0)) 0.055 var(--glass-hue) / var(--glass-over)); }
+/* At the window's edge there is no line to stay inside of: the glass reaches it, or the page shows in the last half pixel. */
+html[data-glass]:not([data-bending]) [data-pane="bar"]::before { clip-path: inset(43px); }
+html[data-glass]:not([data-bending]) [data-pane="queue"]::before { clip-path: inset(43px 43px 43.5px 43.5px round var(--pane-r)); }
 html[data-glass] [data-pane="bar"] { --pane-r: 0px; }
 html[data-glass] [data-pane="queue"] { --pane-r: 0 0 0 var(--radius-ui-lg); }
 html[data-glass] [data-pane="island"] { --pane-r: var(--radius-island); }

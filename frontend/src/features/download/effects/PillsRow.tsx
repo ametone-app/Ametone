@@ -23,8 +23,8 @@ export function PillsRow() {
           )}
         </span>
       </Tooltip>
-      <ScrollArea orientation="horizontal" fade className="min-w-0 flex-1">
-        <div className="flex w-max items-center gap-2 pb-1">
+      <ScrollArea orientation="horizontal" fade className="-my-1.5 min-w-0 flex-1">
+        <div className="flex w-max items-center gap-2 pt-1.5 pb-2.5">
           {!on ? (
             <span className="flex h-8 items-center text-xs text-muted">No effects</span>
           ) : (

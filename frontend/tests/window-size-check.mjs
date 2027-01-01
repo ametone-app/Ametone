@@ -57,7 +57,7 @@ for (const [width, height, scale] of [[1600, 900, 1], [1280, 720, 1.25], [390, 8
 
   await go("library/all");
   await p.getByRole("button", { name: /^Filter/ }).first().click();
-  await p.getByRole("button", { name: "Batch edit metadata" }).click();
+  await p.getByRole("button", { name: "Batch Edit Metadata" }).click();
   const batch = await box();
   for (const r of await win.getByRole("radio").all()) { await r.click({ force: true }); same(batch, await box(), `Batch Edit, ${await r.getAttribute("value")}`); }
 

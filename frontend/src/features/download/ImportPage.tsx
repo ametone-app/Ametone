@@ -51,7 +51,7 @@ function EditPage({ id }: { id: number }) {
     return (
       <div>
         <EmptyState icon={<CircleAlert aria-hidden />} title="Track not found" description="It may have been deleted."
-          action={<Button variant="secondary" onClick={() => void closeTo(openedFrom() ?? "library")}>Back to the library</Button>} />
+          action={<Button variant="secondary" onClick={() => void closeTo(openedFrom() ?? "library")}>Back to the Library</Button>} />
       </div>
     );
   }

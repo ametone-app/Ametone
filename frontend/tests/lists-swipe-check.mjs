@@ -38,7 +38,7 @@ const shot = (name) => process.env.SHOTS && p.screenshot({ path: path.join(proce
 
 await p.goto(`${srv.base}/#/library/favorites`);
 await p.getByText("No favorites yet").waitFor();
-check(!(await p.getByText("Clear search and filters").count()), "Favorites without a heart says so, and offers no filter to clear");
+check(!(await p.getByText("Clear Search and Filters").count()), "Favorites without a heart says so, and offers no filter to clear");
 await shot("favorites");
 const here = p.url();
 

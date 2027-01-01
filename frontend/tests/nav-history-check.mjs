@@ -138,7 +138,7 @@ async function run(name, opts) {
   // A track that is not there.
   await page.evaluate(() => { location.hash = "#/library/edit/99999"; });
   say(await until(() => page.getByText("Track not found").isVisible()), "an unknown track says so");
-  await page.getByRole("button", { name: "Back to the library" }).click();
+  await page.getByRole("button", { name: "Back to the Library" }).click();
   say(await until(async () => (await at()) === "#/library"), "its button goes to the Library");
 
   // Old addresses leave no step of their own.

@@ -112,7 +112,7 @@ function Zero({ v, libraryCount }: Pick<Props, "v" | "libraryCount">) {
         description="Try a different search or remove a filter."
         action={
           <Button variant="secondary" onClick={clearList}>
-            Clear search and filters
+            Clear Search and Filters
           </Button>
         }
       />

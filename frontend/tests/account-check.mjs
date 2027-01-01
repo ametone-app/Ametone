@@ -34,6 +34,19 @@ for (const width of [1280, 390]) {
   check((await rows.count()) === 3 && /This device/.test(await card.locator("[class*=min-h-11]").first().innerText()), "this device first, then three more", await rows.count());
   await card.getByRole("button", { name: "Show All 6" }).click();
   check((await rows.count()) === 5, "Show All shows the rest", await rows.count());
+  const query = p.getByRole("dialog");
+  await rows.last().click();
+  await query.waitFor();
+  await p.waitForTimeout(400);
+  const w = await query.evaluate((d) => { const r = d.getBoundingClientRect(), b = [...d.querySelectorAll("button")].map((x) => x.getBoundingClientRect()); return { left: r.left, width: r.width, same: b.length === 2 && Math.abs(b[0].width - b[1].width) < 1, whole: Math.abs(b[0].left - r.left - (r.right - b[1].right)) < 1, focus: document.activeElement.textContent, title: d.querySelector("h2").textContent }; });
+  check(/^Sign out "Device .+"\?$/.test(w.title) && w.same && w.whole && w.width <= 384 && w.left >= 15.5 && w.focus === "Cancel", "the question names the device, its two buttons are equally wide, Cancel has the focus", JSON.stringify(w));
+  await p.keyboard.press("Enter");
+  check(await until(async () => (await query.count()) === 0) && (await rows.count()) === 5, "Enter signs nobody out");
+  await p.route("**/auth/sessions/*", (r) => r.fulfill({ status: 500, body: "{}" }));
+  await rows.last().click();
+  await query.getByRole("button", { name: "Sign Out" }).click();
+  check(await said(p, "Could not sign the device out") && (await rows.count()) === 5, "a sign-out that fails says so");
+  await p.unroute("**/auth/sessions/*");
   if (out) { await card.scrollIntoViewIfNeeded(); await p.waitForTimeout(500); await card.screenshot({ path: path.join(out, `account-${width}.png`) }); }
 
   const field = card.getByRole("textbox", { name: "Username" }), tick = card.getByRole("button", { name: "Save Username" });

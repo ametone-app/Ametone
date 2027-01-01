@@ -45,6 +45,20 @@ for (const [name, size] of [["computer", { viewport: { width: 1280, height: 800 
   check(bare.longest < 40, `${name}, ${surface}: the fine noise covers the fog (longest run of one shade ${bare.longest} pixels)`);
   await ctx.close();
 }
+// The header is glass from the window's first pixel to its line: bright things scrolling under it never show above it.
+for (const surface of ["frosted", "clear", "tint"]) {
+  const ctx = await newContext(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: "block", bypassCSP: true });
+  await ctx.addInitScript((s) => { localStorage.setItem("ametone.shared", "off"); localStorage.setItem("ametone.surface", JSON.stringify({ surface: s, dark: 0 })); }, surface);
+  const p = await ctx.newPage();
+  await p.goto(`${srv.base}/#/settings`); await p.locator("#app-main .bg-surface").first().waitFor(); await sleep(800);
+  await p.evaluate(() => { const e = document.createElement("div"); e.style.cssText = "height:3000px;background:#fff"; document.querySelector("#app-main").prepend(e); scrollTo(0, 600); }); await sleep(500);
+  const png = (await p.screenshot({ clip: { x: 0, y: 0, width: 390, height: 70 } })).toString("base64");
+  const rows = await p.evaluate(async (png) => { const i = new Image(); i.src = `data:image/png;base64,${png}`; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d"); g.drawImage(i, 0, 0);
+    const end = Math.round((document.querySelector("[data-pane=bar]").getBoundingClientRect().bottom - 1) * 2); return Array.from({ length: end }, (_, y) => g.getImageData(2, y, 1, 1).data[0]); }, png);
+  const jumps = [[0, 1], [1, 2], [rows.length - 2, rows.length - 3], [rows.length - 1, rows.length - 2]], off = jumps.flatMap(([a, b]) => (Math.abs(rows[a] - rows[b]) > 8 ? [`${a}: ${rows[a]}, beside ${rows[b]}`] : []));
+  check(!off.length, `phone, ${surface}: the header is glass from its first row to its line${off.length ? ` (rows ${off.join("; ")})` : ""}`);
+  await ctx.close();
+}
 await browser.close();
 await srv.stop();
 finish();

@@ -29,7 +29,7 @@ interface Props {
   heartOff?: string;
 }
 
-/** Search, Filters, Sort, Direction and Favorites in one box (LIB-85); filter chips with "Clear all" and the count in a second, only while there are chips.
+/** Search, Filters, Sort, Direction and Favorites in one box (LIB-85); filter chips with "Clear All" and the count in a second, only while there are chips.
  *  On a phone search is its upper line. */
 export function LibraryToolbar({ items, v, playlistOrder, orderLabel = "Playlist Order", guest, heartLabel, heartOff }: Props) {
   const heartText = heartOff ?? heartLabel ?? (guest ? "Show only tracks you hearted" : "Show favorites only");

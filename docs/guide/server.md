@@ -54,7 +54,7 @@ always on.
 
 It works in your home network now. To use it from anywhere, [give it an HTTPS address](https.md).
 
-**Continue without accounts** runs the server with no sign-in, for your home network only. You can still make an admin later
+**Continue Without Accounts** runs the server with no sign-in, for your home network only. You can still make an admin later
 in Settings › Account.
 
 ## Accounts

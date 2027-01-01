@@ -35,8 +35,8 @@ export function LooksRow() {
           <Plus aria-hidden />
         </Button>
       </NamePopover>
-      <ScrollArea orientation="horizontal" fade className="min-w-0 flex-1">
-        <div className="flex w-max items-center gap-2 pb-1" role="group" aria-label="Presets">
+      <ScrollArea orientation="horizontal" fade className="-my-1.5 min-w-0 flex-1">
+        <div className="flex w-max items-center gap-2 pt-1.5 pb-2.5" role="group" aria-label="Presets">
           {looks.map((l) => (
             <Button
               key={l.name} type="button" size="sm" variant="secondary" pressedVariant="primary"

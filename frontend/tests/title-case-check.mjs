@@ -1,5 +1,5 @@
 // VIS-06: visible titles and labels that name something are in Title Case: the text of dialog, card, drawer and page
-// titles and headings, and literal `title` and `label` props. Sentences (ending in . ? !), texts of more than six words
+// titles and headings, literal `title` and `label` props, and of buttons and menu lines. Sentences (ending in . ? !), texts of more than six words
 // and the allowed ones below are left alone. Usage: node frontend/tests/title-case-check.mjs
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
@@ -84,6 +84,27 @@ for (const f of files(root)) {
       const bad = offenders(m[1]);
       if (bad.length) found.push(`${at(m.index)}  ${prop}="${m[1]}" (${bad.join(", ")})`);
     }
+  }
+}
+/** The text of every `<tag …>` in a file, past what stands in its braces; one with elements or expressions in it has none. */
+function* buttonTexts(src) {
+  for (const m of src.matchAll(/<(Button|button|DropdownMenuItem)[\s>]/g)) {
+    let i = m.index + m[1].length + 1, depth = 0;
+    for (; i < src.length && (depth || src[i] !== ">"); i++) depth += src[i] === "{" ? 1 : src[i] === "}" ? -1 : 0;
+    if (src[i - 1] === "/") continue;
+    const text = src.slice(i + 1, src.indexOf(`</${m[1]}>`, i)).replace(/<[A-Za-z][^<>]*\/>/g, " ").replace(/\s+/g, " ").trim();
+    if (!/[<{]/.test(text)) yield [m.index, text];
+  }
+  for (const m of src.matchAll(/(?:confirmLabel|cancelLabel|confirmText)[=:]\s*"([^"]+)"/g)) yield [m.index, m[1]];
+}
+for (const f of files(root)) {
+  const src = readFileSync(f, "utf8");
+  for (const [i, text] of buttonTexts(src)) {
+    const t = text.replace(/…$/, "").replaceAll("&amp;", "&");
+    if (!checked(t)) continue;
+    seen++;
+    const bad = offenders(t);
+    if (bad.length) found.push(`${relative(join(root, ".."), f)}:${src.slice(0, i).split("\n").length}  button "${text}" (${bad.join(", ")})`);
   }
 }
 // Options and menu entries written as objects: `{ label: "…" }` (tabs, segmented controls, menus).

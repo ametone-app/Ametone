@@ -109,7 +109,7 @@ export function ShareBackground({ value, onChange, pictureUrl }: { value: BgDraf
 
   return (
     <div ref={root} className="flex flex-col gap-3.5 border-t border-border pt-3.5">
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-w-0 cursor-pointer items-center gap-2 text-left text-sm">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="-mt-3 -mb-1 flex min-h-11 min-w-0 cursor-pointer items-center gap-2 text-left text-sm">
         <ChevronRight aria-hidden className={`size-4 shrink-0 text-muted transition-transform ${open ? "rotate-90" : ""}`} />
         <span className="shrink-0">Display</span>
         {!open && <span className="ml-auto min-w-0 truncate text-sm text-muted">{summary}</span>}

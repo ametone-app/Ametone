@@ -36,7 +36,7 @@ export interface SessionInfo {
 }
 
 export const authStatus = () => apiGet<{ enabled: boolean; user: AuthUser | null }>("/auth/status");
-/** The first start's "Continue without accounts" (needs the setup code, like the first admin). */
+/** The first start's "Continue Without Accounts" (needs the setup code, like the first admin). */
 export const openServer = (code: string) => apiPost<{ open: boolean }>("/auth/open", { code });
 export const setupAuth = (name: string, password: string, app = false, code = "") => apiPost<SignedIn>("/auth/setup", { name, password, app, code, device: deviceId() });
 export const signIn = (name: string, password: string, app = false, label = "") =>

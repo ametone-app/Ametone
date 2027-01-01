@@ -21,8 +21,8 @@ export function TimeField({ label, value, onCommit }: Props) {
     if (secs !== null && Math.round(secs) !== Math.round(value)) onCommit(secs);
   };
   return (
-    <span
-      className={`relative inline-flex h-[1.8125rem] items-center border-b tabular-nums transition-colors ${bad ? "border-danger" : draft !== null ? "border-primary" : "border-transparent hover:border-border"}`}
+    <label
+      className={`relative inline-flex h-[1.8125rem] items-center border-b tabular-nums transition-colors pointer-coarse:after:absolute pointer-coarse:after:-inset-2 pointer-coarse:after:content-[''] ${bad ? "border-danger" : draft !== null ? "border-primary" : "border-transparent hover:border-border"}`}
     >
       {/* The time itself sets the width, so nothing stands beside it; typing never changes it. */}
       <span aria-hidden className="invisible px-px text-xs">{formatTime(value)}</span>
@@ -44,6 +44,6 @@ export function TimeField({ label, value, onCommit }: Props) {
           if (e.key === "Escape") { setDraft(null); e.currentTarget.blur(); }
         }}
       />
-    </span>
+    </label>
   );
 }

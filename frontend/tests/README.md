@@ -44,6 +44,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `address-bar-check.mjs`: a phone browser's address bar hides, and no background moves (VIS-53).
 - `find-setting-check.mjs [folder]`: SET-57, Find a Setting by names and other words, keys, Back, roles, phone and computer. Own backend, Chromium.
 - `library-changes-check.mjs [folder]`: SRV-46, the button Library Changes and its window, in five states and with each reason, phone and computer. Own backend, Chromium.
+- `touch-targets-check.mjs`: VIS-16, every control of every screen, window and menu answers a 44 px tap on a phone; what stays smaller is listed in it with its reason. `ONLY=<words>` opens some screens, `DEBUG=1` says what stands in the way. The list of screens is `screens.mjs`: a new one goes in there. Own demo library.
 - `row-targets-check.mjs <demo url>`: VIS-16, real points around every row's buttons in three lists at two phone widths and four sizes on a tablet; LIB-56, the order of the big buttons.
 - `press-speed-check.mjs [computer|phone]`: VIS-51, the main presses of every screen timed with 1500 made-up tracks: within the limit and near the kept times in `press-times.json` (`KEEP=1` stores them; `ONLY=<words>` for some, `SKIP_LIMIT=1` only prints). Nothing else may run beside it. Own backend, ffmpeg, Chromium.
 - `style-speed-check.mjs`: VIS-50, VIS-51, slow style rules in the style files. Part of `npm run validate`.

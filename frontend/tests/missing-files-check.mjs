@@ -73,7 +73,7 @@ try {
     await p.keyboard.press("Escape");
     check(await until(async () => await p.getByRole("button", { name: "More actions for Charlie" }).count() === 0) && await mark.count() === 1, `${size}: Only missing files`);
     await shot(p, `${size}-filter`);
-    await p.getByRole("button", { name: "Clear all" }).click();
+    await p.getByRole("button", { name: "Clear All" }).click();
 
     await p.goto(`${s.base}/#/stats`);
     const line = p.getByText("File not found", { exact: true });

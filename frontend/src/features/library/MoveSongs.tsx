@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "my-you-eye";
+import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "my-you-eye";
+import { ASK_WINDOW, AskButtons } from "@/app/confirm";
 import { finishMove, setMoveUi, type MoveQuestion } from "@/api/local/changeFolder";
 import { phonePlugin } from "@/api/local/native";
 import { during } from "@/app/going/going";
@@ -31,15 +32,15 @@ export function MoveSongs() {
   }, []);
   return (
     <Dialog open={!!q} onOpenChange={(on) => { if (!on) settle(null); }}>
-      <DialogContent size="sm">
+      <DialogContent size="sm" showClose={false} className={ASK_WINDOW}>
         <DialogHeader>
           <DialogTitle>Move Your Songs Too?</DialogTitle>
           <DialogDescription>{q && `${q.count === 1 ? "1 song is" : `${q.count.toLocaleString()} songs are`} still in "${q.from}". Left there, ${q.count === 1 ? "it leaves" : "they leave"} the Library until you bring ${q.count === 1 ? "it" : "them"} back.`}</DialogDescription>
         </DialogHeader>
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => settle("leave")}>Leave</Button>
+        <AskButtons>
+          <Button variant="secondary" onClick={() => settle("leave")}>Leave</Button>
           <Button variant="primary" onClick={() => settle("move")}>Move</Button>
-        </DialogFooter>
+        </AskButtons>
       </DialogContent>
     </Dialog>
   );

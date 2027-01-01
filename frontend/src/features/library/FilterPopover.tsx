@@ -74,13 +74,13 @@ export function FilterPopover({ items, onBatchEdit, phone = false }: Props) {
             than the top (measured: text 25px from the bottom edge vs the first label 15px from the top). */}
         {onBatchEdit && <div className="-mb-2 border-t border-border pt-3">
           <Button
-            variant="ghost" size="sm" className="w-full justify-start" aria-label="Batch edit metadata"
+            variant="ghost" size="sm" className="w-full justify-start" aria-label="Batch Edit Metadata"
             onClick={() => {
               setOpen(false);
               onBatchEdit();
             }}
           >
-            <Pencil aria-hidden /> Batch edit metadata…
+            <Pencil aria-hidden /> Batch Edit Metadata…
           </Button>
         </div>}
       </div>

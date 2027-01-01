@@ -97,7 +97,7 @@ html[data-stretch], html[data-stretch] body, html[data-stretch] #app-main { over
   & [data-label] { font-size: 0.6875rem; line-height: 0.8125rem; }
 }
 [data-topbar][data-fit="under"] nav li { min-width: 4.5rem; }
-[data-topbar][data-measure] [data-nav-list-item] { transition: none; }
+[data-topbar][data-measure] * { transition: none !important; } /* with Reduce Motion too, else old widths are read (my-you-eye#277) */
 @media (prefers-reduced-motion: reduce) {
   [data-topbar] [data-nav-list-item] { transition: none; }
 }
@@ -182,19 +182,33 @@ html[data-waydroid] .backdrop-blur-ui { -webkit-backdrop-filter: none; backdrop-
   html:not([data-stretch]) body[data-scroll-locked] { overflow: visible !important; margin-right: 0 !important; }
 }
 
-/* Touch screens: small controls answer a 44 px tap around their centre, with no change in look. */
-@media (pointer: coarse) {
-  /* A row's own buttons too (Favorite, Review, ⋮): so far apart that no two of them share a place. */
-  [data-row-main] + div:has(> button.button-icons ~ button.button-icons) { gap: max(0.25rem, 44px - 1.5rem); }
-  :is([data-hit], button.button-icons:is([aria-label^="Remove "], [aria-label^="Reset "]), [data-row-main] + div button.button-icons)::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: max(100%, 44px);
-    height: max(100%, 44px);
-    transform: translate(-50%, -50%);
+/* The position's caret in Trim and the seek bar: 4 px, so it is seen and lies whole inside the bar (my-you-eye has 2 px, no size). */
+[data-marker], [data-marker-ghost] { width: 4px; }
+/* The seek bar leaves half the caret free at both ends; my-you-eye leaves 1 px, for its 2 px caret. */
+[role=group].px-px:has([data-marker]) { padding-inline: 2px; }
+
+/* Touch screens: every button and link answers a 44 px tap around its centre, with no change in look (VIS-16). In the base
+   layer, so a button's own place and ::after win. Guard: tests/touch-targets-check.mjs. */
+@layer base {
+  @media (pointer: coarse) {
+    :is(button, a[href], summary, [data-hit]):not([class*="after:"], [data-row-main], [data-pane] [data-nav-list-item]) { position: relative; }
+    :is(button, a[href], summary, [data-hit]):not([class*="after:"], [data-row-main], [data-pane] [data-nav-list-item])::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
   }
+}
+/* A row's own buttons (Favorite, Review, ⋮): so far apart that no two of them share a place. The × of a tag and a slider's
+   reset have an ::after of the library's, which is smaller (my-you-eye#272). */
+@media (pointer: coarse) {
+  button.button-icons:is([aria-label^="Remove "], [aria-label^="Reset "], [aria-label^="Turn off "])::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); }
+  :is(#app-main button.truncate, button.truncate) { overflow-x: clip; overflow-y: visible; } /* its text is cut at the sides, its 44 px are not */
+  [data-row-main] + div:has(> button.button-icons ~ button.button-icons) { gap: max(0.25rem, 44px - 1.5rem); }
 }
 
 /* Text of a few lines has lines of about equal length, never one word or two left alone on the last (VIS-38). */

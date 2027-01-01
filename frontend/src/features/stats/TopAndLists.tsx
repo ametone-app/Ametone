@@ -43,9 +43,9 @@ export function TopCard({ top, items, range }: { top: Stats["top"]; items: Libra
       title="Top"
       note={mobile ? undefined : "By time listened"} // a phone needs the room for the tabs
       right={
-        <span className="flex gap-0.5 text-xs" role="tablist" aria-label="Top of">
+        <span className="flex gap-0.5 text-xs" role="group" aria-label="Top of">
           {KINDS.map((k) => (
-            <button key={k.id} type="button" role="tab" aria-selected={kind === k.id} onClick={() => setKind(k.id)}
+            <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}
               className={`cursor-pointer rounded-ui-sm px-2.25 py-1 ${kind === k.id ? "bg-secondary text-fg" : "text-muted hover:text-fg"}`}>
               {k.label}
             </button>
