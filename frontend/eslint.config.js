@@ -7,6 +7,25 @@ const SOUND = {
   selector: "NewExpression[callee.name=/^(Audio|AudioContext)$/]",
   message: "Sound goes through src/app/sounds.ts: report it there, then add the file to the list in eslint.config.js.",
 };
+// Every question is asked in one window (docs/spec/visual-language.md VIS-58).
+const ASK = [
+  {
+    selector: "JSXElement[openingElement.name.name='DialogContent']:not(:has(JSXAttribute[name.name='className'] Identifier[name='ASK_WINDOW'])) JSXElement[openingElement.name.name='DialogTitle'] :matches(JSXText[value=/\\?\\s*$/], Literal[value=/\\?\\s*$/], TemplateElement[value.raw=/\\?\\s*$/])",
+    message: "A question is asked with confirm() from app/confirm.tsx; a window of its own takes ASK_WINDOW and AskButtons from there. First: can it be undone? Then no question, but toastUndo().",
+  },
+  {
+    selector: "ImportSpecifier[imported.name=/^(AlertDialog|ConfirmDialog)$/]",
+    message: "A question is asked with confirm() from app/confirm.tsx.",
+  },
+  {
+    selector: "CallExpression[callee.name='confirm'] Property[key.name=/^(confirmLabel|cancelLabel)$/] > Literal[value=/^(Yes|No|OK|Ok|Confirm|Sure)$/]",
+    message: "The button says what it does: Delete, Sign Out, Replace.",
+  },
+  {
+    selector: "CallExpression[callee.name='confirm'] > ObjectExpression:not(:has(> Property[key.name='confirmLabel']))",
+    message: "The button repeats the title's action: give confirmLabel.",
+  },
+];
 // Every press answers within 0.1 s, also with a large library (docs/spec/visual-language.md VIS-51).
 const FAST = [
   {
@@ -35,7 +54,7 @@ export default tseslint.config(
     languageOptions: { ecmaVersion: 2023, globals: globals.browser },
     // Whatever sounds reports to src/app/sounds.ts, or it plays on through a phone call (docs/spec/player.md PLY-67).
     rules: {
-      "no-restricted-syntax": ["error", SOUND, ...FAST],
+      "no-restricted-syntax": ["error", SOUND, ...ASK, ...FAST],
     },
   },
   {
@@ -44,6 +63,6 @@ export default tseslint.config(
       "src/features/ambient/voice.ts", "src/features/study/sound.ts", "src/features/study/silence.ts",
       "src/features/download/preview/player.ts", "src/features/download/phone/phonePlay.ts", "src/features/download/phone/meter.ts",
     ],
-    rules: { "no-restricted-syntax": ["error", ...FAST] },
+    rules: { "no-restricted-syntax": ["error", ...ASK, ...FAST] },
   },
 );

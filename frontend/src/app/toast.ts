@@ -25,3 +25,8 @@ export function toastInfo(title: string, more?: string) {
   if (!fresh(`i:${title}`, SHOW_MS)) return;
   say(title, false, more);
 }
+
+/** What was done, with Undo beside it: only for what can be put back whole (docs/spec VIS-58). */
+export function toastUndo(title: string, undo: () => void) {
+  say(title, false, undefined, undo);
+}

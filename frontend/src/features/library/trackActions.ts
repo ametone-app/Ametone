@@ -1,12 +1,11 @@
 // Row/list mutations. Server state lives in react-query; the player keeps its own copies (synced via
 // `syncLibrary` after each fetch), so mutations that remove a track also scrub the player's list.
 import { addToPlaylist, removeFromPlaylist, audioUrl, trackTitle, type LibraryItem, type PlaylistDetail, type PlaylistSummary } from "@/api";
-import { confirm } from "@/app/confirm";
 import { queryClient } from "@/app/queryClient";
-import { toastError, toastInfo } from "@/app/toast";
+import { toastError } from "@/app/toast";
 import { toggleFavorite } from "@/features/player";
 import { libraryKey, playlistKey, playlistsKey } from "./data";
-import { trashNow } from "./trashNow";
+import { offerUndo, trashNow } from "./trashNow";
 import { trackKey } from "@/util/trackKey";
 
 /** Favorite from a row: at once in the list and the player (`toggleFavorite`, which also flips back on a refusal). */
@@ -14,23 +13,11 @@ export async function toggleFav(item: LibraryItem) {
   await toggleFavorite(item);
 }
 
-/** Confirm, then move the track to the Trash (a phone file into its Music Folder's .trash). Resolves true once done. */
-export async function deleteItem(item: Pick<LibraryItem, "id" | "title" | "filename">): Promise<boolean> {
-  const ok = await confirm({
-    title: `Delete "${trackTitle(item)}"?`,
-    description: "It goes to the Trash, where you can restore it for 30 days.",
-    confirmLabel: "Delete",
-    destructive: true,
-  });
-  if (!ok) return false;
-  // At once (VIS-25): the row leaves now, the server moves the file behind it; a refusal brings the row back.
-  const refused = await trashNow([item as LibraryItem]);
-  if (refused.length) {
-    toastError("Could not move the track to the Trash");
-    return false;
-  }
-  toastInfo("Moved to the Trash");
-  return true;
+/** Move the track to the Trash (a phone file into its Music Folder's .trash), at once and with Undo (VIS-58). */
+export async function deleteItem(item: LibraryItem) {
+  const r = await trashNow([item]);
+  if (r.refused.length) toastError("Could not move the track to the Trash");
+  else offerUndo("Moved to the Trash", r);
 }
 
 type Lib = { items: LibraryItem[] };

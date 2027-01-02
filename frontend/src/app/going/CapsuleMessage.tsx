@@ -1,7 +1,14 @@
 // A short message in the capsule: what the capsule grows into, and the same words as a line in its open list.
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Check } from "lucide-react";
-import { nextMessage, type Message } from "./messages";
+import { Button } from "my-you-eye";
+import { nextMessage, useMessages, type Message } from "./messages";
+
+/** Once: the message goes with it. */
+function undo(m: Message) {
+  nextMessage();
+  m.undo?.();
+}
 
 export function MessageText({ m }: { m: Message }) {
   return (
@@ -13,6 +20,7 @@ export function MessageText({ m }: { m: Message }) {
         {m.text}
         {m.more && <span className="block text-xs font-normal text-muted">{m.more}</span>}
       </span>
+      {m.undo && <Button type="button" variant="secondary" size="sm" data-undo="" className="-my-1 -me-2 ms-1 shrink-0" onClick={() => undo(m)}>Undo</Button>}
     </div>
   );
 }
@@ -40,11 +48,16 @@ export function CapsuleMessage({ message, box }: { message: Message | null; box:
     // Not heard by an open dialog, which would take it for a press outside and close.
     const down = (e: PointerEvent) => { e.stopPropagation(); from = e.clientY; };
     const move = (e: PointerEvent) => { if (from && from - e.clientY > 24) { from = 0; nextMessage(); } };
-    const click = (e: MouseEvent) => { e.stopPropagation(); nextMessage(); };
+    // Its own listener answers the button too: the press never reaches the page.
+    const click = (e: MouseEvent) => {
+      e.stopPropagation();
+      const m = useMessages.getState().now;
+      if (m?.undo && (e.target as Element).closest("[data-undo]")) undo(m); else nextMessage();
+    };
     b.addEventListener("pointerdown", down);
     b.addEventListener("pointermove", move);
     b.addEventListener("click", click);
     return () => { b.removeEventListener("pointerdown", down); b.removeEventListener("pointermove", move); b.removeEventListener("click", click); };
   }, [on, box]);
-  return <div ref={words} aria-hidden={!on} className="going-message">{kept && <MessageText key={kept.id} m={kept} />}</div>;
+  return <div ref={words} aria-hidden={!on} inert={!on} className="going-message">{kept && <MessageText key={kept.id} m={kept} />}</div>;
 }

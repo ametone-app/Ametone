@@ -56,6 +56,7 @@
 
   --font-display: "Outfit", var(--font-sans);
   --topbar-h: 3.625rem;
+  --text-trim-lift: 0px; /* labels by their capitals, in switches as in buttons (VIS-60) */
 }
 
 html, body, #root { height: 100%; }

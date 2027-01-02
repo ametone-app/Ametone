@@ -3,6 +3,8 @@
 Press a track and it plays from its beginning. Pause with the player's button, the logo or the Space key.
 [Other keys](keys.md) seek and skip.
 
+To close the small player, drag it to the side, with a finger or the mouse. On a computer it has an × too.
+
 <!-- show: film-library -->
 
 ## Player Settings

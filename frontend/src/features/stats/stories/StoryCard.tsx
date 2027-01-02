@@ -30,7 +30,7 @@ export function StoryCard({ story, size, onOpen, className = "" }: Props) {
           type="button" onClick={() => onOpen(story)}
           className={`mt-auto inline-flex cursor-pointer items-center gap-1.5 self-start rounded-full bg-primary-fg/92 font-semibold text-bg hover:bg-primary-fg focus-visible:outline-2 focus-visible:outline-ring ${small ? "h-7 px-3 text-xs" : "h-8.5 px-3.5 text-[0.8125rem]"}`}
         >
-          <span className="max-w-[16ch] truncate">{action}</span> <ArrowRight aria-hidden className="size-4" />
+          <span className="max-w-[16ch] truncate text-trim-line">{action}</span> <ArrowRight aria-hidden className="size-4" />
         </button>
       )}
     </article>

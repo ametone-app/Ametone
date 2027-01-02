@@ -53,6 +53,11 @@ A file without a title gets its file name as the title. A title or artist the fi
 
 Names can be in any language. A name you type can have up to 300 letters; a very long title gets a shortened file name.
 
+## Delete Songs
+
+**Delete** in a song's menu, or for several selected songs. They go at once, and **Undo** in the message brings them back.
+After that they wait 30 days in **Trash**, at the end of the Library's lists.
+
 ## Change Files With Other Programs
 
 You can move, rename, edit and delete the music files while Ametone runs.

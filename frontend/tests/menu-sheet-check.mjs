@@ -102,7 +102,7 @@ async function run(phone) {
   check((await tiles()).indexOf(name) === (await tiles()).length - 2 && (await tile.innerText()).includes("0"), `${tag}: the new one comes last, before New Genre (${await tiles()})`);
   check(await until(() => tile.locator("img").evaluate((i) => i.complete && i.naturalWidth > 0)), `${tag}: with its picture`);
   await p.reload();
-  await p.getByText("Genres", { exact: true }).click();
+  await p.locator("label").filter({ hasText: /^Genres$/ }).click();
   await tile.waitFor();
   await p.locator('[data-flip="Rock"]').click({ button: "right" });
   if (phone) { const s = await read(); check(s.red === "Remove" && s.redOff && same(s.big, ["Play", "Shuffle", "Download", "Pin"]), `${tag}: a genre with tracks cannot go: the bin is greyed`); }

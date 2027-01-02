@@ -138,7 +138,6 @@ try {
   for (const n of ["Leaves", "Kept"]) {
     await row(n).click();
     await p.getByRole("button", { name: /^Delete/ }).last().click();
-    await p.getByRole("button", { name: "Delete", exact: true }).last().click();
     await until(async () => !(await doc()).tracks.some((t) => t.tags.title === n));
   }
   await p.evaluate(() => { location.hash = "#/library/trash"; });

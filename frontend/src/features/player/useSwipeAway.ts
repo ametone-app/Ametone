@@ -2,7 +2,7 @@ import { useRef, type PointerEvent as RPointerEvent, type MouseEvent as RMouseEv
 
 const SLOP = 8; // px before a press counts as a drag
 
-/** Swipe a bar off to either side, fading as it goes (`--away` 0 to 1, drawn in glass.css): past a third of its width
+/** Swipe a bar off (or drag it, with a mouse) to either side, fading as it goes (`--away` 0 to 1, drawn in glass.css): past a third of its width
  *  `onAway` runs, else it springs back; a quick flick counts only to the right. Never starts on `[data-no-swipe]`, and the click that ends a swipe is swallowed. */
 export function useSwipeAway<T extends HTMLElement>(onAway: () => void) {
   const ref = useRef<T>(null);
@@ -33,6 +33,7 @@ export function useSwipeAway<T extends HTMLElement>(onAway: () => void) {
     onPointerMove(e: RPointerEvent<T>) {
       const d = drag.current, el = ref.current;
       if (!d || !el) return;
+      if (!e.buttons) { drag.current = null; return; } // the mouse was let go outside the window
       const dx = e.clientX - d.x, dy = e.clientY - d.y;
       if (!d.moved) {
         if (Math.hypot(dx, dy) < SLOP) return;

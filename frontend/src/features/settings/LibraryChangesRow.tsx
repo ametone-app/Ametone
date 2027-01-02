@@ -32,7 +32,7 @@ export function LibraryChangesRow({ writes: w }: { writes: NonNullable<HotCacheS
   const word = failed ? "Failed" : waiting ? "Waiting" : "Saved";
   const reason = (w.why && WHY[w.why]) || (w.failed_updates ? "Some music files didn't take their new details." : failed ? "Some changes couldn't be written." : "");
   return (
-    <SettingsRow label={<span className="flex min-h-9 items-center"><InfoLabel info={INFO}>Library Changes</InfoLabel></span>} controlWidth="auto" align="center">
+    <SettingsRow label={<InfoLabel info={INFO}>Library Changes</InfoLabel>} controlWidth="auto" align="center">
       <Popover>
         <PopoverTrigger asChild>
           <Button variant="secondary" size="sm" {...press}>

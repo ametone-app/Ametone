@@ -21,7 +21,7 @@ export function TodayCard() {
       right={
         <Popover>
           <PopoverTrigger asChild><Button type="button" variant="ghost" size="sm" aria-label={`Goal ${short(goal)}: change`} className="-my-1 -mr-2">Goal {short(goal)}</Button></PopoverTrigger>
-          <PopoverContent side="top" align="end" className="w-72 max-w-[calc(100vw-2rem)]"><StepRow k="goal" label="Daily Goal" show={short} /></PopoverContent>
+          <PopoverContent side="top" align="end" collisionPadding={12} className="w-72 max-w-[calc(100vw-2rem)]"><StepRow k="goal" label="Daily Goal" show={short} /></PopoverContent>
         </Popover>
       }
     >

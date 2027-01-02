@@ -310,7 +310,6 @@ try {
   await menu("More actions for Song 2", "More");
   await p.getByRole("menuitem", { name: "Move to Unresolved" }).click();
   await menu("More actions for Song 0", "Delete");
-  await p.getByRole("button", { name: "Delete", exact: true }).click();
   await sleep(500);
   await p.goto(`${SITE}/#/library/browse/artist`);
   await sleep(1200);

@@ -1,5 +1,5 @@
 // PLY-16: swiping the island to either side closes the player and clears the queue; not from Play / Pause, not a short
-// swipe, and a quick flick only to the right.
+// swipe, and a quick flick only to the right. On a computer dragged with the mouse, also with Minimal's Player Buttons; a click still opens.
 // Usage (own backend; ffmpeg, npm run build): node frontend/tests/ply-16-swipe-away.mjs
 import os from "node:os";
 import path from "node:path";
@@ -54,6 +54,37 @@ try {
   await page.reload();
   await sleep(1500);
   check(await page.locator(".island").count() === 0, "after a reload the island does not come back (queue cleared)");
+
+  for (const few of [false, true]) {
+    const c = await newContext(browser, { viewport: { width: 1280, height: 860 }, serviceWorkers: "block" }), tag = few ? "a computer, no buttons" : "a computer";
+    if (few) await c.addInitScript(() => localStorage.setItem("ametone.minimal", JSON.stringify({ mode: "custom", hidden: ["buttons"] })));
+    const p = await c.newPage(), bar = p.locator(".island");
+    const start = async () => { await p.goto(`${be.base}/#/library`); await p.getByText("Two", { exact: true }).first().click(); await sleep(400); await p.goto(`${be.base}/#/settings`); await bar.waitFor(); await sleep(500); };
+    const drag = async (from, to) => { const b = await bar.boundingBox(), y = b.y + b.height / 2; await p.mouse.move(b.x + b.width * from, y); await p.mouse.down(); await p.mouse.move(b.x + b.width * to, y, { steps: 12 }); await sleep(150); await p.mouse.up(); await sleep(700); };
+    const open = () => p.locator("[role=dialog][data-state=open]").count();
+    await start();
+    if (few) check(await bar.getByRole("button", { name: "Next" }).count() === 0, `${tag}: the island has none`);
+    const at = await bar.boundingBox();
+    await drag(0.3, 0.45);
+    const back = await bar.boundingBox();
+    check(Math.abs(back.x - at.x) < 1 && !(await open()), `${tag}: a short drag springs back and opens nothing`);
+    if (!few) {
+      const n = await bar.getByRole("button", { name: "Next" }).boundingBox();
+      await p.mouse.move(n.x + 8, n.y + 8); await p.mouse.down(); await p.mouse.move(n.x - 400, n.y + 8, { steps: 8 }); await p.mouse.up(); await sleep(500);
+      check(await bar.count() === 1, `${tag}: a press that slips off a button drags nothing`);
+    }
+    await bar.getByRole("button", { name: "Open Player" }).click();
+    await sleep(700);
+    check(await open() > 0, `${tag}: a click still opens the player`);
+    await p.keyboard.press("Escape");
+    await sleep(700);
+    await drag(0.3, 0.75);
+    check(await bar.count() === 0, `${tag}: dragged to the right it closes`);
+    await start();
+    await drag(0.6, 0.15);
+    check(await bar.count() === 0, `${tag}: dragged to the left too`);
+    await c.close();
+  }
 } catch (e) {
   check(false, `error: ${String(e.stack ?? e).split("\n").slice(0, 3).join(" | ")}`);
 } finally {

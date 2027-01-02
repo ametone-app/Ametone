@@ -18,6 +18,9 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Minimal's Player Buttons leaves out every button of the small player on a computer too, as on a phone.
 - The line that marks the position in a player is twice as wide.
 - Crossfade goes on in a browser while another tab is in front or the screen is off. On an iPhone or iPad it still needs the page on screen.
+- The small player on a computer closes when you drag it to the side, like the swipe on a phone.
+- Deleting a song asks nothing any more: it goes to the Trash, and the message has Undo for 8 seconds.
+- The heart stands nearer to ⋮ in a list on touch screens.
 - Every question is asked in the same window, with two buttons of the same width. Signing out a device names the device and says when it did not work.
 - The cards on Import, Settings and Stats have the same room inside, the same gap and headings of the same size.
 - Long names and names in every language: a title of any length saves, file names keep the vowel signs of Hindi and Thai, a long Arabic or Hebrew name is cut at its end instead of its beginning, and signs nobody can see no longer turn the text beside them. Update and restart the server for this one.
@@ -26,6 +29,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - A search result opens with the source it was found in, also when two plugins know the same site. Update and restart the server for this one.
 - On touch screens every button answers a tap of 44 px, and the × of a tag or an effect answers where it is drawn. Before, its place was shifted up and to the left.
 - The names of the tabs stay under their icons on a phone whose system has animations turned off.
+- The text of switches, chips and the buttons of Daily Stories stands in the middle on a phone and on enlarged screens too.
 - Something bright could flicker through above the header while the page scrolls.
 - The Files card no longer says "Uploading…" while a search runs.
 - Several Devices: a device that joined could stay silent for good while both said they were playing.

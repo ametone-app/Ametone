@@ -46,7 +46,7 @@ Press **Change Folder** in Settings › Library. For songs that are only in the 
 
 ## Trash and Backup
 
-- **Trash:** deleted songs wait 30 days in a hidden folder inside the Music Folder.
+- **Trash:** a deleted song goes at once; **Undo** in the message brings it back. Deleted songs wait 30 days in a hidden folder inside the Music Folder.
 - **Android's backup:** keeps your playlists, Favorites, plays and edits, if your phone backs up to Google.
 - **Export:** saves the same to a file. In Settings › Library, where **Import** brings it back.
 

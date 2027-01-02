@@ -45,6 +45,8 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `find-setting-check.mjs [folder]`: SET-57, Find a Setting by names and other words, keys, Back, roles, phone and computer. Own backend, Chromium.
 - `library-changes-check.mjs [folder]`: SRV-46, the button Library Changes and its window, in five states and with each reason, phone and computer. Own backend, Chromium.
 - `touch-targets-check.mjs`: VIS-16, every control of every screen, window and menu answers a 44 px tap on a phone; what stays smaller is listed in it with its reason. `ONLY=<words>` opens some screens, `DEBUG=1` says what stands in the way. The list of screens is `screens.mjs`: a new one goes in there. Own demo library.
+- `text-middle-check.mjs`: on every screen of `screens.mjs` the text of a control stands in its middle and beside an icon on the icon's middle, from pixels at 100, 125, 150 and 200 % and on a phone (VIS-60; `SCALES=`, `ONLY=`, `LIST=1`).
+- `undo-check.mjs`: deleting a song asks nothing, and Undo in the message puts one or several back in their places, in the playlist and on the server (VIS-58, LIB-46).
 - `cards-check.mjs`: the cards of Import, its editor, Settings and Stats have one inset, one gap and one heading (VIS-59).
 - `extreme-names-check.mjs`: LIB-89, every screen filled with the worst names, on phone and computer: nothing leaves its box and no row gets taller.
 - `unused-code-check.mjs` (in `npm run validate`): no file, exported name or server function without a user.

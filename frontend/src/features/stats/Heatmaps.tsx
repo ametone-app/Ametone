@@ -1,6 +1,4 @@
 import type React from "react";
-import { useLayoutEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import { CalendarHeatmap as Calendar } from "my-you-eye";
 import { useIsMobile, useMediaQuery } from "@/util/useMediaQuery";
 import { Box } from "./parts";
@@ -19,30 +17,18 @@ function Legend({ steps }: { steps: { key: string; className?: string; style?: R
   );
 }
 
-/** Whether the element has a width. Without one (the hidden page) the calendar would shrink to one week and show that first. */
-function useHasWidth() {
-  const ref = useRef<HTMLDivElement>(null), [has, setHas] = useState(false);
-  useLayoutEffect(() => {
-    const el = ref.current!;
-    const ro = new ResizeObserver(() => flushSync(() => setHas(el.clientWidth > 0)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return { ref, has };
-}
-
 /** Minutes on every day of the last year (26 weeks on a phone), listened or studied. Every week has 7 cells; days after today are
  *  empty and have no tooltip. */
 export function CalendarHeatmap({ calendar, word = "listened" }: { calendar: [string, number][]; word?: "listened" | "studied" }) {
-  const weeks = useIsMobile() ? 26 : 53, narrow = useNarrow(), { ref, has } = useHasWidth();
+  const weeks = useIsMobile() ? 26 : 53, narrow = useNarrow();
   return (
     <Box title="Day by Day" note={`Minutes ${word}`}>
-      <div ref={ref}>{has && <Calendar
+      <Calendar
         label={word === "studied" ? "Minutes Studied Every Day" : "Minutes Listened Every Day"} locale="en" values={calendar} weeks={weeks} max={Math.max(1, ...calendar.map(([, m]) => m))}
         valueFormat={(m) => (m ? `${m} min` : word === "studied" ? "No study" : "No listening")}
         fluid minCell={0.25} maxCell={Infinity} gap={narrow ? 0.1875 : 0.25} cellBorder={false} labelSize="2xs" levels={[0, 0.25, 0.5, 0.75, 1]}
         weekdays={narrow ? [1, 3, 5, 0] : "all"} monthLabels="below" startLabel endLabel trailing="empty" legend
-      />}</div>
+      />
     </Box>
   );
 }

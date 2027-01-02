@@ -13,9 +13,18 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [x] **Choose Files says "Uploading…" only while it uploads.** Search and files share one busy flag (`useSource.busy`); files get their own.
 - [x] **Five buttons get capitals** like the others: Clear Search and Filters, Clear All, Back to the Library, Continue Without Accounts, Batch Edit Metadata…. VIS-06 and SET-09 then say that buttons use Title Case, the guard checks them, and the guide quotes them as they stand (`docs/guide/server.md`).
 - [x] **One inset, one gap, one heading.** Cards on Import, Settings and Stats share one set of values: 20 px inside a card on a computer and 16 px on a phone, 16 px between cards, headings of 18 px. A design rule and a guard: a difference is either in a short list with its reason, or the check fails.
-- [ ] **The heart stands nearer to ⋮** in a row on touch screens (today 44 px from middle to middle); the place between them belongs to the nearer one. Waits for the pick of the distance.
-- [ ] **Undo in place of a question** where a press can be taken back (a track to the Trash): an idea, waits for the owner's word.
-- [ ] **Text stands in the middle of what it is in.** One shared way to centre a label beside an icon or in a button, for the app's own parts; a guard measures every label from pixels at 100, 125, 150 and 200 %, on a phone and a large screen, and finds new ones by itself. The place comes from the font's own line, never from the letters a text happens to have, so a name in Arabic or Chinese stands on the same line as one in English and no row moves. Parts of the library: my-you-eye #273 and #275.
+- [x] **The heart stands nearer to ⋮** in a row on touch screens: 36 px from middle to middle instead of 44; the place between them belongs to the nearer one. Rows of a shared link, where the heart has a number beside it, are looked at on screen: the number never touches ⋮.
+- [x] **Undo in place of a question** for a song that goes to the Trash, one or several: gone at once, the message has Undo, which puts all of it back. What cannot be restored still asks.
+- [x] **The rules of a question are fixed (VIS-58)** for every new one: asked only where there is no way back, the title names the thing, the button says the action, the way out first and with the focus. A check refuses a question built outside `app/confirm.tsx`.
+- [ ] **Study's sound without a session** (mocks first, for this release; replaces STY-20 to STY-24 and STY-30 to STY-33 where they differ):
+  - Radio, Playlist and Ambience play as soon as they are pressed, and what played before is paused. Closing a list changes nothing. The sound has the island on every tab, as in a session: name, play, previous and next, no position for radio and Ambience. Closing the island ends it; the song before is there again, paused at its second.
+  - Study remembers the last sound; it stays silent until it is pressed or a session starts. Start goes on with what sounds, without a new beginning; breaks and the timer's Pause hold it as before.
+  - Music of the Library can be a session's sound, and another song can be picked there meanwhile: it takes the sound's place and the timer runs on, in a break too. "End the session?" stays for Import only. When the queue ends, it is silent.
+  - A song played without a session takes the place of Study's sound without a question.
+  - Stop When Idle For also ends a station, playlist or mix without a session: tested.
+  - To confirm: Study's Playlist plays in the normal player and counts in Stats; at the end of a session a sound that played before Start goes on, any other ends.
+- [ ] **Website: one play row** under every demo, in the same place: a round button, the name and one line.
+- [x] **Text stands in the middle of what it is in.** One shared way to centre a label beside an icon or in a button, for the app's own parts; a guard measures every label from pixels at 100, 125, 150 and 200 %, on a phone and a large screen, and finds new ones by itself. The place comes from the font's own line, never from the letters a text happens to have, so a name in Arabic or Chinese stands on the same line as one in English and no row moves. Parts of the library: my-you-eye #273 and #275.
 - [x] **Every name fits, in every language.** No language and no ordinary sign is refused. Found with made-up names on phone and computer:
   - A stack of accents on one letter runs into the lines above and below: a row of text cuts what leaves its own height, with room for Arabic, Hindi and Thai.
   - A hidden sign that turns the writing direction also turns the artist beside it: each name is set apart from its neighbours, and such signs are taken out when a name is saved.
@@ -24,7 +33,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [x] **Names have a generous limit** (titles, artists, albums, tags, playlists, Browse groups), on the server and in the field; a file already tagged with more is taken in as it is. A file name that gets too long is shortened, so a long title always saves (now 400 letters answer "could not rename").
 - [x] **A check fills everything with extreme names** (one endless word, a very long title, Arabic, Chinese, Hindi, Thai, emoji, stacked accents, hidden signs, line breaks, nothing but spaces) and opens every screen, menu, window and message, on a phone and a computer: nothing leaves its box, pushes a control away or makes a row taller. A new screen goes into its list in the same commit.
 - [x] **The player's caret is 4 px wide** instead of 2, the same line, in every player on phone and computer; at the start and the end it stays inside the bar.
-- [ ] **my-you-eye's next release** (#266 to #286). Take it over with before and after pictures of everything that moves, then take out the app's own workarounds. It goes out with the app's next release.
+- [x] **my-you-eye's next release** (#266 to #286). Take it over with before and after pictures of everything that moves, then take out the app's own workarounds. It goes out with the app's next release.
 
 **Cleaning up.** Nothing changes on screen. The lines taken out are counted and reported at the end (422 so far: the page with the parts).
 
@@ -49,6 +58,9 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] The test copy of the app is taken off the Samsung afterwards.
 - [x] Crossfade with the page hidden, in Chromium and Firefox.
 - [ ] Every guard of `frontend/tests/README.md` and `backend/tests/README.md` on the final state, `press-speed-check.mjs` for both sizes, the preview probe in Chromium and Firefox.
+- [ ] Scrolling in Firefox with a glass surface measured, with and without the blur under the header and the island; the look changes only on the owner's word.
+- [ ] Last before the queue is finished: a newer my-you-eye, if it is out, is taken in with its ESLint rules; workarounds it makes needless go; nothing visible changes. What it has not closed does not hold the release.
+- [ ] The notes for my-you-eye are sent as issues.
 - [ ] `nix build .#ametone-desktop`, the Linux packages, and the APK on Waydroid.
 
 ## Google Play

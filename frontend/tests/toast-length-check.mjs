@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const MAX = 90;
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
-const CALL = /\b(toastInfo|toastError|toastFail)\(/g;
+const CALL = /\b(toastInfo|toastError|toastFail|toastUndo)\(/g;
 
 function* files(dir) {
   for (const name of readdirSync(dir)) {

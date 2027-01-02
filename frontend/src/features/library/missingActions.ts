@@ -37,5 +37,5 @@ export async function removeMissing(item: LibraryItem) {
     destructive: true,
   });
   if (!ok) return;
-  if ((await trashNow([item])).length) toastError("Could not remove the track");
+  if ((await trashNow([item])).refused.length) toastError("Could not remove the track");
 }

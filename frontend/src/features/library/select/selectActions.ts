@@ -6,7 +6,7 @@ import { useOfflinePrefs } from "@/features/offline/prefs";
 import { enqueue, playNext, toggleFavorite } from "@/features/player";
 import { clearSelection, useSelection } from "@/stores/selection";
 import { addItemToPlaylist, rememberNewPlaylist, removeItemFromPlaylist } from "../trackActions";
-import { trashNow } from "../trashNow";
+import { offerUndo, trashNow } from "../trashNow";
 import { trackKey } from "@/util/trackKey";
 
 /** Library lists, Unresolved and Shared lists hold tracks (the Trash and Up Next have their own, otherActions.ts). */
@@ -89,22 +89,23 @@ export async function selTrash() {
     });
     if (!gone) return;
     clearSelection();
-    const left = await trashNow(list);
+    const left = (await trashNow(list)).refused;
     if (left.length) toastError(`${n(left.length)} not removed`);
     return;
   }
-  const ok = await confirm({
-    title: list.length === 1 ? `Delete "${trackTitle(list[0]!)}"?` : `Delete ${n(list.length)}?`,
-    description: `${list.length === 1 ? "It goes" : "They go"} to the Trash, where you can restore ${list.length === 1 ? "it" : "them"} for 30 days.${lost ? ` ${n(lost)} without a file ${lost === 1 ? "is" : "are"} removed for good.` : ""}`,
-    confirmLabel: "Delete",
-    destructive: true,
-  });
-  if (!ok) return;
+  // The ones without a file cannot come back: those are asked about (VIS-58).
+  if (lost) {
+    const ok = await confirm({
+      title: `Delete ${n(list.length)}?`,
+      description: `They go to the Trash, where you can restore them for 30 days. ${n(lost)} without a file ${lost === 1 ? "is" : "are"} removed for good.`,
+      confirmLabel: "Delete", destructive: true,
+    });
+    if (!ok) return;
+  }
   // At once (VIS-25): the rows leave now and the selection ends; refused ones come back.
   clearSelection();
-  const refused = await trashNow(list);
-  const done = list.length - refused.length;
-  if (done) toastInfo(`Moved ${n(done)} to the Trash`);
-  if (refused.length) toastError(`${n(refused.length)} not moved to the Trash`);
+  const r = await trashNow(list), done = list.length - r.refused.length;
+  if (done) offerUndo(list.length === 1 ? "Moved to the Trash" : `Moved ${n(done)} to the Trash`, r);
+  if (r.refused.length) toastError(`${n(r.refused.length)} not moved to the Trash`);
 }
 

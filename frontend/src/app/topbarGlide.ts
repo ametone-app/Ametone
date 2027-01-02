@@ -18,7 +18,6 @@ function fitBar(el: HTMLElement) {
 export function layoutBar(el: HTMLElement, animate: boolean) {
   const tabs = [...el.querySelectorAll<HTMLElement>("[data-nav-list-item]")];
   const from = tabs.map((t) => t.getBoundingClientRect().width);
-  el.setAttribute("data-measure", "");
   for (const t of tabs) t.style.width = "";
   fitBar(el);
   const to = tabs.map((t) => t.getBoundingClientRect().width);
@@ -26,6 +25,5 @@ export function layoutBar(el: HTMLElement, animate: boolean) {
     tabs.forEach((t, i) => (t.style.width = `${from[i]}px`));
     void el.offsetWidth; // commit the old widths, so the change below is a transition
   }
-  el.removeAttribute("data-measure");
   tabs.forEach((t, i) => (t.style.width = `${to[i]}px`));
 }

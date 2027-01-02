@@ -10,6 +10,7 @@ const SMALLER = [
   [/^div\[slider\] "Seek"/, "the position's caret: the whole bar answers"],
   [/^button\[tab\] "[^"]*" \d+x38:/, "tabs: the library's (my-you-eye#272)"],
   [/^button "Edit /, "a tag's own text: beside it stand its × and the field, which have their room"],
+  [/^button "Filter field: [^"]*" \d+x\d+: below\b/, "18 px under its middle; then the switch below begins"],
   [/^button "New (Playlist|Shared List)" \d+x\d+: below\b/, "the first row of its list stands 6 px under it"],
 ];
 
@@ -31,7 +32,7 @@ const measure = (debug) => {
     for (const [dx, dy] of [[-20, 0], [20, 0], [0, -20], [0, 20]]) {
       const px = x + dx, py = y + dy;
       if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) continue;
-      const hit = document.elementFromPoint(px, py), other = hit?.closest(CONTROL);
+      const hit = document.elementFromPoint(px, py), other = hit?.closest(CONTROL) ?? hit?.closest("label, .touch-none"); // a switch's part, a slider's line
       if (bar(hit)) continue;
       // Closer than 44 px to the next one: the place between them belongs to the nearer, which a slider's line reaches down to.
       if (!mine(hit) && !(other && !other.matches("[data-row-main]") && away(other, px, py) <= away(c, px, py) + 4)) miss.push(dx ? (dx < 0 ? "left" : "right") : dy < 0 ? "above" : "below", !debug ? "" : `[${Math.round(px)},${Math.round(py)} of ${Math.round(r.top)}-${Math.round(r.bottom)}: ${hit?.tagName} ${hit?.getAttribute("aria-label")?.slice(0, 30)} ${Math.round(hit?.getBoundingClientRect().top)}-${Math.round(hit?.getBoundingClientRect().bottom)} .${String(hit?.className).slice(0, 50)}]`);

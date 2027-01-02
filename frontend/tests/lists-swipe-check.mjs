@@ -87,7 +87,7 @@ await p.goBack();
 await sleep(600);
 await show();
 const seen = p.evaluate(() => new Promise((done) => {
-  document.addEventListener("animationstart", (e) => { if (e.animationName === "lists-out") done(true); }, true);
+  document.addEventListener("animationstart", (e) => { if (e.animationName === "drawer-out") done(true); }, true);
   setTimeout(() => done(false), 2500);
 }));
 await swipe(line(200, 196, 40, 43, 2), { ms: 20 }); // Browse, the first row

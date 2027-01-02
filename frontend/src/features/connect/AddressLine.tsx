@@ -20,7 +20,7 @@ export function AddressLine({ typed, rest = null }: { typed: string; rest?: Reac
   return <>{useAddressLine(typed, rest)}</>;
 }
 
-/** The address field of a sign-in form, with that line under it (a FormField's hint takes only text). */
+/** The address field of a sign-in form, with that line under it, read out when it changes. */
 export function AddressField({ typed, children }: { typed: string; children: ReactNode }) {
   const line = useAddressLine(typed, null);
   return (

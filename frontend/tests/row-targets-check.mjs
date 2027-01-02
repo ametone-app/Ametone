@@ -1,5 +1,5 @@
 // VIS-16: on a touch screen every button of a row (Favorite, Review, Restore, ⋮) answers a 44 px tap around its centre, and no
-// two share a place; in every list, on a narrow phone, with long titles, at every interface size. LIB-73: the four big buttons.
+// two share a place (the one between two belongs to the nearer); in every list, on a narrow phone, with long titles, at every interface size. LIB-73: the four big buttons.
 // Usage: python3 backend/main.py --demo --port 8743; node frontend/tests/row-targets-check.mjs [baseUrl]
 import { loadPlaywright, newContext, reporter, sleep } from "./guard-lib.mjs";
 
@@ -23,9 +23,12 @@ const measure = (p) => p.evaluate(() => {
     for (const b of all) {
       out.buttons++;
       const c = b.getBoundingClientRect(), x = c.left + c.width / 2, y = c.top + c.height / 2;
-      for (const [dx, dy] of [[-21, 0], [21, 0], [0, -need], [0, need], [0, 0]]) {
+      const gap = (o) => (o ? Math.min(21, Math.abs(o.getBoundingClientRect().left + o.offsetWidth / 2 - x) / 2 - 1) : 21), i = all.indexOf(b);
+      const l = gap(all[i - 1]), rt = gap(all[i + 1]);
+      if (Math.min(l, rt) < 17) out.wrong.push(`${b.getAttribute("aria-label")} stands too near`);
+      for (const [dx, dy] of [[-l, 0], [rt, 0], [0, -need], [0, need], [0, 0]]) {
         const px = Math.min(innerWidth - 1, x + dx), hit = document.elementFromPoint(px, y + dy)?.closest("button");
-        if (hit !== b) out.wrong.push(`${b.getAttribute("aria-label")} ${dx},${dy.toFixed(0)}: ${hit?.getAttribute("aria-label") ?? (hit ? "the row" : "nothing")}`);
+        if (hit !== b) out.wrong.push(`${b.getAttribute("aria-label")} ${dx.toFixed(0)},${dy.toFixed(0)}: ${hit?.getAttribute("aria-label") ?? (hit ? "the row" : "nothing")}`);
       }
     }
     if (r.right > innerWidth || main.getBoundingClientRect().width < 120) out.cut.push(Math.round(main.getBoundingClientRect().width));

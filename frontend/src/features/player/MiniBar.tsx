@@ -26,17 +26,17 @@ function ProgressSweep() {
   );
 }
 
-/** The island. `sheet` (phones): a tap opens the player, a swipe to the side closes it. `dock` (a computer, where the panel
- *  does not show): previous, play, next and Close. */
+/** The island. `sheet` (phones): a tap opens the player, `dock` (a computer, where the panel does not show): previous,
+ *  play, next and Close. Both close when they are moved to the side. */
 export function MiniBar({ variant, onOpen }: { variant: "sheet" | "dock"; onOpen?: () => void }) {
   const track = usePlayer((s) => s.track);
   const few = useHidden("buttons");
-  // A swipe to either side closes the player and clears the queue (both ways).
+  // Swiped or dragged to either side it closes the player and clears the queue.
   const { ref, ...swipe } = useSwipeAway<HTMLDivElement>(closePlayer);
   if (!track) return null;
   const sheet = variant === "sheet";
   return (
-    <Island aria-label="Now playing" {...(sheet ? { ref, ...swipe } : {})} className={sheet ? "touch-pan-y" : ""} moves ground={<ProgressSweep />}>
+    <Island aria-label="Now playing" ref={ref} {...swipe} className="touch-pan-y" moves ground={<ProgressSweep />}>
       {/* Only the cover and the title open the player, so the controls stay clickable. */}
       <div className="island-lead">
         <PlayerCover track={track} radius="lg" className="island-cover" />
@@ -55,7 +55,7 @@ export function MiniBar({ variant, onOpen }: { variant: "sheet" | "dock"; onOpen
         <>
           <ControlLine className="relative mr-2 max-w-64 rounded-full bg-primary-soft px-3 py-2" />
           {!few && (
-            <div className="relative flex shrink-0 items-center gap-2">
+            <div data-no-swipe className="relative flex shrink-0 items-center gap-2">
               <StepButtons><PlayPauseButton size="icon-sm" /></StepButtons>
               {/* Close: set apart by a divider so it is not hit for Next. */}
               <span data-island-end="" className="flex items-center gap-2">
