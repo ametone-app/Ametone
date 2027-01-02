@@ -110,6 +110,12 @@ try {
   const at = mini.getByText(/^0:\d\d$/).first(), one = await at.innerText();
   await sleep(2300);
   check(await at.innerText() !== one, `the time runs (${one}, ${await at.innerText()})`);
+  const places = await mini.evaluate(async () => {
+    const seen = new Set(), until = Date.now() + 2000;
+    while (Date.now() < until) { seen.add(document.querySelector('[role=slider][aria-label="Seek"]').getAttribute("aria-valuenow")); await new Promise((r) => setTimeout(r, 15)); }
+    return seen.size;
+  });
+  check(places > 12, `the line moves gradually while the big window is hidden (${places} places in 2 s)`);
   const bar = await mini.getByRole("slider", { name: "Seek" }).evaluate((e) => { const r = (e.closest("[data-orientation]:not([role])") ?? e.parentElement.parentElement).getBoundingClientRect(); return [r.x, r.y + r.height / 2, r.width]; });
   await mini.mouse.click(bar[0] + bar[2] / 2, bar[1]);
   check(await until(async () => Math.abs((await time()) - 30) < 4), `the line seeks (${await time()})`);
