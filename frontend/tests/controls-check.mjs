@@ -61,7 +61,7 @@ try {
     if (out) await p.screenshot({ path: `${out}/controls-picture-${tag}.png` });
 
     await p.evaluate(() => { location.hash = "#/study"; });
-    await press(p.getByRole("radio", { name: "Radio" }));
+    await press(p.getByRole("group", { name: "Sound", exact: true }).getByRole("button", { name: /^Radio/ }));
     await press(p.getByRole("button", { name: /^Change (?!Lengths)/ }));
     await p.getByLabel("Search stations").waitFor();
     await sleep(300);

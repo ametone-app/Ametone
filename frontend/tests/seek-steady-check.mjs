@@ -1,5 +1,5 @@
 // PLY-71: the position slider, read in every frame while two devices of one real server hand the player over: it never
-// falls to the start, a jump glides, a small step back does not show, a new track starts at its beginning.
+// falls to the start, it moves on between two reports, a jump glides, a press on the bar glides there shortly, a small step back does not show, a new track starts at its beginning.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/seek-steady-check.mjs [app or client build]   (BROWSER=firefox; with a
 // build also a change of the server's address)
 import http from "node:http";
@@ -85,6 +85,45 @@ await sleep(1500);
 let s = await seen(b);
 let between = s.values.filter((v) => v > s.low + 5 && v < s.high - 5).length;
 check(s.high > 80 && between >= 2, "a jump made on another device glides there", `${say(s)}, ${between} between`);
+
+/** How often the slider shows another place in two seconds of playing, and its longest step in seconds. */
+const steps = async (p) => {
+  await fresh(p);
+  await sleep(2000);
+  return p.evaluate(() => {
+    const at = window.__seen.map((x) => x[0]).filter((v, i, all) => v !== all[i - 1]);
+    return { n: at.length, most: Math.max(...at.slice(1).map((v, i) => v - at[i])) };
+  });
+};
+for (const [p, name] of [[a, "the playing device"], [b, "a device that only shows it"]]) {
+  const t = await steps(p);
+  check(t.n >= 14 && t.most < 0.24, `it moves gradually on ${name}`, `${t.n} places in 2 s, longest step ${t.most.toFixed(2)} s`);
+}
+{
+  const bar = await panel(a).getByRole("slider", { name: "Seek" }).evaluate((e) => { const r = e.closest('[role="group"]').getBoundingClientRect(); return { x: r.x, y: r.y + r.height / 2, w: r.width }; });
+  const caret = () => a.evaluate(() => { const r = document.querySelector("[data-np-panel] [role=slider][aria-label=Seek]").getBoundingClientRect(); return r.x + r.width / 2; });
+  await a.evaluate(() => {
+    window.__caret = [];
+    const t0 = performance.now(), go = () => { const r = document.querySelector("[data-np-panel] [role=slider][aria-label=Seek]").getBoundingClientRect(); window.__caret.push([Math.round(performance.now() - t0), r.x + r.width / 2]); if (performance.now() - t0 < 1500) requestAnimationFrame(go); };
+    go();
+  });
+  const to = bar.x + bar.w * 0.2, was = await caret();
+  await a.mouse.move(to, bar.y);
+  await a.mouse.down();
+  await sleep(40);
+  await a.mouse.up();
+  await sleep(1500);
+  const way = await a.evaluate(() => window.__caret), low = Math.min(was, to) + 5, high = Math.max(was, to) - 5;
+  const mid = way.filter(([, x]) => x > low && x < high);
+  check(mid.length >= 2 && mid.at(-1)[0] - mid[0][0] < 200 && Math.abs(way.at(-1)[1] - to) < 6, "a press on the bar glides there shortly", `${mid.length} places between, ${mid.length ? mid.at(-1)[0] - mid[0][0] : 0} ms`);
+  await a.mouse.down();
+  await sleep(200);
+  await a.mouse.move(to + 60, bar.y, { steps: 3 });
+  await sleep(50);
+  check(Math.abs(await caret() - to - 60) < 2, "a drag keeps the playhead under the pointer", `${(await caret() - to - 60).toFixed(1)} px away`);
+  await a.mouse.up();
+  await sleep(1200);
+}
 
 for (const [p, name] of [[b, "to the second device"], [a, "and back"]]) {
   const from = (await seen(p)).last;

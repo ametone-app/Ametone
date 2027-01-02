@@ -167,6 +167,17 @@ html[data-waydroid] .backdrop-blur-ui { -webkit-backdrop-filter: none; backdrop-
 
 /* The position's caret in Trim and the seek bar: 4 px, so it is seen; the bar leaves half of it free at both ends. */
 :root { --slider-playhead-width: 4px; }
+/* The position in a song moves with place.ts; only a press beside the playhead lets it glide, and the sound is there at once (PLY-71). */
+[data-seek] :is([data-layer="progress"], div:has(> [role="slider"])) { transition: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-minimal~="motion"]) [data-seek="press"] {
+    & div:has(> [role="slider"]) { transition: transform 120ms var(--ease-standard) !important; }
+    & [data-layer="progress"] { transition: width 120ms var(--ease-standard) !important; } /* costly: one thin line, for one press */
+  }
+}
+/* The tick of a row while selecting is square like every other checkbox; the library has only a round one (my-you-eye#291). */
+[data-tick] { width: 1.25rem; height: 1.25rem; border-width: 1.5px; border-radius: var(--radius-ui); }
+[data-tick] > svg { width: 0.8125rem; height: 0.8125rem; }
 
 /* Touch screens: every button and link answers a 44 px tap around its centre, with no change in look (VIS-16). In the base
    layer, so a button's own place and ::after win. Guard: tests/touch-targets-check.mjs. */

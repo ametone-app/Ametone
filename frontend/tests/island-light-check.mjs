@@ -60,6 +60,7 @@ try {
     check(await gentle.locator(".island-light").count() === 0, `${name}: Off, no light`);
     await choose("Beat");
     if (out) { await pick.scrollIntoViewIfNeeded(); await gentle.screenshot({ path: `${out}/light-settings-${name}.png` }); }
+    const minimal = async (what) => { await gentle.getByRole("radiogroup", { name: "Minimal" }).locator("label").filter({ hasText: new RegExp(`^${what}$`) }).click(); await sleep(400); };
     const slide = gentle.getByRole("slider", { name: "Reaction" });
     check(await slide.count() === 1 && await slide.isEnabled(), `${name}: one Reaction for the background and the light`);
     await slide.focus();
@@ -70,9 +71,9 @@ try {
     await gentle.locator(".island").getByRole("button", { name: "Play", exact: true }).click();
     await sleep(700);
     check(span(await watch(gentle)) === 0, `${name}: at 0 the light stands still while the song plays`);
-    await gentle.getByRole("switch", { name: "Minimal", exact: true }).click();
-    check(await gentle.locator(".island-light").count() === 0 && await pick.getByRole("radio", { name: "Beat" }).isChecked() && await pick.evaluate((e) => !!e.closest("[inert]")), `${name}: Minimal draws no light and greys the row with its choice`);
-    await gentle.getByRole("switch", { name: "Minimal", exact: true }).click();
+    await minimal("Full");
+    check(await gentle.locator(".island-light").count() === 0, `${name}: Minimal draws no light`);
+    await minimal("Off");
     check(await pick.getByRole("radio", { name: "Beat" }).isChecked() && await gentle.locator(".island-light").count() === 1, `${name}: and the choice comes back`);
     await gentle.context().close();
     const rest = [];

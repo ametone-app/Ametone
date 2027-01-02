@@ -19,6 +19,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Several Devices: a song you pick starts at once on the device that has the player, and the others come in when they are in time. The next song of a list starts on all of them together, without a wait. For the second part, update and restart the server.
 - New Playlist opens downward when you choose Dynamic, so the switch stays under your finger.
 - Minimal's Player Buttons leaves out every button of the small player on a computer too, as on a phone.
+- The position in every player moves gradually instead of four times a second, and the line glides to the place you press. The sound is there at once.
+- While selecting, the tick of a song is a smaller rounded square.
 - The line that marks the position in a player is twice as wide.
 - Crossfade goes on in a browser while another tab is in front or the screen is off. On an iPhone or iPad it still needs the page on screen.
 - The small player on a computer closes when you drag it to the side, like the swipe on a phone.

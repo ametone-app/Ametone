@@ -20,13 +20,13 @@ import { useSwipeAway } from "./useSwipeAway";
 
 /** Playback-position sweep behind the bar content. */
 function ProgressSweep() {
-  const pct = useShownTime((s) => (s.duration ? (s.currentTime / s.duration) * 100 : 0));
+  const part = useShownTime((s) => (s.duration ? s.currentTime / s.duration : 0));
   return (
     <div
       aria-hidden
       data-testid="mini-progress"
-      className="absolute inset-y-0 left-0 bg-[var(--color-primary-soft)]"
-      style={{ width: `${pct.toFixed(2)}%` }}
+      className="absolute inset-0 origin-left bg-[var(--color-primary-soft)] will-change-transform"
+      style={{ transform: `scaleX(${part.toFixed(5)})` }}
     />
   );
 }

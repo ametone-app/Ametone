@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState, type PointerEvent } from "react";
 import { SeekBar as Bar } from "my-you-eye";
 import { holdPlaceShown, useShownTime } from "./place";
 import { seek } from "./playback";
@@ -11,9 +11,18 @@ export function SeekBar() {
   const duration = useShownTime((s) => s.duration);
   const [drag, setDrag] = useState<number | null>(null);
   const value = drag ?? currentTime;
+  // A press beside the playhead lets it glide there; a drag keeps it under the finger.
+  const [press, setPress] = useState<number | null>(null);
+  useEffect(() => {
+    if (press === null) return;
+    const t = setTimeout(() => setPress(null), 160);
+    return () => clearTimeout(t);
+  }, [press]);
+  const down = (e: PointerEvent) => { if (!(e.target as Element).closest("[role=slider]")) setPress(e.clientX); };
+  const move = (e: PointerEvent) => { if (press !== null && Math.abs(e.clientX - press) > 3) setPress(null); };
   return (
     // The track keeps the quiet secondary colour here, over a cover; the lighter slider track is for cards.
-    <div className="flex min-w-0 flex-col gap-1 [--color-slider-track:var(--color-secondary)]">
+    <div data-seek={press === null ? "" : "press"} onPointerDownCapture={down} onPointerMoveCapture={move} onKeyDownCapture={() => setPress(-1)} className="flex min-w-0 flex-col gap-1 [--color-slider-track:var(--color-secondary)]">
       <Bar
         aria-label="Seek" min={0} max={duration || 0} step={1} keyStep={5} pageStep={30} value={value} disabled={!duration}
         formatValue={(v) => `${fmtDuration(v) || "0:00"}`}

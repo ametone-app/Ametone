@@ -110,7 +110,11 @@ async function surfaces(phone) {
       await field.fill(typed);
       const b = await options.first().boundingBox();
       await (phone ? p.touchscreen.tap(b.x + 40, b.y + b.height / 2) : p.mouse.click(b.x + 40, b.y + b.height / 2));
-      await sleep(1300);
+      await sleep(600);
+      await p.evaluate(async () => { // the page has come to rest
+        const top = () => document.activeElement.getBoundingClientRect().top;
+        for (let was = NaN, still = 0, i = 0; still < 4 && i < 80; i++) { await new Promise((d) => setTimeout(d, 100)); still = top() === was ? still + 1 : 0; was = top(); }
+      });
       const s = await p.evaluate((id) => { const e = document.activeElement, row = e.closest("[data-control-width]"), r = (id ? e : row)?.getBoundingClientRect(); return { right: id ? e.id === id : /Crossfade/.test(row?.textContent ?? ""), top: Math.round(r?.top ?? -1), line: getComputedStyle(e).outlineStyle, middle: r ? Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) : 999 }; }, id);
       check(s.right && (id ? s.top > 50 && s.top < 120 && s.line === "none" : s.middle < 60), `${tag}: a press on ${typed} goes there ${id ? "without an outline" : "in the middle of the screen"} ${JSON.stringify(s)}`);
       await p.evaluate(() => scrollTo(0, 0));

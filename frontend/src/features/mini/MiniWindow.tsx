@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { desktop } from "@/app/desktop";
 import { noteUse } from "@/features/player/idleStop";
+import { setSmallWindow } from "@/features/player/place";
 import { sameLook } from "./styles";
 import { MiniPlayer } from "./MiniPlayer";
 
@@ -24,6 +25,7 @@ export function MiniWindow() {
     return stop;
   }, [win]);
   useEffect(() => {
+    setSmallWindow(win);
     if (!win) return;
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") void desktop?.hideMini?.(); };
     const used = () => void noteUse();
