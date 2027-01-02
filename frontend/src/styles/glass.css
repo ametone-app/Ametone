@@ -19,7 +19,7 @@ html[data-glass] [data-pane]::before {
   background: rgb(var(--glass-rgb) / var(--glass-page));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25); backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
 }
-html[data-glass="tint"] [data-pane]::before { background: oklch(calc(0.21 - 0.05 * var(--glass-dark, 0)) 0.055 var(--glass-hue) / var(--glass-page)); }
+html[data-glass="tint"] [data-pane]::before { background: oklch(calc(0.2 - 0.05 * var(--glass-dark, 0)) 0.055 var(--glass-hue) / var(--glass-page)); }
 html[data-glass] :is([data-pane="bar"], [data-pane="island"], [data-pane="queue"])::before { background: rgb(var(--glass-rgb) / var(--glass-over)); }
 html[data-glass="tint"] :is([data-pane="bar"], [data-pane="island"], [data-pane="queue"])::before { background: oklch(calc(0.21 - 0.05 * var(--glass-dark, 0)) 0.055 var(--glass-hue) / var(--glass-over)); }
 /* At the window's edge there is no line to stay inside of: the glass reaches it, or the page shows in the last half pixel. */
