@@ -57,7 +57,7 @@ export function SoundCard() {
       </div>
       <Popover open={!!open} onOpenChange={change}>
         <div className="mt-2 flex items-center border-b border-border">
-          <button type="button" disabled={none} aria-label={heard ? "Pause Sound" : "Play Sound"} onClick={() => list(toggleHeard())} className="-ml-3.5 grid size-11 shrink-0 cursor-pointer place-items-center rounded-ui focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-50 [&_svg]:size-4">
+          <button type="button" disabled={none} aria-label={heard ? "Pause Sound" : "Play Sound"} onClick={() => list(toggleHeard())} className="relative z-[1] -ml-3.5 grid size-11 shrink-0 cursor-pointer place-items-center rounded-ui focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-50 [&_svg]:size-4">
             <PlayPauseIcon playing={!!heard} />
           </button>
           <PopoverTrigger asChild {...press}>

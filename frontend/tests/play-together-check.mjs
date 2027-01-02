@@ -145,7 +145,7 @@ for (const p of [a, b, old]) await p.context().close();
 for (const slow of ["the second", "the leading"]) {
   await srv.api("POST", "/playback/close", { device: "check" });
   const c = await open("Study Room"), d = await open("Bath");
-  await (slow === "the second" ? d : c).route("**/playback/clock", async (r) => { await sleep(150); const answer = await r.fetch(); await sleep(150); await r.fulfill({ response: answer }); });
+  await (slow === "the second" ? d : c).route("**/playback/clock", async (r) => { try { await sleep(150); const answer = await r.fetch(); await sleep(150); await r.fulfill({ response: answer }); } catch { /* the page is closed */ } });
   await c.locator("[data-row-main]").filter({ hasText: "Alpha" }).first().click();
   await playing(c);
   await sleep(500);
