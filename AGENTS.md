@@ -53,6 +53,7 @@ Routing is a small local hash router (`#/download`, `#/library`, `#/settings`).
 **Library rules (agents must follow):**
 - Read `node_modules/my-you-eye/components.json` and `references/rules/*.md` before writing component code.
 - Use only the props and variants listed in `components.json`.
+- `my-you-eye/` lint errors are fixed, not disabled; see `node_modules/my-you-eye/references/lint.md`.
 - `className` on a library component is for layout only (width, margin, grid placement).
 - A list of tracks on a page is drawn with `app/RowWindow.tsx`, a long grid with `app/useRowWindow.ts` (VIS-51): only what is near the screen is in the page, so code never looks for a row in the page without expecting it to be missing (`rowAt` in `app/keys/stops.ts` goes there first). Pages out of sight are `[data-away]`: check `checkVisibility()`, not a width. Guards: `press-speed-check.mjs`, `long-list-check.mjs`.
 - Lists that can be reordered use `app/ReorderList.tsx`, choosers `app/Picker.tsx`, a filled Play `features/player/PlayIcon.tsx`.

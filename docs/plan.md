@@ -59,7 +59,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [x] Crossfade with the page hidden, in Chromium and Firefox.
 - [ ] Every guard of `frontend/tests/README.md` and `backend/tests/README.md` on the final state, `press-speed-check.mjs` for both sizes, the preview probe in Chromium and Firefox.
 - [ ] Scrolling in Firefox with a glass surface measured, with and without the blur under the header and the island; the look changes only on the owner's word.
-- [ ] Last before the queue is finished: a newer my-you-eye, if it is out, is taken in with its ESLint rules; workarounds it makes needless go; nothing visible changes. What it has not closed does not hold the release.
+- [x] Last before the queue is finished: a newer my-you-eye, if it is out, is taken in with its ESLint rules; workarounds it makes needless go; nothing visible changes. What it has not closed does not hold the release.
 - [ ] The notes for my-you-eye are sent as issues.
 - [ ] `nix build .#ametone-desktop`, the Linux packages, and the APK on Waydroid.
 

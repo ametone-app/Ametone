@@ -1,3 +1,4 @@
+import myYouEye from "my-you-eye/eslint";
 import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -65,4 +66,5 @@ export default tseslint.config(
     ],
     rules: { "no-restricted-syntax": ["error", ...ASK, ...FAST] },
   },
+  myYouEye,
 );

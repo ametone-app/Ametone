@@ -75,6 +75,7 @@ export function PageDrop({ library }: { library: boolean }) {
   }, [library]);
   if (!over) return null;
   return (
+    // eslint-disable-next-line my-you-eye/no-blur-on-pinned-bar -- reason: shown while a file is dragged over the page; nothing scrolls then
     <div aria-hidden className="pointer-events-none fixed inset-2 z-[var(--z-overlay)] grid place-items-center rounded-ui border-2 border-dashed border-primary bg-bg/70 backdrop-blur-ui">
       <span className="text-lg font-semibold">Drop to import</span>
     </div>
