@@ -16,13 +16,14 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [x] **The heart stands nearer to ⋮** in a row on touch screens: 36 px from middle to middle instead of 44; the place between them belongs to the nearer one. Rows of a shared link, where the heart has a number beside it, are looked at on screen: the number never touches ⋮.
 - [x] **Undo in place of a question** for a song that goes to the Trash, one or several: gone at once, the message has Undo, which puts all of it back. What cannot be restored still asks.
 - [x] **The rules of a question are fixed (VIS-58)** for every new one: asked only where there is no way back, the title names the thing, the button says the action, the way out first and with the focus. A check refuses a question built outside `app/confirm.tsx`.
-- [ ] **Study's sound without a session** (mocks first, for this release; replaces STY-20 to STY-24 and STY-30 to STY-33 where they differ):
+- [ ] **Study's sound without a session** (for this release; replaces STY-20 to STY-24 and STY-30 to STY-33 where they differ):
   - Radio, Playlist and Ambience play as soon as they are pressed, and what played before is paused. Closing a list changes nothing.
   - A session touches the sound only at Start, in breaks and with the big Pause. Start: when nothing plays, the last choice made in Study starts; what plays already goes on. Breaks: what plays is paused and comes back with the next round, unless it was paused by hand. At the end and on Stop the sound stays as it is. The big Pause holds the timer and the sound together, and brings both back.
   - Any sound can go with a session, also songs picked in the Library meanwhile. "End the session?" stays for Import only. A queue that ends leaves it silent.
   - A playlist picked in Study plays in the normal player: it counts as plays and in Stats.
   - A press on what plays pauses it, the next one plays it.
-  - Proposed, to confirm: a tile is blue only while its sound is heard. In silence none is; the line under the tiles names the last choice with a Play icon, which is what Start plays. None is marked only when silence was chosen.
+  - A tile is blue only while its sound is heard. In silence none is; the line under the tiles names the last choice (Ambience at first) with a Play icon, which is what Start plays. None stays marked when silence was chosen.
+  - A blue tile glows with the small player's light (`IslandLight`), by the Island Light setting: with the beat for a playlist, slowly for radio and Ambience, still with Animations left out or reduced motion.
   - Stop When Idle For also ends a station, playlist or mix without a session: tested.
   - One small player for everything that plays (`MiniBar.tsx`): a song, radio, a playlist, Ambience. `StudyIsland.tsx` goes. A phone has Play alone, a computer Previous, Play, Next and ×; swiping and dragging away, and Player Buttons in Minimal, count for all. × ends the sound and the timer runs on; Stop in the Study tab ends the session. Import's Cancel and Save stay: that is not a player. The guard opens it with each kind of sound.
   - One set of player controls: the big Study view, the small desktop window, Import's preview and the phone editor use the shared Previous, Play and Next. A check refuses them built anywhere else.
