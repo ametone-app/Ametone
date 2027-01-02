@@ -36,4 +36,4 @@ button.stats-more { height: 1.75rem; min-height: 0; padding: 0 0.625rem; }
 [data-tiles] .p-panel > div { container-type: inline-size; }
 [data-tiles] p.text-2xl { font-size: min(1.5rem, 17.5cqw); line-height: 2rem; }
 [data-tiles] p.text-muted b { font-weight: 600; }
-[data-tiles] p > .max-w-3\/4 { max-width: 100%; font-size: min(0.75rem, 12.5cqw); } /* the change stands alone: no word beside it to leave room for */
+[data-tiles] p > .max-w-3\/4 { max-width: 100%; font-size: min(0.75rem, 12cqw); } /* the change stands alone: no word beside it to leave room for */

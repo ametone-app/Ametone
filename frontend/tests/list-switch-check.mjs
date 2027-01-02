@@ -30,7 +30,7 @@ const watch = (p, hash) => p.evaluate((h) => new Promise((done) => {
   location.hash = h;
   const look = () => {
     const search = [...document.querySelectorAll('input[placeholder="Search your library"]')].at(-1);
-    const at = { name: document.querySelector("header[data-pane=header] h1")?.textContent ?? "", y: search ? Math.round(search.getBoundingClientRect().top * 10) / 10 : -1, rows: document.querySelectorAll("[aria-label=\"Loading tracks\"]").length, tracks: document.querySelector("header[data-pane=header] .tabular-nums")?.textContent ?? "" };
+    const at = { name: document.querySelector("header[data-pane=header] h1")?.textContent ?? "", y: search ? Math.round(search.getBoundingClientRect().top * 10) / 10 : -1, rows: document.querySelectorAll("[aria-label=\"Loading tracks\"]").length, tracks: document.querySelector("header[data-pane=header] :is([data-list-waits], [data-list-stats])")?.textContent ?? "" };
     if (JSON.stringify(at) !== JSON.stringify(seen.at(-1))) seen.push(at);
     if (performance.now() - t0 < 900) requestAnimationFrame(look); else done(seen);
   };
@@ -57,7 +57,7 @@ for (const width of [1280, 390]) {
   // Pressed before its tracks came: the header is there at once with its count.
   const early = await watch(p, `#/library/playlist/${made[1].id}`);
   check(bad(early).length === 0 && early.at(-1).name === "Second", `${width}: a playlist whose tracks are still on their way keeps the header and the search field in place ${JSON.stringify(early)}`);
-  check(early.some((s) => s.name === "Second" && s.rows && s.tracks === "3"), `${width}: its number of tracks is there before they are`);
+  check(early.some((s) => s.name === "Second" && s.rows && s.tracks.startsWith("3 tracks")), `${width}: its number of tracks is there before they are`);
   await opened();
   const rules = await watch(p, `#/library/playlist/${pop.id}`);
   check(bad(rules).length === 0 && rules.every((s) => !s.rows), `${width}: a dynamic playlist opens at once, without placeholder rows`);

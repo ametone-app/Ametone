@@ -29,7 +29,7 @@ for (const [width, height, scale] of [[1600, 900, 1], [1280, 720, 1.25], [390, 8
 
   await sources();
   await p.getByRole("button", { name: "New Playlist" }).first().click();
-  await win.getByText("Dynamic", { exact: true }).click();
+  await win.locator("label").filter({ hasText: /^Dynamic$/ }).click();
   for (let n = 0; n < 3; n++) {
     const form = await box();
     await btn("Add Rule").click();

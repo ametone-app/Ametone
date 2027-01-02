@@ -522,7 +522,7 @@ def save_peek(
             pass
     custom_tags = names.tidy_tags(custom_tags)
     meta_title, meta_subtitle, meta_composer = (names.tidy(v) if v else v for v in (meta_title, meta_subtitle, meta_composer))
-    meta_artist, meta_album, meta_genre = (names.tidy_joined(v, delimiter) for v in (meta_artist, meta_album, meta_genre))
+    meta_artist, meta_album = (names.tidy_joined(v, delimiter) for v in (meta_artist, meta_album))
     composer = meta_composer or next(
         (t.get("value") for t in custom_tags
          if t.get("key", "").lower() == "composer"), None)

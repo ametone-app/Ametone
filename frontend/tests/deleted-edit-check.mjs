@@ -33,7 +33,6 @@ const opens = async (t, how) => {
 const toTrash = async (t) => {
   await p.getByRole("button", { name: `More actions for ${t}` }).click();
   await p.getByRole("menuitem", { name: "Delete" }).click();
-  await p.getByRole("button", { name: "Delete", exact: true }).click();
   await sleep(1200);
 };
 

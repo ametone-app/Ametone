@@ -44,7 +44,7 @@ await Promise.all([0, 1, 2].map(async (k) => {
     await p.goto(`${srv.base}/#/library/all`);
     const card = p.locator("section[aria-label=Browse] [data-flip]").first();
     await card.waitFor();
-    await p.locator("section[aria-label=Browse]").getByText("Artists").first().click();
+    await p.locator("section[aria-label=Browse]").locator("label").filter({ hasText: /^Artists$/ }).first().click();
     await sleep(300);
     const row = (await card.boundingBox()).width;
     await p.getByRole("button", { name: "Show as a grid" }).click();

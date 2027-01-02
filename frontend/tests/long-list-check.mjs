@@ -28,7 +28,7 @@ async function windows(p, tag) {
   };
   await p.evaluate(() => { location.hash = "#/settings/storage"; });
   await p.getByRole("button", { name: "Add Downloads" }).click();
-  await p.getByRole("dialog").getByText("Tracks", { exact: true }).click();
+  await p.getByRole("dialog").locator("label").filter({ hasText: /^Tracks$/ }).click();
   await list("Add Downloads", "[role=dialog] [data-row-window]", N);
   if (tag === "phone") return; // Up Next is the same part there
   await p.keyboard.press("Escape");
