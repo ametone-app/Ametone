@@ -1,5 +1,4 @@
 // Tells the server what this device plays: on every change and every 15 s, and that it stops when the page is left.
-import { sessionHolds } from "@/app/sessionGate";
 import { postShared } from "@/api";
 import { sendReport } from "@/api/server";
 import { usePlayer } from "@/stores/playerStore";
@@ -38,8 +37,7 @@ export function startReports() {
   });
   setInterval(() => !getAudio().paused && reportSoon(0), REPORT_MS);
   onAsk((s) => {
-    const take = () => void takeOver(() => {}, sharedPlaying(s));
-    if (!sharedPlaying(s) || !sessionHolds(take)) take();
+    void takeOver(() => {}, sharedPlaying(s));
   });
   onUnowned((s) => void claimAgain(s));
   onReleased(() => reportSoon(0));

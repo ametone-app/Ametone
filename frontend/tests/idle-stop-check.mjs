@@ -1,5 +1,6 @@
 // PLY-65: Stop When Idle For. The page's clock is moved on, so hours pass in seconds.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/idle-stop-check.mjs [folder for screenshots]
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { loadPlaywright, newContext, reporter, sleep, startBackend, tone } from "./guard-lib.mjs";
 
@@ -19,6 +20,7 @@ await ctx.addInitScript(() => {
   HTMLMediaElement.prototype.play = function () { if (!ALL.includes(this)) ALL.push(this); return play.call(this); };
   const now = Date.now; window.AHEAD = 0; Date.now = () => now() + window.AHEAD; // hours pass at once
 });
+await ctx.route(/loficafe/, (r) => r.fulfill({ body: readFileSync(mp3), contentType: "audio/mpeg" }));
 const p = await ctx.newPage();
 p.setDefaultTimeout(9000);
 const sound = () => p.evaluate(() => { const a = ALL.find((x) => !x.paused); return a ? a.volume : null; });
@@ -65,5 +67,28 @@ await sleep(400);
 await p.evaluate(() => document.activeElement?.blur());
 await p.keyboard.press("Space"); await sleep(900);
 check(await sound() !== null && await at() >= stopped - 0.5, "Play goes on from there");
+
+// A station or a mix without a session stops too; a session keeps it off (STY-35).
+for (const [kind, heard] of [["Radio", "a station"], ["Ambience", "a mix"]]) {
+  const sounds = (want) => p.waitForFunction((w) => !!document.querySelector(".island[data-of=study] [aria-label=Pause]") === w, want).then(() => true, () => false);
+  await p.evaluate(() => { location.hash = "#/study"; }); await sleep(500);
+  const tile = p.getByRole("group", { name: "Sound", exact: true }).getByRole("button", { name: kind, exact: true });
+  await tile.click(); await sounds(true); await sleep(1200);
+  await ahead(1.9 * 3600e3); await sleep(5600);
+  check(await cover() === null, `${heard}: under two hours nothing happens`);
+  await ahead(0.2 * 3600e3);
+  check(await until("fading"), `${heard}: after two hours the page darkens`);
+  await ahead(15e3); await sleep(500);
+  if (kind === "Radio") check(await sound() > 0.3 && await sound() < 0.6, `half way the station is at ${(await sound())?.toFixed(2)}`);
+  await ahead(17e3);
+  check(await until("black") && await sounds(false), `${heard}: then it is black and silent`);
+  await p.keyboard.press("Space"); await sleep(900);
+  check(await cover() === null && await sounds(false), `${heard}: the first key only wakes the page`);
+  await tile.click();
+  check(await sounds(true) && (kind !== "Radio" || await p.waitForFunction(() => ALL.find((a) => !a.paused)?.volume === 1).then(() => true, () => false)), `${heard}: pressed again it is back at full volume`);
+}
+await p.getByRole("button", { name: "Start Session", exact: true }).click(); await sleep(800);
+await ahead(20 * 60e3); await sleep(5600);
+check(await cover() === null, "a session is not darkened");
 await browser.close();
 finish(srv.stop);

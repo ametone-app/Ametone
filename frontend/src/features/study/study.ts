@@ -1,51 +1,68 @@
-// Study as a whole: the timer (session.ts) with its sound (sound.ts), and who gives way to whom.
+// Study as a whole: the timer (session.ts) and what sounds beside it (now.ts). A session touches the sound at its start, in
+// breaks and with the timer's Pause, and at no other time.
 import { confirm } from "@/app/confirm";
 import { setSessionGate } from "@/app/sessionGate";
 import { addSound, quietFor, reserveSound } from "@/app/sounds";
-import { getAudio, soundsHere } from "@/features/player/engine";
-import { softPause, softPlay } from "@/features/player/fade";
-import { holdIdleStop } from "@/features/player/idleStop";
+import { togglePlay } from "@/features/player/playback";
+import { holdIdleStop, idleStopsToo } from "@/features/player/idleStop";
+import { usePlayer } from "@/stores/playerStore";
 import { endCard, startCard } from "./card";
 import { clock } from "./clock";
-import { setStudyPrefs, type SoundKind } from "./prefs";
+import { followPlayer, heardNow, startChosen } from "./now";
 import { leftOf, onSessionEnd, pauseSession, resumeSession, startSession, stopSession, useStudy } from "./session";
+import { endSound, hush, isVoiced, levelSound, pauseSound, resumeSound, stopIdle, useStudySound } from "./sound";
 import { startStudySync } from "./syncLog";
-import { endSound, hush, pauseSound, resumeSound, startSound, useStudySound } from "./sound";
 
 const inSession = () => !!useStudy.getState().s;
-/** The island is Study's, on every tab, from Start to the end. */
-export const useStudyIsland = () => useStudy((s) => !!s.s);
-export const studyIslandNow = inSession;
+export const sessionNow = inSession;
 
-let trying = false; // a list is open, and what is tapped in it sounds
-const hold = () => reserveSound(trying || inSession());
+/** What a break or the timer's Pause quieted: it comes back, unless something was played meanwhile. "start": a session
+ *  found as the page loaded, whose sound is not there yet. */
+let held: "voice" | "start" | number | null = inSession() ? "start" : null;
+
+function quiet() {
+  const heard = heardNow();
+  if (!heard) return;
+  if (heard !== "playlist") {
+    hush();
+    held = "voice";
+    return;
+  }
+  const { track } = usePlayer.getState();
+  togglePlay();
+  held = track!.id;
+}
+
+function soundBack() {
+  const was = held;
+  held = null;
+  if (was === null || heardNow()) return;
+  if (was === "start") startChosen();
+  else if (was === "voice") { if (isVoiced(useStudySound.getState())) resumeSound(); }
+  else if (usePlayer.getState().track?.id === was) togglePlay();
+}
 
 export function begin() {
+  held = null;
   startSession();
+  if (heardNow()) return;
   quietFor("study");
-  hold();
-  startSound();
+  startChosen();
 }
 
-/** Study's sound comes back where the timer or a break had quieted it; after a reload it is not there yet. */
-function soundBack() {
-  const { wanted, kind } = useStudySound.getState();
-  if (wanted || kind === "none") resumeSound();
-}
-
-/** The big button: the timer and its sound, together. */
+/** The big button: the timer and the sound, together. */
 export function toggleTimer() {
   const { s } = useStudy.getState();
   if (!s) return begin();
   if (s.endsAt) {
     pauseSession();
-    return hush();
+    return quiet();
   }
   resumeSession();
   if (s.phase === "focus") soundBack();
 }
 
-/** Something else is about to sound during a session. */
+/** A song in Import is about to sound during a session. */
 function askToEnd(go: () => void) {
   const { s } = useStudy.getState();
   if (!s) return go();
@@ -61,56 +78,40 @@ function askToEnd(go: () => void) {
   });
 }
 
-/** Radio, Playlist, Ambience or None in the Sound card. */
-export function chooseKind(sound: SoundKind) {
-  setStudyPrefs({ sound });
-  if (!inSession()) return;
-  if (sound === "none") endSound();
-  else startSound();
-}
-
-// ---- Trying a station or mix while its list is open ----
-let musicWas = false;
-export function openList() {
-  musicWas = soundsHere();
-  trying = true;
-  hold();
-}
-export function closeList() {
-  trying = false;
-  hold();
-  const heard = useStudySound.getState().wanted;
-  if (inSession()) return;
-  endSound();
-  endCard();
-  if (heard && musicWas && !soundsHere()) softPlay(getAudio());
-}
-
 let started = false;
 /** Once, from the app shell. */
 export function startStudy() {
   if (started) return;
   started = true;
   startStudySync();
+  followPlayer();
   holdIdleStop(inSession);
+  idleStopsToo({ on: () => useStudySound.getState().playing, level: levelSound, stop: stopIdle });
   setSessionGate({ runs: inSession, ask: askToEnd });
-  onSessionEnd(() => { endSound(); endCard(); });
+  onSessionEnd(() => { held = null; endCard(); });
   startCard(toggleTimer);
   useStudy.subscribe((a, b) => {
-    if (!a.s !== !b.s) hold();
+    if (!a.s !== !b.s) reserveSound(inSession());
     if (a.s && b.s && a.s.phase !== b.s.phase) {
-      if (a.s.phase === "break") hush();
+      if (a.s.phase === "break") quiet();
       else soundBack();
     }
   });
+  const played = () => { if (heardNow()) held = null; };
+  usePlayer.subscribe((a, b) => { if (a.playing && !b.playing) played(); });
+  useStudySound.subscribe((a, b) => {
+    if ((a.playing || a.loading) && !b.playing && !b.loading) played();
+    if (isVoiced(b) && !isVoiced(a) && !inSession()) endCard();
+  });
   addSound("study", {
-    // The player starts here: in a session one still loading at Start, without one the island's Play while a sound is tried.
-    giveWay: () => {
-      if (inSession()) softPause(getAudio());
-      else if (useStudySound.getState().wanted) pauseSound();
+    // A song takes its place; Import only borrows the ears.
+    giveWay: (to) => {
+      if (!isVoiced(useStudySound.getState())) return;
+      if (to === "player" || to === "together") endSound();
+      else pauseSound();
     },
     unplugged: pauseSound, // the sound alone: the timer runs on
-    // Radio and playlists are media elements, which the system pauses itself.
+    // Radio is a media element, which the system pauses itself.
     call: {
       when: () => useStudySound.getState().kind === "ambience",
       pause: hush,
@@ -120,5 +121,5 @@ export function startStudy() {
       },
     },
   });
-  hold();
+  reserveSound(inSession());
 }

@@ -1,4 +1,4 @@
-// STY-33 with two devices of one account: music moved or sent to the one with a session. Own backend, Chromium.
+// STY-32 with two devices of one account: music moved to the one with a session goes with it. Own backend, Chromium.
 // Usage: AMETONE_PYTHON=<python> node frontend/tests/study-devices-check.mjs
 import path from "node:path";
 import { loadPlaywright, newContext, reporter, sleep, startBackend, tone } from "./guard-lib.mjs";
@@ -21,10 +21,11 @@ async function device(hash) {
 }
 const sounds = (p, want) => p.waitForFunction((w) => ALL.some((a) => !a.paused && a.currentTime > 0) === w, want).then(() => true, () => false);
 const study = await device("study"), other = await device("library/all");
-await study.getByRole("radio", { name: "None" }).click();
+await study.getByRole("button", { name: "None", exact: true }).click();
 await study.getByRole("button", { name: "Start Session" }).click();
 await other.locator("[data-pick-index] [data-row-main]:visible").first().click();
-check(await sounds(other, true) && await study.locator("[data-study-island]").count() === 1, "the other device plays, the session has its island");
+const runs = () => study.evaluate(() => !!localStorage.getItem("ametone.study.session"));
+check(await sounds(other, true) && await runs(), "the other device plays beside the session");
 const third = await device("stats");
 check(await third.locator(".island").getByText("Song One").waitFor().then(() => true, () => false), "a device opened on Stats shows what plays");
 await third.context().close();
@@ -33,11 +34,11 @@ await other.locator("[data-np-panel]").getByRole("button", { name: /Devices|Play
 await sleep(500);
 const row = other.getByRole("menuitem").or(other.getByRole("option")).or(other.getByRole("button")).filter({ hasNotText: /This device/i }).filter({ hasText: /Chrom|Linux|Browser/i }).first();
 await row.click();
-check(await ask.waitFor().then(() => true, () => false), "moved to the device with the session, that device asks");
-await sleep(500);
-check(await sounds(study, false), "nothing sounds there meanwhile");
-await study.getByRole("button", { name: "End Session" }).click();
-check(await sounds(study, true) && await sounds(other, false), "End Session: it plays there and stops here");
-check(await study.locator("[data-study-island]").count() === 0, "and the session is over");
+check(await sounds(study, true) && await sounds(other, false), "moved to the device with the session, it plays there and stops here");
+check(await ask.count() === 0 && await runs(), "nothing is asked, and the timer runs on");
+await study.getByRole("button", { name: "Go to Break", exact: true }).last().click();
+check(await sounds(study, false), "the break pauses it");
+await study.getByRole("button", { name: "Start Next Round", exact: true }).last().click();
+check(await sounds(study, true), "the next round brings it back");
 await browser.close();
 finish(srv.stop);

@@ -17,6 +17,7 @@
 .study-round > span { display: block; height: 100%; background: oklch(1 0 0); }
 .study-tile { border: 1px solid var(--color-border); border-radius: var(--radius-ui); cursor: pointer; }
 .study-tile:hover { background: color-mix(in oklab, var(--color-fg) 8%, transparent); }
+.study-tile .island-light { border-width: 0; box-shadow: 0 0 14px 2px color-mix(in oklab, var(--color-primary) 60%, transparent); }
 .study-tile[data-on] { border-color: var(--color-primary); background: var(--color-primary-soft); }
 /* The big view, a sheet over the whole window. */
 [role="dialog"][data-study-full] { border-width: 0; border-radius: 0; max-width: none; outline: none; }

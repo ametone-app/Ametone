@@ -4,7 +4,11 @@
 import { execFile } from "node:child_process";
 import { loadPlaywright, newContext, reporter, sleep, startBackend } from "./guard-lib.mjs";
 
+// Its own bus only: on the computer's, playerctl would press the owner's players.
+const bus = process.env.DBUS_SESSION_BUS_ADDRESS ?? "";
+if (!bus || bus.includes("/run/user/")) { console.error("Run it under dbus-run-session"); process.exit(1); }
 const { chromium } = await loadPlaywright();
+process.env.DBUS_SESSION_BUS_ADDRESS = bus;
 const { check, finish } = reporter();
 const ctl = (...a) => new Promise((r) => execFile("playerctl", ["-a", ...a], { timeout: 4000 }, (e, out) => r((out || "").trim())));
 const entry = () => ctl("metadata", "--format", "{{status}}|{{title}}|{{artist}}");
@@ -36,11 +40,11 @@ await see(/^Paused\|Paused · Round 2 of 4\|2\d:\d\d left$/, "its Pause pauses t
 await ctl("play");
 await see(/^Playing\|Focus · Round 2 of 4\|/, "its Play goes on");
 await p.keyboard.press("Escape");
-await p.getByRole("radio", { name: "None" }).click();
+await p.getByRole("button", { name: "None", exact: true }).click();
 await see(/^Playing\|Focus · Round 2 of 4\|Until [^·]*$/, "None");
 await p.getByRole("button", { name: "Stop Session" }).first().click();
-let gone = "x";
-for (let i = 0; i < 24 && gone; i++) { gone = await entry(); await sleep(250); }
+let gone = "x"; // Chromium keeps the entry up to 8 s after the last sound
+for (let i = 0; i < 60 && gone; i++) { gone = await entry(); await sleep(250); }
 check(!gone, `gone after Stop ${gone}`);
 await browser.close();
 finish(srv.stop);

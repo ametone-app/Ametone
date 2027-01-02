@@ -11,9 +11,9 @@ const USUAL = 0.7;
 const RISE_S = 0.03; // up to a beat's height; music.jolt fades by itself
 
 /** The light around an island, in the app's Colour. Only its opacity changes. `moves`: the player's, which breathes or goes
- *  with the song; the others keep it still. */
-export function IslandLight({ moves }: { moves: boolean }) {
-  const light = useIslandLight();
+ *  with the song; the others keep it still. `slow`: what sounds has no beat to go with, so it breathes instead. */
+export function IslandLight({ moves, slow = false }: { moves: boolean; slow?: boolean }) {
+  const chosen = useIslandLight(), light = slow && chosen === "beat" ? "breathe" : chosen;
   const playing = usePlayer((s) => s.playing);
   const el = useRef<HTMLSpanElement>(null);
   const reaction = useReaction();

@@ -42,7 +42,14 @@ let held = () => false;
 /** While this says so nothing stops (a Study session runs). */
 export const holdIdleStop = (fn: () => boolean) => void (held = fn);
 
+/** Study's radio and Ambience, which are not the player's. */
+interface Other { on(): boolean; level(v: number): void; stop(): void }
+let other: Other = { on: () => false, level: () => {}, stop: () => {} };
+export const idleStopsToo = (o: Other) => void (other = o);
+const heard = () => (usePlayer.getState().playing && soundsHere()) || other.on();
+
 const setVolumes = (v: number) => {
+  other.level(v);
   for (const el of allAudio()) {
     try {
       el.volume = v;
@@ -80,7 +87,7 @@ function fade() {
   show("fading");
   clearInterval(stepTimer);
   stepTimer = setInterval(() => {
-    if (!soundsHere()) { // paused some other way
+    if (!soundsHere() && !other.on()) { // paused some other way
       clearInterval(stepTimer);
       setVolumes(1);
       return show("off");
@@ -91,6 +98,7 @@ function fade() {
     clearInterval(stepTimer);
     useIdleStop.setState({ stopped: true }); // Background Sound stays silent too
     getAudio().pause();
+    other.stop();
     setVolumes(1);
     show(document.hidden ? "off" : "black"); // a phone whose screen is off already: nothing to darken
   }, 200);
@@ -99,8 +107,8 @@ function fade() {
 function check() {
   const { hours, phase } = useIdleStop.getState();
   if (phase !== "off") return;
-  if (!hours || !usePlayer.getState().playing || !soundsHere() || controlling() || held()) {
-    if (!usePlayer.getState().playing || held()) used = Date.now(); // counted from when the music starts
+  if (!hours || !heard() || (controlling() && !other.on()) || held()) {
+    if ((!usePlayer.getState().playing && !other.on()) || held()) used = Date.now(); // counted from when the music starts
     return;
   }
   if (Date.now() - used >= hours * HOUR) fade();

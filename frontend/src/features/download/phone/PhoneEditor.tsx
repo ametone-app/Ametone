@@ -1,7 +1,6 @@
 import { useEffect } from "react";
-import { Pause } from "lucide-react";
-import { PlayIcon } from "@/features/player/PlayIcon";
-import { Button, Card, CardContent } from "my-you-eye";
+import { RoundPlay } from "@/features/player/RoundPlay";
+import { Card, CardContent } from "my-you-eye";
 import { trackTitle } from "@/api";
 import { isPhoneLibrary } from "@/api/server";
 import { useEditTrack } from "@/stores/editTrack";
@@ -19,9 +18,7 @@ export function PhoneEditor() {
   return (
     <div data-cards className="flex min-w-0 flex-col gap-4">
       <Card><CardContent className="flex items-center gap-3">
-        <Button variant="secondary" size="icon" className="rounded-full" aria-label={playing ? "Pause" : "Play"} onClick={togglePhonePlay}>
-          {playing ? <Pause aria-hidden className="fill-current" /> : <PlayIcon />}
-        </Button>
+        <RoundPlay size="icon" playing={playing} aria-label={playing ? "Pause" : "Play"} onClick={togglePhonePlay} />
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-sm font-medium">{track ? trackTitle(track) : picked?.name}</span>
           {isPhoneLibrary() && <span className="text-xs text-muted">Effects need an Ametone server.</span>}

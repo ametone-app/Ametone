@@ -25,7 +25,7 @@ try {
 
     await page.goto(`${here.base}/#/study`);
     await page.getByRole("button", { name: "Start Session", exact: true }).click();
-    await page.locator("[data-study-island]").waitFor();
+    await page.getByRole("button", { name: "Pause Session", exact: true }).first().waitFor();
     await page.evaluate((id) => { location.hash = `#/library/edit/${id}`; }, item.id);
     const play = page.locator("[data-island=import]").getByRole("button", { name: "Play", exact: true });
     await play.waitFor();
@@ -33,7 +33,7 @@ try {
     await play.click();
     await page.getByRole("button", { name: "End Session", exact: true }).click();
     check(await plays(), `${name}: after End Session the preview plays`);
-    check(await page.locator("[data-study-island]").count() === 0, `${name}: the session is over`);
+    check(await page.evaluate(() => !localStorage.getItem("ametone.study.session")), `${name}: the session is over`);
     check(!(await page.getByText("The preview could not play").count()) && !failed.length, `${name}: nothing it asks for fails (${failed.slice(0, 3)})`);
 
     if (name === "computer") {

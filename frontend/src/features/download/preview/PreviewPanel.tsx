@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { Button, Card, CardContent, Spinner, Tooltip } from "my-you-eye";
-import { Pause } from "lucide-react";
-import { PlayIcon } from "@/features/player/PlayIcon";
+import { Card, CardContent, Tooltip } from "my-you-eye";
+import { RoundPlay } from "@/features/player/RoundPlay";
 import { useSource, waitingFor } from "@/stores/downloadSource";
 import { usePreview } from "@/stores/previewStore";
 import { formatTime } from "../format";
@@ -41,9 +40,7 @@ export function PreviewPanel() {
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
           <Tooltip content={canPreview ? label : limitReason || "Preview unavailable"}>
             <span>
-              <Button variant="secondary" shape="round" size="icon-lg" disabled={!canPreview} aria-label={label} aria-busy={loading || !!waits} onClick={() => canPreview && togglePreview()}>
-                {slow || waits ? <Spinner size="sm" aria-hidden /> : playing ? <Pause aria-hidden className="fill-current" /> : <PlayIcon />}
-              </Button>
+              <RoundPlay playing={playing} waits={slow || !!waits} disabled={!canPreview} aria-label={label} aria-busy={loading || !!waits} onClick={() => canPreview && togglePreview()} />
             </span>
           </Tooltip>
           {waits ? <p className="m-0 text-sm text-muted" role="status">{waits}</p> : (

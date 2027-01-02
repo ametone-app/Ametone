@@ -13,6 +13,9 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Background Sound and Study's Ambience: four new ones, Fireplace, Wood Stove, Purring Cat and Loud Cat.
 
 ### Changed
+- Study's sound works without a session: press Radio, Playlist or Ambience and it plays at once, press it again and it pauses. It is blue and glows while you hear it. A playlist plays in the normal player and counts in Stats.
+- A Study session leaves your sound alone: Start goes on with what plays, only breaks and Pause hold it, and it stays as it is at the end. Songs picked in the Library go with the session; "End the session?" is asked for Import only.
+- One small player for everything that plays: radio and Ambience have only Play on a phone too, close with a swipe or ×, and follow Minimal's Player Buttons.
 - Several Devices: a song you pick starts at once on the device that has the player, and the others come in when they are in time. The next song of a list starts on all of them together, without a wait. For the second part, update and restart the server.
 - New Playlist opens downward when you choose Dynamic, so the switch stays under your finger.
 - Minimal's Player Buttons leaves out every button of the small player on a computer too, as on a phone.

@@ -3,7 +3,8 @@ import type { ReactElement } from "react";
 import { Tooltip } from "my-you-eye";
 import { usePlayer } from "@/stores/playerStore";
 
-export function CloseTip({ children }: { children: (name: string) => ReactElement }) {
-  const name = usePlayer((s) => (s.queue.length ? "Stop and Clear Queue" : "Close Player"));
+/** `plain`: what closes is not the player, so the queue stays. */
+export function CloseTip({ children, plain }: { children: (name: string) => ReactElement; plain?: boolean }) {
+  const name = usePlayer((s) => (s.queue.length && !plain ? "Stop and Clear Queue" : "Close Player"));
   return <Tooltip content={name}>{children(name)}</Tooltip>;
 }

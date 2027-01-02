@@ -1,7 +1,7 @@
-import { Music, Pause } from "lucide-react";
-import { Image, Spinner } from "my-you-eye";
+import { Music } from "lucide-react";
+import { Image } from "my-you-eye";
 import { noPicture } from "@/api";
-import { PlayIcon } from "@/features/player/PlayIcon";
+import { PlayPauseIcon } from "@/features/player/PlayIcon";
 import { useMeta } from "@/stores/downloadMeta";
 import { useSource, waitingFor } from "@/stores/downloadSource";
 import { usePreview } from "@/stores/previewStore";
@@ -26,7 +26,7 @@ export function CoverPlay({ phone }: { phone: boolean }) {
     >
       <Image src={noPicture(src) ? "" : src} alt="" radius="none" loading="eager" fallback={<Music aria-hidden className="size-5 opacity-40" />} className="absolute inset-0 size-full" />
       <span className="absolute inset-0 grid place-items-center bg-bg/45 text-fg [&_svg]:size-5">
-        {busy ? <Spinner size="sm" aria-hidden /> : playing ? <Pause aria-hidden className="fill-current" /> : <PlayIcon />}
+        <PlayPauseIcon playing={playing} waits={busy} />
       </span>
     </button>
   );

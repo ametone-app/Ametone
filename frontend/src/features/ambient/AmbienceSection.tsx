@@ -1,4 +1,5 @@
 import { useRef, useState, useLayoutEffect } from "react";
+// eslint-disable-next-line no-restricted-syntax -- outlined icons on the large cards of the mixes
 import { Pause, Play } from "lucide-react";
 import { Badge, ChoiceCard, LevelMeter, ScrollArea, SegmentedControl, SettingsRow, SettingsSection, Slider, Switch } from "my-you-eye";
 import { useMediaQuery } from "@/util/useMediaQuery";

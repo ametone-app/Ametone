@@ -1,9 +1,10 @@
 // The browser's media controls for library playback. `mediaOwner` decides between it and Import's preview: whoever plays
 // last sets its own details and handlers.
 import { trackCoverUrl, artistText, trackTitle, type LibraryItem } from "@/api";
+import { sessionRuns } from "@/app/sessionGate";
 import { getMediaOwner, setMediaOwner } from "@/util/mediaOwner";
 import { usePlayer, usePlayerTime } from "@/stores/playerStore";
-import { getAudio, seekAudio } from "./engine";
+import { getAudio, seekAudio, soundsHere } from "./engine";
 import { pressPause, pressPlay } from "./headset";
 import { previousOrRestart, seek, step } from "./playback";
 import { controlling } from "./controlState";
@@ -87,8 +88,10 @@ export function bindHandlers() {
   set("seekforward", (d) => by(d.seekOffset || SEEK_DEFAULT));
 }
 
-/** Library `play`: take the session (Firefox/Zen only pick metadata + handlers up after a play). */
+/** Library `play`: take the session (Firefox/Zen only pick metadata + handlers up after a play).
+ *  During a Study session they stay the session's. */
 export function claimSession() {
+  if (sessionRuns()) return;
   setMediaOwner("library");
   nativeUpdate({ playing: true });
   if (!supported()) {
@@ -101,10 +104,11 @@ export function claimSession() {
   bindHandlers();
 }
 
-/** Study's sound ended: the controls are this player's again, with its track paused; without one they go. */
+/** Study let go of the controls: they are this player's again, as it is now; without a track they go. */
 export function giveBackSession() {
   setMediaOwner("library");
   const { track } = usePlayer.getState();
+  if (track && soundsHere()) return claimSession();
   if (supported()) {
     navigator.mediaSession.playbackState = track ? "paused" : "none";
     if (!track) navigator.mediaSession.metadata = null;

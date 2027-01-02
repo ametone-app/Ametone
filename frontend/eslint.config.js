@@ -46,6 +46,13 @@ const FAST = [
     message: "Chrome on Android sometimes skips a whole curve (PLY-41): use short straight pieces, linearRampToValueAtTime.",
   },
 ];
+// A player's buttons are built once (docs/spec/player.md PLY-74).
+const PLAYERS = [
+  {
+    selector: "ImportDeclaration[source.value='lucide-react'] ImportSpecifier[imported.name=/^(Pause|SkipBack)$/]",
+    message: "Play and Pause are RoundPlay, PlayPauseButton or PlayPauseIcon, Previous and Next are StepButtons (src/features/player/).",
+  },
+];
 
 export default tseslint.config(
   { ignores: ["dist", "node_modules"] },
@@ -55,7 +62,7 @@ export default tseslint.config(
     languageOptions: { ecmaVersion: 2023, globals: globals.browser },
     // Whatever sounds reports to src/app/sounds.ts, or it plays on through a phone call (docs/spec/player.md PLY-67).
     rules: {
-      "no-restricted-syntax": ["error", SOUND, ...ASK, ...FAST],
+      "no-restricted-syntax": ["error", SOUND, ...PLAYERS, ...ASK, ...FAST],
     },
   },
   {
@@ -64,7 +71,11 @@ export default tseslint.config(
       "src/features/ambient/voice.ts", "src/features/study/sound.ts", "src/features/study/silence.ts",
       "src/features/download/preview/player.ts", "src/features/download/phone/phonePlay.ts", "src/features/download/phone/meter.ts",
     ],
-    rules: { "no-restricted-syntax": ["error", ...ASK, ...FAST] },
+    rules: { "no-restricted-syntax": ["error", ...PLAYERS, ...ASK, ...FAST] },
+  },
+  {
+    files: ["src/features/player/PlayIcon.tsx", "src/features/player/Transport.tsx"],
+    rules: { "no-restricted-syntax": ["error", SOUND, ...ASK, ...FAST] },
   },
   myYouEye,
 );

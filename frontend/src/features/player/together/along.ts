@@ -1,8 +1,7 @@
 // Playing along with the leading device (PLY-73): the same track on elements of this part's own, at the place the leading
 // one says. The player itself only shows it, and its controls go there as without this.
 import { exactAudioUrl, postShared, type Beat, type NextStart } from "@/api";
-import { addSound, soundStarts, soundStops, watchElement } from "@/app/sounds";
-import { sessionRuns } from "@/app/sessionGate";
+import { addSound, sounds, soundStarts, soundStops, watchElement } from "@/app/sounds";
 import { retrying } from "@/app/retry";
 import { toastError } from "@/app/toast";
 import { streamCompact } from "@/features/offline/streaming";
@@ -121,7 +120,7 @@ async function outputRuns(el: HTMLAudioElement) {
 async function goOn(next: NextStart) {
   armed = null;
   const part = parts[1]!, old = parts[0]!;
-  if (!group.along || beat?.then?.at !== next.at || part.key !== next.track_id || part.el.readyState < 3 || soundsHere() || sessionRuns()) return;
+  if (!group.along || beat?.then?.at !== next.at || part.key !== next.track_id || part.el.readyState < 3 || soundsHere() || sounds("study")) return;
   const mine = ++plan;
   starting = true;
   heard &&= trusted;
@@ -175,7 +174,7 @@ function look() {
   readOutput(part.el);
   if (!clockKnown()) return;
   const lost = performance.now() - beatAt > LOST_MS;
-  if (!b.playing || lost || soundsHere() || sessionRuns()) return quiet(b.playing ? 60 : 300);
+  if (!b.playing || lost || soundsHere() || sounds("study")) return quiet(b.playing ? 60 : 300);
   const next = b.then, wait = next ? next.at - lag * 1000 - clockNow() : Infinity;
   if (next && armed?.at !== next.at && wait < 400 && parts[1]!.key === next.track_id) {
     armed = next;
@@ -217,7 +216,7 @@ function follow() {
   const { state, connected } = useShared.getState();
   const along = connected && state?.active !== me && !!state?.with?.includes(me) && !controlling();
   if (along === group.along) return;
-  if (along && sessionRuns()) return leave(); // not during a Study session
+  if (along && sounds("study")) return leave(); // not over Study's radio or Ambience
   group.along = along;
   if (along) {
     if (!parts.length) parts = [make(), make()];

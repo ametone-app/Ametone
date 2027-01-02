@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useHidden } from "@/app/minimal";
 import { Button } from "my-you-eye";
 import { Island } from "@/app/Island";
@@ -5,10 +6,14 @@ import { ControlLine, DisconnectButton } from "./ControlLine";
 import { TitleMarquee } from "./TitleMarquee";
 import { X } from "lucide-react";
 import { artistText, trackTitle } from "@/api";
+import { KIND_ICON } from "@/features/study/kinds";
+import { useNow } from "@/features/study/now";
+import { setFull } from "@/features/study/session";
+import { endSound, isVoiced, stepSound, toggleSound, useStudySound } from "@/features/study/sound";
 import { usePlayer } from "@/stores/playerStore";
 import { useShownTime } from "./place";
 import { PlayerCover } from "./PlayerCover";
-import { PlayPauseButton, StepButtons } from "./Transport";
+import { PlayPauseButton, StepButtons, type Controls } from "./Transport";
 import { CloseTip } from "./CloseTip";
 import { closePlayer } from "./playback";
 import { useSwipeAway } from "./useSwipeAway";
@@ -26,42 +31,59 @@ function ProgressSweep() {
   );
 }
 
-/** The island. `sheet` (phones): a tap opens the player, `dock` (a computer, where the panel does not show): previous,
- *  play, next and Close. Both close when they are moved to the side. */
+/** What it shows and presses: the player's track, or Study's station or mix. */
+interface Shown { key: string; cover: ReactNode; title: string; sub: string; of?: Controls; open: { label: string; run?: () => void }; close: () => void }
+
+function useShown(onOpen?: () => void): Shown | null {
+  const track = usePlayer((s) => s.track), v = useStudySound(), { sub } = useNow();
+  if (isVoiced(v)) {
+    const Icon = KIND_ICON[v.kind];
+    return {
+      key: "study", title: v.title, sub, of: { playing: v.playing || v.loading, loading: v.loading, toggle: toggleSound, step: stepSound },
+      cover: <span aria-hidden className="island-cover grid place-items-center rounded-ui-lg bg-primary-soft text-primary"><Icon className="size-5" /></span>,
+      open: { label: "Open Study", run: () => setFull(true) }, close: endSound,
+    };
+  }
+  return track && { key: "track", title: trackTitle(track), sub: artistText(track), cover: <PlayerCover track={track} radius="lg" className="island-cover" />, open: { label: "Open Player", run: onOpen }, close: closePlayer };
+}
+
+/** The small player of everything that plays: a song, radio, Ambience. `sheet` (phones): Play alone, `dock` (a computer,
+ *  where the panel does not show): previous, play, next and Close. Both close when they are moved to the side. */
 export function MiniBar({ variant, onOpen }: { variant: "sheet" | "dock"; onOpen?: () => void }) {
-  const track = usePlayer((s) => s.track);
+  const shown = useShown(onOpen);
+  return shown && <Bar key={shown.key} shown={shown} sheet={variant === "sheet"} />;
+}
+
+function Bar({ shown: { cover, title, sub, of, open, close }, sheet }: { shown: Shown; sheet: boolean }) {
   const few = useHidden("buttons");
-  // Swiped or dragged to either side it closes the player and clears the queue.
-  const { ref, ...swipe } = useSwipeAway<HTMLDivElement>(closePlayer);
-  if (!track) return null;
-  const sheet = variant === "sheet";
+  const { ref, ...swipe } = useSwipeAway<HTMLDivElement>(close);
   return (
-    <Island aria-label="Now playing" ref={ref} {...swipe} className="touch-pan-y" moves ground={<ProgressSweep />}>
-      {/* Only the cover and the title open the player, so the controls stay clickable. */}
+    <Island aria-label="Now playing" ref={ref} {...swipe} data-of={of ? "study" : "track"} className="touch-pan-y" moves slow={!!of} ground={!of && <ProgressSweep />}>
+      {/* Only the cover and the title open it, so the controls stay clickable. */}
       <div className="island-lead">
-        <PlayerCover track={track} radius="lg" className="island-cover" />
+        {cover}
         <div className="pointer-events-none relative flex min-w-0 flex-1 flex-col">
-          <TitleMarquee className="text-sm font-semibold">{trackTitle(track)}</TitleMarquee>
-          <TitleMarquee className="text-xs text-fg/80">{artistText(track)}</TitleMarquee>
+          <TitleMarquee className="text-sm font-semibold">{title}</TitleMarquee>
+          <TitleMarquee className="text-xs text-fg/80">{sub}</TitleMarquee>
         </div>
-        <OpenArea label="Open Player" onClick={onOpen} />
+        <OpenArea label={open.label} onClick={open.run} />
       </div>
       {sheet ? (
         <>
-          <DisconnectButton />
-          {!few && <span data-no-swipe data-island-play="" className="relative shrink-0"><PlayPauseButton bare /></span>}
+          {!of && <DisconnectButton />}
+          {!few && <span data-no-swipe data-island-play="" className="relative shrink-0"><PlayPauseButton bare of={of} /></span>}
         </>
       ) : (
         <>
-          <ControlLine className="relative mr-2 max-w-64 rounded-full bg-primary-soft px-3 py-2" />
+          {!of && <ControlLine className="relative mr-2 max-w-64 rounded-full bg-primary-soft px-3 py-2" />}
           {!few && (
             <div data-no-swipe className="relative flex shrink-0 items-center gap-2">
-              <StepButtons><PlayPauseButton size="icon-sm" /></StepButtons>
+              <StepButtons step={of?.step}><PlayPauseButton size="icon-sm" of={of} /></StepButtons>
               {/* Close: set apart by a divider so it is not hit for Next. */}
               <span data-island-end="" className="flex items-center gap-2">
                 <span aria-hidden className="mx-1 h-6 w-px bg-border" />
-                <CloseTip>{(name) => (
-                  <Button type="button" variant="ghost-soft" shape="round" size="icon-sm" aria-label={name} onClick={closePlayer}>
+                <CloseTip plain={!!of}>{(name) => (
+                  <Button type="button" variant="ghost-soft" shape="round" size="icon-sm" aria-label={name} onClick={close}>
                     <X aria-hidden />
                   </Button>
                 )}</CloseTip>

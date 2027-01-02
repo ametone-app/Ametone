@@ -16,7 +16,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [x] **The heart stands nearer to ⋮** in a row on touch screens: 36 px from middle to middle instead of 44; the place between them belongs to the nearer one. Rows of a shared link, where the heart has a number beside it, are looked at on screen: the number never touches ⋮.
 - [x] **Undo in place of a question** for a song that goes to the Trash, one or several: gone at once, the message has Undo, which puts all of it back. What cannot be restored still asks.
 - [x] **The rules of a question are fixed (VIS-58)** for every new one: asked only where there is no way back, the title names the thing, the button says the action, the way out first and with the focus. A check refuses a question built outside `app/confirm.tsx`.
-- [ ] **Study's sound without a session** (for this release; replaces STY-20 to STY-24 and STY-30 to STY-33 where they differ):
+- [x] **Study's sound without a session** (for this release; replaces STY-20 to STY-24 and STY-30 to STY-33 where they differ):
   - Radio, Playlist and Ambience play as soon as they are pressed, and what played before is paused. Closing a list changes nothing.
   - A session touches the sound only at Start, in breaks and with the big Pause. Start: when nothing plays, the last choice made in Study starts; what plays already goes on. Breaks: what plays is paused and comes back with the next round, unless it was paused by hand. At the end and on Stop the sound stays as it is. The big Pause holds the timer and the sound together, and brings both back.
   - Any sound can go with a session, also songs picked in the Library meanwhile. "End the session?" stays for Import only. A queue that ends leaves it silent.
@@ -27,7 +27,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
   - Stop When Idle For also ends a station, playlist or mix without a session: tested.
   - One small player for everything that plays (`MiniBar.tsx`): a song, radio, a playlist, Ambience. `StudyIsland.tsx` goes. A phone has Play alone, a computer Previous, Play, Next and ×; swiping and dragging away, and Player Buttons in Minimal, count for all. × ends the sound and the timer runs on; Stop in the Study tab ends the session. Import's Cancel and Save stay: that is not a player. The guard opens it with each kind of sound.
   - One set of player controls: the big Study view, the small desktop window, Import's preview and the phone editor use the shared Previous, Play and Next. A check refuses them built anywhere else.
-- [ ] **Report on parts built more than once** (after Study, before the release): every screen is read for the same thing built twice (known: Ambience's mixes in Settings and Study, choosing a picture, choice tiles). For each: where it is, whether it should be one part or has a reason to be its own, and what would change on screen, shown with pictures. Nothing is merged before the owner has picked.
+- [ ] **Report on parts built more than once** (changes nothing in the app, so the release does not wait for it): every screen is read for the same thing built twice (known: Ambience's mixes in Settings and Study, choosing a picture, choice tiles). For each: where it is, whether it should be one part or has a reason to be its own, and what would change on screen, shown with pictures. Nothing is merged before the owner has picked.
 - [x] **Website: one play row** under every demo, in the same place: a round button, the name and one line.
 - [x] **Text stands in the middle of what it is in.** One shared way to centre a label beside an icon or in a button, for the app's own parts; a guard measures every label from pixels at 100, 125, 150 and 200 %, on a phone and a large screen, and finds new ones by itself. The place comes from the font's own line, never from the letters a text happens to have, so a name in Arabic or Chinese stands on the same line as one in English and no row moves. Parts of the library: my-you-eye #273 and #275.
 - [x] **Every name fits, in every language.** No language and no ordinary sign is refused. Found with made-up names on phone and computer:
@@ -65,7 +65,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [ ] Every guard of `frontend/tests/README.md` and `backend/tests/README.md` on the final state, `press-speed-check.mjs` for both sizes, the preview probe in Chromium and Firefox.
 - [ ] Scrolling in Firefox with a glass surface measured, with and without the blur under the header and the island; the look changes only on the owner's word.
 - [x] Last before the queue is finished: a newer my-you-eye, if it is out, is taken in with its ESLint rules; workarounds it makes needless go; nothing visible changes. What it has not closed does not hold the release.
-- [ ] The notes for my-you-eye are sent as issues.
+- [x] The notes for my-you-eye are sent as issues (#288 to #290, #255 reopened).
 - [ ] `nix build .#ametone-desktop`, the Linux packages, and the APK on Waydroid.
 
 ## Google Play

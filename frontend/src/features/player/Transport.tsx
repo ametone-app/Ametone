@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Heart, Import, ListMusic, Pause, SkipBack, SkipForward } from "lucide-react";
-import { PlayIcon } from "./PlayIcon";
+import { Heart, Import, ListMusic, SkipBack, SkipForward } from "lucide-react";
+import { PlayPauseIcon } from "./PlayIcon";
 import { RoundPlay } from "./RoundPlay";
 import { Button, Tooltip } from "my-you-eye";
 import type { LibraryItem } from "@/api";
@@ -27,12 +27,16 @@ function useLingering(on: boolean, ms: number): boolean {
   return on && shown;
 }
 
+/** What a small player's controls act on when it is not the player itself: a station, a mix. */
+export interface Controls { playing: boolean; loading: boolean; toggle(): void; step: ((d: 1 | -1) => void) | null }
+
 /** `bare`: the icon alone (the phone's island player): no fill, a light highlight when pressed. */
-export function PlayPauseButton({ size = "lg", round, bare }: { size?: "lg" | "icon-sm"; round?: boolean; bare?: boolean }) {
-  const playing = usePlayer((s) => s.playing);
-  const loading = useLingering(usePlayer((s) => s.loading && s.playing), 250);
+export function PlayPauseButton({ size = "lg", round, bare, of }: { size?: "lg" | "icon-sm"; round?: boolean; bare?: boolean; of?: Controls }) {
+  const own = usePlayer((s) => s.playing), ownLoads = usePlayer((s) => s.loading && s.playing);
+  const playing = of ? of.playing : own, press = of ? of.toggle : togglePlay;
+  const loading = useLingering(of ? of.loading : ownLoads, 250);
   const label = playing ? "Pause" : "Play";
-  if (round) return <Tooltip content={label}><RoundPlay playing={playing} blur={false} loading={loading} aria-label={label} data-keys-first="" onClick={togglePlay} /></Tooltip>;
+  if (round) return <Tooltip content={label}><RoundPlay playing={playing} blur={false} loading={loading} aria-label={label} data-keys-first="" onClick={press} /></Tooltip>;
   return (
     <Tooltip content={label}>
       <Button
@@ -44,20 +48,22 @@ export function PlayPauseButton({ size = "lg", round, bare }: { size?: "lg" | "i
         loading={loading}
         aria-label={label}
         data-keys-first=""
-        onClick={togglePlay}
+        onClick={press}
       >
-        {playing ? <Pause aria-hidden className="fill-current" /> : <PlayIcon />}
+        <PlayPauseIcon playing={playing} />
       </Button>
     </Tooltip>
   );
 }
 
-export function StepButtons({ children }: { children: React.ReactNode }) {
+/** Previous and Next with Play between them. `step`: of something else than the player; null greys them out. */
+export function StepButtons({ children, step: other }: { children: React.ReactNode; step?: Controls["step"] }) {
+  const none = other === null;
   return (
     <>
-      <PlayerButton label="Previous" onClick={previousOrRestart}><SkipBack aria-hidden /></PlayerButton>
+      <PlayerButton label="Previous" disabled={none} onClick={() => (other ? other(-1) : previousOrRestart())}><SkipBack aria-hidden /></PlayerButton>
       {children}
-      <PlayerButton label="Next" onClick={() => step(1)}><SkipForward aria-hidden /></PlayerButton>
+      <PlayerButton label="Next" disabled={none} onClick={() => (other ? other(1) : step(1))}><SkipForward aria-hidden /></PlayerButton>
     </>
   );
 }

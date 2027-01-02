@@ -1,6 +1,6 @@
 # Study
 
-A timer for focus and breaks, over a picture, with a sound of its own.
+A timer for focus and breaks, over a picture, with radio, rain or your own music. The sound works without the timer too.
 
 ## Start a Session
 
@@ -8,18 +8,26 @@ A timer for focus and breaks, over a picture, with a sound of its own.
 
 1. **Set the lengths.** It starts with 4 rounds of 25 minutes and 5 minute breaks. The pencil beside the time changes them.
 2. **Choose a picture and a sound.** The picture with the button at the bottom left, the sound on the card below.
-3. **Press Start.** Pause holds the timer and the sound. Your sound rests during a break.
+3. **Press Start.** What plays goes on; in silence your last choice starts. Pause holds the timer and the sound, and a
+   break pauses the sound.
 
-Drag the page down and the timer runs on in the small player, on every tab. A tap on it opens Study again.
+Drag the page down and the timer runs on while you use the other tabs. You can pick another song in the Library meanwhile.
 
-Your own music pauses at Start and is back at the same second when you are done.
+When the session ends, or you press Stop, the sound stays as it is. Only a song you play in Import ends the session, and it
+asks first.
 
 ## Sound
 
+Press one and it plays at once, with or without a session. Press it again to pause. It is blue while you hear it. The line
+below names your last choice and opens the list.
+
 - **Radio:** five stations, and a search for more by name or kind, such as `lofi`.
-- **Playlist:** one of your own.
+- **Playlist:** one of your own. It plays in the normal player and counts in Stats.
 - **Ambience:** rain, water, fire or a purring cat, one mix or several in turn.
 - **None:** only the timer.
+
+On other tabs the small player has it: Previous, Pause and Next on a computer, Pause on a phone. Its ×, or a swipe to the
+side, ends it.
 
 **Bell After Each Round** rings a singing bowl.
 

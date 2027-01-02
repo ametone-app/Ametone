@@ -3,8 +3,8 @@
 import { seekTo, togglePreview } from "@/features/download/preview/controller";
 import { previousOrRestart, seek, step, togglePlay } from "@/features/player/playback";
 import { useStudy } from "@/features/study/session";
-import { toggleSound } from "@/features/study/sound";
-import { studyIslandNow, toggleTimer } from "@/features/study/study";
+import { isVoiced, toggleSound, useStudySound } from "@/features/study/sound";
+import { sessionNow, toggleTimer } from "@/features/study/study";
 import { usePlayer, usePlayerTime } from "@/stores/playerStore";
 import { usePreview } from "@/stores/previewStore";
 import { useSource } from "@/stores/downloadSource";
@@ -12,8 +12,7 @@ import { useSource } from "@/stores/downloadSource";
 const CONTROL = "input, textarea, select, button, a[href], [contenteditable], [role=button], [role=slider], [role=tab], [role=menuitem], [role=option], [role=switch], [role=checkbox], [role=radio], [role=combobox], [role=textbox]";
 const SEEK_S = 5;
 
-/** Space during a session: its timer in Study, its sound elsewhere. */
-const toggleSpace = () => (useStudy.getState().full || /^#\/study/.test(location.hash) ? toggleTimer() : toggleSound());
+const inStudy = () => useStudy.getState().full || /^#\/study/.test(location.hash);
 
 const inImport = () => /^#\/(import|download|library\/edit\/\d)/.test(location.hash);
 // The players are dialogs too, but their keys are these.
@@ -35,13 +34,15 @@ function onKey(e: KeyboardEvent) {
   if (at?.closest(CONTROL) || overlayOpen()) return;
   const playerOpen = !!document.querySelector("[data-player]");
   const preview = !playerOpen && inImport() && useSource.getState().loaded && useSource.getState().canPreview;
-  const study = !preview && studyIslandNow(); // a session runs: the keys are Study's, not the paused track's
-  const track = !study && !!usePlayer.getState().track;
+  const timer = !preview && sessionNow() && inStudy(); // Space is the session's
+  const voiced = !preview && isVoiced(useStudySound.getState()); // a station or mix, not the paused track
+  const track = !voiced && !!usePlayer.getState().track;
   if (e.key === " ") {
-    if (!preview && !track && !study) return;
+    if (!preview && !track && !voiced && !timer) return;
     e.preventDefault();
     if (preview) togglePreview();
-    else if (study) toggleSpace();
+    else if (timer) toggleTimer();
+    else if (voiced) toggleSound();
     else togglePlay();
   } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
     const dir = e.key === "ArrowRight" ? 1 : -1;

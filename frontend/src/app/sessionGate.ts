@@ -1,4 +1,4 @@
-// A Study session and other music do not mix: whatever is about to sound asks here first (features/study/study.ts answers).
+// A song in Import does not sound during a Study session: it asks here first (features/study/study.ts answers).
 type Go = () => void;
 let gate: { runs(): boolean; ask(go: Go): void } = { runs: () => false, ask: () => {} };
 export const setSessionGate = (g: typeof gate) => void (gate = g);

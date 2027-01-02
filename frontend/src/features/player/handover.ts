@@ -1,7 +1,6 @@
 // Taking over shared playback: load at the shared position, do the control, report started once the sound runs; the
 // other device then fades out. No start within 8 s cancels it. Reports while this device plays: reports.ts.
 import { postShared, type LibraryItem, type SharedState } from "@/api";
-import { sessionHolds } from "@/app/sessionGate";
 import { toastError } from "@/app/toast";
 import { usePlayer, usePlayerTime } from "@/stores/playerStore";
 import { borrowed, audioPosition, dropLoad, getAudio, loadNumber, loadTrack, playLoaded, soundsHere } from "./engine";
@@ -44,7 +43,6 @@ export const handoverBusy = () => busy || ahead;
 export function control(action: () => void, resume?: boolean, there?: () => void) {
   if (controlling()) return there?.();
   if (there && !handoverBusy() && farDevice()) return pressAcross(there, () => control(action, resume, there), !!resume);
-  if (resume && sessionHolds(() => control(action, resume, there))) return;
   forgetControlled();
   lapseModes();
   if (resume) notePress();

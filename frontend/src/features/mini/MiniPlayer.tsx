@@ -1,6 +1,6 @@
 // The desktop's small player (DSK-25): the large picture, the line and five buttons; a Study session shows its own.
 import type { FocusEvent, PointerEvent, ReactNode } from "react";
-import { AppWindow, Music, SkipBack, SkipForward } from "lucide-react";
+import { AppWindow, Music } from "lucide-react";
 import { Image } from "my-you-eye";
 import { artistText, trackPicture, trackTitle } from "@/api";
 import { desktop } from "@/app/desktop";
@@ -57,9 +57,9 @@ export function MiniPlayer() {
             <Head title={study.title} sub={study.sub} />
             <PlayerRow>
               <span className="size-control" />
-              <PlayerButton label="Previous" disabled={!study.on.step} onClick={() => study.on.step?.(-1)}><SkipBack aria-hidden /></PlayerButton>
-              <RoundPlay playing={study.playing} aria-label={study.playing ? "Pause" : "Play"} onClick={study.playing ? study.on.pause : study.on.play} />
-              <PlayerButton label="Next" disabled={!study.on.step} onClick={() => study.on.step?.(1)}><SkipForward aria-hidden /></PlayerButton>
+              <StepButtons step={study.on.step}>
+                <RoundPlay playing={study.playing} aria-label={study.playing ? "Pause" : "Play"} onClick={study.playing ? study.on.pause : study.on.play} />
+              </StepButtons>
               <span className="size-control" />
             </PlayerRow>
           </>

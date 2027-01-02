@@ -5,8 +5,7 @@ import { create } from "zustand";
 import { useAmbient, holdAmbient } from "@/features/ambient/engine";
 import { band3, music, stepMusic } from "@/features/backdrop/music";
 import { hasLive, pauseLive, resumeLive, useLive } from "@/features/backdrop/live";
-import { pauseSound, resumeSound, useStudySound } from "@/features/study/sound";
-import { useStudy } from "@/features/study/session";
+import { isVoiced, pauseSound, resumeSound, useStudySound } from "@/features/study/sound";
 import { togglePlay } from "@/features/player";
 import { usePlayer } from "@/stores/playerStore";
 import { Logo } from "./Logo";
@@ -36,10 +35,9 @@ export function NowPlayingLogo({ home, homeLabel = "Ametone, go to the Library",
   const study = useStudySound((s) => s.playing);
   const heard = useAmbient((s) => s.playing);
   const ambient = study || !!heard;
-  // In a session the logo speaks for Study alone, the paused track waits for its end.
-  const session = useStudy((s) => !!s.s), hushed = useStudySound((s) => s.kind !== "none" && !!s.title);
+  const voiced = useStudySound(isVoiced); // a station or mix has the small player, so the tap is for it
   const paused = usePaused((s) => s.paused);
-  const mode: Mode = playing ? "music" : ambient ? "ambient" : (session ? hushed : paused || loaded) ? "dots" : "still";
+  const mode: Mode = playing ? "music" : ambient ? "ambient" : voiced || paused || loaded ? "dots" : "still";
   const bars = useRef<(SVGRectElement | null)[]>([]);
   const heights = useRef([...STILL]);
 
@@ -87,7 +85,7 @@ export function NowPlayingLogo({ home, homeLabel = "Ametone, go to the Library",
       const was = usePaused.getState().paused;
       usePaused.setState({ paused: null });
       holdAmbient(false);
-      if (session) return resumeSound();
+      if (voiced) return resumeSound();
       // What the logo paused comes back; a track paused any other way resumes.
       // The preview comes back if Import still has it; gone (the view closed), the tap resumes the track instead.
       if (was?.preview && hasLive()) resumeLive();

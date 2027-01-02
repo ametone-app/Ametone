@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { Button } from "my-you-eye";
 
-/** A row of the Sound card's lists: a tap picks it; `playing` shows bars that say it is heard. */
+/** A row of the Sound card's lists: a press plays it, the next one pauses it. `on`: it is heard. */
 export function ListRow({ name, about, on, onPick, onRemove }: { name: string; about?: string; on: boolean; onPick: () => void; onRemove?: () => void }) {
   return (
     <li className="flex items-center gap-1">

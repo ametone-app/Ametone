@@ -1,22 +1,22 @@
-import { BookOpen, Coffee, Maximize2, Minimize2, SkipBack, SkipForward, Square } from "lucide-react";
+import { BookOpen, Coffee, Maximize2, Minimize2, Square } from "lucide-react";
 import { PlayerButton, PlayerFrame } from "@/features/player/PlayerFrame";
 import { RoundPlay } from "@/features/player/RoundPlay";
 import { TitleMarquee } from "@/features/player/TitleMarquee";
+import { StepButtons } from "@/features/player/Transport";
 import { clock } from "./clock";
 import { Lengths } from "./Lengths";
+import { stepHeard, useNow } from "./now";
 import { PicturePanel } from "./PicturePanel";
 import { useStudyPrefs } from "./prefs";
 import { Rounds } from "./Rounds";
 import { leftOf, roundsOf, setFull, skipPhase, stopSession, useStudy } from "./session";
-import { stepSound } from "./sound";
 import { begin, toggleTimer } from "./study";
-import { useSoundText } from "./useSoundText";
 
 /** Study in the players' layout: the time, the sound's name, the rounds and the buttons. `full`: the big view. */
 export function Timer({ full = false }: { full?: boolean }) {
   const { s, now } = useStudy();
   const focus = useStudyPrefs((p) => p.focus), rounds = roundsOf(s, useStudyPrefs((p) => p.rounds));
-  const { title, sub, none } = useSoundText();
+  const { title, sub, none } = useNow();
   const pause = s?.phase === "break", last = !!s && !pause && s.round + 1 >= rounds;
   const size = full ? "Leave Full Screen" : "Full Screen";
   return (
@@ -36,9 +36,9 @@ export function Timer({ full = false }: { full?: boolean }) {
       row={
         <>
           <PlayerButton label="Stop Session" disabled={!s} onClick={stopSession}><Square aria-hidden className="fill-current" /></PlayerButton>
-          <PlayerButton label="Previous" disabled={!s || none} onClick={() => stepSound(-1)}><SkipBack aria-hidden /></PlayerButton>
-          <RoundPlay data-keys-first="" playing={!!s?.endsAt} aria-label={!s ? "Start Session" : s.endsAt ? "Pause Session" : "Resume Session"} onClick={s ? toggleTimer : begin} />
-          <PlayerButton label="Next" disabled={!s || none} onClick={() => stepSound(1)}><SkipForward aria-hidden /></PlayerButton>
+          <StepButtons step={none ? null : stepHeard}>
+            <RoundPlay data-keys-first="" playing={!!s?.endsAt} aria-label={!s ? "Start Session" : s.endsAt ? "Pause Session" : "Resume Session"} onClick={s ? toggleTimer : begin} />
+          </StepButtons>
           <PlayerButton label={pause ? "Start Next Round" : "Go to Break"} disabled={!s || last} onClick={skipPhase}>{pause ? <BookOpen aria-hidden /> : <Coffee aria-hidden />}</PlayerButton>
         </>
       }

@@ -10,8 +10,8 @@ export type Sound = "player" | "together" | "preview" | "phone" | "study" | "bac
 const PAUSES: Record<Sound, Sound[]> = {
   player: ["together", "phone", "preview", "study"],
   together: ["player", "phone", "preview"], // playing along with another device
-  preview: ["player", "together", "phone"],
-  phone: ["player", "together", "preview"],
+  preview: ["player", "together", "phone", "study"],
+  phone: ["player", "together", "preview", "study"],
   study: ["player", "together", "phone", "preview"],
   background: [],
 };
@@ -40,6 +40,7 @@ export const useSounds = create<State>(() => ({ on: [], reserved: false, away: f
 /** Background Sound waits for these; the player says itself whether it plays, also on another device. */
 export const othersSound = (s = useSounds.getState()) => s.reserved || s.on.some((n) => n !== "background" && n !== "player" && n !== "together");
 export const reserveSound = (reserved: boolean) => { if (useSounds.getState().reserved !== reserved) useSounds.setState({ reserved }); };
+export const sounds = (name: Sound) => useSounds.getState().on.includes(name);
 /** Short sounds (the bell, the drop) are not made while the system has the sound. */
 export const soundAway = () => useSounds.getState().away;
 

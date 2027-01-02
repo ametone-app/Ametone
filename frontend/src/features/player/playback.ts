@@ -1,12 +1,10 @@
 // Player actions (the public surface for the Library view). State lives in `usePlayer`.
-import { sessionHolds } from "@/app/sessionGate";
 import { isHere } from "@/features/offline/useStoredIds";
 import type { LibraryItem } from "@/api";
 import { saveModes, usePlayer, type PlayerState } from "@/stores/playerStore";
 import { HISTORY_MAX, identityOrder, placeIn, shuffledOrder, startOrder } from "./order";
 import { audioPosition, borrowed, dropLoad, getAudio, loadTrack, seekAudio, setBorrowed } from "./engine";
 import { control, handoverBusy } from "./handover";
-import { farDevice } from "./far";
 import { controlling, onOthersToo } from "./controlState";
 import { drive, endControl, playThere } from "./controlling";
 import { audibleIntent, softPause, softPlay } from "./fade";
@@ -74,7 +72,6 @@ export function playRow(tracks: LibraryItem[], index: number, contextLabel = "")
 export function togglePlay() {
   const playing = !state().playing, there = () => drive({ do: "toggle", playing });
   if (controlling()) return there();
-  if (playing && !farDevice() && sessionHolds(togglePlay)) return;
   // Another device's player is shown: this press goes there, or, when it is gone, moves the player here.
   if ((needsTakeover() || borrowed()) && !handoverBusy()) return control(() => {}, playing, there);
   control(togglePlayHere); // now, or right after a takeover that is still running

@@ -3,14 +3,15 @@ import { Input } from "my-you-eye";
 import { ListRow } from "./ListRow";
 import { setStudyPrefs, useStudyPrefs } from "./prefs";
 import { searchStations, type Found } from "./radio";
-import { pickSound } from "./sound";
+import { pickSound, useStudySound } from "./sound";
 import { allStations, isPreset, PRESETS, type Station } from "./stations";
 
 const TYPING_MS = 400;
 
-/** The five stations, yours after them, and a search in the open Radio Browser list. A tap plays a station and picks it. */
+/** The five stations, yours after them, and a search in the open Radio Browser list. A press plays a station and picks it. */
 export function RadioList() {
   const { station, stations } = useStudyPrefs();
+  const heard = useStudySound((s) => s.kind === "radio" && (s.playing || s.loading));
   const [text, setText] = useState("");
   const [found, setFound] = useState<{ for: string; rows: Found[] | null }>({ for: "", rows: [] });
   const q = text.trim();
@@ -36,7 +37,7 @@ export function RadioList() {
       <Input aria-label="Search stations" placeholder="Search stations" value={text} onChange={(e) => setText(e.target.value)} />
       <ul aria-label={searching ? "Stations found" : "Stations"} className="m-0 mt-2 h-64 list-none overflow-y-auto p-0">
         {note && <li className="px-2.5 py-2 text-sm text-muted" aria-live="polite">{note}</li>}
-        {rows.map((s) => <ListRow key={s.id} name={s.name} about={"about" in s ? s.about : undefined} on={station.id === s.id} onPick={() => pick(s)} onRemove={searching || isPreset(s) ? undefined : () => remove(s)} />)}
+        {rows.map((s) => <ListRow key={s.id} name={s.name} about={"about" in s ? s.about : undefined} on={heard && station.id === s.id} onPick={() => pick(s)} onRemove={searching || isPreset(s) ? undefined : () => remove(s)} />)}
       </ul>
     </>
   );
