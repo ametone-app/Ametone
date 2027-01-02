@@ -35,7 +35,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 **Crossfade with the screen off.**
 - [x] Measured on a real phone with the screen off over many song changes: how late the second song starts, no gap, no stop.
-- [ ] Browsers, after their own test; the hint under Crossfade loses its line about the screen where the fade works.
+- [x] Browsers, after their own test; the hint under Crossfade loses its line about the screen where the fade works.
 
 **After the next release, to be talked about.**
 
@@ -47,7 +47,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 
 - [ ] On the Samsung, with the build that is released: playing together with the computer; the presses timed (press speed), "List: Favorites" looked at first; missed frames of new motion.
 - [ ] The test copy of the app is taken off the Samsung afterwards.
-- [ ] Crossfade with the page hidden, in Chromium and Firefox.
+- [x] Crossfade with the page hidden, in Chromium and Firefox.
 - [ ] Every guard of `frontend/tests/README.md` and `backend/tests/README.md` on the final state, `press-speed-check.mjs` for both sizes, the preview probe in Chromium and Firefox.
 - [ ] `nix build .#ametone-desktop`, the Linux packages, and the APK on Waydroid.
 

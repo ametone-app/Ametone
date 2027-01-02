@@ -1,6 +1,5 @@
 // Crossfade (Settings › Playback): the next track starts on the second element during the last seconds of this one, both
-// fades on the AudioContext's clock. Output not running, or a browser's page hidden: the next track starts at "ended".
-import { APP_BUILD } from "@/app/appBuild";
+// fades on the AudioContext's clock. Output not running: the next track starts at "ended".
 import { freshGain, gainOf, onOutputStops, routeForFade, wakeOutput } from "./output";
 import { useCrossfade } from "./crossfadePrefs";
 import { group } from "./together/group";
@@ -16,8 +15,8 @@ export function prepareCrossfade() {
   if (useCrossfade.getState().seconds) routeForFade(elements());
 }
 
-/** Whether songs also fade into each other with the page out of sight: in the Android app, whose player keeps running. */
-export const FADES_HIDDEN = APP_BUILD;
+/** Whether songs also fade into each other with the page out of sight. An iPhone or iPad stops the audio clock there. */
+export const FADES_HIDDEN = !/iPhone|iPad/.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 /** Seconds left of `el` when its end should fade into the next track now, else 0. It never opens the output: one opened
  *  without a click starts suspended and would silence the track. */

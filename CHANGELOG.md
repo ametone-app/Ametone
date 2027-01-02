@@ -17,6 +17,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - New Playlist opens downward when you choose Dynamic, so the switch stays under your finger.
 - Minimal's Player Buttons leaves out every button of the small player on a computer too, as on a phone.
 - The line that marks the position in a player is twice as wide.
+- Crossfade goes on in a browser while another tab is in front or the screen is off. On an iPhone or iPad it still needs the page on screen.
 - Every question is asked in the same window, with two buttons of the same width. Signing out a device names the device and says when it did not work.
 - The cards on Import, Settings and Stats have the same room inside, the same gap and headings of the same size.
 - Long names and names in every language: a title of any length saves, file names keep the vowel signs of Hindi and Thai, a long Arabic or Hebrew name is cut at its end instead of its beginning, and signs nobody can see no longer turn the text beside them. Update and restart the server for this one.

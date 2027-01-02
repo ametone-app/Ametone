@@ -1,5 +1,5 @@
-// PLY-41: the next track starts on the second element, with equal-power fades on the AudioContext clock; off or page
-// hidden: no second element. Needs 2+ Favorites over 30 s (`--demo`) and a null sink, as preview-click-probe.mjs.
+// PLY-41: the next track starts on the second element, with equal-power fades on the AudioContext clock; off, or the page
+// of an iPhone out of sight: no second element. Needs 2+ Favorites over 30 s (`--demo`) and a null sink, as preview-click-probe.mjs.
 // Usage: [BROWSER=firefox] node frontend/tests/crossfade-check.mjs [baseUrl]   (default http://localhost:8765)
 const PW = process.env.PLAYWRIGHT ?? "/home/sakhund/Personal/Projects/Portfolio/node_modules/playwright/index.mjs";
 const { chromium, firefox } = await import(PW);
@@ -14,7 +14,7 @@ let failed = 0;
 const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) failed++; };
 
 async function run(label, { crossfade, hidden = false }) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, ...(hidden ? { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" } : {}) });
   await page.addInitScript(([cf, hide]) => {
     localStorage.setItem("ametone.shared", "off");
     localStorage.setItem("ametone.stories.seen", new Date().toLocaleDateString("en-CA"));
@@ -60,7 +60,7 @@ async function run(label, { crossfade, hidden = false }) {
 
 await run(`crossfade ${SECONDS} s`, { crossfade: SECONDS });
 await run("crossfade off", { crossfade: 0 });
-await run("crossfade on, page off screen", { crossfade: SECONDS, hidden: true });
+await run("crossfade on, an iPhone's page off screen", { crossfade: SECONDS, hidden: true });
 // A press during the fade ends it: Pause leaves nothing sounding (the old track goes in 60 ms, the new one fades out).
 {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });

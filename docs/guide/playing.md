@@ -8,8 +8,8 @@ Press a track and it plays from its beginning. Pause with the player's button, t
 ## Player Settings
 
 - **Shuffle and Repeat:** go off by themselves when the list ends, when the player closes, and after an hour without music.
-- **Crossfade:** fades one song into the next, over 2 to 12 seconds. In Settings › Playback. In a browser it works while the
-  page is on screen.
+- **Crossfade:** fades one song into the next, over 2 to 12 seconds. In Settings › Playback. On an iPhone or iPad
+  it works while the page is on screen.
 - **Sleep timer:** the moon in the player stops the music after a while.
 - **Stop When Idle For:** fades the music out after 1 to 4 hours without a touch, and turns the page black. The first touch
   wakes it. In Settings › Playback.
