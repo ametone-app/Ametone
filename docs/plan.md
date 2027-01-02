@@ -23,7 +23,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
   - A song played without a session takes the place of Study's sound without a question.
   - Stop When Idle For also ends a station, playlist or mix without a session: tested.
   - To confirm: Study's Playlist plays in the normal player and counts in Stats; at the end of a session a sound that played before Start goes on, any other ends.
-- [ ] **Website: one play row** under every demo, in the same place: a round button, the name and one line.
+- [x] **Website: one play row** under every demo, in the same place: a round button, the name and one line.
 - [x] **Text stands in the middle of what it is in.** One shared way to centre a label beside an icon or in a button, for the app's own parts; a guard measures every label from pixels at 100, 125, 150 and 200 %, on a phone and a large screen, and finds new ones by itself. The place comes from the font's own line, never from the letters a text happens to have, so a name in Arabic or Chinese stands on the same line as one in English and no row moves. Parts of the library: my-you-eye #273 and #275.
 - [x] **Every name fits, in every language.** No language and no ordinary sign is refused. Found with made-up names on phone and computer:
   - A stack of accents on one letter runs into the lines above and below: a row of text cuts what leaves its own height, with room for Arabic, Hindi and Thai.
