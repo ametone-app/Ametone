@@ -1,5 +1,5 @@
 // The desktop's small player (DSK-25): the large picture, the line and five buttons; a Study session shows its own.
-import type { ReactNode } from "react";
+import type { FocusEvent, PointerEvent, ReactNode } from "react";
 import { AppWindow, Music, SkipBack, SkipForward } from "lucide-react";
 import { Image } from "my-you-eye";
 import { artistText, trackPicture, trackTitle } from "@/api";
@@ -32,13 +32,21 @@ function Head({ title, sub, heart }: { title: string; sub: string; heart?: React
 
 const Blank = () => <div className="grid aspect-square w-full place-items-center rounded-ui bg-secondary text-muted"><Music aria-hidden className="size-1/4" /></div>;
 
+/** While the app's own window is hidden the library's tooltips do not open here (my-you-eye#255): a button's name is the system's tooltip instead. */
+const ownNames = (e: PointerEvent | FocusEvent) => {
+  const button = (e.target as Element).closest("button");
+  if (!button || ("buttons" in e && e.buttons)) return;
+  e.stopPropagation();
+  button.title = button.getAttribute("aria-label") ?? "";
+};
+
 export function MiniPlayer() {
   const track = usePlayer((s) => s.track);
   const study = useStudyEntry((s) => s.entry);
   const plain = useHidden("pictures"), solid = useHidden("glass");
   const back = study ? study.picture ?? (study.track ? trackPicture(study.track, 300) : "") : track ? trackPicture(track, 300) : "";
   return (
-    <div data-mini-player="" className="relative isolate w-full select-none overflow-hidden rounded-ui-lg border border-border bg-surface-opaque text-fg">
+    <div data-mini-player="" onPointerMoveCapture={ownNames} onFocusCapture={ownNames} className="relative isolate w-full select-none overflow-hidden rounded-ui-lg border border-border bg-surface-opaque text-fg">
       {back && !plain && !solid && (
         <div aria-hidden className="mini-back absolute inset-0 -z-10 overflow-hidden"><div style={{ backgroundImage: `url(${JSON.stringify(back)})` }} /></div>
       )}
