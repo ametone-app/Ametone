@@ -70,6 +70,7 @@ async function run(name, size) {
   };
   const small = await pencil("in the tab");
 
+  say(await p.getByRole("button", { name: /^Goal/ }).evaluate((e) => [...e.querySelectorAll("*")].every((x) => x.scrollWidth <= x.clientWidth || !x.clientWidth)), "the daily goal is written out");
   await p.locator(".study-scene .player-top").click(); await sleep(700);
   say(await p.locator("[data-study-full]").count() === 1 && await btn("Start Session").isVisible() && (await Promise.all(["Stop Session", "Previous", "Next", "Go to Break"].map((n) => btn(n).isDisabled()))).every(Boolean) && (await sounding()).length === 1, "a press on the time opens the big view without a session too, and changes nothing");
   say(await pencil("full screen") === small, "the pencil keeps its size"); await shot("1-big");

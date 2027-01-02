@@ -26,6 +26,7 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Long names and names in every language: a title of any length saves, file names keep the vowel signs of Hindi and Thai, a long Arabic or Hebrew name is cut at its end instead of its beginning, and signs nobody can see no longer turn the text beside them. Update and restart the server for this one.
 
 ### Fixed
+- Study's Today card shows the whole goal ("Goal 2 h") instead of "Goal…".
 - A search result opens with the source it was found in, also when two plugins know the same site. Update and restart the server for this one.
 - On touch screens every button answers a tap of 44 px, and the × of a tag or an effect answers where it is drawn. Before, its place was shifted up and to the left.
 - The names of the tabs stay under their icons on a phone whose system has animations turned off.
