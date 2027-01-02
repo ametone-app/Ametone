@@ -44,6 +44,6 @@ export function useRowSelect(item: Pickable, index: number, context: RowContext,
     onPointerCancel: hold.onPointerCancel,
     onClickCapture: (e: MouseEvent) => { hold.onClickCapture(e); if (!e.isPropagationStopped()) keys(e); },
   };
-  const pickProps = { selecting, selected, onSelectedChange: pick, selectedBorder: true, tickAlign: "end", tickSize: "lg", tickRestTone: "border" } as const;
+  const pickProps = { selecting, selected, onSelectedChange: pick, selectedBorder: true, tickAlign: "end", tickShape: "square", tickRestTone: "border" } as const;
   return { selecting, pick, rowProps, pickProps };
 }

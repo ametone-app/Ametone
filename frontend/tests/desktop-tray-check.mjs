@@ -133,9 +133,10 @@ try {
   if (process.argv[2]) await mini.screenshot({ path: path.join(process.argv[2], "mini-long.png"), omitBackground: true });
   const moves = () => mini.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length);
   check((await moves()) > 0 && (await mini.getByText(`Song ${LONG}`).count()) > 1, `a long title moves (${await moves()})`);
+  await mini.mouse.move(20, 20); // a name stays closed until the pointer has left the button it pressed
   await mini.getByRole("button", { name: "Next", exact: true }).hover();
-  await sleep(1000);
-  check((await page.locator("[role=tooltip]").count()) === 0 && (await mini.getByRole("button", { name: "Next", exact: true }).getAttribute("title")) === "Next", "a button's name shows here, not in the app's window");
+  await sleep(1300);
+  check((await page.locator("[role=tooltip]").count()) === 0 && (await mini.locator("[role=tooltip]").allInnerTexts()).join() === "Next", "a button's name shows here, not in the app's window");
   await press(app);
   await sleep(400);
   check((await windows(app)).small === false, "a second press closes it");

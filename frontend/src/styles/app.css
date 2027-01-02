@@ -175,8 +175,8 @@ html[data-waydroid] .backdrop-blur-ui { -webkit-backdrop-filter: none; backdrop-
     & [data-layer="progress"] { transition: width 120ms var(--ease-standard) !important; } /* costly: one thin line, for one press */
   }
 }
-/* The tick of a row while selecting is square like every other checkbox; the library has only a round one (my-you-eye#291). */
-[data-tick] { width: 1.25rem; height: 1.25rem; border-width: 1.5px; border-radius: var(--radius-ui); }
+/* The tick of a row while selecting has the corners of a button and a line that is seen on a cover. */
+[data-tick] { border-width: 1.5px; border-radius: var(--radius-ui); }
 [data-tick] > svg { width: 0.8125rem; height: 0.8125rem; }
 
 /* Touch screens: every button and link answers a 44 px tap around its centre, with no change in look (VIS-16). In the base
@@ -195,11 +195,10 @@ html[data-waydroid] .backdrop-blur-ui { -webkit-backdrop-filter: none; backdrop-
     }
   }
 }
-/* The × of a tag and a slider's reset have an ::after of the library's, which is smaller (my-you-eye#272). A row's own buttons
-   (Favorite, Review, ⋮) stand 36 px apart, and the place between two belongs to the nearer one. */
+/* The × of a tag and of an active effect answers 44 px too. A row's own buttons (Favorite, Review, ⋮) stand 36 px apart, and
+   the place between two belongs to the nearer one. */
 @media (pointer: coarse) {
-  button.button-icons:is([aria-label^="Remove "], [aria-label^="Reset "], [aria-label^="Turn off "])::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); }
-  [data-info] { z-index: 1; } /* an (i) over a slider answers before the slider's 44 px */
+  :root { --chip-remove-touch: var(--spacing-touch-target); }
   :is(#app-main button.truncate, button.truncate) { overflow-x: clip; overflow-y: visible; } /* its text is cut at the sides, its 44 px are not */
   [data-row-main] + div:has(> button.button-icons ~ button.button-icons) {
     --between: max(0.25rem, 36px - 1.5rem);

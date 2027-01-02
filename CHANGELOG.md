@@ -9,6 +9,9 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+### Changed
+- The desktop app's small window shows a button's name the same way as the app.
+
 ## [2027.1.2] - 2027-01-02
 
 ### Added

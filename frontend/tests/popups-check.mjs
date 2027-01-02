@@ -80,6 +80,9 @@ try {
     for (const hash of ["settings", "import", "study", "library/all", "library/favorites", `library/playlist/${pl.id}`, "stats"]) {
       await p.goto(`${app.base}/#/${hash}`);
       await sleep(1300);
+      // Results that arrive late push what is under them down: measured once the page stands still.
+      const tall = () => p.evaluate(() => document.querySelector("#app-main").scrollHeight);
+      for (let i = 0, h = await tall(), same = 0; i < 20 && same < 3; i++) { await sleep(300); const now = await tall(); same = now === h ? same + 1 : 0; h = now; }
       const n = await p.locator(buttons).count();
       if (hash === "settings" && tag !== "small phone") {
         const long = await p.evaluate(() => [...document.querySelectorAll("#app-main [data-control-width] span.block.text-xs")].filter((e) => e.checkVisibility() && e.getBoundingClientRect().height > 22).map((e) => e.textContent));
