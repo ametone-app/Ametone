@@ -34,7 +34,7 @@ for (const phone of [true, false]) {
   const folder = `${site}/#/library/folder/${(h >>> 0).toString(36).padStart(7, "0")}`;
   const album = async () => {
     await p.goto(folder);
-    await p.reload();
+    await Promise.all([p.waitForResponse((r) => /\/library(\?since=.*)?$/.test(r.url()) && r.url().startsWith(net.base)), p.reload()]);
     await p.locator("[data-pick-index] [data-row-main]").filter({ hasText: "Only On My Phone" }).first().click();
     await sleep(900);
     await p.getByRole("button", { name: "More actions for Only On My Phone" }).first().click();

@@ -39,6 +39,7 @@ Scripts marked "own backend" start a backend on a free port with a throwaway lib
 - `player-elsewhere-check.mjs`: PLY-21, every control on one device acts on the one that has the player; Play On, the headset, the sleep timer, a device that is gone, asleep or older. Own backend, muted.
 - `remote-control-check.mjs`: PLY-59, a phone controls a Standalone device: connecting, every control, restart, every way it ends.
 - `press-at-once-check.mjs`: PLY-52, presses on tracks and player buttons with the server 150 ms away: on screen at once, the sound stays on the device that has the player, never two for long, both pressed at once. Own backend, Chromium.
+- `browse-heart-check.mjs`: LIB-91, the toolbar's heart goes from Browse to Favorites and back with search and filters; the toolbar at one height in both, heart and ⋮ equally far apart in every list. Own backend, Chromium.
 - `list-stays-check.mjs`: LIB-83, lists stay on screen while the server does not answer; a playlist that is gone and one that could not be asked for. Own backend, Chromium.
 - `steady-press-check.mjs`: VIS-52, double presses on what opens in place, on a page kept busy; quick presses on Next. Own backend, Chromium.
 - `address-bar-check.mjs`: a phone browser's address bar hides, and no background moves (VIS-53).

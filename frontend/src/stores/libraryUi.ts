@@ -68,3 +68,6 @@ export function useListUi() {
     clearList: () => useLibraryUi.setState((s) => ({ lists: { ...s.lists, [key]: NONE } })),
   }), [list, shared, key]);
 }
+
+/** Opens the list `to` searched and filtered as `from` is. */
+export const takeListUi = (from: string, to: string) => useLibraryUi.setState((s) => ({ lists: { ...s.lists, [to]: { ...(s.lists[from] ?? NONE), favOnly: false } } }));

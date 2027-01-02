@@ -47,6 +47,7 @@ function tell() {
 function read() {
   const el = getAudio();
   readOutput(el);
+  if (!clockKnown()) return began.clear(); // a reading by an unknown clock is hours off
   if (el.paused || el.seeking || el.readyState < 3) began.clear();
   else began.add(el);
   const now = began.known(el), moved = now && (!told.sure || planned !== null || Math.abs(began.value - told.began) > (gainOf(el) ? MOVED_S : MOVED_OWN_S));

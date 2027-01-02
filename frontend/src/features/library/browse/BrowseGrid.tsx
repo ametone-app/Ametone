@@ -89,7 +89,7 @@ export function BrowseGrid({ items, field, onField, onOpen, open, onOpenChange }
     </Tooltip>
   );
   return (
-    <section aria-label="Browse" className="@container flex min-w-0 flex-col gap-3">
+    <section aria-label="Browse" className={`@container flex min-w-0 flex-col gap-3 ${open ? "" : "pb-1 sm:pb-1.5"}`}>
       <div className="flex min-w-0 items-center gap-3">
         <ListsButton className="-mr-1 size-9 justify-center" />
         <div className="min-w-0 flex-1">

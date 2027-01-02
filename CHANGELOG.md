@@ -20,12 +20,14 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - New Playlist opens downward when you choose Dynamic, so the switch stays under your finger.
 - Minimal's Player Buttons leaves out every button of the small player on a computer too, as on a phone.
 - The position in every player moves gradually instead of four times a second, and the line glides to the place you press. The sound is there at once.
+- The heart in Browse's toolbar opens Favorites, and pressing it there brings you back. Your search and filters go along.
 - While selecting, the tick of a song is a smaller rounded square.
 - The line that marks the position in a player is twice as wide.
 - Crossfade goes on in a browser while another tab is in front or the screen is off. On an iPhone or iPad it still needs the page on screen.
 - The small player on a computer closes when you drag it to the side, like the swipe on a phone.
 - Deleting a song asks nothing any more: it goes to the Trash, and the message has Undo for 8 seconds.
-- The heart stands nearer to ⋮ in a list on touch screens.
+- The heart stands nearer to ⋮ in a list on touch screens, and at the same distance on the page of a shared link.
+- The search and filter box stands at the same height in Browse and Favorites.
 - Every question is asked in the same window, with two buttons of the same width. Signing out a device names the device and says when it did not work.
 - The cards on Import, Settings and Stats have the same room inside, the same gap and headings of the same size.
 - Long names and names in every language: a title of any length saves, file names keep the vowel signs of Hindi and Thai, a long Arabic or Hebrew name is cut at its end instead of its beginning, and signs nobody can see no longer turn the text beside them. Update and restart the server for this one.

@@ -5,7 +5,7 @@ import { SearchMark } from "@/app/SearchMark";
 import { useRoute } from "@/app/router";
 import { toastInfo } from "@/app/toast";
 import { useCanEdit } from "@/app/configStore";
-import { useListUi } from "@/stores/libraryUi";
+import { takeListUi, useListUi } from "@/stores/libraryUi";
 import { FilterChips } from "./FilterChips";
 import { FilterPopover } from "./FilterPopover";
 import { PLAYLIST_ORDER, SORT_OPTIONS } from "./filter";
@@ -34,7 +34,7 @@ interface Props {
 export function LibraryToolbar({ items, v, playlistOrder, orderLabel = "Playlist Order", guest, heartLabel, heartOff }: Props) {
   const heartText = heartOff ?? heartLabel ?? (guest ? "Show only tracks you hearted" : "Show favorites only");
   const { go, rest } = useRoute();
-  const onFavRoute = rest[0] === "favorites";
+  const onFavRoute = rest[0] === "favorites", onBrowse = !guest && (rest.length === 0 || rest[0] === "all");
   // The heart pressed: how many are left comes as a toast, so the list stays where it is.
   const pressed = useRef(false);
   useEffect(() => {
@@ -79,9 +79,14 @@ export function LibraryToolbar({ items, v, playlistOrder, orderLabel = "Playlist
                 pressedVariant="primary"
                 aria-label={heartText}
                 onPressedChange={(on) => {
-                  if (!on && onFavRoute) go(paths.all);
-                  pressed.current = on && !onFavRoute;
-                  ui.patchList({ favOnly: on && !onFavRoute });
+                  if (onBrowse || onFavRoute) {
+                    // Browse and Favorites are two sides of one switch: search and filters go along (LIB-91).
+                    const to = onBrowse ? paths.favorites : paths.all;
+                    takeListUi(["library", ...rest].join("/"), to);
+                    return go(to);
+                  }
+                  pressed.current = on;
+                  ui.patchList({ favOnly: on });
                 }}
               >
                 <Heart aria-hidden className={favOn ? "fill-current" : undefined} />

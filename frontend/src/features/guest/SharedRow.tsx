@@ -31,17 +31,16 @@ export function SharedRow({ t, list, index, title, heart, file }: Props) {
         actions={
           <>
             {heart && (
-              // The count as small raised text past the heart's upper right, never on it.
-              <span className="relative mr-6 flex" title={`${count.toLocaleString()} heart${count === 1 ? "" : "s"}`}>
-                <Button size="icon-sm" variant="ghost-soft" shape="round" aria-pressed={mine} aria-label={`Heart ${trackTitle(t)}${count ? `, ${count} hearts` : ""}`} onClick={press}>
-                  <HeartIcon on={mine} />
-                </Button>
+              // The count as small raised text past the heart's upper right, never on it; a mouse's narrower gap gets its room.
+              <Button size="icon-sm" variant="ghost-soft" shape="round" className="pointer-fine:mr-2" aria-pressed={mine} title={`${count.toLocaleString()} heart${count === 1 ? "" : "s"}`}
+                aria-label={`Heart ${trackTitle(t)}${count ? `, ${count} hearts` : ""}`} onClick={press}>
+                <HeartIcon on={mine} />
                 {count > 0 && (
                   <span aria-hidden className={`pointer-events-none absolute left-[calc(100%-0.0625rem)] top-0 whitespace-nowrap text-[0.625rem] font-semibold leading-3 tabular-nums ${mine ? "text-primary" : "text-muted"}`}>
                     {shortCount(count)}
                   </span>
                 )}
-              </span>
+              </Button>
             )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
