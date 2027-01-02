@@ -88,11 +88,11 @@ export async function startSave() {
   // The bar shows progress only once the save is sure to go ahead.
   pl.show();
   if (src.isCached) {
-    pl.patch({ cache: "done", connectorDone: true, process: "active" });
-    pl.progress(50, "Processing…");
+    pl.patch({ cache: "done", process: "active" });
+    pl.progress(50);
   } else {
     pl.patch({ cache: "active" });
-    pl.progress(2, "Downloading…");
+    pl.progress(2);
   }
 
   stopSavePoll();
@@ -106,22 +106,22 @@ export async function startSave() {
         const p = usePipeline.getState();
         if (data.status === "caching") {
           p.patch({ cache: "active" });
-          p.progress((data.progress || 0) * 0.5, `Downloading ${Math.round(data.progress || 0)}%`);
+          p.progress((data.progress || 0) * 0.5);
         } else if (data.status === "processing") {
           if (!useSource.getState().isCached) {
             useSource.getState().patch({ isCached: true });
-            p.patch({ cache: "done", connectorDone: true });
+            p.patch({ cache: "done" });
           }
           p.patch({ process: "active" });
-          p.progress(50 + (data.progress || 0) * 0.5, `Processing ${Math.round(data.progress || 0)}%`);
+          p.progress(50 + (data.progress || 0) * 0.5);
         } else if (data.status === "uploading") {
           // Remote library: the finished file goes to the library server.
-          p.progress(99, `Uploading to the library ${Math.round(data.progress || 0)}%`);
+          p.progress(99);
         } else if (data.status === "finished" && !triggered) {
           triggered = true;
           stopSavePoll();
-          p.patch({ saving: false, cache: "done", process: "done", connectorDone: true });
-          p.progress(100, "Done");
+          p.patch({ saving: false, cache: "done", process: "done" });
+          p.progress(100);
           void playDoneSound();
           if (data.track_id) void keepWhole({ kind: "track", id: data.track_id }, cover);
           // Delete After Import: the original on this phone goes; on a processing-only server
@@ -148,7 +148,6 @@ export async function startSave() {
           stopSavePoll();
           toastSaveFailed("Save failed", data.message);
           p.patch({ saving: false, failed: true });
-          p.hide();
         }
       })
       .catch(() => {
@@ -163,6 +162,5 @@ export async function startSave() {
     toastSaveFailed("Save request failed", err);
     usePipeline.getState().patch({ saving: false, failed: true });
     stopSavePoll();
-    usePipeline.getState().hide();
   }
 }

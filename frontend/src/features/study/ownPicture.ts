@@ -1,7 +1,8 @@
 // Your own Study picture, kept on this device in IndexedDB, one per account using this browser.
 import { create } from "zustand";
+import { idbStore } from "@/util/idb";
 
-const DB = "ametone-study", STORE = "pictures", MAX_SIDE = 2560;
+const MAX_SIDE = 2560;
 const who = () => {
   try {
     return localStorage.getItem("ametone.account") || "";
@@ -10,18 +11,7 @@ const who = () => {
   }
 };
 
-function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  return new Promise((ok, fail) => {
-    const o = indexedDB.open(DB, 1);
-    o.onupgradeneeded = () => o.result.createObjectStore(STORE);
-    o.onerror = () => fail(o.error);
-    o.onsuccess = () => {
-      const r = fn(o.result.transaction(STORE, mode).objectStore(STORE));
-      r.onsuccess = () => { ok(r.result); o.result.close(); };
-      r.onerror = () => { fail(r.error); o.result.close(); };
-    };
-  });
-}
+const tx = idbStore("ametone-study", "pictures");
 
 /** The picture's address, or null while there is none. */
 export const useOwnPicture = create<{ url: string | null }>(() => ({ url: null }));

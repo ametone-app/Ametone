@@ -1,8 +1,6 @@
 // Your own picture in numbers (BDP-14): how bright it is part by part, and its soft copy's tones.
 
 const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-/** Relative luminance (WCAG) of an sRGB colour, 0-255 a channel. */
-export const luminance = ([r, g, b]: readonly number[]) => 0.2126 * lin((r ?? 0) / 255) + 0.7152 * lin((g ?? 0) / 255) + 0.0722 * lin((b ?? 0) / 255);
 
 /** The brightest the ready-made backgrounds' glass counts with (Surfaces). */
 export const LIGHT_CAP = 0.097;

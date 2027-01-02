@@ -38,11 +38,6 @@ export function setSource(db: number[] | null) {
   bump();
 }
 
-export function resetBars() {
-  useBars.setState({ after: new Map(), heard: [], order: [] });
-  bump();
-}
-
 /** Measure one decoded segment of `mix` into its After curve (mix time -> song time through the speed). */
 export function measureSegment(mix: Mix, i: number, buf: AudioBuffer) {
   const { orig } = useBars.getState();

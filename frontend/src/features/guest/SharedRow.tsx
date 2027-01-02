@@ -1,20 +1,28 @@
 import { useHidden } from "@/app/minimal";
-import { ListEnd, ListStart, MoreVertical } from "lucide-react";
+import { FileDown, ListEnd, ListStart, MoreVertical } from "lucide-react";
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, MediaRow } from "my-you-eye";
 import { trackPicture, artistText, trackTitle, type LibraryItem } from "@/api";
 import { HeartIcon } from "@/features/player/Transport";
 import { enqueue, playList, playNext, usePlayer } from "@/features/player";
 import { shortCount } from "@/util/count";
-import { heartLinkTrack } from "./linkHearts";
 import { fmtDuration } from "@/util/format";
-import { trackKey } from "@/util/trackKey";
 
-/** One track of someone else's link (LinkView): plays from here, its heart counts on the link (as on the web page). */
-export function LinkRow({ t, list, index, title, showHearts, counts }: { t: LibraryItem; list: LibraryItem[]; index: number; title: string; showHearts: boolean; counts: Record<string, number> }) {
+interface Props {
+  t: LibraryItem;
+  list: LibraryItem[];
+  index: number;
+  title: string;
+  /** Missing where the list shows no hearts. */
+  heart?: { mine: boolean; count: number; press: () => void };
+  /** Where its file is, when the link gives it out. */
+  file?: string;
+}
+
+/** One track of a shared link, on its web page (GuestView) and in the app (LinkView): its heart counts on the link. */
+export function SharedRow({ t, list, index, title, heart, file }: Props) {
   const quiet = useHidden("numbers");
   const active = usePlayer((s) => s.track?.id === t.id);
-  const count = counts[trackKey(t)] ?? 0;
-  const mine = t.favorite;
+  const { mine, count, press } = heart ?? { mine: false, count: 0 };
   return (
     <li className="min-w-0">
       <MediaRow
@@ -22,9 +30,10 @@ export function LinkRow({ t, list, index, title, showHearts, counts }: { t: Libr
         active={active} hint="Play" meta={quiet ? undefined : fmtDuration(t.duration)} onSelect={() => playList(list, index, title)}
         actions={
           <>
-            {showHearts && (
+            {heart && (
+              // The count as small raised text past the heart's upper right, never on it.
               <span className="relative mr-6 flex" title={`${count.toLocaleString()} heart${count === 1 ? "" : "s"}`}>
-                <Button size="icon-sm" variant="ghost-soft" shape="round" aria-pressed={mine} aria-label={`Heart ${trackTitle(t)}${count ? `, ${count} hearts` : ""}`} onClick={() => heartLinkTrack(t)}>
+                <Button size="icon-sm" variant="ghost-soft" shape="round" aria-pressed={mine} aria-label={`Heart ${trackTitle(t)}${count ? `, ${count} hearts` : ""}`} onClick={press}>
                   <HeartIcon on={mine} />
                 </Button>
                 {count > 0 && (
@@ -41,6 +50,7 @@ export function LinkRow({ t, list, index, title, showHearts, counts }: { t: Libr
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onSelect={() => playNext(t)}><ListStart aria-hidden /> Play Next</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => enqueue(t)}><ListEnd aria-hidden /> Add to Queue</DropdownMenuItem>
+                {file && <DropdownMenuItem onSelect={() => window.open(file, "_blank")}><FileDown aria-hidden /> Save File</DropdownMenuItem>}
               </DropdownMenuContent>
             </DropdownMenu>
           </>

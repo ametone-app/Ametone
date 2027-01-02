@@ -237,12 +237,6 @@ def notice() -> Optional[dict]:
     return n if isinstance(n, dict) and str(n.get("at") or "") > since else None
 
 
-def listened() -> dict:
-    """Seconds listened per track_id, all time."""
-    with _lock:
-        return {tid: t.get("s", 0) for tid, t in _mine().get("tracks", {}).items()}
-
-
 RECENT_DAYS = 30
 
 

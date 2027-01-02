@@ -14,9 +14,6 @@
   --shell-max-w: 96rem;
   --np-panel-w: 20rem;
   --np-panel-right: max(1.5rem, calc((100% - var(--shell-max-w)) / 2 + 1.5rem));
-  --icon-xs: 0.75rem;
-  --icon-md: 1rem;
-  --icon-lg: 1.25rem;
 }
 /* The island (app/Island.tsx) floats at the bottom: as wide as the page's content on a computer, near the sides on a phone.
    A page ends one island gap above it, the same gap as below it; no page adds its own. */
@@ -59,30 +56,6 @@ html[data-stretch], html[data-stretch] body, html[data-stretch] #app-main { over
 
 @keyframes offline-pulse { 50% { opacity: 0.35; } }
 
-/* Stats stories: deep colour fields from the chart tokens (one per rule), white text. */
-/* A tone starts at lightness 0.45 at most, so white text (88% for the quieter part) keeps 4.5:1 on every hue.
-   "On primary" inside a story is white. */
-.story-field { --color-primary-fg: oklch(1 0 0); --tone: var(--color-primary); background: linear-gradient(150deg, oklch(from var(--tone) min(l, 0.45) c h), oklch(from var(--tone) calc(l * 0.42) c h)); color: var(--color-primary-fg); }
-.story-field[data-tone="1"] { --tone: var(--color-chart-1); }
-.story-field[data-tone="2"] { --tone: var(--color-chart-2); }
-.story-field[data-tone="3"] { --tone: var(--color-chart-6); }
-.story-field[data-tone="4"] { --tone: var(--color-chart-4); }
-.story-field[data-tone="5"] { --tone: var(--color-chart-5); }
-.story-field[data-tone="6"] { --tone: var(--color-chart-3); }
-.story-field[data-tone="7"] { --tone: var(--color-chart-7); }
-.story-field[data-tone="8"] { --tone: var(--color-chart-8); }
-.story-field .story-rest { color: oklch(from var(--color-primary-fg) l c h / 0.88); }
-/* A browser that cannot make a colour from another one (Chromium before 119): the chart's colours as fixed ones. */
-@supports not (color: oklch(from red l c h)) {
-  :root {
-    --color-chart-1: oklch(0.5622 0.163 233); --color-chart-2: oklch(0.6156 0.175 18); --color-chart-3: oklch(0.6145 0.141 140); --color-chart-4: oklch(0.665 0.161 53);
-    --color-chart-5: oklch(0.6398 0.141 335); --color-chart-6: oklch(0.5382 0.18 120); --color-chart-7: oklch(0.485 0.167 261); --color-chart-8: oklch(0.5878 0.191 2);
-    --color-chart-seq-1: oklch(0.86 0.16 233); --color-chart-seq-2: oklch(0.72 0.16 233); --color-chart-seq-3: oklch(0.58 0.16 233); --color-chart-seq-4: oklch(0.44 0.16 233); --color-chart-seq-5: oklch(0.32 0.16 233);
-  }
-  .story-field { background: linear-gradient(150deg, color-mix(in oklab, var(--tone) 70%, black), color-mix(in oklab, var(--tone) 40%, black)); }
-  .story-field .story-rest { color: color-mix(in oklab, var(--color-primary-fg) 88%, transparent); }
-}
-.story-field .story-big { text-wrap: balance; }
 .offline-pulse { animation: offline-pulse 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .offline-pulse { animation: none; } }
 
@@ -247,18 +220,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   background: var(--color-primary);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 17v5'/%3E%3Cpath d='M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-
-/* Number cards (Stats): the number is only as large as its card allows. */
-/* Stats: the range selector, and More Stories as high as it. */
-.stats-range { width: 18rem; }
-button.stats-more { height: 1.75rem; min-height: 0; padding: 0 0.625rem; }
-@media (max-width: 39.99rem) {
-  .stats-range { width: 100%; }
-}
-[data-tiles] .p-panel > div { container-type: inline-size; }
-[data-tiles] p.text-2xl { font-size: min(1.5rem, 17.5cqw); line-height: 2rem; }
-[data-tiles] p.text-muted b { font-weight: 600; }
-[data-tiles] p > .max-w-3\/4 { max-width: 100%; font-size: min(0.75rem, 12.5cqw); } /* the change stands alone: no word beside it to leave room for */
 
 /* A kept page out of sight: takes no room, and its layout is kept for the next visit where the browser can. */
 [data-page][data-away] { display: none; }

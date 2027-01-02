@@ -7,6 +7,7 @@ import "./app/fontScale"; // the phone's Font Size as a zoom of the whole page, 
 import "./styles/fonts.css";
 import "./styles/theme.css";
 import "./styles/app.css";
+import "./styles/stats.css";
 import "./styles/glass.css";
 import "./styles/glass-parts.css";
 import "./styles/ink.css";

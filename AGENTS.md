@@ -66,6 +66,8 @@ Routing is a small local hash router (`#/download`, `#/library`, `#/settings`).
 - A library upgrade is code cleanup only: prove with an old-versus-new screenshot diff that nothing visible changed; where the library looks different, keep the app's version and write it down.
 - When the library lacks something, write it down in `.dev/port/my-you-eye-notes.md` (what, where, why a generic version would help other apps) instead of forcing it into the app or posting an issue. The user decides what gets filed; the aim is clean app code and a library that suits many apps, not Ametone-shaped APIs.
 
+**One of each.** A short hash is `util/hash.ts` (names already on devices are made with it), the browser's storage `util/idb.ts`, a track of a shared link `features/guest/SharedRow.tsx`. `npm run validate` refuses a file or an exported name that nothing uses (`tests/unused-code-check.mjs`): delete it, git keeps it.
+
 **Keep It Fast (VIS-25, VIS-50, VIS-51).** Every press answers within 0.1 s with a large library. Use the part that is made for it; `npm run lint` and `npm run validate` refuse the rest and name the part.
 
 | You write | Use |

@@ -10,7 +10,7 @@ import { storedAnalysis } from "@/features/offline/analysisStore";
 import { phoneAnalysis } from "./analyse";
 import { setAnalysis, stepCore, type Analysis, type HitKind } from "./musicCore";
 
-export { band3, measureSpectrum, music, NB, onHit, spectrumState, type Analysis, type HitKind, type SpectrumState } from "./musicCore";
+export { band3, music, type Analysis } from "./musicCore";
 
 const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 

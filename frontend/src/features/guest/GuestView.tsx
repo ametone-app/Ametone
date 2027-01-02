@@ -1,23 +1,20 @@
-import { useHidden } from "@/app/minimal";
 import { RowWindow } from "@/app/RowWindow";
 import { useLinkEnd, watchLinkEnd } from "./ending";
 import { useEffect, useMemo, useState } from "react";
-import { Clock, Heart, FileDown, ListEnd, ListStart, MoreVertical, Music } from "lucide-react";
-import { Alert, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, EmptyState, MediaRow, Spinner } from "my-you-eye";
-import { trackPicture, artistText, trackTitle, type LibraryItem, type ShareBg } from "@/api";
+import { Clock, Heart, Music } from "lucide-react";
+import { Alert, EmptyState, Spinner } from "my-you-eye";
+import { trackPicture, type LibraryItem, type ShareBg } from "@/api";
 import { serverFetch } from "@/api/server";
 import { guestPath } from "@/app/guest";
-import { HeartIcon } from "@/features/player/Transport";
 import { listHeart } from "./listHeart";
-import { enqueue, playList, playNext, usePlayer } from "@/features/player";
 import { fmtTotal } from "@/features/library/listMeta";
 import { applyShareBackground } from "./background";
-import { guestHeart, guestHeartList, serverHearts, shortCount, useGuestHearts } from "./hearts";
+import { guestHeart, guestHeartList, serverHearts, useGuestHearts } from "./hearts";
 import { FOLLOW_GUEST } from "@/features/share/follow";
 import { ListHeader } from "@/features/library/ListHeader";
 import { LibraryToolbar } from "@/features/library/LibraryToolbar";
 import { useVisible } from "@/features/library/useVisible";
-import { fmtDuration } from "@/util/format";
+import { SharedRow } from "./SharedRow";
 import { trackKey } from "@/util/trackKey";
 
 interface ShareInfo {
@@ -116,43 +113,10 @@ export function GuestView() {
 function GuestRow({ t, list, index, info }: { t: LibraryItem; list: LibraryItem[]; index: number; info: ShareInfo }) {
   const mine = useGuestHearts((s) => !!s.mine[trackKey(t)]);
   const count = useGuestHearts((s) => s.counts[trackKey(t)] ?? 0);
-  const quiet = useHidden("numbers");
-  const active = usePlayer((s) => s.track?.id === t.id);
   return (
-    <li className="min-w-0">
-      <MediaRow
-        title={trackTitle(t)} titleSuffix={t.subtitle || undefined} subtitle={artistText(t)} cover={trackPicture(t, 96)}
-        active={active} hint="Play" meta={quiet ? undefined : fmtDuration(t.duration)} onSelect={() => playList(list, index, info.title)}
-        actions={
-          <>
-            {info.show_hearts && (
-              // The count as small raised text past the heart's upper right, never on it.
-              <span className="relative mr-6 flex" title={`${count.toLocaleString()} heart${count === 1 ? "" : "s"}`}>
-                <Button size="icon-sm" variant="ghost-soft" shape="round" aria-pressed={mine} aria-label={`Heart ${trackTitle(t)}${count ? `, ${count} hearts` : ""}`} onClick={() => void guestHeart(t)}>
-                  <HeartIcon on={mine} />
-                </Button>
-                {count > 0 && (
-                  <span aria-hidden className={`pointer-events-none absolute left-[calc(100%-0.0625rem)] top-0 whitespace-nowrap text-[0.625rem] font-semibold leading-3 tabular-nums ${mine ? "text-primary" : "text-muted"}`}>
-                    {shortCount(count)}
-                  </span>
-                )}
-              </span>
-            )}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button size="icon-sm" variant="ghost" aria-label={`More for ${trackTitle(t)}`}><MoreVertical aria-hidden /></Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => playNext(t)}><ListStart aria-hidden /> Play Next</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => enqueue(t)}><ListEnd aria-hidden /> Add to Queue</DropdownMenuItem>
-                {info.allow_save && (
-                  <DropdownMenuItem onSelect={() => window.open(guestPath(`/api/file/${t.id}`), "_blank")}><FileDown aria-hidden /> Save File</DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </>
-        }
-      />
-    </li>
+    <SharedRow
+      t={t} list={list} index={index} title={info.title} file={info.allow_save ? guestPath(`/api/file/${t.id}`) : undefined}
+      heart={info.show_hearts ? { mine, count, press: () => void guestHeart(t) } : undefined}
+    />
   );
 }

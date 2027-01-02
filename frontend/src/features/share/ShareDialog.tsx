@@ -12,7 +12,6 @@ import { useShareFollow } from "./available";
 import { BackTitle } from "@/features/library/AddTracksDialog";
 import { followText, followsAList } from "./follow";
 
-export { copyLink };
 
 export interface ShareTarget {
   kind: ShareKind;

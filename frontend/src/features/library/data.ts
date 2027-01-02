@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getPlaylist, listLibrary, listPlaylists, type LibraryItem, type PlaylistDetail, type PlaylistSummary } from "@/api";
 import { syncLibrary } from "@/features/player";
 import { queryClient } from "@/app/queryClient";
-import { besideServer } from "@/api/library";
+import { besideServer } from "@/api/trash";
 import { syncLinks } from "@/api/local/links";
 
 export const libraryKey = ["library"] as const;

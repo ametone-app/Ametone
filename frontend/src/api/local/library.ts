@@ -5,15 +5,13 @@ import { phonePlugin, type ScannedFile } from "./native";
 import { pruneLinks } from "./links";
 import { comeBack } from "./places";
 import { matchMoved, replaced, titleOf } from "./moved";
+import { shortHash } from "@/util/hash";
 import { measureMissing } from "./measure";
 
 const now = () => new Date().toISOString().slice(0, 19);
 
-export function hash(s: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
-  return (h >>> 0).toString(36).padStart(7, "0");
-}
+/** Seven letters: a part of the ids of the phone's folders and tracks. */
+export const hash = (s: string) => shortHash(s).padStart(7, "0");
 
 /** "A; B", "A / B", "A, B & C"? Only clear separators split (a band called "AC/DC" stays whole). */
 const splitNames = (s?: string | null) =>

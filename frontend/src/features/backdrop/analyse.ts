@@ -4,35 +4,14 @@ import { audioUrl, type LibraryItem } from "@/api";
 import { loadedDoc } from "@/api/local/db";
 import { isPhoneLibrary } from "@/api/server";
 import { linkedFile } from "@/api/local/links";
+import { idbStore } from "@/util/idb";
 import type { Analysis } from "./music";
 import { SR, type CoreResult } from "./analysisCore";
 import type { ToAnalyse } from "./analyseWorker";
 
-const DB = "ametone-analysis";
-const STORE = "tracks";
-
-function db(): Promise<IDBDatabase> {
-  return new Promise((ok, fail) => {
-    const r = indexedDB.open(DB, 1);
-    r.onupgradeneeded = () => r.result.createObjectStore(STORE);
-    r.onsuccess = () => ok(r.result);
-    r.onerror = () => fail(r.error);
-  });
-}
-
-async function stored(key: string): Promise<CoreResult | undefined> {
-  const d = await db();
-  return new Promise((ok) => {
-    const r = d.transaction(STORE).objectStore(STORE).get(key);
-    r.onsuccess = () => ok(r.result as CoreResult | undefined);
-    r.onerror = () => ok(undefined);
-  });
-}
-
-async function keep(key: string, v: CoreResult) {
-  const d = await db();
-  d.transaction(STORE, "readwrite").objectStore(STORE).put(v, key);
-}
+const ask = idbStore("ametone-analysis", "tracks");
+const stored = (key: string) => ask<CoreResult | undefined>("readonly", (s) => s.get(key) as IDBRequest<CoreResult | undefined>).catch(() => undefined);
+const keep = (key: string, v: CoreResult) => ask("readwrite", (s) => s.put(v, key));
 
 let queue: Promise<unknown> = Promise.resolve(); // one file at a time
 

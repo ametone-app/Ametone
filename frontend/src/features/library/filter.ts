@@ -1,4 +1,5 @@
 // Filter / sort engine over the one `GET /library` payload.
+import { fnv1a, mixed } from "@/util/hash";
 import type { LibraryItem, PlaylistFilter, PlaylistSort } from "@/api";
 import { fmtTotal } from "./listMeta";
 import { LISTENING_FIELDS, matchRule, ruleFieldLabel } from "./rules";
@@ -55,21 +56,6 @@ export function fieldText(it: LibraryItem, field: string): string {
 
 const BASE_FIELDS = ["title", "subtitle", "artist", "genre", "album", "year", "duration", "composer", "created_at", "updated_at", "favorite"];
 
-/** Built-in filter fields plus every custom key in the library (case-insensitive de-dupe). */
-export function fieldOptions(items: LibraryItem[]): string[] {
-  const seen = new Set(BASE_FIELDS.map((f) => f.toLowerCase()));
-  const fields = [...BASE_FIELDS];
-  for (const it of items) {
-    for (const k of Object.keys(it.custom_fields || {})) {
-      if (!seen.has(k.toLowerCase())) {
-        seen.add(k.toLowerCase());
-        fields.push(k);
-      }
-    }
-  }
-  return fields;
-}
-
 export const fieldLabel = ruleFieldLabel;
 
 /** Custom tag keys in the library, minus any that shadow a built-in field (case-insensitive), sorted A–Z. */
@@ -115,10 +101,7 @@ export function shuffled(items: LibraryItem[], day = new Date().toLocaleDateStri
   const bytes = new TextEncoder();
   const keyed = items.map((it) => {
     const id = String(it.track_id || it.id);
-    let h = 2166136261;
-    for (const c of bytes.encode(`${day}:${id}`)) h = Math.imul(h ^ c, 16777619);
-    h = Math.imul(h ^ (h >>> 15), 2246822507);
-    return { it, id, h: (h ^ (h >>> 13)) >>> 0 };
+    return { it, id, h: mixed(fnv1a(bytes.encode(`${day}:${id}`))) };
   });
   return keyed.sort((a, b) => a.h - b.h || (a.id < b.id ? -1 : 1)).map((k) => k.it);
 }

@@ -21,7 +21,7 @@ export function startCachePoll(url: string) {
   useSource.getState().patch({ isCached: false });
   pl.show();
   pl.patch({ cache: "active" });
-  pl.progress(2, "Downloading…");
+  pl.progress(2);
 
   timer = setInterval(() => {
     getCacheStatus(url)
@@ -31,18 +31,17 @@ export function startCachePoll(url: string) {
         if (data.status === "error") {
           // Stop polling and show the failure.
           stopCachePoll();
-          p.hide();
           toastFail("Could not get this track from its source", "Caching failed", data.message);
           return;
         }
         if (!data.cached) {
-          p.progress((data.progress || 0) * 0.5, `Downloading ${Math.round(data.progress || 0)}%`);
+          p.progress((data.progress || 0) * 0.5);
           return;
         }
         useSource.getState().patch({ isCached: true });
         stopCachePoll();
-        p.patch({ cache: "done", connectorDone: true });
-        p.progress(50, ""); // ready: the bar shows nothing (the progress line already says it)
+        p.patch({ cache: "done" });
+        p.progress(50);
       })
       .catch(() => {
         /* silently retry */

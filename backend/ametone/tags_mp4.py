@@ -24,7 +24,7 @@ def _number(value: str):
 
 def embed_mp4_metadata(audio_path: str, source_url: str, eq_preset: Optional[str] = None, mbc_preset: Optional[str] = None,
                        normalize: bool = False, normalize_i: float = -16.0, enhance_mode: Optional[str] = None,
-                       trim_silence: bool = False, original: bool = False, thumbnail_path: Optional[str] = None,
+                       trim_silence: bool = False, original: bool = False,
                        user_metadata: Optional[dict] = None, replace: bool = True):
     from mutagen.mp4 import MP4, MP4Cover
     from .render import _JELLYFIN_KEYS, _artist_list, _jellyfin_fields, _processing_summary, normalize_cover, write_folder_cover

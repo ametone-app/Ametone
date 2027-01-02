@@ -538,7 +538,6 @@ def render_track(
                 enhance_mode=enhance_mode if not original else None,
                 trim_silence=trim_silence_flag if not original else False,
                 original=original,
-                thumbnail_path=None,
                 user_metadata=user_metadata,
             )
         except Exception as e:
@@ -726,7 +725,6 @@ def embed_custom_metadata(
     enhance_mode: Optional[str] = None,
     trim_silence: bool = False,
     original: bool = False,
-    thumbnail_path: Optional[str] = None,
     user_metadata: Optional[dict] = None,
     replace: bool = True,
     container: str = "mp3",
@@ -877,7 +875,6 @@ def embed_flac_metadata(
     enhance_mode: Optional[str] = None,
     trim_silence: bool = False,
     original: bool = False,
-    thumbnail_path: Optional[str] = None,
     user_metadata: Optional[dict] = None,
     replace: bool = True,
 ):
@@ -1245,41 +1242,3 @@ def reprocess_from_original(original_path: str, output_path: str, *, source_url:
         if os.path.exists(tmp_out):
             os.remove(tmp_out)
     return output_path
-
-
-def get_ffmpeg_stream_args(
-    input_path: str,
-    start_time: Optional[float] = None,
-    end_time: Optional[float] = None,
-    eq_preset: Optional[str] = None,
-    mbc_preset: Optional[str] = None,
-    enhance_mode: Optional[str] = None,
-    enhance_intensity: float = 1.5,
-    normalize: bool = True,
-    normalize_i: float = -16.0,
-    original: bool = False,
-    trim_silence: bool = False,
-    silence_thresh: float = -40.0
-) -> list:
-    """FFmpeg arguments to stream a processed source, with the same filter chain as the saved file."""
-    args = ['ffmpeg', '-y', *FILES_ONLY, '-i', input_path]
-
-    filters = build_filter_chain(
-        start_time=start_time,
-        end_time=end_time,
-        eq_preset=eq_preset,
-        mbc_preset=mbc_preset,
-        enhance_mode=enhance_mode,
-        enhance_intensity=enhance_intensity,
-        normalize=normalize,
-        normalize_i=normalize_i,
-        original=original,
-        trim_silence=trim_silence,
-        silence_thresh=silence_thresh,
-    )
-    if filters:
-        args.extend(['-af', ",".join(filters)])
-
-    # Output to stdout as MP3 for browser playback.
-    args.extend(['-f', 'mp3', '-acodec', 'libmp3lame', '-ab', '320k', 'pipe:1'])
-    return args

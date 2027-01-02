@@ -19,11 +19,6 @@ export function timeLeft(s: ShareLink): string {
   return h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} days`;
 }
 
-export function endsText(s: ShareLink): string {
-  const t = timeLeft(s);
-  return t === "Ended" ? t : t === "∞" ? "No end" : t === "1 visit" ? "One visit" : `Ends in ${t}`;
-}
-
 /** Run a change to a link and refresh the list (errors become a toast). */
 export function useLinkAction() {
   const qc = useQueryClient();

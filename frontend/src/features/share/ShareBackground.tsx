@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { InfoTip } from "@/features/settings/InfoLabel";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronRight, Copy } from "lucide-react";
 import { Button, SegmentedControl, Slider, Switch } from "my-you-eye";
 import { RAIN_OPTIONS, type RainLevel } from "@/app/rain";
@@ -153,19 +152,6 @@ export function ShareBackground({ value, onChange, pictureUrl }: { value: BgDraf
           <ShareLookRows key={value.look} look={value.look} s={value.settings} set={set} />
         </>
       )}
-    </div>
-  );
-}
-
-/** A switch line of the dialogs: a label with an (i) hint, the control at the end. */
-export function HintLine({ label, hint, children }: { label: string; hint: string; children: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-4 text-sm">
-      <span className="flex items-center gap-1.5">
-        {label}
-        <InfoTip info={hint} />
-      </span>
-      {children}
     </div>
   );
 }

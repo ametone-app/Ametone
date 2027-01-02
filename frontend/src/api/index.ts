@@ -3,6 +3,7 @@ export * from "./config";
 export * from "./source";
 export * from "./preview";
 export * from "./library";
+export * from "./trash";
 export * from "./playlists";
 export * from "./facets";
 export * from "./cache";

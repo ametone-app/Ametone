@@ -113,7 +113,7 @@ function openWaiting(url: string) {
   const pl = usePipeline.getState();
   pl.show();
   pl.patch({ cache: "active" });
-  pl.progress(0, "Looking up the link");
+  pl.progress(0);
 }
 
 /** What the link's address names, by its plugin's optional `is_list`; "" when unknown or the server is older. */
@@ -164,7 +164,7 @@ export async function openFileAtOnce(name: string, getFile: () => Promise<File>)
   const pl = usePipeline.getState();
   pl.show();
   pl.patch({ cache: "active" });
-  pl.progress(0, "Uploading 0%");
+  pl.progress(0);
   useMeta.getState().patch({ title: typed });
   useSource.getState().patch({
     loaded: true, uploadPct: 0, srcLabel: ext.toUpperCase(), canPreview: false, limitReason: WAITING.file,
@@ -183,7 +183,7 @@ export async function openFileAtOnce(name: string, getFile: () => Promise<File>)
         if (!mine()) return;
         const p = total ? Math.min(100, Math.round((sent / total) * 100)) : 0;
         useSource.getState().patch({ uploadPct: p });
-        usePipeline.getState().progress(p / 2, `Uploading ${p}%`);
+        usePipeline.getState().progress(p / 2);
       },
     });
     if (!mine()) return;

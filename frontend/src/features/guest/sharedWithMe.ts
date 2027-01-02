@@ -37,7 +37,6 @@ function write(links: SavedLink[]) {
   }
 }
 
-export const findSaved = (l: GuestLink) => useSharedWithMe.getState().links.find((x) => linkKey(x) === linkKey(l)) ?? null;
 export const useSaved = (l: GuestLink | null) => useSharedWithMe((s) => (l ? s.links.find((x) => linkKey(x) === linkKey(l)) ?? null : null));
 
 /** Save a link (newest first), or update what is known about one already saved. */

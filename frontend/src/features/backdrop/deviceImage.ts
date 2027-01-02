@@ -1,6 +1,7 @@
 // Your background image, kept on this device like the rest of Display: in IndexedDB, one per account (app/accountPrefs.ts),
 // also in the phone library. Blurred copies are made here, once per strength per visit.
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { idbStore } from "@/util/idb";
 
 export interface ImageInfo {
   has: boolean;
@@ -17,8 +18,6 @@ interface Saved {
   info: ImageInfo;
 }
 
-const DB = "ametone-background";
-const STORE = "images";
 const MAX_SIDE = 3840;
 const who = () => {
   try {
@@ -28,23 +27,7 @@ const who = () => {
   }
 };
 
-function open(): Promise<IDBDatabase> {
-  return new Promise((ok, fail) => {
-    const r = indexedDB.open(DB, 1);
-    r.onupgradeneeded = () => r.result.createObjectStore(STORE);
-    r.onsuccess = () => ok(r.result);
-    r.onerror = () => fail(r.error);
-  });
-}
-
-async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const db = await open();
-  return new Promise<T>((ok, fail) => {
-    const r = fn(db.transaction(STORE, mode).objectStore(STORE));
-    r.onsuccess = () => ok(r.result);
-    r.onerror = () => fail(r.error);
-  }).finally(() => db.close());
-}
+const tx = idbStore("ametone-background", "images");
 
 let state: { info: ImageInfo; blob: Blob | null } = { info: { has: false }, blob: null };
 let loading: Promise<void> | null = null;

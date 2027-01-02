@@ -8,8 +8,6 @@ export const BROWSE_FIELDS: { field: string; label: string }[] = [
   { field: "genre", label: "Genres" },
   { field: "year", label: "Years" },
 ];
-/** Cards on the All-tracks band before "See all". */
-export const BROWSE_CAP = 4;
 
 const KIND_LABELS: Record<string, string> = { album: "Album", artist: "Artist", genre: "Genre", year: "Year" };
 export const kindLabel = (field: string) => KIND_LABELS[field] ?? field;

@@ -34,7 +34,6 @@ interface Selection {
 
 export const useSelection = create<Selection>(() => ({ items: [], anchor: null, ctx: null }));
 
-export const isSelecting = () => useSelection.getState().items.length > 0;
 /** Whether any rows are being selected (Up Next has no selection, LIB-49). */
 export const useSelecting = () => useSelection((s) => s.items.length > 0);
 export const useIsSelected = (id: number | string, kind?: SelectionKind) =>

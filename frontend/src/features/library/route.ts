@@ -43,9 +43,6 @@ export function parseScreen(rest: string[]): Screen {
 
 const seg = encodeURIComponent;
 
-export const sourcePath = (s: ListSource): string =>
-  s.type === "playlist" ? `library/playlist/${seg(s.id)}` : s.type === "folder" ? `library/folder/${seg(s.id)}` : s.type === "all" ? "library" : `library/${s.type}`;
-
 export const paths = {
   all: "library",
   favorites: "library/favorites",

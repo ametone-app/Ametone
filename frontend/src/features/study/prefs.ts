@@ -5,7 +5,6 @@ import type { PlayOrder } from "@/features/ambient/prefs";
 import { isPreset, PRESETS, type Station } from "./stations";
 
 export type SoundKind = "radio" | "playlist" | "ambience" | "none";
-export type { Station };
 
 export interface StudyPrefs {
   /** Minutes. */

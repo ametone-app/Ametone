@@ -3,7 +3,7 @@
 import type { LibraryItem } from "../library";
 import { phoneDoc, saveSoon, type PhoneTrack } from "./db";
 import { NO_FOLDER_PICKER, usePickers } from "./pickers";
-import { asItem, folderKey, musicFolder, trackFrom } from "./library";
+import { asItem, musicFolder, trackFrom } from "./library";
 import { phonePlugin, type FileTags, type ScannedFile } from "./native";
 
 export class NoMusicFolder extends Error {
@@ -48,4 +48,3 @@ export async function addToMusicFolder(f: Pick<ScannedFile, "uri" | "name" | "co
   return asItem(t);
 }
 
-export { folderKey };

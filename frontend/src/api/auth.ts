@@ -35,7 +35,6 @@ export interface SessionInfo {
   expires: number;
 }
 
-export const authStatus = () => apiGet<{ enabled: boolean; user: AuthUser | null }>("/auth/status");
 /** The first start's "Continue Without Accounts" (needs the setup code, like the first admin). */
 export const openServer = (code: string) => apiPost<{ open: boolean }>("/auth/open", { code });
 export const setupAuth = (name: string, password: string, app = false, code = "") => apiPost<SignedIn>("/auth/setup", { name, password, app, code, device: deviceId() });
@@ -44,7 +43,6 @@ export const signIn = (name: string, password: string, app = false, label = "") 
 /** Sign-in by pairing: a short code for another device (5 minutes, single use)… */
 export const pairCode = () => apiPost<{ code: string; expires: number }>("/auth/pair");
 /** …which that device trades for its own app session. */
-export const claimPairCode = (code: string, label = "") => apiPost<SignedIn>("/auth/pair/claim", { code, label, device: deviceId() });
 /** Ask an address this page does not use (yet): the server in use stays as it is until the new one worked. */
 export async function askAt<T>(base: string, path: string, body?: unknown): Promise<T> {
   const r = await fetch(base + path, {

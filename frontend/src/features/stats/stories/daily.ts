@@ -1,3 +1,4 @@
+import { fnv1a } from "@/util/hash";
 import type { Story } from "@/api";
 import { isStudy } from "./look";
 
@@ -10,8 +11,7 @@ const today = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, local
 
 /** A shuffle that is the same all day (seeded by the date), so today's stories stay put. */
 function dayOrder<T extends { key: string }>(xs: T[]): T[] {
-  let h = 2166136261;
-  for (const c of today()) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  let h = fnv1a(today());
   const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 2 ** 32;
   const out = [...xs].sort((a, b) => a.key.localeCompare(b.key));
   for (let i = out.length - 1; i > 0; i--) {

@@ -152,7 +152,7 @@ export async function openInImport(id: number, back: string): Promise<boolean> {
   const pl = usePipeline.getState();
   pl.show();
   pl.patch({ cache: "active" });
-  pl.progress(0, "Loading the original");
+  pl.progress(0);
   void Promise.all([getTrack(id), editSource(id)]).then(
     ([detail, src]) => {
       if (seq !== openSeq || useEditTrack.getState().editing?.detail.id !== id) return; // cancelled or another track

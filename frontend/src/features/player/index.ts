@@ -1,5 +1,5 @@
 export { PlayerChrome } from "./PlayerChrome";
 export {
-  playList, playShuffled, playRow, togglePlay, enqueue, playNext, toggleFavorite, syncLibrary, updateTrack, step,
+  playList, playShuffled, playRow, togglePlay, enqueue, playNext, toggleFavorite, syncLibrary, updateTrack,
 } from "./playback";
-export { usePlayer, type QueueEntry, type SleepMode } from "@/stores/playerStore";
+export { usePlayer } from "@/stores/playerStore";

@@ -11,10 +11,6 @@ export const LOUDNESS: Option[] = [
   { value: "-23", label: "Quiet" },
 ];
 
-export const EQ_PRESETS: Option[] = [
-  "Classical", "Electronic", "Rock", "Pop", "Jazz", "Acoustic", "Bass Boost", "Treble Boost", "Podcast", "Lo-Fi",
-].map((v) => ({ value: v, label: v }));
-
 export const ENHANCE_MODES: Option[] = [
   { value: "", label: "Off" },
   { value: "Restore", label: "Restore", hint: "Brings back lost highs" },
@@ -31,9 +27,4 @@ export const ENHANCE_INTENSITY: Option[] = [
   { value: "1.5", label: "Mid" },
   { value: "2.0", label: "High" },
 ];
-
-export const SILENCE_THRESHOLDS: Option[] = ["-20", "-21", "-22", "-23", "-24", "-25", "-30", "-40", "-50"].map((v) => ({
-  value: v,
-  label: `${v} dB`,
-}));
 

@@ -33,15 +33,6 @@ def friendly_download_error(e, stage: str = "fetch") -> str:
     return _STAGE_TEXT.get(stage, _STAGE_TEXT["fetch"])
 
 
-def cleanup_session(session_id: str):
-    """Cleanup session progress but KEEP the file"""
-    try:
-        if session_id in download_progress:
-            del download_progress[session_id]
-    except Exception as e:
-        log.warning("Error cleaning up session %s: %s", session_id, e)
-
-
 # Memoize silence analysis per (video_id, threshold) so toggling Trim Silence
 # or nudging the threshold doesn't re-run an ffmpeg scan every time.
 silence_cache: Dict[str, dict] = {}

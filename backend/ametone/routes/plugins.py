@@ -38,10 +38,6 @@ def _state(request: Request) -> dict:
     return {**plugins.status(), "can_install": may_install(request)}
 
 
-def get_plugins(request: Request):
-    return _state(request)
-
-
 @router.post("/plugins/add")
 def add_plugin(request: Request, body: dict = Body(...)):
     _guard(request)

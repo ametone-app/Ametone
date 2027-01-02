@@ -1,4 +1,5 @@
 // An audio file opened with Ametone on Android (PLY-47) or on the desktop (DSK-24, openedDesktop.ts): it plays at once in the full player, and nothing is kept.
+import { fnv1a } from "@/util/hash";
 import { create } from "zustand";
 import type { LibraryItem } from "@/api";
 import { phoneDoc } from "@/api/local/db";
@@ -21,11 +22,7 @@ export const useOpenedFile = create<{ uri: string | null; any: boolean }>(() => 
 export const takeFile = (uri: string) => useOpenedFile.setState({ uri, any: true });
 
 /** Far above any library's ids and those of share links, so it never matches a track of either. */
-const madeUpId = (uri: string) => {
-  let h = 2166136261;
-  for (const c of uri) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
-  return 8e15 + h;
-};
+const madeUpId = (uri: string) => 8e15 + fnv1a(uri);
 
 function asTrack(f: ScannedFile): LibraryItem {
   const at = new Date().toISOString().slice(0, 19), id = `file:${madeUpId(f.uri)}`;

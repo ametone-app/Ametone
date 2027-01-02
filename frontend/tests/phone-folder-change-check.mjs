@@ -92,10 +92,10 @@ try {
   await box().waitFor();
   const text = await box().innerText();
   check(/5 songs are still in "Old"/.test(text), `one question, with how many songs and where (${text.replaceAll("\n", " ")})`);
-  await box().getByRole("button", { name: "Close" }).click();
+  await p.keyboard.press("Escape");
   await sleep(700);
   let d = await doc();
-  check(titles(d) === "ABCDE" && d.folders.length === 1 && d.folders[0].name === "Old" && list(d) === "EDCBA", "the × keeps the old folder and everything in it");
+  check(titles(d) === "ABCDE" && d.folders.length === 1 && d.folders[0].name === "Old" && list(d) === "EDCBA", "Esc keeps the old folder and everything in it");
   await set("away", "New");
   await pick("New");
   await sleep(900);

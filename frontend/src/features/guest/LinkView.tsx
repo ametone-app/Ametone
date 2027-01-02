@@ -12,10 +12,10 @@ import { useVisible } from "@/features/library/useVisible";
 import { listHeart } from "./listHeart";
 import { linksInPage } from "@/app/openLinks";
 import { asLinkTrack, guestFetch, guestUrl, linkCoverUrl, shareAddress, type GuestLink } from "./link";
-import { heartLinkList, heartsOf, takeHearts, useLinkHearts } from "./linkHearts";
+import { heartLinkList, heartLinkTrack, heartsOf, takeHearts, useLinkHearts } from "./linkHearts";
 import { isOwnLink } from "./ownLink";
 import { FOLLOW_GUEST } from "@/features/share/follow";
-import { LinkRow } from "./LinkRow";
+import { SharedRow } from "./SharedRow";
 import { isEnded, noteLink, removeLink, saveLink, useSaved } from "./sharedWithMe";
 import { trackKey } from "@/util/trackKey";
 
@@ -146,7 +146,12 @@ export function LinkView({ link: given }: { link: GuestLink }) {
         </Alert>
       )}
       {items.length > 1 && <LibraryToolbar items={items} v={v} playlistOrder orderLabel="Shared Order" guest />}
-      <RowWindow as="ul" aria-label="Tracks" items={v.visible} className="m-0 flex list-none flex-col gap-1 p-0" row={(t, i) => <LinkRow key={t.id} t={t} list={v.visible} index={i} title={info.title} showHearts={info.show_hearts} counts={hearts.counts} />} />
+      <RowWindow as="ul" aria-label="Tracks" items={v.visible} className="m-0 flex list-none flex-col gap-1 p-0" row={(t, i) => (
+        <SharedRow
+          key={t.id} t={t} list={v.visible} index={i} title={info.title}
+          heart={info.show_hearts ? { mine: t.favorite, count: hearts.counts[trackKey(t)] ?? 0, press: () => heartLinkTrack(t) } : undefined}
+        />
+      )} />
       {items.length > 0 && v.visible.length === 0 && <EmptyState title="No matching tracks" description="Clear the search or filters to see them all." />}
     </div>
   );

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { create } from "zustand";
 import { newTagRow, type TagRow } from "@/features/metadata/tags";
 
-export { newTagRow, type TagRow };
+export { newTagRow };
 
 
 export interface MetaState {

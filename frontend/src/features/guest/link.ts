@@ -1,3 +1,4 @@
+import { fnv1a } from "@/util/hash";
 import type { LibraryItem, ShareRef } from "@/api";
 
 /** Someone else's share link in the app (SHR-24): its server, its token and how to ask it. Plain fetch with this device's
@@ -59,9 +60,7 @@ const enc = encodeURIComponent;
 /** A link track's id on this device: far above any library's ids, one range per link, so it never matches your own
  *  tracks (offline copies, the playing row, play counts are all by id). */
 export function localId(l: GuestLink, remote: number): number {
-  let h = 2166136261;
-  for (const c of linkKey(l)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
-  return 1e12 + (h % 1_000_000) * 1_000_000 + (remote % 1_000_000);
+  return 1e12 + (fnv1a(linkKey(l)) % 1_000_000) * 1_000_000 + (remote % 1_000_000);
 }
 
 /** The link's tracks as player items. */

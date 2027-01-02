@@ -1,5 +1,7 @@
 // The server's lists as last seen, per address and sign-in, and the waiting changes, per server and account (who.ts), in
 // one IndexedDB database.
+import { shortHash } from "@/util/hash";
+import { ask, idb } from "@/util/idb";
 import { serverHome, serverLink } from "../server";
 
 export interface Op {
@@ -20,36 +22,15 @@ export interface Op {
   tids?: string[];
 }
 
-let dbp: Promise<IDBDatabase> | null = null;
-function db(): Promise<IDBDatabase> {
-  dbp ??= new Promise((ok, bad) => {
-    const r = indexedDB.open("ametone-away", 1);
-    r.onupgradeneeded = () => {
-      r.result.createObjectStore("snap");
-      r.result.createObjectStore("queue", { keyPath: "n", autoIncrement: true });
-    };
-    r.onsuccess = () => ok(r.result);
-    r.onerror = () => bad(r.error);
-  });
-  return dbp;
-}
-
-function hash(s: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
-  return (h >>> 0).toString(36);
-}
+const db = idb("ametone-away", (d) => {
+  d.createObjectStore("snap");
+  d.createObjectStore("queue", { keyPath: "n", autoIncrement: true });
+});
 
 // Under the server's first address, so its other addresses share what was remembered.
-const scope = () => `${serverHome()}|${hash(serverLink().token)}|`;
+const scope = () => `${serverHome()}|${shortHash(serverLink().token)}|`;
 
-function req<T>(store: string, mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest): Promise<T> {
-  return db().then((d) => new Promise<T>((ok, bad) => {
-    const r = fn(d.transaction(store, mode).objectStore(store));
-    r.onsuccess = () => ok(r.result as T);
-    r.onerror = () => bad(r.error);
-  }));
-}
+const req = <T>(store: string, mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest) => ask<T>(db, store, mode, fn);
 
 // Kept in memory too: while away every list reads from here. A list changed in place is written as text once, a moment
 // later, since a large library takes a phone a tenth of a second.

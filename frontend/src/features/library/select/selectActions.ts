@@ -108,4 +108,3 @@ export async function selTrash() {
   if (refused.length) toastError(`${n(refused.length)} not moved to the Trash`);
 }
 
-export type { LibraryItem };

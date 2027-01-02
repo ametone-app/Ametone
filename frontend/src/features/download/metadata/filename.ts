@@ -22,11 +22,3 @@ export function autoFilenameBase(m: Pick<MetaState, "title" | "subtitle" | "arti
   }
   return parts.join(" - ");
 }
-
-export function currentFilenameBase(m: MetaState): string {
-  if (m.fnameCustomOn) {
-    const v = m.fnameCustom.trim();
-    if (v) return v;
-  }
-  return autoFilenameBase(m);
-}

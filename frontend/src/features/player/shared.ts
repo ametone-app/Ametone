@@ -24,7 +24,7 @@ interface Shared {
   failed: boolean;
 }
 export const useShared = create<Shared>(() => ({ state: null, connected: false, failed: false }));
-export { findTrack, findTracks, keyOf, libraryItems } from "./tracks";
+export { findTrack, findTracks, keyOf } from "./tracks";
 export const me = deviceId();
 
 let listVersion = -1;

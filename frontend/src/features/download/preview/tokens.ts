@@ -14,6 +14,3 @@ export function tokenColor(name: string): string {
   cache.set(name, c);
   return c;
 }
-
-/** Forget resolved colours (the theme changed). */
-export const resetTokenColors = () => cache.clear();

@@ -152,9 +152,5 @@ def checked_at() -> float:
     return _checked
 
 
-def checking() -> bool:
-    return _running
-
-
 def norm(n: str) -> str:
     return re.sub(r"[-_.]+", "-", n).lower()

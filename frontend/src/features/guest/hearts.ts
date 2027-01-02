@@ -1,7 +1,6 @@
 // A guest's hearts count on the share link, once per browser, never on the owner's Favorites. The server's answer wins
 // over what this browser remembered.
 import { create } from "zustand";
-export { shortCount } from "@/util/count";
 import type { LibraryItem } from "@/api";
 import { serverFetch } from "@/api/server";
 import { GUEST, guestPath } from "@/app/guest";

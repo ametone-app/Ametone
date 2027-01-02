@@ -29,9 +29,9 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 **Cleaning up.** Nothing changes on screen. The lines taken out are counted and reported at the end (422 so far: the page with the parts).
 
 - [x] **Stats › Top is a real switch for the keyboard:** the arrow keys move between its groups, screen readers say which is chosen. The look stays.
-- [ ] **Code nothing uses goes:** the old effect rows, trim field, placeholder page and logo, about 20 functions in the page and the server, three sizes in `app.css`, one Android layout, and the progress texts no screen shows (`pipelineStore`: `label`, `visible`, `connectorDone`). A check then fails when something is exported and never used.
-- [ ] **One of each:** the small hash written eight times (`util/hash.ts`, with a test that names already stored stay the same), opening the browser's storage by hand in six places (`util/idb.ts`), and the row of the shared-link pages (`GuestView.tsx`, `LinkRow.tsx`).
-- [ ] **The Trash in a file of its own** (`api/trash.ts`, out of `api/library.ts`) and the styles of Stats in `styles/stats.css`. `preview/player.ts` stays whole.
+- [x] **Code nothing uses goes:** the old effect rows, trim field, placeholder page and logo, about 20 functions in the page and the server, three sizes in `app.css`, one Android layout, and the progress texts no screen shows (`pipelineStore`: `label`, `visible`, `connectorDone`). A check then fails when something is exported and never used.
+- [x] **One of each:** the small hash written eight times (`util/hash.ts`, with a test that names already stored stay the same), opening the browser's storage by hand in six places (`util/idb.ts`), and the row of the shared-link pages (`GuestView.tsx`, `LinkRow.tsx`).
+- [x] **The Trash in a file of its own** (`api/trash.ts`, out of `api/library.ts`) and the styles of Stats in `styles/stats.css`. `preview/player.ts` stays whole.
 
 **Crossfade with the screen off.**
 - [x] Measured on a real phone with the screen off over many song changes: how late the second song starts, no gap, no stop.

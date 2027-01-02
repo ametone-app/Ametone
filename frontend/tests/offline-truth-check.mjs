@@ -86,7 +86,7 @@ const cases = {
   async budget() {
     const p = await open({ kept: KEPT, budgetGb: 2 }, { wide: true });
     await stored(p, 3);
-    const set = async (v) => { await go(p, "#/settings/storage"); const f = p.getByLabel("Offline budget in GB"); await f.fill(String(v)); await f.press("Enter"); };
+    const set = async (v) => { await go(p, "#/settings/storage"); const f = p.getByLabel("Download budget in GB"); await f.fill(String(v)); await f.press("Enter"); };
     const ask = p.getByRole("dialog", { name: /^Lower the budget/ });
     await set(1);
     check((await ask.count()) === 0, "a lower budget that removes nothing asks nothing");
@@ -102,10 +102,10 @@ const cases = {
     await sleep(2500);
     await set(0.4);
     check(await ask.getByText("Lower the budget to 0.4 GB?").waitFor({ timeout: 4000 }).then(() => true, () => false), "one that removes 500 MB or more asks first");
-    check(/\d+ MB of offline music will be removed/.test(await ask.innerText()), "and says how much", await ask.innerText());
+    check(/\d+ MB of downloads will be removed/.test(await ask.innerText()), "and says how much", await ask.innerText());
     await ask.getByRole("button", { name: "Cancel" }).click();
     await sleep(1500);
-    check((await files(p)).n === 3 && (await p.getByLabel("Offline budget in GB").inputValue()) === "1", "Cancel keeps the number and the music");
+    check((await files(p)).n === 3 && (await p.getByLabel("Download budget in GB").inputValue()) === "1", "Cancel keeps the number and the music");
     await set(0.4);
     await ask.getByRole("button", { name: "Lower" }).click();
     check(await stored(p, 1, 8000), "Lower removes what no longer fits");
@@ -132,7 +132,7 @@ const cases = {
     await sleep(2500);
     check((await hint(p, "Alpha")).includes("Waiting for Wi-Fi"), "on mobile data with Wi-Fi Only a kept track waits for Wi-Fi");
     await go(p, `#/library/playlist/${list.id}`);
-    check(await p.getByRole("button", { name: "Waiting for Wi-Fi" }).isVisible(), "the list's button says it too");
+    check(await p.getByRole("button", { name: "Remove Download", pressed: true }).locator("svg.text-warning").isVisible(), "the list's button is amber");
     check((await p.locator(".offline-pulse").count()) === 0, "and nothing pulses");
     await go(p, "#/settings/storage");
     check(await p.getByText("3 waiting for Wi-Fi").count() === 1, "Settings says it in words");
@@ -152,7 +152,7 @@ const cases = {
         return Math.round(performance.now() - t0);
       });
       check(ms <= 150, `the marks follow a press with the server ${how} (${ms} ms)`);
-      await q.getByRole("button", { name: /Downloaded\. Click|Waiting for|Downloading/ }).first().click();
+      await q.getByRole("button", { name: "Remove Download" }).first().click();
       net.fault = () => 0;
       await sleep(1500);
     }

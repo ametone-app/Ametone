@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from "./client";
+import { apiGet } from "./client";
 
 export interface HotCacheStatus {
   budget: number;
@@ -21,7 +21,6 @@ export interface CachePlan {
 }
 
 export const getHotCacheStatus = () => apiGet<HotCacheStatus>("/cache/status");
-export const refreshHotCache = () => apiPost<unknown>("/cache/refresh");
 /** Favorites, then most played, then recent, greedy-filled into `budgetGb` (the server's Hot Copies size when omitted). */
 export const getCachePlan = (budgetGb?: number) =>
   apiGet<CachePlan>("/cache-plan", budgetGb == null ? {} : { query: { budget_gb: budgetGb } });

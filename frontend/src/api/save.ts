@@ -65,5 +65,3 @@ export const getProgress = (sessionId: string, signal?: AbortSignal) =>
   apiGet<ProgressInfo>(`/progress/${encodeURIComponent(sessionId)}`, { signal });
 export const downloadFileUrl = (path: string, filename: string) =>
   withQuery("/download-file", { path, filename });
-export const clearPreviewCache = (url?: string) =>
-  apiPost<{ removed: number }>("/preview-cache/clear", undefined, { query: { url } });

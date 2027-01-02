@@ -1,13 +1,9 @@
 // A Year group's default picture: a two-colour gradient picked from the year, with the year written large, like the demo
 // covers (demo.py `_cover`). Drawn once per year; its colours are artwork, not interface colours.
+import { fnv1a } from "@/util/hash";
+
 const PALETTE = ["#ff1f5a", "#5b2be0", "#0f9b8e", "#e8792a", "#3a7bd5", "#c2185b", "#7a9b0f", "#8e44ad"];
 const made = new Map<string, string>();
-
-function hash(s: string) {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
 
 /** The picture's address (a data URL), or "" where a page cannot draw (no canvas). */
 export function yearCover(year: string): string {
@@ -17,7 +13,7 @@ export function yearCover(year: string): string {
   c.width = c.height = 300;
   const x = c.getContext("2d");
   if (!x) return "";
-  const h = hash(year), a = PALETTE[h % PALETTE.length]!, b = PALETTE[(Math.floor(h / 7) + 1) % PALETTE.length]!;
+  const h = fnv1a(year), a = PALETTE[h % PALETTE.length]!, b = PALETTE[(Math.floor(h / 7) + 1) % PALETTE.length]!;
   const g = x.createLinearGradient(0, 0, 300, 300);
   g.addColorStop(0, a);
   g.addColorStop(1, b);
