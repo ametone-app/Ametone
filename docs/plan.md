@@ -18,7 +18,7 @@ What is agreed and not built yet. Build from the top, tick an item in the commit
 - [x] **The rules of a question are fixed (VIS-58)** for every new one: asked only where there is no way back, the title names the thing, the button says the action, the way out first and with the focus. A check refuses a question built outside `app/confirm.tsx`.
 - [ ] **Study's sound without a session** (mocks first, for this release; replaces STY-20 to STY-24 and STY-30 to STY-33 where they differ):
   - Radio, Playlist and Ambience play as soon as they are pressed, and what played before is paused. Closing a list changes nothing.
-  - A session touches the sound in two places only. Start: when nothing plays, the last choice made in Study starts; what plays already goes on. Breaks: what plays is paused and comes back with the next round, unless it was paused by hand. At the end and on Stop the sound stays as it is.
+  - A session touches the sound only at Start, in breaks and with the big Pause. Start: when nothing plays, the last choice made in Study starts; what plays already goes on. Breaks: what plays is paused and comes back with the next round, unless it was paused by hand. At the end and on Stop the sound stays as it is. The big Pause holds the timer and the sound together, and brings both back.
   - Any sound can go with a session, also songs picked in the Library meanwhile. "End the session?" stays for Import only. A queue that ends leaves it silent.
   - A playlist picked in Study plays in the normal player: it counts as plays and in Stats.
   - A press on what plays pauses it, the next one plays it.
