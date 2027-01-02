@@ -9,6 +9,8 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 
 ## [Unreleased]
 
+## [2027.1.2] - 2027-01-02
+
 ### Added
 - Background Sound and Study's Ambience: four new ones, Fireplace, Wood Stove, Purring Cat and Loud Cat.
 
@@ -41,7 +43,11 @@ Docker image (`sakhund/ametone:<version>` + `:latest`).
 - Something bright could flicker through above the header while the page scrolls.
 - The Files card no longer says "Uploading…" while a search runs.
 - Several Devices: a device that joined could stay silent for good while both said they were playing.
+- Several Devices: a device that joined could be sent to a wrong place when the other one got the server's time late.
 - A song pressed while the server gave no answer plays on your device and stays there. Before, the press could arrive late, and the other device took the music back.
+
+### Upgrading
+- Update and restart the server: search results, long names and Several Devices need it.
 
 ## [2027.1.1] - 2027-01-01
 
