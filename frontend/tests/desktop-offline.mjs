@@ -33,6 +33,12 @@ const stored = (page) => page.evaluate(async () => {
   const n = []; for await (const [k] of d.entries()) n.push(k); return n.sort();
 });
 
+/** The button's hint says when the whole list is here. */
+const done = async (page, timeout = 90000) => {
+  await page.getByRole("button", { name: "Remove Download", exact: true }).first().hover();
+  await page.getByRole("tooltip").filter({ hasText: "Downloaded. " }).first().waitFor({ state: "attached", timeout });
+};
+
 let { app, page } = await launch();
 try {
   const origin1 = new URL(page.url()).origin;
@@ -48,7 +54,7 @@ try {
   const keep = page.getByRole("button", { name: /^Download$/ });
   ok(await keep.count() === 1, "Download offered in the desktop app");
   await keep.click();
-  await page.getByRole("button", { name: /^Downloaded\. / }).waitFor({ timeout: 90000 });
+  await done(page);
   ok(true, "Favorites downloaded in the desktop app");
   const files1 = await stored(page);
   ok(files1.some((f) => f.endsWith(".ok")), `stored: ${files1.join(", ")}`);
@@ -60,8 +66,8 @@ try {
   const files2 = await stored(page);
   ok(files1.every((f) => files2.includes(f)), `stored tracks survive the restart (${files2.filter((f) => f.endsWith(".ok")).length} of ${files1.filter((f) => f.endsWith(".ok")).length}, gone: ${files1.filter((f) => !files2.includes(f)).join(", ") || "none"})`);
   await page.goto(`${origin2}/#/library/favorites`); await page.waitForTimeout(4000);
-  const marks = await page.getByRole("button", { name: /offline/i }).evaluateAll((all) => all.map((e) => e.getAttribute("aria-label") ?? e.textContent));
-  ok(marks.filter((m) => m.startsWith("Downloaded. ")).length === 1, `still marked downloaded after the restart (${marks.join(" | ")})`);
+  await done(page, 10000);
+  ok(true, "still marked downloaded after the restart");
 } catch (e) {
   ok(false, `error: ${String(e.message ?? e).split("\n")[0]}`);
 } finally {
