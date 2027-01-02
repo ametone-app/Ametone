@@ -41,9 +41,9 @@ for (const [label, viewport] of [["computer", { width: 1280, height: 860 }], ["p
   await sleep(300);
   await shot("1-chooser");
   ok(await dialog.getByText("Night Drive With").count() === 1 && await dialog.getByText("Favorites").count() === 1, "the chooser lists Pick Tracks, Favorites and the playlists");
-  await dialog.getByText("Mood", { exact: true }).click();
+  await dialog.locator("label").filter({ hasText: /^Mood$/ }).click();
   ok(await dialog.getByText("Calm", { exact: true }).count() === 1, "a custom key that is no tab in Browse is here");
-  await dialog.getByText("Artists", { exact: true }).click();
+  await dialog.locator("label").filter({ hasText: /^Artists$/ }).click();
   await dialog.getByText("Vera Lund").waitFor();
   await sleep(300);
   const rows = await dialog.locator("button:has-text('Vera Lund'), button:has-text('Low Tide')").evaluateAll((b) => b.map((x) => x.getBoundingClientRect()).map((r) => [r.top, r.bottom]));

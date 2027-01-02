@@ -79,18 +79,19 @@ good(await press(other, { button: "Pause" }, "Alpha", false), "and Pause right a
 await sleep(1500);
 check(!(await heard(other)) && !(await heard(desk)) && (await shows(desk, "Alpha")), "it stays paused, and nothing sounds");
 good(await press(other, { button: "Play" }, "Alpha"), "Play");
-check(await until(() => heard(other), 3000), "and it sounds");
+check(await until(async () => (await heard(desk)) && !(await heard(other)), 3000), "and it sounds where the player is (PLY-21)");
 await press(desk, { row: "Bravo" }, "Bravo");
 await until(() => heard(desk), 4000);
 await sleep(800);
+// Whoever presses, the sound stays on the device that has the player.
 for (const [what, title, name] of [[{ row: "Delta" }, "Delta", "a track"], [{ button: "Next" }, "Echo", "Next"]]) {
   const [a, b] = title === "Delta" ? [other, desk] : [desk, other];
   good(await press(a, what, title), `the other device plays, ${name}`);
-  check(await until(async () => (await heard(a)) && !(await heard(b)), 4000), "then the sound is here and the other one is silent");
-  check((await from(a)) < 0.25, `from the track's beginning (${await from(a)})`);
+  check(await until(async () => (await heard(desk)) && !(await heard(other)), 4000), "the sound stays where it is and the other one is silent");
+  if (a === desk) check((await from(a)) < 0.25, `from the track's beginning (${await from(a)})`);
   await sleep(500);
   const ms = await both(a, b);
-  check(ms <= 600, `the other fades out as this one starts (both for ${ms} ms)`);
+  check(ms <= 600, `never both for long (${ms} ms)`);
   check(await until(() => shows(b, title), 3000), "and shows it");
   await sleep(500);
 }
@@ -103,9 +104,9 @@ await sleep(600);
 // Both at the same moment.
 await Promise.all([press(desk, { row: "Alpha" }, "Alpha"), press(other, { row: "Charlie" }, "Charlie")]);
 await sleep(3000);
-const [a, b] = [await heard(desk), await heard(other)], won = a ? "Alpha" : "Charlie";
+const [a, b] = [await heard(desk), await heard(other)], won = (await shows(desk, "Alpha")) ? "Alpha" : "Charlie";
 check(a !== b, `both pressed at once: one of them plays (${a ? "the first" : b ? "the second" : "none"})`);
-check((await shows(desk, won)) && (await shows(other, won)), "and both show its track");
+check((await shows(desk, won)) && (await shows(other, won)), "and both show the same track");
 // A device that has just opened.
 const last = a ? other : desk;
 await last.context().close();

@@ -28,7 +28,7 @@ for (const width of [1280, 390]) {
   await p.getByText("Three").first().waitFor();
   if (width < 500) await p.locator("[data-lists]").first().click();
   await p.getByRole("button", { name: "New Playlist" }).first().click();
-  const box = p.getByRole("dialog"), btn = (name) => box.getByRole("button", { name, exact: true }), pick = (label) => box.getByText(label, { exact: true }).click();
+  const box = p.getByRole("dialog"), btn = (name) => box.getByRole("button", { name, exact: true }), pick = (label) => box.locator("label").filter({ hasText: new RegExp(`^${label}$`) }).or(box.getByText(label, { exact: true }).and(box.locator("button *, button"))).first().click();
   const shot = (n) => shots && p.screenshot({ path: path.join(shots, `rules-${n}-${width}.png`) });
   const count = async () => { await p.waitForTimeout(120); return parseInt(await box.locator("form:visible [aria-live]:not([role])").innerText()); };
   const height = async () => { await p.waitForTimeout(350); return (await box.boundingBox()).height; };
